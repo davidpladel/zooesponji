@@ -1,6 +1,6 @@
 # La web y la privacidad, al día con la 2.11.0
 
-Fecha: 2026-12-09 · Estado: **hecho en el repositorio, pendiente de publicar** (ver «Estado»)
+Fecha: 2026-12-09 · Estado: **publicada el 2026-12-09** (ver «Estado»)
 
 ## Por qué
 
@@ -143,5 +143,7 @@ Hecho, en `feat/release-2.11.0`:
 - **Documentos:** README raíz (5 a 12 años y fila en la tabla), `web/README.md` (los dos leones, capturas, privacidad
   igual en web y juego) y la spec del motor (público de 5 a 12).
 
-Falta: publicar la web (con el acceso al servidor abierto por David) y que David la vea publicada. La privacidad del
+**Publicada el 2026-12-09** (servidor idéntico a lo publicado antes de pisar, copia previa, 15 direcciones 200 con
+CSP, 404 bien, las 10 imágenes nuevas 200, comprobar-webs TODO OK; apuntado en el registro del VPS). Falta que David
+la vea publicada. La privacidad del
 juego sale con la próxima versión (versionCode 16).
