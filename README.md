@@ -8,7 +8,7 @@ Creado por y para Daniela y Adrián, con la ayuda de su padre y de Claude + Open
 
 Eres la cuidadora del zoo y das de comer a los animales. Cada animal tiene sus gustos: si le ofreces la comida que le gusta se la come feliz, y si le ofreces otra pone cara de asco. Algún animal tiene además una reacción especial: la cabra y el panda se hacen amigos del conejo en vez de comérselo 💕. Con las monedas que ganas abres la tienda y compras nuevos animales y recintos.
 
-Pensado para niños de 6 a 9 años: sin textos largos y sin perder. En Android hay algún anuncio con premio, pocos y siempre rechazables; la web no tiene anuncios.
+Pensado para niños de 5 a 12 años: sin textos largos y sin perder. En Android hay algún anuncio con premio, pocos y siempre rechazables; la web no tiene anuncios.
 
 ## Cómo se juega
 
@@ -94,6 +94,7 @@ El juego se ha hecho por hitos: spec de diseño → plan → ejecución.
 | [Spec](docs/superpowers/specs/2026-11-06-plaza-recintos-recorrido-jugadores-ia-design.md) y [plan plaza](docs/superpowers/plans/2026-11-06-plaza-recintos-recorrido-jugadores-ia.md) | Mapa más grande, plaza con fuente, paisaje de cada recinto, prueba que recorre todos los caminos y jugadores con IA (rama `feat/plaza-recintos-recorrido`) |
 | [Spec guía a la tienda](docs/superpowers/specs/2026-11-07-tienda-guia-mano-carteles-design.md) | Botón de la tienda con huellas de Luna, mano del tutorial, carteles con el animal y farolas (misma rama) |
 | [Spec](docs/superpowers/specs/2026-11-09-cerdos-limpieza-clinica-design.md) y [plan cuidados](docs/superpowers/plans/2026-11-09-cerdos-limpieza-clinica.md) | Cerdos, charco de barro, limpieza de 5 pasos, clínica y curas, con sus estadísticas (misma rama) |
+| [Spec](docs/superpowers/specs/2026-12-09-web-al-dia-design.md) y [plan web al día](docs/superpowers/plans/2026-12-09-web-al-dia.md) | La web (15 páginas, español e inglés) y la privacidad del juego al día con la 2.11.0: valoraciones y actualizaciones de Play, icono nuevo, portada con el baño y la clínica |
 | [Spec R8](docs/superpowers/specs/2026-10-25-optimizacion-dex-r8-design.md) | Código de Android optimizado con R8 (2.8.2, en `main`, probada en el móvil, sin subir a Play): por qué Play dice «Optimización de código DEX: Baja», qué se cambia ahora y cuándo pasar a AGP 9 |
 
 ## Hoja de ruta

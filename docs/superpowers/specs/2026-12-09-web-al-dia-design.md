@@ -1,6 +1,6 @@
 # La web y la privacidad, al día con la 2.11.0
 
-Fecha: 2026-12-09 · Estado: **borrador, pendiente de que David apruebe las decisiones y los textos**
+Fecha: 2026-12-09 · Estado: **hecho en el repositorio, pendiente de publicar** (ver «Estado»)
 
 ## Por qué
 
@@ -112,4 +112,36 @@ falla antes de cambiar la página. Lo visual lo valida David en la vista previa 
 
 ## Estado
 
-Borrador. Falta: decisiones D1–D5 y revisión de los textos por David.
+**2026-12-09.** Decisiones de David: D1, D2, D4 y D5 como se recomendaban; D3, las edades del pie se quedan
+(«Daniela (9) y Adrián (5)»), y la edad del juego en los documentos pasa a «de 5 a 12 años». David pidió no abrir la
+web en el navegador para comprobarla: basta con leer el código y con las pruebas (`WebTest.php`, 10 pruebas, `OK`), que
+lanza Claude.
+
+Hecho, en `feat/release-2.11.0`:
+
+- **Privacidad** (web y juego, es/en, fecha 9 de diciembre de 2026): apartado «Google Play: valoraciones y
+  actualizaciones», y al día el resumen, lo que guarda el juego, las estadísticas, los permisos, los créditos y los
+  cambios. Fuentes leídas enteras el 2026-12-09: guías de Android «In-App Review» (resumen y Kotlin/Java) e «In-App
+  Updates» (resumen y Kotlin/Java). De ahí sale: la tarjeta la enseña Google Play y decide si sale (cupo); la app no
+  sabe si se ha valorado; la nota y el comentario van a Google Play y se publican como reseña; se pueden borrar desde
+  la cuenta; para las actualizaciones Google recibe datos del aparato, la versión y los módulos instalados, y dice que
+  no los pasa a terceros. Que no piden permisos: los manifiestos de `@capawesome/capacitor-app-review` y
+  `capacitor-app-update` están vacíos (las guías no hablan de permisos). Del código del juego: el aviso para actualizar
+  usa la clave `actualizacion` del mismo `estado.php` del tablón (sin enviar nada), la valoración se pide como mucho dos
+  veces tras comprar el primer animal y un rato de juego, y lo que se guarda (`zooesponji_v3_review`,
+  `zooesponji_v3_update`, tutorial, Luna, clínica y cuidados en la partida). Créditos: el icono con ChatGPT (kit de
+  prensa) y los sonidos CC0 (2.10.0, README).
+- **Icono:** `app-32/180/192/512.png` en las 15 páginas (`404.html` tenía sus enlaces en otro formato y quedó como las
+  demás); el logo sigue en la cabecera.
+- **Portada:** capturas del kit de prensa con nombre nuevo, tarjetas nuevas, Luna, ovejas y caballos.
+- **Decisión tomada al hacerlo:** **6 tarjetas, no 5**. Con 5 y la rejilla de entonces (`minmax(240px, 1fr)`, 4 por
+  fila) la quinta quedaba sola a todo lo ancho. Se añade «Recorre el zoo» / «Explore the zoo» con la captura de las
+  panteras y la rejilla pasa a `repeat(auto-fill, minmax(min(300px, 100%), 1fr))`: 3+3 en el ordenador, 2+2+2 en
+  tableta y 1 por fila en el móvil (también a 320 px). `sitio.css?v=20261209` en las 15 páginas. La página de prensa
+  usa la misma clase pero su `prensa.css` fija sus columnas, así que no cambia. Si sale mal: se ve en la portada
+  publicada, sin romper nada más.
+- **Documentos:** README raíz (5 a 12 años y fila en la tabla), `web/README.md` (los dos leones, capturas, privacidad
+  igual en web y juego) y la spec del motor (público de 5 a 12).
+
+Falta: publicar la web (con el acceso al servidor abierto por David) y que David la vea publicada. La privacidad del
+juego sale con la próxima versión (versionCode 16).
