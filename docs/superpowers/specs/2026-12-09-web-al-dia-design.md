@@ -1,6 +1,6 @@
 # La web y la privacidad, al día con la 2.11.0
 
-Fecha: 2026-12-09 · Estado: **publicada el 2026-12-09** (ver «Estado»)
+Fecha: 2026-12-09 · Estado: **publicada y validada por David el 2026-12-09** (ver «Estado»)
 
 ## Por qué
 
@@ -144,6 +144,7 @@ Hecho, en `feat/release-2.11.0`:
   igual en web y juego) y la spec del motor (público de 5 a 12).
 
 **Publicada el 2026-12-09** (servidor idéntico a lo publicado antes de pisar, copia previa, 15 direcciones 200 con
-CSP, 404 bien, las 10 imágenes nuevas 200, comprobar-webs TODO OK; apuntado en el registro del VPS). Falta que David
-la vea publicada. La privacidad del
+CSP, 404 bien, las 10 imágenes nuevas 200, comprobar-webs TODO OK; apuntado en el registro del VPS). **David la validó en el PC y el móvil el 2026-12-09.**
+Lo de «Después» (tráileres y formulario de «Seguridad de los datos» de Play) queda para más adelante, por decisión de
+David, apuntado en la lista de pendientes del README raíz. La privacidad del
 juego sale con la próxima versión (versionCode 16).
