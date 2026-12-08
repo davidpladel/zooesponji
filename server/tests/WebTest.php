@@ -77,4 +77,81 @@ final class WebTest extends TestCase
             self::assertStringContainsString('Adrián (5)', $html);
         }
     }
+
+    /** @return array<string, array{string, string, list<string>}> nombre => [archivo, regex de la fecha, textos] */
+    private static function privacidades(): array
+    {
+        $es = ['Google Play: valoraciones y actualizaciones', 'tutorial', 'clínica', 'valoración'];
+        $en = ['Google Play: ratings and updates', 'tutorial', 'clinic', 'rating'];
+        return [
+            'web es' => [self::WEB . '/paginas/privacidad.html', '#Última actualización: (\d+ de \w+ de 2026)#u', $es],
+            'juego es' => [self::WEB . '/../game/public/privacidad.html', '#Última actualización: (\d+ de \w+ de 2026)#u', $es],
+            'web en' => [self::WEB . '/paginas/privacy.html', '#Last updated: (\d+ \w+ 2026)#', $en],
+            'juego en' => [self::WEB . '/../game/public/privacidad-en.html', '#Last updated: (\d+ \w+ 2026)#', $en],
+        ];
+    }
+
+    public function testLaPrivacidadCuentaLoQueHaceLa211(): void
+    {
+        foreach (self::privacidades() as $nombre => [$archivo, , $textos]) {
+            $html = (string) file_get_contents($archivo);
+            foreach ($textos as $texto) {
+                self::assertStringContainsString($texto, $html, $nombre);
+            }
+        }
+    }
+
+    public function testLaPrivacidadDeLaWebYLaDelJuegoTienenLaMismaFecha(): void
+    {
+        $fechas = [];
+        foreach (self::privacidades() as $nombre => [$archivo, $regex]) {
+            $html = (string) file_get_contents($archivo);
+            self::assertMatchesRegularExpression($regex, $html, $nombre);
+            preg_match($regex, $html, $m);
+            self::assertNotContains($m[1], ['15 de octubre de 2026', '15 October 2026'], $nombre);
+            $fechas[substr($nombre, -2)][] = $m[1];
+        }
+        self::assertSame($fechas['es'][0], $fechas['es'][1]);
+        self::assertSame($fechas['en'][0], $fechas['en'][1]);
+    }
+
+    public function testTodasLasPaginasUsanElIconoDeLa211(): void
+    {
+        foreach (glob(self::WEB . '/paginas/*.html') ?: [] as $pagina) {
+            $html = (string) file_get_contents($pagina);
+            self::assertStringContainsString('<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/app-32.png">', $html, $pagina);
+            self::assertStringContainsString('<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/app-192.png">', $html, $pagina);
+            self::assertStringContainsString('<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/app-180.png">', $html, $pagina);
+            self::assertStringNotContainsString('href="/favicon.png"', $html, $pagina);
+        }
+        foreach (['32', '180', '192', '512'] as $lado) {
+            self::assertFileExists(self::WEB . '/public/assets/img/app-' . $lado . '.png');
+        }
+        foreach (['inicio.html', 'home.html'] as $portada) {
+            $html = (string) file_get_contents(self::WEB . '/paginas/' . $portada);
+            self::assertStringContainsString('class="icono" src="/assets/img/app-512.png"', $html, $portada);
+            self::assertStringContainsString('"image":"https://www.zooesponji.com/assets/img/app-512.png"', $html, $portada);
+        }
+    }
+
+    public function testLaPortadaEnseñaElJuegoDeLa211(): void
+    {
+        $portadas = [
+            'inicio.html' => ['Bañar y curar', 'clínica', 'Luna'],
+            'home.html' => ['Bath and care', 'clinic', 'Luna'],
+        ];
+        foreach ($portadas as $pagina => $textos) {
+            $html = (string) file_get_contents(self::WEB . '/paginas/' . $pagina);
+            foreach ($textos as $texto) {
+                self::assertStringContainsString($texto, $html, $pagina);
+            }
+            foreach (['comer-2', 'tienda-2', 'libro-2', 'leones-2', 'banar-2'] as $img) {
+                self::assertStringContainsString('src="/assets/img/' . $img . '.webp"', $html, $pagina);
+                self::assertFileExists(self::WEB . '/public/assets/img/' . $img . '.webp');
+            }
+            // Ni cerdos ni «pig» (fichas sin cerdos); «pigeon» no sale en la web.
+            self::assertStringNotContainsStringIgnoringCase('cerdo', $html, $pagina);
+            self::assertStringNotContainsStringIgnoringCase('pig', $html, $pagina);
+        }
+    }
 }
