@@ -1,6 +1,6 @@
 # Siete idiomas nuevos: alemán, neerlandés, polaco, turco, indonesio, coreano y chino tradicional
 
-Fecha: 2026-12-09 · Estado: diseño, pendiente de que David lo apruebe · Rama: `feat/release-2.12.0` (sale de
+Fecha: 2026-12-09 · Estado: aprobado por David (2026-12-09); plan en `docs/superpowers/plans/2026-12-09-siete-idiomas-nuevos.md` · Rama: `feat/release-2.12.0` (sale de
 `feat/release-2.11.0`) · Versión: **2.12.0**, `versionCode` **16**
 
 ## Por qué
@@ -45,7 +45,7 @@ resuelve con el inglés y el español.
   `ui/font.ts`). El ruso, el árabe, el hindi, el chino y el japonés usan la letra del móvil.
 - `ui/wrap.ts` corta las líneas por espacios y, en chino y japonés, entre caracteres. Nunca parte una palabra.
 - `ui/text.ts` › `fitText` encoge el texto hasta que cabe, con un **mínimo de 9 px**: hoy un texto demasiado largo no
-  se sale, pero puede quedar diminuto sin que nadie se entere. `fitBlock` (el del tablón y el libro) no baja de 16 px.
+  se sale, pero puede quedar diminuto sin que nadie se entere. El tablón y el libro usan `wordWrap` con `ui/wrap.ts`.
 - La lista de idiomas de Ajustes (`SettingsScene.openPicker`) es una rejilla de 3 columnas. Con 18 idiomas serían
   6 filas, y en una pantalla de 320 px de alto los botones quedarían de unos 36 px.
 - Tablón: el servidor (`server/app/src/Contenido.php`, `OTROS_IDIOMAS`) solo acepta títulos en los 9 idiomas que no
@@ -107,7 +107,7 @@ dando `zh`.
   prueba con una frase coreana.
 - El alemán: una palabra más ancha que la línea se queda entera y se sale. Para el libro y los bocadillos,
   `wrapLines` **parte una palabra que no cabe ella sola en la línea** (con un guion al final). Es el último recurso:
-  antes se intenta encoger con `fitBlock`. Si no queda bien, se cambia la traducción por una palabra más corta.
+  antes se intenta encoger el texto. Si no queda bien, se cambia la traducción por una palabra más corta.
 
 ### 5. Lista de idiomas en Ajustes
 
@@ -134,7 +134,7 @@ recuadro de su contenedor (botón, tarjeta, página). Un texto **falla** si:
 4. se monta encima de otro texto de la misma pantalla (salvo los que van superpuestos a propósito, como la sombra de
    un título, que se marcan en el código).
 
-Para saber el «recuadro que lo contiene», `fitText` y `fitBlock` apuntan en el propio texto el ancho y el alto que
+Para saber el «recuadro que lo contiene», `fitText` y los textos con varias líneas (`markBox`) apuntan en el propio texto el ancho y el alto que
 se les dio (`setData('fit', …)`). Así la prueba no tiene que adivinarlo.
 
 #### 6.2 Por dónde pasa
