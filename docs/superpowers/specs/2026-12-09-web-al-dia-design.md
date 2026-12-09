@@ -145,6 +145,10 @@ Hecho, en `feat/release-2.11.0`:
 
 **Publicada el 2026-12-09** (servidor idéntico a lo publicado antes de pisar, copia previa, 15 direcciones 200 con
 CSP, 404 bien, las 10 imágenes nuevas 200, comprobar-webs TODO OK; apuntado en el registro del VPS). **David la validó en el PC y el móvil el 2026-12-09.**
+**Añadido el mismo día, a petición de David:** en `/prensa` y `/press`, una línea «Ficha de Google Play: en 21
+idiomas (también alemán, neerlandés, polaco, turco, indonesio, coreano y chino tradicional)», aparte de los 11 idiomas
+del juego, que no cambian (quien tenga el móvil en esos 7 juega en inglés). Los PDF no se tocan. Publicado y
+comprobado.
 Lo de «Después» (tráileres y formulario de «Seguridad de los datos» de Play) queda para más adelante, por decisión de
 David, apuntado en la lista de pendientes del README raíz. La privacidad del
 juego sale con la próxima versión (versionCode 16).

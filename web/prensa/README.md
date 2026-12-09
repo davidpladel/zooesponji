@@ -55,3 +55,8 @@ Los assets tienen caché de 10 años en el navegador: **nunca sobrescribir un de
 5. Con permiso de David, borrar la carpeta vieja del servidor después de guardar `~/copia-web/prensa-<carpeta>-borrada.tgz`.
 
 Historial: `20261102` (primera edición, borrada el 2026-11-02) → `20261102b` (contacto «David Plaza») → `20261116` (insignia «Aprobada por profesores» de Google Play) → `20261126` (icono nuevo de la app separado del logo, seis capturas del mapa nuevo con baño, textos con el baño y la clínica, icono hecho con ChatGPT en los créditos). Las direcciones de `20261102b` y `20261116` redirigen a las de `20261126` (una sola regla en `web/public/.htaccess`: al sacar edición nueva se cambia el destino y se añade la carpeta anterior a la lista).
+
+Idiomas: el juego tiene 11 y los PDF hablan de esos 11 (`dossiers.json`, «Idiomas»). La ficha de Google Play está en
+21 (también alemán, neerlandés, polaco, turco, indonesio, coreano y chino tradicional): eso solo se dice en una línea
+aparte de `/prensa` y `/press` («Ficha de Google Play», desde el 2026-12-09), nunca mezclado con los idiomas del juego
+(lo comprueba `WebTest.php`). Si el juego gana un idioma, se cambian las dos líneas, los PDF y la portada.
