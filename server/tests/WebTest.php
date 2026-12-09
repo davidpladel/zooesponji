@@ -134,6 +134,21 @@ final class WebTest extends TestCase
         }
     }
 
+    public function testLaPrensaSeparaLosIdiomasDelJuegoDeLosDeLaFichaDePlay(): void
+    {
+        $paginas = [
+            'prensa.html' => ['<li>Idiomas: español, inglés, francés, portugués de Brasil y de Portugal, italiano, ruso, árabe, hindi, chino y japonés</li>',
+                '<li>Ficha de Google Play: en 21 idiomas (también alemán, neerlandés, polaco, turco, indonesio, coreano y chino tradicional)</li>'],
+            'press.html' => ['<li>Languages: Spanish, English, French, Brazilian and European Portuguese, Italian, Russian, Arabic, Hindi, Chinese and Japanese</li>',
+                '<li>Google Play listing: in 21 languages (also German, Dutch, Polish, Turkish, Indonesian, Korean and Traditional Chinese)</li>'],
+        ];
+        foreach ($paginas as $pagina => [$juego, $ficha]) {
+            $html = (string) file_get_contents(self::WEB . '/paginas/' . $pagina);
+            // El juego tiene 11 idiomas; la ficha de Play, 21: no se mezclan.
+            self::assertStringContainsString($juego . $ficha, $html, $pagina);
+        }
+    }
+
     public function testLaPortadaEnseñaElJuegoDeLa211(): void
     {
         $portadas = [
