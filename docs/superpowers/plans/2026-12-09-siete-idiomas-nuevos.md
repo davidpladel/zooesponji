@@ -22,7 +22,10 @@ falle. Después, la letra, el corte de líneas, las traducciones y la lista de A
 - Orden de `LANGUAGES`: `'es', 'en', 'fr', 'pt-BR', 'pt-PT', 'it', 'ru', 'ar', 'hi', 'zh', 'ja', 'de', 'nl', 'pl', 'tr', 'id', 'ko', 'zh-TW'`.
 - Letra mínima: **16 px**; **12 px** solo en los textos marcados como pequeños a propósito.
 - Botones de la lista de idiomas: **44 px** de alto como mínimo.
-- Pantallas de la prueba: vertical **360×740** y apaisada baja **568×320**.
+- Pantallas de la prueba, todas apaisadas (el juego no va en vertical): baja **568×320**, móvil alargado
+  **800×360** y tableta **1280×800**.
+- Una prueba de juego nueva no se le pasa a David sin haber comprobado antes **cada paso** en el navegador del
+  panel (`window.__ZOO__`), y primero en un piloto pequeño (español, pantalla baja).
 - Los nombres propios no se traducen (Bills, Sasha, Mary, Luna, Jose…, «Zoo Esponji»). Libro: 20 palabras por
   página como mucho (salvo `book.page.mary.text`). Palabras sencillas para niños de 5 años.
 - Nada del servidor real (IP, rutas, base de datos) en el repo. Capturas fuera del repo.
@@ -63,16 +66,16 @@ falle. Después, la letra, el corte de líneas, las traducciones y la lista de A
     anidados incluidos; el `rect` sale de `getBounds()`, y el `size` es el tamaño final por la escala del
     contenedor.
 
-- [ ] **Paso 1: Prueba que falla** — `textCheck.test.ts`, un caso por regla, con pantalla `{ w: 568, h: 320 }`:
+- [x] **Paso 1: Prueba que falla** — `textCheck.test.ts`, un caso por regla, con pantalla `{ w: 568, h: 320 }`:
   - un texto con `rect.x + rect.w = 570` → `kind: 'fuera-pantalla'`; con 569 no (1 px de margen);
   - `rect` 10 px más ancho que su `box` → `'fuera-recuadro'`;
   - `size: 15` → `'letra-pequena'`; `size: 15, small: true` → nada; `size: 11, small: true` → `'letra-pequena'`;
   - dos textos que se cruzan más de 2 px → un `'encima'`; si uno lleva `overlay: true`, nada;
   - una lista con tres fallos distintos → devuelve los tres (no se para en el primero).
-- [ ] **Paso 2: Lanzar** `npx vitest run tests/unit/textCheck.test.ts` → falla porque no existe `textCheck`.
-- [ ] **Paso 3:** escribir `textBox.ts`, `textCheck.ts`, la llamada a `markBox` en `fitText` y el gancho `textReport`.
-- [ ] **Paso 4: Lanzar** `npx vitest run tests/unit/textCheck.test.ts` y `npm run typecheck` → todo en verde.
-- [ ] **Paso 5: Commit** `feat(textos): medidor de textos que se salen, se montan o quedan pequeños`.
+- [x] **Paso 2: Lanzar** `npx vitest run tests/unit/textCheck.test.ts` → falla porque no existe `textCheck`.
+- [x] **Paso 3:** escribir `textBox.ts`, `textCheck.ts`, la llamada a `markBox` en `fitText` y el gancho `textReport`.
+- [x] **Paso 4: Lanzar** `npx vitest run tests/unit/textCheck.test.ts` y `npm run typecheck` → todo en verde.
+- [x] **Paso 5: Commit** `feat(textos): medidor de textos que se salen, se montan o quedan pequeños`.
 
 ### Tarea 2: Recorrido por todas las pantallas (11 idiomas de hoy)
 
@@ -90,21 +93,25 @@ falle. Después, la letra, el corte de líneas, las traducciones y la lista de A
 - Produce: `?textos-largos` (solo en `import.meta.env.DEV`): `t()` devuelve cada texto repetido tres veces. Sirve
   para comprobar que el medidor encuentra fallos.
 
-- [ ] **Paso 1: Prueba** — `textos-caben.spec.ts`: para cada idioma de `LANGUAGES` y cada pantalla de las dos
-  medidas, un `test` que recorre portada, mundo + HUD, Ajustes y su lista de idiomas, tienda con 0 monedas y con
-  monedas, libro (índice y todas las páginas con `bookNext`), comida, limpieza, cura, clínica, tablón (votar,
-  resultado y cerrada con el título más largo de cada idioma), aviso de votación, oferta de anuncio, cada paso del
-  tutorial, oferta de tutorial, salir, aviso de actualizar (suave y bloqueo) y valoración. Junta los problemas de
-  todas las pantallas y al final `expect(problemas).toEqual([])`, para que el informe los enseñe todos. Un test más,
-  `el medidor encuentra fallos`, abre Ajustes con `?textos-largos` y espera **al menos uno**.
-- [ ] **Paso 2: Lanzar** (David) `npx playwright test tests/e2e/textos-caben.spec.ts --workers=1`. Resultado
-  esperado: «el medidor encuentra fallos» pasa; el resto da la lista de lo que **ya** se sale hoy (puede que nada).
-- [ ] **Paso 3:** arreglar cada fallo real que haya salido. Cada uno ya tiene su prueba que falla (este recorrido),
-  así que se cumple la regla de «primero la prueba». Arreglos posibles, por orden de preferencia: más espacio para
-  el texto, partir en líneas, encoger sin pasar del mínimo; en último caso, una traducción más corta.
-- [ ] **Paso 4: Lanzar** de nuevo el mismo comando → todo en verde.
-- [ ] **Paso 5: Commit** `test(textos): recorrido por todas las pantallas en los 11 idiomas` (y un commit `fix(…)`
-  por cada arreglo del paso 3).
+*(Rehecha el 2026-12-10: la primera versión se escribió sin probar ningún paso en el juego, pedía vertical y el
+gancho medía mal los textos del mapa. Se rehace así.)*
+
+- [x] **Paso 0:** corregir spec y plan: tres medidas apaisadas, sin vertical.
+- [ ] **Paso 1: Gancho bien hecho** — `textReport` en coordenadas de **pantalla** (cámara de la escena: zoom y
+  desplazamiento), sin contar las copias de sombra (mismo texto casi en el mismo sitio), esperando a que paren las
+  animaciones (gancho `textReportStable`) y con `small` marcado en los textos pequeños a propósito (aviso legal de
+  la portada…). Cada cambio, comprobado en el navegador del panel.
+- [ ] **Paso 2: Cada pantalla, comprobada a mano** en el navegador (568×320, español): cómo se abre con los ganchos,
+  cómo se vuelve al zoo y qué devuelve el medidor. Si falta un gancho, se añade aquí.
+- [ ] **Paso 3: Piloto** — `textos-caben.spec.ts` con las pantallas ya comprobadas, cada una en su `test.step` y
+  **independiente**: si no se abre, apunta «no se pudo abrir X» y sigue con la siguiente. Al final
+  `expect(problemas).toEqual([])` con todos juntos. Más el test `el medidor encuentra fallos` (`?textos-largos`).
+  (David) `npx playwright test tests/e2e/textos-caben.spec.ts --workers=1 -g "es baja"` → 1–2 minutos.
+- [ ] **Paso 4: Ampliar** a los 11 idiomas y las tres medidas. (David) la tanda entera → la lista de lo que ya se
+  sale hoy.
+- [ ] **Paso 5:** arreglar cada fallo real (más espacio, partir en líneas, encoger sin pasar del mínimo; en último
+  caso, traducción más corta), un commit `fix(…)` por arreglo, y volver a lanzar → todo en verde.
+- [ ] **Paso 6: Commit** `test(textos): recorrido por todas las pantallas en los 11 idiomas`.
 
 ### Tarea 3: Letra de Baloo 2 para el polaco y el turco
 
@@ -213,7 +220,7 @@ falle. Después, la letra, el corte de líneas, las traducciones y la lista de A
 
 - [ ] **Paso 1: Pruebas**
   - `tests/unit/pickerLayout.test.ts`: `pickerLayout(568, 320, 18)` → `btnH >= 44` y `cols * rows >= 18`;
-    `pickerLayout(360, 740, 18)` → `cols === 3`, `scroll === false`; `pickerLayout(1280, 720, 18)` → `btnH <= 64`.
+    `pickerLayout(800, 360, 18)` → `scroll === false`; `pickerLayout(1280, 720, 18)` → `btnH <= 64`.
   - `languages.spec.ts`, con pantalla 568×320: se abre la lista y se toca **cada uno** de los 18 con
     `settingsLanguageOptionPos`; tras cada toque, `language()` es ese idioma (con `scroll`, el gancho devuelve la
     posición tras desplazar).

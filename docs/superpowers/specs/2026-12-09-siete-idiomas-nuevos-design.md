@@ -14,8 +14,8 @@ resuelve con el inglés y el español.
 
 - Los 7 idiomas completos: todas las claves de `game/src/data/strings/`, libro incluido.
 - El móvil elige el idioma solo, como ya pasa con los otros 11. En Ajustes se pueden elegir los 18.
-- **Ningún texto se sale, se corta ni se vuelve ilegible** en ninguna pantalla, ni en vertical ni en una pantalla
-  apaisada baja, en ninguno de los 18 idiomas. Lo comprueba una prueba de forma automática y David lo valida con
+- **Ningún texto se sale, se corta ni se vuelve ilegible** en ninguna pantalla apaisada (de
+  la más baja a la tableta), en ninguno de los 18 idiomas. Lo comprueba una prueba de forma automática y David lo valida con
   capturas.
 - El tablón de la comunidad enseña los títulos en los idiomas nuevos.
 - Web, prensa y documentación dicen «18 idiomas».
@@ -111,7 +111,7 @@ dando `zh`.
 
 ### 5. Lista de idiomas en Ajustes
 
-- La rejilla calcula las columnas según el espacio: en una pantalla apaisada, 4 o 5 columnas; en vertical, 3. Las
+- La rejilla calcula las columnas según el espacio: de 3 a 6 columnas según el ancho de la pantalla. Las
   filas no bajan de **44 px** de alto (para el dedo de un niño). Si no caben las 18 opciones, la lista se puede
   desplazar con el dedo.
   *(Decisión mía: probar primero la rejilla flexible, que es lo más sencillo. El desplazamiento solo se añade si la
@@ -139,14 +139,18 @@ se les dio (`setData('fit', …)`). Así la prueba no tiene que adivinarlo.
 
 #### 6.2 Por dónde pasa
 
-`tests/e2e/textos-caben.spec.ts`: para cada idioma de los 18 y en dos pantallas (vertical 360×740 y apaisada baja
-568×320), abre una tras otra con los ganchos que ya existen: portada, mundo con el HUD, Ajustes (y la lista de
+*(Corrección del 2026-12-10: la primera versión pedía también vertical 360×740, pero el juego solo va en apaisado
+(Android lo fija con `sensorLandscape` y en el navegador, en vertical, solo sale la pantalla de girar el móvil). Se
+cambia por tres medidas apaisadas.)*
+
+`tests/e2e/textos-caben.spec.ts`: para cada idioma de los 18 y en tres pantallas apaisadas (baja 568×320, móvil
+alargado 800×360 y tableta 1280×800), abre una tras otra con los ganchos que ya existen: portada, mundo con el HUD, Ajustes (y la lista de
 idiomas), tienda (con y sin monedas), libro (todas las páginas), comida, limpieza, cura, clínica, tablón (votar,
 resultado y cerrada, con los títulos más largos de cada idioma), aviso de votación, oferta de anuncio, tutorial (cada
 paso), oferta de tutorial, salir, aviso de actualización (los tres niveles) y la tarjeta de valoración. En cada una
 llama a `textReport()` y apunta los fallos. Al final enseña **todos** los fallos juntos, no solo el primero.
 
-Es una prueba larga (18 idiomas × 2 pantallas). Se lanza con `--workers=1` y se puede filtrar por idioma
+Es una prueba larga (18 idiomas × 3 pantallas). Se lanza con `--workers=1` y se puede filtrar por idioma
 (`--grep "de "`). Además se dejan unos textos de prueba de largo exagerado (`?textos-largos`) para comprobar que la
 prueba de verdad encuentra fallos.
 
