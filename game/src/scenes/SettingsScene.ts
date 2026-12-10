@@ -17,6 +17,7 @@ import { makePressable } from '../ui/press';
 import { addUiText, fitText } from '../ui/text';
 import { PILL, UI, textStyle, type PillColor } from '../ui/theme';
 import { addCloseBadge, addHeartLine, addPanel, addPillButton, addRibbonTitle, addVeil, pillImage, restartOnResize } from '../ui/widgets';
+import { markText } from '../ui/textBox';
 
 const TOGGLES: readonly { key: ToggleKey; icon: IconName; label: StringKey }[] = [
   { key: 'music', icon: 'music', label: 'settings.music' },
@@ -107,7 +108,8 @@ export class SettingsScene extends Phaser.Scene {
     addHeartLine(this, width / 2, height * 0.82, t('credits.madeBy'), textStyle(creditSize, UI.brown, UI.cream));
     const footer = APP_VERSION ? `${t('credits.copyright')} · v${APP_VERSION}` : t('credits.copyright');
     const footerSize = Math.round(Math.max(10, Math.min(height * 0.03, panelW * 0.028)));
-    this.add.text(width / 2, height * 0.9, footer, { fontFamily: 'sans-serif', fontSize: `${footerSize}px`, color: '#9a7a55' }).setOrigin(0.5);
+    // Aviso legal: para adultos, pequeño a propósito.
+    markText(this.add.text(width / 2, height * 0.9, footer, { fontFamily: 'sans-serif', fontSize: `${footerSize}px`, color: '#9a7a55' }).setOrigin(0.5), { small: true });
 
     this.input.keyboard?.on('keydown-ESC', this.close, this);
     restartOnResize(this);

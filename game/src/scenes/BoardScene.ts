@@ -10,6 +10,7 @@ import { getLanguage } from '../systems/language';
 import { addEmoji, addUiText, fitText } from '../ui/text';
 import { UI, textStyle } from '../ui/theme';
 import { addCloseBadge, addPanel, addPillButton, addRibbonTitle, addTile, addVeil, restartOnResize } from '../ui/widgets';
+import { markText } from '../ui/textBox';
 
 export type BoardZone = 'poll' | 'wall' | 'idea';
 export type PollView = 'cards' | 'bars' | 'winner' | 'closed' | 'none' | 'offline';
@@ -274,7 +275,7 @@ export class BoardScene extends Phaser.Scene {
     const lineSize = Math.min(...status.muro.map((entry) => {
       let size = Math.round(rowH * 0.36);
       const title = addUiText(this, 0, 0, t('board.titleLine', { title: localized(entry.titulo, lang) }), titleStyle(size));
-      const who = entry.ideaDe ? addUiText(this, 0, 0, t('board.ideaLine', { name: entry.ideaDe }), whoStyle(size)) : null;
+      const who = entry.ideaDe ? markText(addUiText(this, 0, 0, t('board.ideaLine', { name: entry.ideaDe }), whoStyle(size)), { small: true }) : null;
       while (title.width + (who ? gap + who.width : 0) > room && size > 9) {
         size -= 1;
         title.setFontSize(size);
@@ -292,7 +293,7 @@ export class BoardScene extends Phaser.Scene {
       const stampText = addUiText(this, stampX, y, done ? t('board.done') : t('board.chosen'), { ...stampStyle, fontSize: `${stampSize}px` }).setOrigin(0.5).setDepth(1);
       this.add.image(stampX, y, this.flatPill(stampW, stampText.height + rowH * 0.08, done ? '#43a047' : '#1e88e5'));
       const title = addUiText(this, textX, y, t('board.titleLine', { title: localized(entry.titulo, lang) }), titleStyle(lineSize)).setOrigin(0, 0.5);
-      if (entry.ideaDe) addUiText(this, textX + title.width + gap, y, t('board.ideaLine', { name: entry.ideaDe }), whoStyle(lineSize)).setOrigin(0, 0.5);
+      if (entry.ideaDe) markText(addUiText(this, textX + title.width + gap, y, t('board.ideaLine', { name: entry.ideaDe }), whoStyle(lineSize)).setOrigin(0, 0.5), { small: true });
     });
   }
 
@@ -318,7 +319,8 @@ export class BoardScene extends Phaser.Scene {
     // Dibujo arriba y los textos por encima del canto de abajo de la tarjeta, sin salirse de ella.
     card.add(this.drawing(option.dibujo, 0, -size * 0.13, size * 0.5));
     card.add(fitText(addUiText(this, 0, size * 0.2, localized(option.titulo, lang), textStyle(Math.round(size * 0.1), UI.brown, UI.cream)).setOrigin(0.5), size * 0.86));
-    if (option.ideaDe) card.add(fitText(addUiText(this, 0, size * 0.31, t('board.ideaOf', { name: option.ideaDe }), textStyle(Math.round(size * 0.07), UI.brown, UI.cream)).setOrigin(0.5), size * 0.86));
+    // «idea de Lucía»: pequeño a propósito.
+    if (option.ideaDe) card.add(fitText(markText(addUiText(this, 0, size * 0.31, t('board.ideaOf', { name: option.ideaDe }), textStyle(Math.round(size * 0.07), UI.brown, UI.cream)).setOrigin(0.5), { small: true }), size * 0.86));
     return card;
   }
 

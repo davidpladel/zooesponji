@@ -30,6 +30,7 @@ import { textStyle } from '../ui/theme';
 import { addUiText } from '../ui/text';
 import { addCloseBadge, addPillButton, restartOnResize } from '../ui/widgets';
 import type { AdOfferSceneData } from './AdOfferScene';
+import { markText } from '../ui/textBox';
 
 /** Si el dedo se desplaza más que esto entre pulsar y soltar, no es un toque. */
 const TAP_MAX_DISTANCE = 12;
@@ -562,7 +563,7 @@ export class ShopScene extends Phaser.Scene {
     if (entry.kind === 'extra') {
       // Cuántos tienes ya, en letra pequeña bajo el precio (o el sello): informa, no pide nada.
       const have = t('shop.have', { n: entry.count ?? 0, max: entry.max ?? 0 });
-      parts.push(addUiText(this, pos.x, pos.y + (done ? 4 : 25) * s, have, textStyle(Math.round(fontSize * 0.7), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500));
+      parts.push(markText(addUiText(this, pos.x, pos.y + (done ? 4 : 25) * s, have, textStyle(Math.round(fontSize * 0.7), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500), { small: true }));
     }
 
     // Zona táctil generosa (peana + animal) para dedos pequeños.

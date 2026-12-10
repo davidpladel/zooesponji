@@ -6,6 +6,7 @@ import { makePressable } from './press';
 import { addUiText } from './text';
 import { markBox } from './textBox';
 import { PILL, UI, textStyle, type PillColor } from './theme';
+import { markText } from './textBox';
 
 type Tap = (pointer: Phaser.Input.Pointer) => void;
 
@@ -178,7 +179,8 @@ export function addVeil(scene: Phaser.Scene, onTap?: () => void): Phaser.GameObj
 /** Texto centrado en x con un corazón amarillo detrás. */
 export function addHeartLine(scene: Phaser.Scene, x: number, y: number, text: string, style: Phaser.Types.GameObjects.Text.TextStyle): Phaser.GameObjects.Text {
   const size = parseInt(String(style.fontSize), 10);
-  const label = addUiText(scene, x - size * 0.6, y, text, style).setOrigin(0.5);
+  // Los créditos son para adultos: letra pequeña a propósito (mínimo 12 px).
+  const label = markText(addUiText(scene, x - size * 0.6, y, text, style).setOrigin(0.5), { small: true });
   addIcon(scene, label.x + label.width / 2 + size * 0.7, y, 'heart', size * 1.1, 0xffd23c);
   return label;
 }
