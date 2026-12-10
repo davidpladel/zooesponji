@@ -3,7 +3,7 @@ import { t } from '../data/strings';
 import { sfx } from '../systems/audio';
 import { getUpdateNotice } from '../systems/updateNoticeInstall';
 import { textStyle } from '../ui/theme';
-import { addTitleBackdrop } from '../ui/titleBackdrop';
+import { addTitleBackdrop, titleLayout } from '../ui/titleBackdrop';
 import { addHeartLine, addPillButton, restartOnResize } from '../ui/widgets';
 
 export class TitleScene extends Phaser.Scene {
@@ -46,6 +46,12 @@ export class TitleScene extends Phaser.Scene {
     restartOnResize(this);
     // El título es el momento seguro para el aviso de actualizar (si toca y Play lo permite).
     void getUpdateNotice()?.check();
+  }
+
+  /** Para las pruebas: dónde está el botón de jugar. */
+  playPos(): { x: number; y: number } {
+    const { width, height } = this.scale;
+    return { x: width / 2, y: titleLayout(width, height).buttonY };
   }
 
   private play(): void {

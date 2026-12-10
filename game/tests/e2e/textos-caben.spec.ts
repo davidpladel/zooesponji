@@ -68,8 +68,9 @@ async function home(page: Page): Promise<void> {
 }
 
 async function play(page: Page): Promise<void> {
-  const box = await canvasBox(page);
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
+  await page.waitForFunction(() => window.__ZOO__!.titlePlayPos() !== null);
+  await page.waitForTimeout(400); // que el botón termine de entrar
+  await click(page, await page.evaluate(() => window.__ZOO__!.titlePlayPos()));
   await page.waitForFunction(() => {
     const s = window.__ZOO__?.activeScenes() ?? [];
     return s.includes('World') && s.includes('Hud');
@@ -93,6 +94,8 @@ for (const lang of LANGUAGES) {
   for (const [sizeName, viewport] of Object.entries(SIZES)) {
     test.describe(`${lang} ${sizeName}`, () => {
       test.use({ locale: LOCALE[lang] ?? lang, viewport });
+      // Si una pantalla no se abre, que falle en seguida diciendo cuál, en vez de esperar al final.
+      test.beforeEach(({ page }) => page.setDefaultTimeout(20_000));
 
       test(`los textos caben en todas las pantallas (${lang}, ${sizeName})`, async ({ page }) => {
         test.setTimeout(240_000);

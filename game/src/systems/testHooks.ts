@@ -190,6 +190,7 @@ export interface ZooTestApi {
   /** Idioma activo: 'es' o 'en'. */
   language(): string;
   titlePlayLabel(): string | null;
+  titlePlayPos(): Vec | null;
   settingsLanguagePos(): Vec | null;
   settingsLanguageOptionPos(lang: string): Vec | null;
   settingsLanguageLabel(): string | null;
@@ -429,6 +430,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     settings: () => ({ ...getSession().settings }),
     settingsCredits: () => activeScene<SettingsScene>('Settings')?.creditsText() ?? null,
     language: () => getLanguage(),
+    titlePlayPos: () => activeScene<TitleScene>('Title')?.playPos() ?? null,
     titlePlayLabel: () => activeScene<TitleScene>('Title')?.playLabel() ?? null,
     settingsLanguagePos: () => activeScene<SettingsScene>('Settings')?.languagePos() ?? null,
     settingsLanguageOptionPos: (lang) => (isLanguage(lang) ? activeScene<SettingsScene>('Settings')?.languageOptionPos(lang) ?? null : null),
