@@ -43,9 +43,13 @@ import { sfx } from './audio';
 import { getLanguage, isLanguage } from './language';
 import type { Platform } from './platform';
 import { getSession } from './session';
+import type { TextInfo } from '../ui/textCheck';
+import type { TextBoxData } from '../ui/textBox';
 
 export interface ZooTestApi {
   activeScenes(): string[];
+  /** Los textos que se ven en las escenas activas, para el medidor de textos. */
+  textReport(): TextInfo[];
   keeperPosition(): Vec | null;
   /** Casilla de la cuidadora (null fuera del mapa). */
   keeperTile(): { x: number; y: number } | null;
@@ -299,6 +303,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
   window.__GAME__ = game;
   window.__ZOO__ = {
     activeScenes: () => game.scene.getScenes(true).map((scene) => scene.scene.key),
+    textReport: () => textReport(game),
     keeperPosition: () => activeScene<WorldScene>('World')?.keeperPosition() ?? null,
     keeperTile: () => activeScene<WorldScene>('World')?.keeperTile() ?? null,
     tourWaypoints: (maxStep, withPens) => game.scene.getScene<WorldScene>('World').tourWaypoints(maxStep, withPens),
@@ -554,4 +559,44 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       game.scale.emit('resize', gameSize, baseSize, displaySize, 0, 0);
     },
   };
+}
+
+/** Los textos visibles de las escenas activas, contenedores anidados incluidos, con su tamaño real en pantalla. */
+function textReport(game: Phaser.Game): TextInfo[] {
+  const out: TextInfo[] = [];
+  const walk = (scene: Phaser.Scene, list: Phaser.GameObjects.GameObject[]): void => {
+    for (const obj of list) {
+      const o = obj as Phaser.GameObjects.GameObject & { visible?: boolean; alpha?: number };
+      if (o.visible === false || o.alpha === 0) continue;
+      if (obj.type === 'Container') {
+        walk(scene, (obj as Phaser.GameObjects.Container).list);
+        continue;
+      }
+      if (obj.type !== 'Text') continue;
+      const t = obj as Phaser.GameObjects.Text;
+      if (!t.text.trim()) continue;
+      const m = t.getWorldTransformMatrix();
+      const scale = Math.hypot(m.a, m.b);
+      const b = t.getBounds();
+      const rect = { x: b.x, y: b.y, w: b.width, h: b.height };
+      const data = t.getData('box') as TextBoxData | undefined;
+      let box = null;
+      if (data) {
+        const w = data.width * scale;
+        const h = data.height !== undefined ? data.height * scale : rect.h;
+        box = { x: rect.x + rect.w * t.originX - w * t.originX, y: rect.y + rect.h * t.originY - h * t.originY, w, h };
+      }
+      out.push({
+        scene: scene.scene.key,
+        text: t.text,
+        size: Math.round(Number.parseFloat(String(t.style.fontSize)) * scale * 10) / 10,
+        rect,
+        box,
+        small: data?.small ?? false,
+        overlay: data?.overlay ?? false,
+      });
+    }
+  };
+  for (const scene of game.scene.getScenes(true)) walk(scene, scene.children.list);
+  return out;
 }
