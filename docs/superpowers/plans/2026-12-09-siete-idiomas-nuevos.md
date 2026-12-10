@@ -97,16 +97,19 @@ falle. Después, la letra, el corte de líneas, las traducciones y la lista de A
 gancho medía mal los textos del mapa. Se rehace así.)*
 
 - [x] **Paso 0:** corregir spec y plan: tres medidas apaisadas, sin vertical.
-- [ ] **Paso 1: Gancho bien hecho** — `textReport` en coordenadas de **pantalla** (cámara de la escena: zoom y
+- [x] **Paso 1: Gancho bien hecho** — `textReport` en coordenadas de **pantalla** (cámara de la escena: zoom y
   desplazamiento), sin contar las copias de sombra (mismo texto casi en el mismo sitio), esperando a que paren las
   animaciones (gancho `textReportStable`) y con `small` marcado en los textos pequeños a propósito (aviso legal de
   la portada…). Cada cambio, comprobado en el navegador del panel.
-- [ ] **Paso 2: Cada pantalla, comprobada a mano** en el navegador (568×320, español): cómo se abre con los ganchos,
-  cómo se vuelve al zoo y qué devuelve el medidor. Si falta un gancho, se añade aquí.
+- [x] **Paso 2: Cada pantalla, comprobada a mano** en el navegador (568×320, español): cómo se abre con los ganchos,
+  cómo se vuelve al zoo y qué devuelve el medidor. Si falta un gancho, se añade aquí. *(Hecho: hacía falta
+  `openCure`; «¿Salir?» se abre con atrás en el zoo; el tablón avisa una sola vez por votación; los emojis y lo que
+  queda tapado por un panel no se miden. El tutorial no tiene textos propios: basta con el primer paso de cada
+  lección.)*
 - [ ] **Paso 3: Piloto** — `textos-caben.spec.ts` con las pantallas ya comprobadas, cada una en su `test.step` y
   **independiente**: si no se abre, apunta «no se pudo abrir X» y sigue con la siguiente. Al final
   `expect(problemas).toEqual([])` con todos juntos. Más el test `el medidor encuentra fallos` (`?textos-largos`).
-  (David) `npx playwright test tests/e2e/textos-caben.spec.ts --workers=1 -g "es baja"` → 1–2 minutos.
+  (David) `npx playwright test tests/e2e/textos-caben.spec.ts --workers=1 -g "es baja|medidor"` → unos minutos.
 - [ ] **Paso 4: Ampliar** a los 11 idiomas y las tres medidas. (David) la tanda entera → la lista de lo que ya se
   sale hoy.
 - [ ] **Paso 5:** arreglar cada fallo real (más espacio, partir en líneas, encoger sin pasar del mínimo; en último
