@@ -34,8 +34,12 @@ export function hasKey(key: string): key is StringKey {
 }
 
 /** Texto en el idioma activo. Los marcadores `{nombre}` se sustituyen por `vars`. */
+/** Solo en desarrollo: `?textos-largos` repite cada texto tres veces, para ver que el medidor encuentra fallos. */
+const LONG_TEXTS = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('textos-largos');
+
 export function t(key: StringKey, vars: Record<string, string | number> = {}): string {
-  return STRINGS[getLanguage()][key].replace(/\{(\w+)\}/g, (match, name: string) =>
+  const base = STRINGS[getLanguage()][key];
+  return (LONG_TEXTS ? `${base} ${base} ${base}` : base).replace(/\{(\w+)\}/g, (match, name: string) =>
     name in vars ? String(vars[name]) : match,
   );
 }
