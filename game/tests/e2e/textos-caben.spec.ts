@@ -1,23 +1,35 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { LANGUAGES } from '../../src/systems/language';
-import { findTextProblems, type TextProblem } from '../../src/ui/textCheck';
+import { findTextProblems } from '../../src/ui/textCheck';
 
-// Spec 2026-12-09-siete-idiomas-nuevos: ningún texto se sale, se pisa o queda pequeño, en ningún idioma ni
-// pantalla. Recorre todas las pantallas con el medidor (`textReport` + `findTextProblems`) y junta los fallos
-// para que el informe los enseñe todos a la vez.
+// Spec 2026-12-09-siete-idiomas-nuevos, 6.2: ningún texto se sale, se pisa o queda pequeño, en ningún idioma ni
+// pantalla. El juego solo va en apaisado: se prueba en tres medidas apaisadas.
+//
+// Cada pantalla va en su propio paso. Si una no se abre, se apunta «no se pudo abrir» y se sigue con las demás
+// (recargando el juego), así una tanda enseña todos los fallos juntos. Cada paso se comprobó antes a mano en el
+// navegador.
 
 const BASE = 'https://comunidad.test';
-const SIZES = { vertical: { width: 360, height: 740 }, apaisada: { width: 568, height: 320 } } as const;
+const SIZES = {
+  baja: { width: 568, height: 320 },
+  alargada: { width: 800, height: 360 },
+  tableta: { width: 1280, height: 800 },
+} as const;
 /** Idioma del juego → idioma del móvil que lo elige. */
 const LOCALE: Record<string, string> = { zh: 'zh-CN', 'zh-TW': 'zh-TW' };
 
-/** Título largo para el tablón: el mismo en todos los idiomas, para que no quepa por poco. */
+/** Título largo para el tablón, el mismo en todos los idiomas. */
 const LONG_TITLE = 'Hipopótamos pigmeos del río';
 const titles = (text: string) => Object.fromEntries(LANGUAGES.map((l) => [l, text]));
-const poll = (open: boolean) => ({
-  hoy: '2026-11-03', ideas: 127,
-  votacion: {
-    id: '2026-11-a', abre: '2026-11-01', cierra: '2026-11-15', ganadora: open ? null : 'hipos', abierta: open,
+const SOFT = { minima: 10, ultima: 14, grande: false };
+const BLOCK = { minima: 13, ultima: 14, grande: false };
+
+type Status = Record<string, unknown>;
+const status = (o: { update?: typeof SOFT | null; open?: boolean } = {}): Status => ({
+  hoy: '2026-11-20', ideas: 127,
+  actualizacion: o.update ?? undefined,
+  votacion: o.open === undefined ? null : {
+    id: '2026-11-a', abre: '2026-11-01', cierra: '2026-11-30', ganadora: o.open ? null : 'hipos', abierta: o.open,
     opciones: [
       { id: 'hipos', titulo: titles(LONG_TITLE), dibujo: 'hipos.png', ideaDe: 'Lucía' },
       { id: 'koalas', titulo: titles('Koalas'), dibujo: 'koalas.png' },
@@ -27,230 +39,283 @@ const poll = (open: boolean) => ({
   muro: [],
 });
 
-async function fakeServer(page: Page, status: { current: unknown }): Promise<void> {
+/** Servidor de la comunidad falso; `server.status` se puede cambiar sobre la marcha. */
+async function fakeServer(page: Page, initial: Status): Promise<{ status: Status }> {
+  const server = { status: initial };
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type' };
   await page.route(`${BASE}/**`, async (route: Route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-    if (path === '/estado.php') return route.fulfill({ status: 200, headers: cors, json: status.current });
+    if (path === '/estado.php') return route.fulfill({ status: 200, headers: cors, json: server.status });
     if (path === '/voto.php') return route.fulfill({ status: 200, headers: cors, json: { ok: true, reparto: { hipos: 65, koalas: 35 } } });
     return route.fulfill({ status: 404, headers: cors, body: '' });
   });
+  return server;
 }
 
-async function canvasBox(page: Page) {
-  const box = await page.locator('canvas').first().boundingBox();
-  if (!box) throw new Error('No hay canvas');
-  return box;
-}
+const zoo = <T>(page: Page, fn: () => T | Promise<T>) => page.evaluate(fn);
 
 async function click(page: Page, pos: { x: number; y: number } | null): Promise<void> {
-  if (!pos) throw new Error('No hay dónde tocar');
-  const box = await canvasBox(page);
+  if (!pos) throw new Error('no hay dónde tocar');
+  const box = await page.locator('canvas').first().boundingBox();
+  if (!box) throw new Error('no hay canvas');
   await page.mouse.click(box.x + pos.x, box.y + pos.y);
 }
 
-const scenes = (page: Page) => page.evaluate(() => window.__ZOO__!.activeScenes());
-
-async function waitScene(page: Page, key: string): Promise<void> {
-  await page.waitForFunction((k) => window.__ZOO__!.activeScenes().includes(k), key, { timeout: 15_000 });
-}
-
-/** Vuelve al zoo (solo World + Hud) con el botón atrás. */
-async function home(page: Page): Promise<void> {
-  for (let i = 0; i < 6; i++) {
-    const s = await scenes(page);
-    if (s.every((k) => k === 'World' || k === 'Hud')) return;
-    await page.evaluate(() => window.__ZOO__!.back());
-    await page.waitForTimeout(400);
+async function until(page: Page, fn: () => unknown, what: string, timeout = 20_000): Promise<void> {
+  try {
+    await page.waitForFunction(fn, null, { timeout });
+  } catch {
+    throw new Error(`no llegó: ${what}`);
   }
 }
 
-async function play(page: Page): Promise<void> {
-  await page.waitForFunction(() => window.__ZOO__!.titlePlayPos() !== null);
-  await page.waitForTimeout(400); // que el botón termine de entrar
-  await click(page, await page.evaluate(() => window.__ZOO__!.titlePlayPos()));
-  await page.waitForFunction(() => {
-    const s = window.__ZOO__?.activeScenes() ?? [];
-    return s.includes('World') && s.includes('Hud');
-  });
+const atHome = () => window.__ZOO__!.activeScenes().every((k) => k === 'World' || k === 'Hud');
+
+/** Vuelve al zoo con el botón atrás (las salidas de la tienda y la clínica tardan un poco). */
+async function home(page: Page): Promise<void> {
+  for (let i = 0; i < 5; i++) {
+    if (await page.evaluate(atHome)) return;
+    await zoo(page, () => window.__ZOO__!.back());
+    await page.waitForFunction(atHome, null, { timeout: 8_000 }).catch(() => undefined);
+  }
+  if (!(await page.evaluate(atHome))) throw new Error('no se pudo volver al zoo');
 }
 
-/** Mide los textos de lo que se ve ahora y apunta los problemas con el nombre de la pantalla. */
-async function measure(page: Page, screen: string, out: string[]): Promise<TextProblem[]> {
-  await page.waitForTimeout(700); // que terminen las animaciones de entrada
+/** Abre el juego en la portada. `url`: `/?sin-tutorial` o `/` (partida nueva, con oferta de tutorial). */
+async function boot(page: Page, url = '/?sin-tutorial'): Promise<void> {
+  await page.goto(url);
+  await until(page, () => window.__ZOO__?.titlePlayPos() != null, 'la portada', 60_000);
+}
+
+async function play(page: Page): Promise<void> {
+  await page.waitForTimeout(400); // el botón entra creciendo
+  await click(page, await zoo(page, () => window.__ZOO__!.titlePlayPos()));
+  await until(page, () => window.__ZOO__!.activeScenes().includes('Hud'), 'el zoo');
+}
+
+/** Mide lo que se ve ahora (cuando acaban las animaciones de entrada) y apunta los problemas. */
+async function measure(page: Page, screen: string, out: string[]): Promise<void> {
+  await page.waitForFunction(() => !window.__ZOO__!.animating(), null, { timeout: 5_000 }).catch(() => undefined);
+  await page.waitForTimeout(200);
   const { infos, w, h } = await page.evaluate(() => ({
     infos: window.__ZOO__!.textReport(),
     w: window.__GAME__!.scale.width,
     h: window.__GAME__!.scale.height,
   }));
-  const problems = findTextProblems(infos, { w, h });
-  for (const p of problems) out.push(`${screen} › ${p.scene} › ${p.kind}: «${p.text.replace(/\s+/g, ' ')}» (${p.detail})`);
-  return problems;
+  for (const p of findTextProblems(infos, { w, h })) {
+    out.push(`${screen} › ${p.kind}: «${p.text.replace(/\s+/g, ' ')}» (${p.detail})`);
+  }
 }
 
 for (const lang of LANGUAGES) {
   for (const [sizeName, viewport] of Object.entries(SIZES)) {
     test.describe(`${lang} ${sizeName}`, () => {
       test.use({ locale: LOCALE[lang] ?? lang, viewport });
-      // Si una pantalla no se abre, que falle en seguida diciendo cuál, en vez de esperar al final.
-      test.beforeEach(({ page }) => page.setDefaultTimeout(20_000));
 
-      test(`los textos caben en todas las pantallas (${lang}, ${sizeName})`, async ({ page }) => {
-        test.setTimeout(240_000);
+      test(`los textos caben (${lang}, ${sizeName})`, async ({ page }) => {
+        test.setTimeout(600_000);
+        page.setDefaultTimeout(20_000);
         const problems: string[] = [];
-        const status = { current: poll(true) as unknown };
-        await fakeServer(page, status);
+        let server = await fakeServer(page, status({ update: SOFT, open: true }));
 
-        // Portada.
-        await page.goto('/?sin-tutorial');
-        await waitScene(page, 'Title');
-        expect(await page.evaluate(() => window.__ZOO__!.language())).toBe(lang);
-        await measure(page, 'portada', problems);
+        /** Un paso: si falla, se apunta y el juego se vuelve a abrir en el zoo para seguir. */
+        const step = async (name: string, fn: () => Promise<void>): Promise<void> => {
+          await test.step(name, async () => {
+            try {
+              await fn();
+            } catch (error) {
+              problems.push(`${name} › no se pudo abrir (${(error as Error).message.split('\n')[0]})`);
+              await page.unrouteAll({ behavior: 'ignoreErrors' });
+              server = await fakeServer(page, status());
+              await boot(page);
+              await play(page);
+            }
+          });
+        };
 
-        // Mundo + HUD, y el aviso de votación al montar el tablón.
-        await play(page);
-        await measure(page, 'mundo', problems);
-        await page.evaluate((b) => window.__ZOO__!.communityStart(b), BASE);
-        await page.waitForFunction(() => window.__ZOO__!.pollNoticePos('no') !== null, null, { timeout: 15_000 });
-        await measure(page, 'aviso de votación', problems);
-        await click(page, await page.evaluate(() => window.__ZOO__!.pollNoticePos('no')));
-        await home(page);
-
-        // Ajustes, su lista de idiomas y «¿Salir?».
-        await page.evaluate(() => window.__ZOO__!.openSettings());
-        await page.waitForFunction(() => window.__ZOO__!.settingsLanguagePos() !== null);
-        await measure(page, 'ajustes', problems);
-        await click(page, await page.evaluate(() => window.__ZOO__!.settingsLanguagePos()));
-        await page.waitForFunction((l) => window.__ZOO__!.settingsLanguageOptionPos(l) !== null, lang);
-        await measure(page, 'lista de idiomas', problems);
-        await page.evaluate(() => window.__ZOO__!.back());
-        await page.waitForTimeout(300);
-        await home(page);
-        await page.evaluate(() => window.__ZOO__!.openSettings());
-        await page.waitForFunction(() => window.__ZOO__!.settingsButtonPos('quit') !== null);
-        await click(page, await page.evaluate(() => window.__ZOO__!.settingsButtonPos('quit')));
-        await page.waitForFunction(() => window.__ZOO__!.quitStayPos() !== null);
-        await measure(page, 'salir', problems);
-        await click(page, await page.evaluate(() => window.__ZOO__!.quitStayPos()));
-        await home(page);
-
-        // Tienda sin monedas que gastar y con monedas.
-        await page.evaluate(() => window.__ZOO__!.openShop());
-        await waitScene(page, 'Shop');
-        await measure(page, 'tienda (pocas monedas)', problems);
-        await home(page);
-        await page.evaluate(() => window.__ZOO__!.addCoins(5000));
-        await page.evaluate(() => window.__ZOO__!.openShop());
-        await waitScene(page, 'Shop');
-        await measure(page, 'tienda (con monedas)', problems);
-        await home(page);
-
-        // Libro: índice y todas las páginas.
-        await page.evaluate(() => window.__ZOO__!.openBook());
-        await waitScene(page, 'Book');
-        await measure(page, 'libro (índice)', problems);
-        const seen = new Set<string>();
-        await page.evaluate(() => window.__ZOO__!.bookNext());
-        for (let i = 0; i < 80; i++) {
-          await page.waitForTimeout(250);
-          const id = await page.evaluate(() => window.__ZOO__!.bookPage());
-          if (!id || seen.has(id)) break;
-          seen.add(id);
-          await measure(page, `libro (${id})`, problems);
-          await page.evaluate(() => window.__ZOO__!.bookNext());
-        }
-        await home(page);
-
-        // Comida, limpieza, cura y clínica.
-        await page.evaluate(() => window.__ZOO__!.openFeed('bills'));
-        await waitScene(page, 'Feed');
-        await measure(page, 'comida', problems);
-        await home(page);
-        await page.evaluate(async () => {
-          await window.__ZOO__!.buy('cerdos');
-          await window.__ZOO__!.forceSoil('rosita');
-          window.__ZOO__!.openClean('rosita');
+        // --- Portada, aviso de actualizar suave, zoo y aviso de votación ---
+        await step('portada', async () => {
+          await boot(page);
+          expect(await zoo(page, () => window.__ZOO__!.language())).toBe(lang);
+          await measure(page, 'portada', problems);
         });
-        await page.waitForFunction(() => window.__ZOO__!.cleanState() !== null);
-        await measure(page, 'limpieza', problems);
-        await home(page);
-        await page.evaluate(() => window.__ZOO__!.forceSick('tembo'));
-        await page.evaluate(() => window.__ZOO__!.openFeed('tembo'));
-        await page.waitForTimeout(800);
-        await measure(page, 'cura', problems);
-        await home(page);
-        await page.evaluate(() => window.__ZOO__!.giveClinic());
-        await page.evaluate(() => window.__ZOO__!.openClinic());
-        await waitScene(page, 'Clinic');
-        await measure(page, 'clínica', problems);
-        await home(page);
-
-        // Tablón: votar, resultado y votación cerrada.
-        await page.evaluate(() => window.__ZOO__!.openBoard());
-        await page.waitForFunction(() => window.__ZOO__!.boardOptionPos('hipos') !== null, null, { timeout: 15_000 });
-        await measure(page, 'tablón (votar)', problems);
-        await click(page, await page.evaluate(() => window.__ZOO__!.boardOptionPos('hipos')));
-        await page.waitForFunction(() => window.__ZOO__!.boardConfirmPos() !== null);
-        await measure(page, 'tablón (confirmar)', problems);
-        await click(page, await page.evaluate(() => window.__ZOO__!.boardConfirmPos()));
-        await page.waitForFunction(() => window.__ZOO__!.boardChangePos() !== null, null, { timeout: 15_000 });
-        await measure(page, 'tablón (resultado)', problems);
-        await home(page);
-        status.current = poll(false);
-        await page.evaluate(() => window.__ZOO__!.communityRefresh());
-        await page.evaluate(() => window.__ZOO__!.openBoard());
-        await waitScene(page, 'Board');
-        await page.waitForTimeout(800);
-        await measure(page, 'tablón (cerrada)', problems);
-        await home(page);
-
-        // Oferta de anuncio al entrar en la tienda.
-        await page.evaluate(() => window.__ZOO__!.adsFake('visto'));
-        await page.evaluate(() => window.__ZOO__!.adsAdvance(300));
-        await page.evaluate(() => window.__ZOO__!.openShop());
-        await page.waitForFunction(() => window.__ZOO__!.adOfferPos('no') !== null, null, { timeout: 15_000 });
-        await measure(page, 'oferta de anuncio', problems);
-        await click(page, await page.evaluate(() => window.__ZOO__!.adOfferPos('no')));
-        await home(page);
-
-        // Tutorial: el primer paso de cada lección.
-        for (const lesson of ['inicio', 'limpieza', 'clinica'] as const) {
-          await page.evaluate((l) => window.__ZOO__!.openTutorial([l]), lesson);
-          await page.waitForFunction(() => window.__ZOO__!.tutorialStep() !== null, null, { timeout: 15_000 });
-          const step = await page.evaluate(() => window.__ZOO__!.tutorialStep());
-          await measure(page, `tutorial (${lesson}: ${step})`, problems);
-          await home(page);
-        }
-
-        expect(problems).toEqual([]);
-      });
-
-      test(`oferta de tutorial y aviso de actualizar (${lang}, ${sizeName})`, async ({ page }) => {
-        test.setTimeout(120_000);
-        const problems: string[] = [];
-
-        // Oferta del tutorial (partida nueva, sin `?sin-tutorial`).
-        await page.goto('/');
-        await waitScene(page, 'Title');
-        await play(page);
-        await page.waitForFunction(() => window.__ZOO__!.tutorialOfferPos('skip') !== null, null, { timeout: 20_000 });
-        await measure(page, 'oferta de tutorial', problems);
-
-        // Aviso de actualizar: suave y bloqueo.
-        for (const [name, key] of [
-          ['suave', { minima: 10, ultima: 14, grande: false }],
-          ['bloqueo', { minima: 13, ultima: 14, grande: false }],
-        ] as const) {
-          await page.unrouteAll();
-          await fakeServer(page, { current: { hoy: '2026-11-20', ideas: 3, votacion: null, muro: [], actualizacion: key } });
-          await page.goto('/?sin-tutorial');
-          await waitScene(page, 'Title');
-          await page.evaluate(() => window.__ZOO__!.updateFake({}));
+        await step('aviso de actualizar (suave)', async () => {
+          await zoo(page, () => window.__ZOO__!.updateFake({}));
           await page.evaluate((b) => window.__ZOO__!.communityStart(b), BASE);
-          await expect.poll(() => page.evaluate(() => window.__ZOO__!.updateState().mode), { timeout: 15_000 }).toBe(name);
-          await measure(page, `aviso de actualizar (${name})`, problems);
+          await until(page, () => window.__ZOO__!.updateState().mode === 'suave', 'el aviso');
+          await measure(page, 'aviso de actualizar (suave)', problems);
+          await click(page, await zoo(page, () => window.__ZOO__!.updatePos('no')));
+          await until(page, () => window.__ZOO__!.updateState().mode === null, 'cerrar el aviso');
+        });
+        await step('zoo', async () => {
+          await play(page);
+          await measure(page, 'zoo', problems);
+        });
+        await step('aviso de votación', async () => {
+          await until(page, () => window.__ZOO__!.pollNoticePos('no') !== null, 'el aviso', 30_000);
+          await measure(page, 'aviso de votación', problems);
+          await click(page, await zoo(page, () => window.__ZOO__!.pollNoticePos('no')));
+          await home(page);
+        });
+
+        // --- Ajustes, lista de idiomas y «¿Salir?» ---
+        await step('ajustes', async () => {
+          await zoo(page, () => window.__ZOO__!.openSettings());
+          await until(page, () => window.__ZOO__!.settingsLanguagePos() !== null, 'ajustes');
+          await measure(page, 'ajustes', problems);
+        });
+        await step('lista de idiomas', async () => {
+          await click(page, await zoo(page, () => window.__ZOO__!.settingsLanguagePos()));
+          await until(page, () => window.__ZOO__!.settingsLanguageOptionPos('es') !== null, 'la lista');
+          await measure(page, 'lista de idiomas', problems);
+          await home(page);
+        });
+        await step('salir', async () => {
+          await zoo(page, () => window.__ZOO__!.back());
+          await until(page, () => window.__ZOO__!.quitStayPos() !== null, '«¿Salir?»');
+          await measure(page, 'salir', problems);
+          await click(page, await zoo(page, () => window.__ZOO__!.quitStayPos()));
+          await home(page);
+        });
+
+        // --- Oferta de anuncio y tienda ---
+        await step('oferta de anuncio', async () => {
+          await zoo(page, async () => {
+            await window.__ZOO__!.adsFake('visto');
+            await window.__ZOO__!.adsAdvance(300);
+            window.__ZOO__!.openShop();
+          });
+          await until(page, () => window.__ZOO__!.adOfferPos('no') !== null, 'el panel del anuncio');
+          await measure(page, 'oferta de anuncio', problems);
+          await click(page, await zoo(page, () => window.__ZOO__!.adOfferPos('no')));
+          await until(page, () => !window.__ZOO__!.activeScenes().includes('AdOffer'), 'cerrar el panel');
+        });
+        await step('tienda (pocas monedas)', async () => {
+          if (!(await zoo(page, () => window.__ZOO__!.activeScenes().includes('Shop')))) {
+            await zoo(page, () => window.__ZOO__!.openShop());
+          }
+          await until(page, () => window.__ZOO__!.activeScenes().includes('Shop'), 'la tienda');
+          await measure(page, 'tienda (pocas monedas)', problems);
+          await home(page);
+        });
+        await step('tienda (con monedas)', async () => {
+          await zoo(page, async () => {
+            await window.__ZOO__!.addCoins(5000);
+            window.__ZOO__!.openShop();
+          });
+          await until(page, () => window.__ZOO__!.activeScenes().includes('Shop'), 'la tienda');
+          await measure(page, 'tienda (con monedas)', problems);
+          await home(page);
+        });
+
+        // --- Libro ---
+        await step('libro', async () => {
+          await zoo(page, () => window.__ZOO__!.openBook());
+          await until(page, () => window.__ZOO__!.activeScenes().includes('Book'), 'el libro');
+          await measure(page, 'libro (primera página)', problems);
+          const seen = new Set<string>();
+          for (let i = 0; i < 80; i++) {
+            await zoo(page, () => window.__ZOO__!.bookNext());
+            await page.waitForTimeout(300);
+            const id = await zoo(page, () => window.__ZOO__!.bookPage());
+            if (!id || seen.has(id)) break;
+            seen.add(id);
+            await measure(page, `libro (${id})`, problems);
+          }
+          await home(page);
+        });
+
+        // --- Comida, limpieza, clínica y cura ---
+        await step('comida', async () => {
+          await zoo(page, () => window.__ZOO__!.openFeed('bills'));
+          await until(page, () => window.__ZOO__!.activeScenes().includes('Feed'), 'comer');
+          await measure(page, 'comida', problems);
+          await home(page);
+        });
+        await step('limpieza', async () => {
+          await zoo(page, async () => {
+            await window.__ZOO__!.addCoins(500);
+            await window.__ZOO__!.buy('cerdos');
+            await window.__ZOO__!.forceSoil('rosita');
+            window.__ZOO__!.openClean('rosita');
+          });
+          await until(page, () => window.__ZOO__!.cleanState() !== null, 'la limpieza');
+          await measure(page, 'limpieza', problems);
+          await home(page);
+        });
+        await step('clínica', async () => {
+          await zoo(page, async () => {
+            await window.__ZOO__!.giveClinic();
+            await window.__ZOO__!.forceSick('tembo');
+            window.__ZOO__!.openClinic();
+          });
+          await until(page, () => window.__ZOO__!.clinicBeds()?.includes('tembo') ?? false, 'la clínica');
+          await measure(page, 'clínica', problems);
+        });
+        await step('cura', async () => {
+          await zoo(page, () => window.__ZOO__!.openCure('tembo'));
+          await until(page, () => window.__ZOO__!.cureDoses() !== null, 'la cura');
+          await measure(page, 'cura', problems);
+          await home(page);
+        });
+
+        // --- Tablón: votar, confirmar, resultado y votación cerrada ---
+        await step('tablón (votar)', async () => {
+          await zoo(page, () => window.__ZOO__!.openBoard());
+          await until(page, () => window.__ZOO__!.boardOptionPos('hipos') !== null, 'el tablón');
+          await measure(page, 'tablón (votar)', problems);
+        });
+        await step('tablón (confirmar)', async () => {
+          await click(page, await zoo(page, () => window.__ZOO__!.boardOptionPos('hipos')));
+          await until(page, () => window.__ZOO__!.boardConfirmPos() !== null, 'el botón de confirmar');
+          await measure(page, 'tablón (confirmar)', problems);
+        });
+        await step('tablón (resultado)', async () => {
+          await click(page, await zoo(page, () => window.__ZOO__!.boardConfirmPos()));
+          await until(page, () => window.__ZOO__!.boardChangePos() !== null, 'el resultado');
+          await measure(page, 'tablón (resultado)', problems);
+          await home(page);
+        });
+        await step('tablón (cerrada)', async () => {
+          server.status = status({ open: false });
+          await zoo(page, () => window.__ZOO__!.communityRefresh());
+          await until(page, () => window.__ZOO__!.communityPhase() === 'closed', 'la votación cerrada');
+          await zoo(page, () => window.__ZOO__!.openBoard());
+          await until(page, () => window.__ZOO__!.activeScenes().includes('Board'), 'el tablón');
+          await page.waitForTimeout(800); // el tablón pinta la ganadora al llegar el estado
+          await measure(page, 'tablón (cerrada)', problems);
+          await home(page);
+        });
+
+        // --- Aviso de actualizar que bloquea (juego recién abierto) ---
+        await step('aviso de actualizar (bloqueo)', async () => {
+          server.status = status({ update: BLOCK });
+          await boot(page);
+          await zoo(page, () => window.__ZOO__!.updateFake({}));
+          await page.evaluate((b) => window.__ZOO__!.communityStart(b), BASE);
+          await until(page, () => window.__ZOO__!.updateState().mode === 'bloqueo', 'el aviso');
+          await measure(page, 'aviso de actualizar (bloqueo)', problems);
+        });
+
+        // --- Partida nueva: oferta de tutorial; después, el primer paso de cada lección ---
+        await step('oferta de tutorial', async () => {
+          server.status = status();
+          await boot(page, '/');
+          await play(page);
+          await until(page, () => window.__ZOO__!.tutorialOfferPos('skip') !== null, 'la oferta', 30_000);
+          await measure(page, 'oferta de tutorial', problems);
+        });
+        for (const lesson of ['inicio', 'limpieza', 'clinica'] as const) {
+          await step(`tutorial (${lesson})`, async () => {
+            await boot(page);
+            await play(page);
+            await page.evaluate((l) => window.__ZOO__!.openTutorial([l]), lesson);
+            await until(page, () => window.__ZOO__!.tutorialStep() !== null, 'el tutorial');
+            await page.waitForTimeout(800);
+            await measure(page, `tutorial (${lesson})`, problems);
+          });
         }
 
         expect(problems).toEqual([]);
@@ -260,13 +325,9 @@ for (const lang of LANGUAGES) {
 }
 
 test('el medidor encuentra fallos', async ({ page }) => {
-  await page.setViewportSize(SIZES.apaisada);
-  await page.goto('/?sin-tutorial&textos-largos');
-  await waitScene(page, 'Title');
-  await play(page);
-  await page.evaluate(() => window.__ZOO__!.openSettings());
-  await page.waitForFunction(() => window.__ZOO__!.settingsLanguagePos() !== null);
+  await page.setViewportSize(SIZES.baja);
+  await boot(page, '/?sin-tutorial&textos-largos');
   const problems: string[] = [];
-  await measure(page, 'ajustes con textos largos', problems);
-  expect(problems.length).toBeGreaterThan(0);
+  await measure(page, 'portada con textos largos', problems);
+  expect(problems.some((p) => p.includes('fuera-pantalla'))).toBe(true);
 });

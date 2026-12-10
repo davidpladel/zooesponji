@@ -4,6 +4,7 @@ import { addIcon, type IconName } from './icons';
 import { coinTexture, panelTexture, pillTexture, ribbonTexture, shadowOf, tileTexture } from './paint';
 import { makePressable } from './press';
 import { addUiText } from './text';
+import { markBox } from './textBox';
 import { PILL, UI, textStyle, type PillColor } from './theme';
 
 type Tap = (pointer: Phaser.Input.Pointer) => void;
@@ -94,6 +95,8 @@ export function addPillButton(scene: Phaser.Scene, x: number, y: number, w: numb
 /** Panel crema. Se traga los toques para que no lleguen al velo de detrás. */
 export function addPanel(scene: Phaser.Scene, x: number, y: number, w: number, h: number): Phaser.GameObjects.Image {
   const panel = centered(scene.add.image(x, y, panelTexture(scene, w, h)), h);
+  // Para el medidor de textos: lo que queda debajo del panel no se ve.
+  panel.setData('cover', true);
   scene.add.zone(x, y, w, h).setInteractive();
   return panel;
 }
@@ -118,6 +121,7 @@ export function setRibbonText(ribbon: Phaser.GameObjects.Container, text: string
     size -= 2;
     label.setStyle(textStyle(size));
   }
+  markBox(label, ribbon.width * 0.88);
 }
 
 /** Chapa roja de cerrar. Se ve de `size` px, pero responde en al menos 64 px. */

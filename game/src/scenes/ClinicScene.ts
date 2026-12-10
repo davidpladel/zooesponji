@@ -216,7 +216,8 @@ export class ClinicScene extends Phaser.Scene {
     return this.pet?.feet ?? null;
   }
 
-  private openCure(residentId: string): void {
+  /** Abre la cura de un animal de la clínica (al tocar su camilla; las pruebas, directamente). */
+  openCure(residentId: string): void {
     this.keeper.stopRoute();
     sfx.play('tap');
     this.scene.pause();

@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { markBox, type TextBoxData } from './textBox';
+import { markBox } from './textBox';
 
 /**
  * Texto de la interfaz nueva. El juego usa pixelArt, y Phaser vuelve a subir la textura del texto a la
@@ -44,7 +44,6 @@ export function fitText<T extends Phaser.GameObjects.Text>(text: T, maxWidth: nu
     size -= 1;
     text.setFontSize(size);
   }
-  const prev = text.getData('box') as TextBoxData | undefined;
-  markBox(text, maxWidth, prev?.height, { small: prev?.small, overlay: prev?.overlay });
+  markBox(text, maxWidth);
   return text;
 }
