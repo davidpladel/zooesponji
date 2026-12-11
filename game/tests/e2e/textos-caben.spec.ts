@@ -73,7 +73,9 @@ async function until(page: Page, fn: () => unknown, what: string, timeout = 20_0
   try {
     await page.waitForFunction(fn, null, { timeout });
   } catch {
-    throw new Error(`no llegó: ${what}`);
+    // Qué había en pantalla: sin eso no se sabe por qué no llegó.
+    const scenes = await page.evaluate(() => window.__ZOO__?.activeScenes().join(', ') ?? '¿sin juego?').catch(() => '¿?');
+    throw new Error(`no llegó: ${what} (en pantalla: ${scenes})`);
   }
 }
 
@@ -288,6 +290,17 @@ for (const lang of LANGUAGES) {
           server.status = status({ open: false });
           await zoo(page, () => window.__ZOO__!.communityRefresh());
           await until(page, () => window.__ZOO__!.communityPhase() === 'closed', 'la votación cerrada');
+          // Con ganadora sale el aviso de «¡ha ganado!» (pausa el zoo): se mide y se cierra antes de abrir el tablón.
+          const winner = await page
+            .waitForFunction(() => window.__ZOO__!.pollNoticePos('no') !== null, null, { timeout: 15_000 })
+            .then(() => true)
+            .catch(() => false);
+          if (winner) {
+            await measure(page, 'aviso de ganadora', problems);
+            await click(page, await zoo(page, () => window.__ZOO__!.pollNoticePos('no')));
+            await until(page, () => !window.__ZOO__!.activeScenes().includes('PollNotice'), 'cerrar el aviso');
+            await home(page);
+          }
           await zoo(page, () => window.__ZOO__!.openBoard());
           await until(page, () => window.__ZOO__!.activeScenes().includes('Board'), 'el tablón');
           await page.waitForTimeout(800); // el tablón pinta la ganadora al llegar el estado
