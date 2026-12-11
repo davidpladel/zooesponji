@@ -23,4 +23,33 @@ describe('wrapLines', () => {
   it('respeta los saltos de línea', () => {
     expect(wrapLines('a\nb', 10, measure)).toEqual(['a', 'b']);
   });
+
+  // Spec 2026-12-09-siete-idiomas-nuevos (tarea 4). Cada carácter mide 10.
+  const m10 = (s: string) => [...s].length * 10;
+
+  it('una palabra que sola no cabe se parte con guion', () => {
+    const lines = wrapLines('Tierpflegerinnenhaus', 100, m10);
+    expect(lines).toEqual(['Tierpfleg-', 'erinnenha-', 'us']);
+    expect(lines.every((l) => m10(l) <= 100)).toBe(true);
+  });
+
+  it('las palabras que caben no se parten', () => {
+    expect(wrapLines('Der Elefant', 100, m10)).toEqual(['Der', 'Elefant']);
+  });
+
+  it('el coreano se corta solo por los espacios', () => {
+    expect(wrapLines('사자에게 먹이를 주세요', 60, m10)).toEqual(['사자에게', '먹이를', '주세요']);
+  });
+
+  it('chino tradicional: ninguna línea empieza por 。 ni por ！', () => {
+    const lines = wrapLines('獅子餓了。給牠吃肉吧！', 50, m10);
+    expect(lines.some((l) => l.startsWith('。') || l.startsWith('！'))).toBe(false);
+    expect(lines.join('')).toBe('獅子餓了。給牠吃肉吧！');
+  });
+
+  it('un signo de abrir no se queda solo al final de una línea', () => {
+    const lines = wrapLines('我说「你好」', 30, m10);
+    expect(lines.some((l) => l.endsWith('「'))).toBe(false);
+    expect(lines.join('')).toBe('我说「你好」');
+  });
 });
