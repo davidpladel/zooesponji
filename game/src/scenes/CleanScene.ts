@@ -111,7 +111,7 @@ export class CleanScene extends Phaser.Scene {
     this.drawPool();
 
     addRibbonTitle(this, width / 2, top, Math.min(panelW * 0.6, 440), Phaser.Math.Clamp(height * 0.14, 40, 80), t(`book.page.${this.residentId}.title` as StringKey));
-    const small = Math.round(Phaser.Math.Clamp(height * 0.045, 15, 26));
+    const small = Math.round(Phaser.Math.Clamp(height * 0.045, 16, 26));
     this.whyText = addUiText(this, width / 2, top + height * 0.12, t('clean.why.cacahuete'), { ...textStyle(small, '#fff59d', '#4e342e'), align: 'center', wordWrap: wrapStyle(panelW * 0.85) })
       .setOrigin(0.5, 0)
       .setDepth(20);
@@ -204,7 +204,7 @@ export class CleanScene extends Phaser.Scene {
       addTile(this, x, y, tile, tile);
       if (index === 0) this.glow = this.add.graphics().setDepth(4);
       // El número del paso, para que se vea el orden aunque no se sepa leer.
-      addUiText(this, x - tile * 0.36, y - tile * 0.36, String(index + 1), textStyle(Math.round(size * 0.32), '#ffffff', '#4e342e')).setOrigin(0.5).setDepth(5);
+      addUiText(this, x - tile * 0.36, y - tile * 0.36, String(index + 1), textStyle(Math.max(16, Math.round(size * 0.32)), '#ffffff', '#4e342e')).setOrigin(0.5).setDepth(5);
       const art: Tool = step === 'toalla' ? addTowel(this, x, y, size) : addEmoji(this, x, y, TOOL_EMOJI[step], size);
       const tool = art.setInteractive({ draggable: true, useHandCursor: true }).setDepth(10);
       tool.setData('step', step);
