@@ -271,7 +271,8 @@ export class BoardScene extends Phaser.Scene {
     const room = stampX - stampW / 2 - 16 - textX;
     const gap = rowH * 0.15;
     const titleStyle = (size: number) => textStyle(size, UI.brown, UI.cream);
-    const whoStyle = (size: number) => ({ ...textStyle(size, UI.brown, UI.cream), fontStyle: '500' });
+    // «Idea de…»: pequeño a propósito, pero no menos de 12 px.
+    const whoStyle = (size: number) => ({ ...textStyle(Math.max(12, size), UI.brown, UI.cream), fontStyle: '500' });
     const lineSize = Math.min(...status.muro.map((entry) => {
       let size = Math.round(rowH * 0.36);
       const title = addUiText(this, 0, 0, t('board.titleLine', { title: localized(entry.titulo, lang) }), titleStyle(size));
@@ -320,7 +321,7 @@ export class BoardScene extends Phaser.Scene {
     card.add(this.drawing(option.dibujo, 0, -size * 0.13, size * 0.5));
     card.add(fitText(addUiText(this, 0, size * 0.2, localized(option.titulo, lang), textStyle(Math.round(size * 0.1), UI.brown, UI.cream)).setOrigin(0.5), size * 0.86));
     // «idea de Lucía»: pequeño a propósito.
-    if (option.ideaDe) card.add(fitText(markText(addUiText(this, 0, size * 0.31, t('board.ideaOf', { name: option.ideaDe }), textStyle(Math.round(size * 0.07), UI.brown, UI.cream)).setOrigin(0.5), { small: true }), size * 0.86));
+    if (option.ideaDe) card.add(fitText(markText(addUiText(this, 0, size * 0.31, t('board.ideaOf', { name: option.ideaDe }), textStyle(Math.max(12, Math.round(size * 0.07)), UI.brown, UI.cream)).setOrigin(0.5), { small: true }), size * 0.86, 12));
     return card;
   }
 

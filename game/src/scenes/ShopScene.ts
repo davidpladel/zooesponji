@@ -548,7 +548,7 @@ export class ShopScene extends Phaser.Scene {
     const fontSize = Math.round(Math.max(16, 6.5 * s));
     // Como en otras tiendas: se compra → precio; no quedan → sello AGOTADO sobre el animal en gris.
     if (done) {
-      const stampH = Math.round(Math.max(24, 9 * s));
+      const stampH = Math.round(Math.max(26, 9 * s));
       parts.push(addPillButton(this, pos.x, pos.y - 12 * s, stampH * 4.2, stampH, { color: 'red', label: t('shop.soldOut') }).setAngle(-12).setDepth(1500));
     } else {
       const cost = String(entry.cost);
@@ -558,12 +558,14 @@ export class ShopScene extends Phaser.Scene {
     }
     if (entry.kind === 'clinic') {
       // La cruz sola no dice qué es: su nombre debajo, como la chapita de los extras.
-      parts.push(addUiText(this, pos.x, pos.y + (done ? 4 : 25) * s, t('shop.clinic.name'), textStyle(Math.round(fontSize * 0.7), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500));
+      parts.push(addUiText(this, pos.x, pos.y + (done ? 4 : 25) * s, t('shop.clinic.name'), textStyle(fontSize, '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500));
     }
     if (entry.kind === 'extra') {
       // Cuántos tienes ya, en letra pequeña bajo el precio (o el sello): informa, no pide nada.
       const have = t('shop.have', { n: entry.count ?? 0, max: entry.max ?? 0 });
-      parts.push(markText(addUiText(this, pos.x, pos.y + (done ? 4 : 25) * s, have, textStyle(Math.round(fontSize * 0.7), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500), { small: true }));
+      // Justo debajo del precio (o del sello), sin pisarlo.
+      const haveY = done ? pos.y + 4 * s : pos.y + 12 * s + Math.round(Math.max(26, 11 * s)) + 1;
+      parts.push(markText(addUiText(this, pos.x, haveY, have, textStyle(Math.max(12, Math.round(fontSize * 0.7)), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500), { small: true }));
     }
 
     // Zona táctil generosa (peana + animal) para dedos pequeños.

@@ -17,7 +17,8 @@ import { makePressable } from '../ui/press';
 import { addUiText, fitText } from '../ui/text';
 import { PILL, UI, textStyle, type PillColor } from '../ui/theme';
 import { addCloseBadge, addHeartLine, addPanel, addPillButton, addRibbonTitle, addVeil, pillImage, restartOnResize } from '../ui/widgets';
-import { markText } from '../ui/textBox';
+import { markBox, markText } from '../ui/textBox';
+import { wrapStyle } from '../ui/wrap';
 
 const TOGGLES: readonly { key: ToggleKey; icon: IconName; label: StringKey }[] = [
   { key: 'music', icon: 'music', label: 'settings.music' },
@@ -59,6 +60,8 @@ export class SettingsScene extends Phaser.Scene {
   private switching = false;
   /** El mundo estaba en marcha al abrir: al cerrar se reanuda. */
   private pausedWorld = false;
+  /** Ancho que tiene el nombre de cada ficha. */
+  private labelRoom = 100;
 
   constructor() {
     super('Settings');
@@ -89,9 +92,11 @@ export class SettingsScene extends Phaser.Scene {
 
     // Cinco fichas en fila: los cuatro interruptores y el idioma.
     const slots = TOGGLES.length + 1;
-    const size = Phaser.Math.Clamp(Math.min(height * 0.2, (panelW - 80) / (slots * 1.3)), 56, 140);
-    const gap = Math.min(40, size * 0.4);
-    const slotX = (i: number): number => width / 2 + (i - (slots - 1) / 2) * (size + gap);
+    // Cada ficha tiene su hueco a lo ancho del panel: su nombre (16 px como poco) no puede pasar de ahí.
+    const pitch = Math.min((panelW - 40) / slots, 200);
+    const size = Phaser.Math.Clamp(Math.min(height * 0.2, pitch * 0.75), 56, 140);
+    this.labelRoom = pitch - 8;
+    const slotX = (i: number): number => width / 2 + (i - (slots - 1) / 2) * pitch;
     const rowY = height * 0.36;
     TOGGLES.forEach((toggle, i) => {
       const chip = this.add.container(slotX(i), rowY).setSize(size, size);
@@ -107,7 +112,7 @@ export class SettingsScene extends Phaser.Scene {
     const creditSize = Math.round(Math.min(height * 0.045, panelW * 0.036));
     addHeartLine(this, width / 2, height * 0.82, t('credits.madeBy'), textStyle(creditSize, UI.brown, UI.cream));
     const footer = APP_VERSION ? `${t('credits.copyright')} · v${APP_VERSION}` : t('credits.copyright');
-    const footerSize = Math.round(Math.max(10, Math.min(height * 0.03, panelW * 0.028)));
+    const footerSize = Math.round(Math.max(12, Math.min(height * 0.03, panelW * 0.028)));
     // Aviso legal: para adultos, pequeño a propósito.
     markText(this.add.text(width / 2, height * 0.9, footer, { fontFamily: 'sans-serif', fontSize: `${footerSize}px`, color: '#9a7a55' }).setOrigin(0.5), { small: true });
 
@@ -185,7 +190,17 @@ export class SettingsScene extends Phaser.Scene {
     chip.add(pillImage(this, size, size, o.color, size * 0.26));
     if (o.icon) chip.add(addIcon(this, 0, cy, o.icon, size * 0.56).setAlpha(o.dim ? 0.55 : 1));
     if (o.text) chip.add(addUiText(this, 0, cy, o.text, textStyle(Math.round(size * 0.4), '#ffffff', PILL[o.color].stroke)).setOrigin(0.5));
-    chip.add(addUiText(this, 0, size * 0.72, o.label, textStyle(Math.round(size * 0.22), UI.brown, UI.cream)).setOrigin(0.5));
+    // El nombre va debajo y, si no cabe en su hueco, en dos líneas (nunca más pequeño de 16 px).
+    const labelSize = Math.max(16, Math.round(size * 0.22));
+    const label = addUiText(this, 0, size * 0.56, o.label, {
+      ...textStyle(labelSize, UI.brown, UI.cream),
+      align: 'center',
+      wordWrap: wrapStyle(this.labelRoom),
+    })
+      .setLineSpacing(-labelSize * 0.3)
+      .setOrigin(0.5, 0);
+    markBox(label, this.labelRoom);
+    chip.add(label);
   }
 
   /**

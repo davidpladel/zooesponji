@@ -40,11 +40,11 @@ export class TitleScene extends Phaser.Scene {
 
     const creditSize = Math.round(Math.max(16, height * 0.05));
     addHeartLine(this, width / 2, height * 0.89, t('title.credits'), textStyle(creditSize, '#ffffff', '#5a3210'));
-    const copySize = Math.round(Math.max(11, height * 0.032));
+    const copySize = Math.round(Math.max(12, height * 0.032));
     // El aviso legal es pequeño a propósito (lo lee un adulto).
     markText(
       this.add
-        .text(width / 2, height * 0.89 + creditSize * 1.05, t('credits.copyright'), { ...textStyle(copySize, '#ffffff', '#5a3210'), fontFamily: 'sans-serif', fontStyle: 'normal' })
+        .text(width / 2, height * 0.89 + creditSize * 1.15, t('credits.copyright'), { ...textStyle(copySize, '#ffffff', '#5a3210'), fontFamily: 'sans-serif', fontStyle: 'normal' })
         .setOrigin(0.5),
       { small: true },
     );

@@ -52,4 +52,10 @@ describe('wrapLines', () => {
     expect(lines.some((l) => l.endsWith('「'))).toBe(false);
     expect(lines.join('')).toBe('我说「你好」');
   });
+
+  it('japonés: una línea no empieza por una kana pequeña (ッ, ィ…)', () => {
+    const lines = wrapLines('ジョイスティック', 50, m10);
+    expect(lines.some((l) => /^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/.test(l))).toBe(false);
+    expect(lines.join('')).toBe('ジョイスティック');
+  });
 });

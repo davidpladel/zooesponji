@@ -2,8 +2,8 @@ import type * as Phaser from 'phaser';
 
 /** Chino, japonés y signos de ancho completo: se puede cortar la línea entre dos caracteres cualesquiera. */
 const CJK = /[　-ヿ㐀-䶿一-鿿＀-￯]/;
-/** Signos que nunca empiezan una línea (van pegados al carácter de antes). */
-const NO_START = /[、。，．！？）」』】〕〉》：；…ー,.!?:;)]/;
+/** Signos y kanas pequeñas que nunca empiezan una línea (van pegados al carácter de antes). */
+const NO_START = /[、。，．！？）」』】〕〉》：；…ー,.!?:;)ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/;
 /** Signos que nunca acaban una línea (van pegados al carácter de después). */
 const NO_END = /[「『（【〔〈《(]/;
 
@@ -61,6 +61,8 @@ export function wrapLines(text: string, width: number, measure: (s: string) => n
 export function wrapStyle(width: number): Phaser.Types.GameObjects.Text.TextWordWrap {
   return {
     width,
-    callback: (text: string, object: Phaser.GameObjects.Text) => wrapLines(text, width, (s) => object.context.measureText(s).width),
+    // El contorno de la letra también ocupa: se descuenta del ancho.
+    callback: (text: string, object: Phaser.GameObjects.Text) =>
+      wrapLines(text, width - (object.style.strokeThickness ?? 0), (s) => object.context.measureText(s).width),
   };
 }
