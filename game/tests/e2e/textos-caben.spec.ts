@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { LANGUAGES } from '../../src/systems/language';
-import { findTextProblems } from '../../src/ui/textCheck';
+import { findTextProblems } from '../../src/core/textCheck';
 
 // Spec 2026-12-09-siete-idiomas-nuevos, 6.2: ningún texto se sale, se pisa o queda pequeño, en ningún idioma ni
 // pantalla. El juego solo va en apaisado: se prueba en tres medidas apaisadas.

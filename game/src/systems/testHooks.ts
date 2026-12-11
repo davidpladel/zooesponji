@@ -43,7 +43,7 @@ import { sfx } from './audio';
 import { getLanguage, isLanguage } from './language';
 import type { Platform } from './platform';
 import { getSession } from './session';
-import type { TextInfo } from '../ui/textCheck';
+import type { TextInfo } from '../core/textCheck';
 import { animating, textReport } from './textReport';
 
 export interface ZooTestApi {

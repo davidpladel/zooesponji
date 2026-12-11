@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import type { TextBoxData } from '../ui/textBox';
-import type { Rect, TextInfo } from '../ui/textCheck';
+import type { Rect, TextInfo } from '../core/textCheck';
 
 type Item = { info: TextInfo; order: number[] };
 type Cover = { rect: Rect; order: number[] };

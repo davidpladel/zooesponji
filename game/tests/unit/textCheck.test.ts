@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findTextProblems, type TextInfo } from '../../src/ui/textCheck';
+import { findTextProblems, type TextInfo } from '../../src/core/textCheck';
 
 const screen = { w: 568, h: 320 };
 
