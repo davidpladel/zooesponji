@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { LANGUAGES } from '../../src/systems/language';
 import { findTextProblems } from '../../src/ui/textCheck';
@@ -8,6 +10,10 @@ import { findTextProblems } from '../../src/ui/textCheck';
 // Cada pantalla va en su propio paso. Si una no se abre, se apunta «no se pudo abrir» y se sigue con las demás
 // (recargando el juego), así una tanda enseña todos los fallos juntos. Cada paso se comprobó antes a mano en el
 // navegador.
+//
+// Informe: cada prueba escribe sus fallos en un archivo, `test-results/textos-caben/<idioma>-<medida>.txt` (UTF-8,
+// una línea por fallo; «sin fallos» si no hay). En la consola solo sale cuántos hay y dónde está el archivo, para que
+// la tanda entera no inunde la pantalla. Playwright borra `test-results` al empezar cada tanda.
 
 const BASE = 'https://comunidad.test';
 const SIZES = {
@@ -114,7 +120,7 @@ for (const lang of LANGUAGES) {
     test.describe(`${lang} ${sizeName}`, () => {
       test.use({ locale: LOCALE[lang] ?? lang, viewport });
 
-      test(`los textos caben (${lang}, ${sizeName})`, async ({ page }) => {
+      test(`los textos caben (${lang}, ${sizeName})`, async ({ page }, testInfo) => {
         test.setTimeout(600_000);
         page.setDefaultTimeout(20_000);
         const problems: string[] = [];
@@ -318,7 +324,11 @@ for (const lang of LANGUAGES) {
           });
         }
 
-        expect(problems).toEqual([]);
+        const dir = join(testInfo.project.outputDir, 'textos-caben');
+        mkdirSync(dir, { recursive: true });
+        const file = join(dir, `${lang}-${sizeName}.txt`);
+        writeFileSync(file, `${lang} ${sizeName} (${viewport.width}×${viewport.height})\n${problems.length ? problems.join('\n') : 'sin fallos'}\n`, 'utf8');
+        expect(problems.length, `fallos de textos: ver ${file}`).toBe(0);
       });
     });
   }

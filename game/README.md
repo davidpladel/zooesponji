@@ -34,6 +34,18 @@ Icono y ficha de Play (desde `game/store/`, Python + Pillow + numpy): `python ma
   cargando fallan con `ERR_CONNECTION_REFUSED`. Eso no es un fallo del juego: se vuelven a lanzar (pasó el
   2026-11-09).
 - **De una en una** (`--workers=1`) si el PC está cargado o hay jugadores con IA en marcha.
+- **Tandas largas, con el juego abierto aparte y el resultado en archivos.** Para una tanda de más de unos minutos
+  (como `textos-caben.spec.ts`), primero `npm run dev` en una ventana de PowerShell y, en otra, la prueba: así no
+  depende del arranque automático (el 2026-12-11 se cortó a media tanda). Las pruebas que dan muchos resultados los
+  escriben en archivos UTF-8 dentro de `test-results/` y en la consola solo dicen cuántos fallos hay y dónde están:
+  la salida de la consola no se pega entera, se lee el archivo.
+- **Medidor de textos** (`textos-caben.spec.ts`, spec `2026-12-09-siete-idiomas-nuevos`): recorre todas las
+  pantallas en cada idioma y en tres medidas apaisadas (baja 568×320, alargada 800×360, tableta 1280×800). Cada
+  prueba escribe `test-results/textos-caben/<idioma>-<medida>.txt` con una línea por texto que se sale, se pisa o
+  queda pequeño (o «sin fallos»). Gancho `textReport()` (coordenadas de pantalla, sin contar lo tapado por un panel,
+  las sombras ni los emojis); `markBox(texto, ancho, alto?)` apunta el sitio de un texto y `markText(texto, { small })`
+  lo marca como pequeño a propósito (mínimo 12 px en vez de 16). `?textos-largos` repite cada texto tres veces para
+  comprobar que el medidor encuentra fallos.
 - **Capturas para revisar a ojo:** un `.spec.ts` temporal en `tests/e2e/` que hace `page.screenshot` a una carpeta
   fuera del repo y se borra al acabar. En idiomas de derecha a izquierda, el lienzo se busca con
   `page.locator('canvas').first()`: en árabe hay más de un `canvas` en la página.
