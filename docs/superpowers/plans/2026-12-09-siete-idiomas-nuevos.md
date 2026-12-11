@@ -106,13 +106,14 @@ gancho medía mal los textos del mapa. Se rehace así.)*
   `openCure`; «¿Salir?» se abre con atrás en el zoo; el tablón avisa una sola vez por votación; los emojis y lo que
   queda tapado por un panel no se miden. El tutorial no tiene textos propios: basta con el primer paso de cada
   lección.)*
-- [ ] **Paso 3: Piloto** — `textos-caben.spec.ts` con las pantallas ya comprobadas, cada una en su `test.step` y
+- [x] **Paso 3: Piloto** — `textos-caben.spec.ts` con las pantallas ya comprobadas, cada una en su `test.step` y
   **independiente**: si no se abre, apunta «no se pudo abrir X» y sigue con la siguiente. Al final
   `expect(problemas).toEqual([])` con todos juntos. Más el test `el medidor encuentra fallos` (`?textos-largos`).
   (David) `npx playwright test tests/e2e/textos-caben.spec.ts --workers=1 -g "es baja|medidor"` → unos minutos.
-- [ ] **Paso 4: Ampliar** a los 11 idiomas y las tres medidas. (David) la tanda entera → la lista de lo que ya se
+- [x] **Paso 4: Ampliar** a los 11 idiomas y las tres medidas. (David) la tanda entera → la lista de lo que ya se
   sale hoy.
-- [ ] **Paso 5:** arreglar cada fallo real (más espacio, partir en líneas, encoger sin pasar del mínimo; en último
+- [ ] **Paso 5:** *(en marcha: Ajustes, botones, aviso legal, tienda, limpieza, clínica, tablón y avisos ya
+  arreglados y comprobados en el navegador; la lista de idiomas, en la tarea 7)* arreglar cada fallo real (más espacio, partir en líneas, encoger sin pasar del mínimo; en último
   caso, traducción más corta), un commit `fix(…)` por arreglo, y volver a lanzar → todo en verde.
 - [ ] **Paso 6: Commit** `test(textos): recorrido por todas las pantallas en los 11 idiomas`.
 
@@ -139,6 +140,10 @@ gancho medía mal los textos del mapa. Se rehace así.)*
 
 ### Tarea 4: Corte de líneas para coreano, chino tradicional y palabras largas
 
+*(Hecha el 2026-12-11, antes de su turno: los nombres de Ajustes la necesitaban. «Der Elefant» da
+`['Der', 'Elefant']`, sin espacio final, como el resto de `wrapLines`. Además: las kanas pequeñas del japonés
+(ッ, ィ…) no empiezan línea, y el corte descuenta el contorno de la letra.)*
+
 **Archivos:**
 - Modificar: `game/src/ui/wrap.ts`
 - Prueba: `game/tests/unit/wrap.test.ts`
@@ -148,17 +153,17 @@ gancho medía mal los textos del mapa. Se rehace así.)*
   se parte en trozos que caben, con `-` al final de cada trozo menos el último. Las palabras CJK siguen cortándose
   entre caracteres; el coreano, por espacios.
 
-- [ ] **Paso 1: Pruebas** en `wrap.test.ts`, con `measure = (s) => s.length * 10`:
+- [x] **Paso 1: Pruebas** en `wrap.test.ts`, con `measure = (s) => s.length * 10`:
   - `wrapLines('Tierpflegerinnenhaus', 100, m)` → `['Tierpfleg-', 'erinnenha-', 'us']` (cada línea ≤ 100);
   - `wrapLines('Der Elefant', 100, m)` → `['Der ', 'Elefant']` (las palabras que caben no se parten);
   - coreano `wrapLines('사자에게 먹이를 주세요', 60, m)` → corta solo en espacios: `['사자에게 ', '먹이를 ', '주세요']`;
   - chino tradicional `wrapLines('獅子餓了。給牠吃肉吧！', 50, m)` → ninguna línea empieza por `。` ni por `！`;
   - `「` no se queda solo al final de una línea.
-- [ ] **Paso 2: Lanzar** `npx vitest run tests/unit/wrap.test.ts` → fallan la palabra larga y `「`.
-- [ ] **Paso 3:** implementar el corte de palabras largas y una regla `NO_END` (`「『（【〔〈《(`) que pega esos signos
+- [x] **Paso 2: Lanzar** `npx vitest run tests/unit/wrap.test.ts` → fallan la palabra larga y `「`.
+- [x] **Paso 3:** implementar el corte de palabras largas y una regla `NO_END` (`「『（【〔〈《(`) que pega esos signos
   al carácter siguiente.
-- [ ] **Paso 4: Lanzar** `npx vitest run tests/unit/wrap.test.ts` → todo en verde.
-- [ ] **Paso 5: Commit** `feat(i18n): corte de líneas para coreano, chino tradicional y palabras alemanas largas`.
+- [x] **Paso 4: Lanzar** `npx vitest run tests/unit/wrap.test.ts` → todo en verde.
+- [x] **Paso 5: Commit** `feat(i18n): corte de líneas para coreano, chino tradicional y palabras alemanas largas`.
 
 ### Tarea 5: Traducciones (7 archivos)
 
