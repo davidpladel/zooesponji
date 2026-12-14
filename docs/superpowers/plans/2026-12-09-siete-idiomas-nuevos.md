@@ -130,13 +130,16 @@ gancho medía mal los textos del mapa. Se rehace así.)*
 - Produce: `FONT_RANGE_EXT`: el `unicode-range` de `latin-ext` copiado del CSS de fontsource
   (`node_modules/@fontsource/baloo-2/latin-ext-800.css`). `loadUiFont` carga las 4 caras con `Promise.all`.
 
-- [ ] **Paso 1: Prueba** — en `languages.spec.ts`: tras cargar la portada,
+- [x] **Paso 1: Prueba** — en `languages.spec.ts`: tras cargar la portada,
   `document.fonts.check('800 20px "Baloo 2"', 'łęıİğş')` y `document.fonts.check('500 20px "Baloo 2"', 'łęıİğş')`
-  dan `true`.
-- [ ] **Paso 2: Lanzar** (David) `npx playwright test tests/e2e/languages.spec.ts --workers=1 -g "letra"` → falla.
-- [ ] **Paso 3:** copiar las fuentes y añadir las dos `FontFace` con `unicodeRange: FONT_RANGE_EXT`.
-- [ ] **Paso 4: Lanzar** el mismo comando → pasa. `npm run build` → sin errores (también `check-dist`).
-- [ ] **Paso 5: Commit** `feat(letra): Baloo 2 con las letras del polaco y el turco`.
+  dan `true`. *(Comprobado en el navegador: `fonts.check` da `true` también sin ninguna cara para esas letras, así
+  que la prueba mira además que las caras `latin-ext` de 500 y 800 estén cargadas.)*
+- [x] **Paso 2: Lanzar** (David) `npx playwright test tests/e2e/languages.spec.ts --workers=1 -g "letra"` → falla.
+  *(Visto en el navegador del panel antes del cambio: ninguna cara `latin-ext`.)*
+- [x] **Paso 3:** copiar las fuentes y añadir las dos `FontFace` con `unicodeRange: FONT_RANGE_EXT`. *(Las dos de
+  `latin` llevan también su `FONT_RANGE`; `make-ui-assets.mjs` copia las cuatro. `check-dist` no lista las letras.)*
+- [x] **Paso 4: Lanzar** el mismo comando → pasa *(David, con la tanda de la tarea 6)*. `npm run build` → sin errores.
+- [x] **Paso 5: Commit** `feat(letra): Baloo 2 con las letras del polaco y el turco`.
 
 ### Tarea 4: Corte de líneas para coreano, chino tradicional y palabras largas
 

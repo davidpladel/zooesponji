@@ -50,6 +50,23 @@ for (const [locale, expected, play] of [
   });
 }
 
+// Polaco y turco: sus letras (ł ę ğ ş İ…) salen con Baloo 2, no con la del sistema. `fonts.check` da `true` también
+// si no hay ninguna cara para esas letras, así que además se mira que la parte latin-ext esté cargada en los dos gruesos.
+test('letra: las letras del polaco y el turco están en Baloo 2', async ({ page }) => {
+  await page.goto('/?sin-tutorial');
+  await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
+  const font = await page.evaluate(() => ({
+    bold: document.fonts.check('800 20px "Baloo 2"', 'łęıİğş'),
+    regular: document.fonts.check('500 20px "Baloo 2"', 'łęıİğş'),
+    ext: [...document.fonts]
+      .filter((f) => f.family.replace(/"/g, '') === 'Baloo 2' && f.unicodeRange.startsWith('U+100-'))
+      .filter((f) => f.status === 'loaded')
+      .map((f) => f.weight)
+      .sort(),
+  }));
+  expect(font).toEqual({ bold: true, regular: true, ext: ['500', '800'] });
+});
+
 test.describe('lista de idiomas', () => {
   test.use({ locale: 'fr-FR' });
 
