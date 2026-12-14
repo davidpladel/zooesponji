@@ -119,7 +119,18 @@ test.describe('lista de idiomas en pantalla baja', () => {
       await tap(page, await page.evaluate(() => window.__ZOO__!.settingsLanguagePos()));
       await page.waitForFunction((l) => window.__ZOO__!.settingsLanguageOptionPos(l) !== null, lang);
       await tap(page, await page.evaluate((l) => window.__ZOO__!.settingsLanguageOptionPos(l), lang));
-      await expect.poll(() => page.evaluate(() => window.__ZOO__!.language()), { message: lang }).toBe(lang);
+      try {
+        await expect.poll(() => page.evaluate(() => window.__ZOO__!.language()), { message: lang }).toBe(lang);
+      } catch (error) {
+        // Si el toque no elige, se guarda cómo estaba la pantalla para ver qué lo tapó.
+        await page.screenshot({ path: test.info().outputPath(`fallo-${lang}.png`) });
+        const estado = await page.evaluate((l) => ({
+          escenas: window.__ZOO__!.activeScenes(),
+          idioma: window.__ZOO__!.language(),
+          boton: window.__ZOO__!.settingsLanguageOptionPos(l),
+        }), lang);
+        throw new Error(`${lang}: ${JSON.stringify(estado)}`, { cause: error });
+      }
       // Al cambiar, el menú se monta de nuevo; con el mismo idioma solo se cierra la lista.
       await page.waitForFunction((l) => window.__ZOO__!.settingsLanguageOptionPos(l) === null && window.__ZOO__!.settingsLanguagePos() !== null, lang);
     }
