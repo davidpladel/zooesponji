@@ -234,7 +234,7 @@ gancho medía mal los textos del mapa. Se rehace así.)*
     posición tras desplazar).
 - [x] **Paso 2: Lanzar** `npx vitest run tests/unit/pickerLayout.test.ts` → falla.
 - [x] **Paso 3:** escribir `pickerLayout` y usarla en `openPicker`. El desplazamiento solo si `scroll` es `true`.
-- [ ] **Paso 4: Lanzar** la unitaria → verde (hecho). (David, pendiente) `npx playwright test tests/e2e/languages.spec.ts --workers=1` → verde.
+- [x] **Paso 4: Lanzar** la unitaria → verde. (David) `npx playwright test tests/e2e/languages.spec.ts --workers=1` → verde (2026-12-14). Tanda `textos-caben.spec.ts` del mismo día: los 11 idiomas en las 3 medidas, sin fallos.
 - [x] **Paso 5: Commit** `feat(ajustes): la lista de idiomas cabe con 18, también en pantallas bajas`.
 - **Cómo quedó (2026-12-14, adelantada):** `pickerLayout` en `game/src/ui/pickerLayout.ts`: panel del 92 % del
   ancho (780 px como mucho) y 90 % del alto, botones de 44 a 64 px de alto y 108 px de ancho como mínimo
