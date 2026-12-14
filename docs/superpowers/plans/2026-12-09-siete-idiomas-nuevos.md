@@ -180,17 +180,22 @@ gancho medía mal los textos del mapa. Se rehace así.)*
 - Produce: los 7 objetos, todavía sin conectar a `STRINGS` (eso es la tarea 6). `settings.language` de cada uno:
   `Deutsch`, `Nederlands`, `Polski`, `Türkçe`, `Bahasa Indonesia`, `한국어`, `繁體中文`.
 
-- [ ] **Paso 1: Pruebas** en `strings.test.ts` (sobre todos los idiomas de `STRINGS`, así que valen para los 18 en
+- [x] **Paso 1: Pruebas** en `strings.test.ts` (sobre todos los idiomas de `STRINGS`, así que valen para los 18 en
   cuanto se conecten):
-  - cada texto tiene exactamente los mismos `{marcadores}` que el español;
+  - cada texto tiene exactamente los mismos `{marcadores}` que el español *(ya existía)*;
   - aviso de largo: `console.warn` con las claves que miden más del doble que en inglés (no falla).
-- [ ] **Paso 2: Lanzar** `npx vitest run tests/unit/strings.test.ts` → verde con los 11 (si alguna clave actual
-  falla, se arregla aquí, con su commit `fix(i18n)`).
-- [ ] **Paso 3:** traducir los 7 archivos desde `en.ts` y `es.ts`, uno detrás de otro, con las reglas de arriba.
+- [x] **Paso 2: Lanzar** `npx vitest run tests/unit/strings.test.ts` → verde con los 11 (ninguna clave actual falla).
+- [x] **Paso 3:** traducir los 7 archivos desde `en.ts` y `es.ts`, uno detrás de otro, con las reglas de arriba.
   Turco y polaco: textos con `{n}` que valgan con cualquier número. Chino tradicional: caracteres tradicionales y
   vocabulario de Taiwán (no una conversión letra a letra del simplificado). Cada archivo se comprueba con
-  `npm run typecheck` (si falta o sobra una clave, no compila).
-- [ ] **Paso 4: Commit** un commit por idioma: `feat(i18n): textos en alemán` y así con los demás.
+  `npm run typecheck` (si falta o sobra una clave, no compila). *(Antes de conectarlos, cada uno pasó además una
+  prueba temporal con las mismas reglas de `strings.test.ts`: marcadores, 20 palabras, nombres propios, «Zoo
+  Esponji». Decisiones: Luna se queda «Luna» en alemán, polaco y turco —en alemán «Mond» es masculino; en turco «Ay»
+  se confunde con «¡ay!»—; es «Maan» en neerlandés, «Bulan» en indonesio, «달이» en coreano y «月亮» en chino
+  tradicional. Polaco: «Monety: {n}», «Zostało dni: {n}». Turco: el nombre no cambia con el número («{n} altın») y
+  los sufijos van tras apóstrofo (Mary'nin). Coreano: la partícula según cómo suena el nombre (Tolón은, Bills는).
+  Ninguna clave mide más del doble que en inglés.)*
+- [x] **Paso 4: Commit** un commit por idioma: `feat(i18n): textos en alemán` y así con los demás.
 
 ### Tarea 6: Conectar los 18 idiomas y detectarlos en el móvil
 
@@ -204,18 +209,21 @@ gancho medía mal los textos del mapa. Se rehace así.)*
 - Produce: `LANGUAGES` con 18 (orden de arriba), `LANGUAGE_CHIP` con `DE NL PL TR ID KO TW`, y `detectLanguage`
   con estas reglas nuevas: `zh` con región `tw`/`hk`/`mo` o con escritura `hant` → `'zh-TW'`; `in` → `'id'`.
 
-- [ ] **Paso 1: Pruebas**
+- [x] **Paso 1: Pruebas**
   - `language.test.ts`: `detectLanguage` con `['zh-TW']`, `['zh-HK']`, `['zh-MO']`, `['zh-Hant']`, `['zh-Hant-TW']`
     → `'zh-TW'`; `['zh-CN']`, `['zh']`, `['zh-SG']`, `['zh-Hans-CN']` → `'zh'`; `['in-ID']`, `['id']` → `'id'`;
     `['de-AT']`, `['de-CH']` → `'de'`; `['nl-BE']` → `'nl'`; `['ko-KR']` → `'ko'`; `['sv-SE']` → `'en'`.
-    `nextLanguage('zh-TW')` → `'es'`.
+    `nextLanguage('zh-TW')` → `'es'`. *(Además `zh-Hans-HK` → `'zh'`: manda la escritura sobre la región.)*
   - `save.test.ts`: `language: 'ko'` y `'zh-TW'` se leen tal cual; `'zh'` sigue siendo `'zh'`; `'xx'` se ignora.
   - `languages.spec.ts`: en la tabla de móviles, quitar `['de-DE', 'en', 'Play']` y añadir los 7 con su `play.label`
     (`de-DE`, `nl-NL`, `pl-PL`, `tr-TR`, `id-ID`, `ko-KR`, `zh-TW`) y `['zh-HK', 'zh-TW', …]`, `['sv-SE', 'en', 'Play']`.
-- [ ] **Paso 2: Lanzar** `npx vitest run tests/unit/language.test.ts tests/unit/save.test.ts` → fallan los nuevos.
-- [ ] **Paso 3:** cambiar `language.ts` y conectar los 7 en `STRINGS`.
-- [ ] **Paso 4: Lanzar** `npm test` y `npm run typecheck` → verde. (David) `npx playwright test tests/e2e/languages.spec.ts --workers=1` → verde.
-- [ ] **Paso 5: Commit** `feat(i18n): el juego en 18 idiomas, con chino tradicional para Taiwán y Hong Kong`.
+- [x] **Paso 2: Lanzar** `npx vitest run tests/unit/language.test.ts tests/unit/save.test.ts` → fallan los nuevos (22).
+- [x] **Paso 3:** cambiar `language.ts` y conectar los 7 en `STRINGS`. *(Al conectarlos, `strings.test.ts` pilló la
+  página de Mary en neerlandés con 21 palabras: acortada.)*
+- [x] **Paso 4: Lanzar** `npm test` y `npm run typecheck` → verde (salvo `legal.test.ts`, que ya fallaba). Comprobado
+  en el navegador del panel (568×320): la lista enseña los 18 en 4 columnas, todos con su sitio, y elegir «Polski»
+  cambia el idioma con las letras polacas en Baloo 2. (David) `npx playwright test tests/e2e/languages.spec.ts --workers=1` → pendiente.
+- [x] **Paso 5: Commit** `feat(i18n): el juego en 18 idiomas, con chino tradicional para Taiwán y Hong Kong`.
 
 ### Tarea 7: Lista de 18 idiomas en Ajustes
 

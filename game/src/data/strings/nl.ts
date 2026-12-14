@@ -190,7 +190,7 @@ export const STRINGS_NL: Record<StringKey, string> = {
   'book.page.story.title': 'De open kooien',
   'book.page.story.text': 'Er was eens een treurige dierentuin met dichte kooien. Op een dag opende iemand ze… zo begon Zoo Esponji!',
   'book.page.mary.title': 'Mary, de dierenverzorger',
-  'book.page.mary.text': 'Ik ben Mary. Ik geef de dieren eten en zoek een huis voor ze. Ik eet het liefst spaghetti en chocola!',
+  'book.page.mary.text': 'Ik ben Mary. Ik geef de dieren eten en zoek een huis voor ze. Ik smul van spaghetti en chocola!',
   'book.page.luna.title': 'Maan, het hondje van Mary',
   'book.page.luna.text': 'Maan loopt overal achter Mary aan. In de winkel snuffelt ze aan alles.',
   'book.page.bills.title': 'Bills, de leeuw',

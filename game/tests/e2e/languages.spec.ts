@@ -35,7 +35,15 @@ for (const [locale, expected, play] of [
   ['hi-IN', 'hi', 'खेलो'],
   ['zh-CN', 'zh', '开始玩'],
   ['ja-JP', 'ja', 'あそぶ'],
-  ['de-DE', 'en', 'Play'],
+  ['de-DE', 'de', 'Spielen'],
+  ['nl-NL', 'nl', 'Spelen'],
+  ['pl-PL', 'pl', 'Graj'],
+  ['tr-TR', 'tr', 'Oyna'],
+  ['id-ID', 'id', 'Main'],
+  ['ko-KR', 'ko', '놀기'],
+  ['zh-TW', 'zh-TW', '開始玩'],
+  ['zh-HK', 'zh-TW', '開始玩'],
+  ['sv-SE', 'en', 'Play'],
 ] as const) {
   test.describe(`móvil en ${locale}`, () => {
     test.use({ locale });
