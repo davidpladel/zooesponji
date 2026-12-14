@@ -226,16 +226,25 @@ gancho medía mal los textos del mapa. Se rehace así.)*
   número de columnas (de 3 a 6) con el que `btnH ≥ 44` y el nombre más largo cabe sin bajar de 16 px; si con 6 no
   cabe, `scroll: true` con 3 columnas.
 
-- [ ] **Paso 1: Pruebas**
+- [x] **Paso 1: Pruebas**
   - `tests/unit/pickerLayout.test.ts`: `pickerLayout(568, 320, 18)` → `btnH >= 44` y `cols * rows >= 18`;
     `pickerLayout(800, 360, 18)` → `scroll === false`; `pickerLayout(1280, 720, 18)` → `btnH <= 64`.
   - `languages.spec.ts`, con pantalla 568×320: se abre la lista y se toca **cada uno** de los 18 con
     `settingsLanguageOptionPos`; tras cada toque, `language()` es ese idioma (con `scroll`, el gancho devuelve la
     posición tras desplazar).
-- [ ] **Paso 2: Lanzar** `npx vitest run tests/unit/pickerLayout.test.ts` → falla.
-- [ ] **Paso 3:** escribir `pickerLayout` y usarla en `openPicker`. El desplazamiento solo si `scroll` es `true`.
-- [ ] **Paso 4: Lanzar** la unitaria → verde. (David) `npx playwright test tests/e2e/languages.spec.ts --workers=1` → verde.
-- [ ] **Paso 5: Commit** `feat(ajustes): la lista de idiomas cabe con 18, también en pantallas bajas`.
+- [x] **Paso 2: Lanzar** `npx vitest run tests/unit/pickerLayout.test.ts` → falla.
+- [x] **Paso 3:** escribir `pickerLayout` y usarla en `openPicker`. El desplazamiento solo si `scroll` es `true`.
+- [ ] **Paso 4: Lanzar** la unitaria → verde (hecho). (David, pendiente) `npx playwright test tests/e2e/languages.spec.ts --workers=1` → verde.
+- [x] **Paso 5: Commit** `feat(ajustes): la lista de idiomas cabe con 18, también en pantallas bajas`.
+- **Cómo quedó (2026-12-14, adelantada):** `pickerLayout` en `game/src/ui/pickerLayout.ts`: panel del 92 % del
+  ancho (780 px como mucho) y 90 % del alto, botones de 44 a 64 px de alto y 108 px de ancho como mínimo
+  («Nederlands», la palabra más ancha, mide 84 px a 16 px; el botón deja al texto el 84 %). Con 18 idiomas:
+  568×320 → 4 columnas × 5 filas, sin desplazar; 800×360 → 4 columnas; 1280×720 → 3 columnas. Los botones usan
+  `addPillButton` (16 px como mínimo; «Português (Portugal)» va en dos líneas), con el árabe de derecha a izquierda
+  solo en su botón. El desplazamiento queda de reserva para pantallas más bajas que las del juego: en Phaser 4 no
+  hay máscara sencilla en WebGL, así que el botón que no se ve entero se esconde; arrastrar no elige idioma.
+  Comprobado a mano en 568×320 con 18 botones (nombres repetidos para simularlos) en español, portugués de
+  Portugal, japonés y árabe: el medidor no da fallos; y el desplazamiento en 480×220.
 
 ### Tarea 8: Tablón (servidor y juego)
 

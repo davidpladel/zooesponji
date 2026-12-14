@@ -14,11 +14,12 @@ import { menuLessons } from '../core/lessons';
 import type { TutorialSceneData } from './TutorialScene';
 import { addIcon, type IconName } from '../ui/icons';
 import { makePressable } from '../ui/press';
-import { addUiText, fitText } from '../ui/text';
+import { addUiText } from '../ui/text';
 import { PILL, UI, textStyle, type PillColor } from '../ui/theme';
 import { addCloseBadge, addHeartLine, addPanel, addPillButton, addRibbonTitle, addVeil, pillImage, restartOnResize } from '../ui/widgets';
 import { markBox, markText } from '../ui/textBox';
 import { wrapStyle } from '../ui/wrap';
+import { pickerLayout } from '../ui/pickerLayout';
 
 const TOGGLES: readonly { key: ToggleKey; icon: IconName; label: StringKey }[] = [
   { key: 'music', icon: 'music', label: 'settings.music' },
@@ -38,6 +39,18 @@ const BUTTONS: Record<ButtonKey, { color: PillColor; icon: IconName }> = {
   quit: { color: 'red', icon: 'door' },
 };
 
+/** Desplazamiento de la lista de idiomas: `apply` solo existe si la lista no cabe y se arrastra. */
+interface PickerScroll {
+  y: number;
+  max: number;
+  /** Borde de arriba y de abajo de la ventana por la que se ve la lista. */
+  top: number;
+  bottom: number;
+  /** El dedo ha arrastrado la lista: ese toque no elige idioma. */
+  dragged: boolean;
+  apply?: (y: number) => void;
+}
+
 interface Chip {
   color: PillColor;
   label: string;
@@ -55,7 +68,7 @@ export class SettingsScene extends Phaser.Scene {
   private readonly buttons = new Map<ButtonKey, Phaser.GameObjects.Container>();
   private language: Phaser.GameObjects.Container | null = null;
   /** La lista de idiomas, si está abierta: lo que hay que borrar al cerrarla y dónde está cada botón. */
-  private picker: { parts: Phaser.GameObjects.GameObject[]; options: Map<Language, Phaser.GameObjects.Container> } | null = null;
+  private picker: { parts: Phaser.GameObjects.GameObject[]; options: Map<Language, Phaser.GameObjects.Container>; scroll: PickerScroll } | null = null;
   /** Ya se ha pulsado el idioma: se ignoran más toques hasta que el menú se monte de nuevo. */
   private switching = false;
   /** El mundo estaba en marcha al abrir: al cerrar se reanuda. */
@@ -154,10 +167,20 @@ export class SettingsScene extends Phaser.Scene {
     return this.language ? { x: this.language.x, y: this.language.y } : null;
   }
 
-  /** Dónde está el botón de un idioma en la lista abierta (para pruebas). */
+  /**
+   * Dónde está el botón de un idioma en la lista abierta (para pruebas). Si la lista se desplaza, antes la
+   * mueve para que el botón se vea entero y devuelve dónde queda.
+   */
   languageOptionPos(lang: Language): Vec | null {
     const option = this.picker?.options.get(lang);
-    return option ? { x: option.x, y: option.y } : null;
+    if (!option || !this.picker) return null;
+    const scroll = this.picker.scroll;
+    if (scroll.apply) {
+      const half = option.height / 2;
+      if (option.y - half < scroll.top) scroll.apply(scroll.y - (scroll.top - (option.y - half)));
+      else if (option.y + half > scroll.bottom) scroll.apply(scroll.y + (option.y + half - scroll.bottom));
+    }
+    return { x: option.x, y: option.y };
   }
 
   /** Nombre del idioma que enseña el botón (para pruebas). */
@@ -214,34 +237,98 @@ export class SettingsScene extends Phaser.Scene {
     const parts: Phaser.GameObjects.GameObject[] = [];
     const options = new Map<Language, Phaser.GameObjects.Container>();
     parts.push(addVeil(this, () => this.closePicker()).setDepth(40));
-    const cols = 3;
-    const rows = Math.ceil(LANGUAGES.length / cols);
-    const panelW = Math.min(width * 0.86, height * 1.7, 780);
-    const panelH = height * 0.8;
+    // Las columnas según el espacio (de 3 a 6), botones de 44 px de alto como mínimo y nombres de 16 px
+    // como mínimo. Solo si ni así caben, la lista se desplaza con el dedo (spec 2026-12-09, apartado 5).
+    const layout = pickerLayout(width, height, LANGUAGES.length);
+    const { cols, rows, btnW, btnH, gap, panelW, panelH, padY } = layout;
     const panel = addPanel(this, width / 2, height / 2, panelW, panelH).setDepth(41);
     // addPanel monta detrás una zona que se traga los toques: también es de la lista y se borra con ella.
     const blocker = this.children.list.at(-1)!;
     (blocker as Phaser.GameObjects.Zone).setDepth(41);
     parts.push(panel, blocker);
-    const gapX = 16;
-    const btnW = (panelW - 64 - gapX * (cols - 1)) / cols;
-    const btnH = Math.min(Phaser.Math.Clamp(height * 0.11, 36, 64), (panelH - 48) / rows - 10);
-    const rowH = (panelH - 48) / rows;
+    const viewH = panelH - 2 * padY;
+    const gridH = rows * btnH + (rows - 1) * gap;
+    const top = height / 2 - Math.min(gridH, viewH) / 2;
     const current = getLanguage();
+    const scroll = { y: 0, max: Math.max(0, gridH - viewH), top, bottom: top + viewH, dragged: false };
+    const baseY = new Map<Language, number>();
     LANGUAGES.forEach((lang, i) => {
-      const x = width / 2 + ((i % cols) - (cols - 1) / 2) * (btnW + gapX);
-      const y = height / 2 - panelH / 2 + 24 + rowH * (Math.floor(i / cols) + 0.5);
-      const button = this.add.container(x, y).setSize(btnW, btnH).setDepth(42);
+      const x = width / 2 + ((i % cols) - (cols - 1) / 2) * (btnW + gap);
+      const y = top + btnH / 2 + Math.floor(i / cols) * (btnH + gap);
       const color: PillColor = lang === current ? 'green' : 'blue';
-      button.add(pillImage(this, btnW, btnH, color, btnH * 0.3));
-      // Cada nombre en su idioma, de derecha a izquierda solo el árabe.
-      const style = { ...textStyle(Math.round(btnH * 0.42), '#ffffff', PILL[color].stroke), rtl: lang === 'ar' };
-      button.add(fitText(addUiText(this, 0, -btnH * 0.04, STRINGS[lang]['settings.language'], style).setOrigin(0.5), btnW - 16));
-      makePressable(button, () => void this.switchLanguage(lang));
+      // El botón encoge la letra hasta 16 px y, si así no cabe, parte el nombre en dos líneas.
+      const button = addPillButton(this, x, y, btnW, btnH, {
+        color,
+        label: STRINGS[lang]['settings.language'],
+        radius: btnH * 0.3,
+        onTap: () => {
+          // Tras arrastrar la lista, o en un botón tapado por el borde, el toque no elige.
+          if (scroll.dragged || !this.optionVisible(button, btnH, scroll)) return;
+          void this.switchLanguage(lang);
+        },
+      }).setDepth(42);
+      // Cada nombre en su idioma: de derecha a izquierda solo el árabe (el botón lo toma del idioma actual).
+      // `setRTL` no vuelve a pintar el texto: hace falta `updateText`.
+      for (const part of button.list) if (part instanceof Phaser.GameObjects.Text) part.setRTL(lang === 'ar').updateText();
+      baseY.set(lang, y);
       options.set(lang, button);
       parts.push(button);
     });
-    this.picker = { parts, options };
+    if (layout.scroll) this.makeScrollable(parts, options, baseY, scroll, btnH);
+    this.picker = { parts, options, scroll };
+  }
+
+  /** Un botón de la lista se ve entero (no lo tapa el borde de la lista al desplazarla). */
+  private optionVisible(button: Phaser.GameObjects.Container, btnH: number, scroll: { top: number; bottom: number }): boolean {
+    return button.y - btnH / 2 >= scroll.top - 1 && button.y + btnH / 2 <= scroll.bottom + 1;
+  }
+
+  /**
+   * La lista se arrastra arriba y abajo con el dedo. Solo hace falta en pantallas más bajas que las del juego:
+   * en vez de recortar (Phaser 4 no tiene máscaras sencillas en WebGL), el botón que no se ve entero se esconde.
+   */
+  private makeScrollable(
+    parts: Phaser.GameObjects.GameObject[],
+    options: Map<Language, Phaser.GameObjects.Container>,
+    baseY: Map<Language, number>,
+    scroll: PickerScroll,
+    btnH: number,
+  ): void {
+    // Pieza vacía de la lista: al cerrarla se borra con las demás y suelta los avisos del dedo.
+    const anchor = this.add.zone(0, 0, 0, 0);
+    parts.push(anchor);
+    scroll.apply = (y: number): void => {
+      scroll.y = Phaser.Math.Clamp(y, 0, scroll.max);
+      for (const [lang, button] of options) {
+        button.y = baseY.get(lang)! - scroll.y;
+        button.setVisible(this.optionVisible(button, btnH, scroll));
+      }
+    };
+    scroll.apply(0);
+    let start: { pointer: number; scroll: number } | null = null;
+    const down = (pointer: Phaser.Input.Pointer): void => {
+      start = pointer.y >= scroll.top && pointer.y <= scroll.bottom ? { pointer: pointer.y, scroll: scroll.y } : null;
+      scroll.dragged = false;
+    };
+    const move = (pointer: Phaser.Input.Pointer): void => {
+      if (!start || !pointer.isDown) return;
+      const dy = pointer.y - start.pointer;
+      if (Math.abs(dy) > 8) scroll.dragged = true;
+      if (scroll.dragged) scroll.apply?.(start.scroll - dy);
+    };
+    // Al soltar se deja pasar el toque del botón (va antes) y luego se olvida el arrastre.
+    const up = (): void => {
+      start = null;
+      this.time.delayedCall(0, () => (scroll.dragged = false));
+    };
+    this.input.on('pointerdown', down);
+    this.input.on('pointermove', move);
+    this.input.on('pointerup', up);
+    anchor.once(Phaser.GameObjects.Events.DESTROY, () => {
+      this.input.off('pointerdown', down);
+      this.input.off('pointermove', move);
+      this.input.off('pointerup', up);
+    });
   }
 
   private closePicker(): void {

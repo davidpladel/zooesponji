@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { LANGUAGES } from '../../src/systems/language';
 
 async function canvasBox(page: Page) {
   const box = await page.locator('canvas').first().boundingBox();
@@ -76,5 +77,26 @@ test.describe('lista de idiomas', () => {
     await page.reload();
     await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
     expect(await page.evaluate(() => window.__ZOO__!.titlePlayLabel())).toBe('あそぶ');
+  });
+});
+
+// Spec 2026-12-09-siete-idiomas-nuevos, apartado 5: en la pantalla más baja (568×320) se llega a todos los idiomas
+// de la lista y cada uno se elige con un toque. Si la lista se tuviera que desplazar, el gancho la desplaza antes.
+test.describe('lista de idiomas en pantalla baja', () => {
+  test.use({ locale: 'es-ES', viewport: { width: 568, height: 320 } });
+
+  test('se elige cada idioma de la lista', async ({ page }) => {
+    test.setTimeout(LANGUAGES.length * 30_000);
+    await startGame(page);
+    for (const lang of LANGUAGES) {
+      await page.evaluate(() => window.__ZOO__!.openSettings());
+      await page.waitForFunction(() => window.__ZOO__!.settingsLanguagePos() !== null);
+      await tap(page, await page.evaluate(() => window.__ZOO__!.settingsLanguagePos()));
+      await page.waitForFunction((l) => window.__ZOO__!.settingsLanguageOptionPos(l) !== null, lang);
+      await tap(page, await page.evaluate((l) => window.__ZOO__!.settingsLanguageOptionPos(l), lang));
+      await expect.poll(() => page.evaluate(() => window.__ZOO__!.language()), { message: lang }).toBe(lang);
+      // Al cambiar, el menú se monta de nuevo; con el mismo idioma solo se cierra la lista.
+      await page.waitForFunction((l) => window.__ZOO__!.settingsLanguageOptionPos(l) === null && window.__ZOO__!.settingsLanguagePos() !== null, lang);
+    }
   });
 });
