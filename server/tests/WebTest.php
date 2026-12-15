@@ -149,6 +149,16 @@ final class WebTest extends TestCase
         }
     }
 
+    public function testLaPortadaDiceLos18IdiomasDeLa212(): void
+    {
+        foreach (['inicio.html' => '· 18 idiomas</p>', 'home.html' => '· 18 languages</p>'] as $pagina => $texto) {
+            $html = (string) file_get_contents(self::WEB . '/paginas/' . $pagina);
+            self::assertStringContainsString($texto, $html, $pagina);
+            self::assertStringNotContainsString('11 idiomas', $html, $pagina);
+            self::assertStringNotContainsString('11 languages', $html, $pagina);
+        }
+    }
+
     public function testLaPortadaEnseñaElJuegoDeLa211(): void
     {
         $portadas = [
