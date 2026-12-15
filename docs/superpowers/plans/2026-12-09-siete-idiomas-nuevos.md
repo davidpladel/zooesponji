@@ -272,10 +272,10 @@ gancho medía mal los textos del mapa. Se rehace así.)*
     (`assertArrayNotHasKey('sv', …)`). Uno más con `'zh-TW' => '海豚'` y `'ko' => '돌고래'`.
   - `community.test.ts`: un título con `ko` y `sv` → se lee `ko` y se descarta `sv`; con la lista de la 2.11.0
     (los 11 idiomas), un título con `ko` se sigue leyendo sin error (no se pierde la votación).
-- [ ] **Paso 2: Lanzar** (David, desde `C:\Projects\games\zooesponji\server`) `C:\xampp\php\php.exe herramientas\phpunit.phar` *(el plan decía `vendor/bin/phpunit`, que no existe; el paso 3 se hizo sin esperar al rojo)*
+- [x] **Paso 2: Lanzar** (David, desde `C:\Projects\games\zooesponji\server`) `C:\xampp\php\php.exe herramientas\phpunit.phar` *(el plan decía `vendor/bin/phpunit`, que no existe; el paso 3 se hizo sin esperar al rojo)*
   → falla el de `de`.
 - [x] **Paso 3:** cambiar `OTROS_IDIOMAS`.
-- [ ] **Paso 4: Lanzar** PHPUnit entero y `npx vitest run tests/unit/community.test.ts` → verde.
+- [x] **Paso 4: Lanzar** PHPUnit entero y `npx vitest run tests/unit/community.test.ts` → verde.
 - [x] **Paso 5: Commit** `feat(comunidad): el servidor acepta títulos en los 7 idiomas nuevos`. La subida al servidor
   real se hace al sacar la versión (tarea 11), siguiendo las notas privadas y **con permiso de David**.
 
@@ -312,8 +312,8 @@ gancho medía mal los textos del mapa. Se rehace así.)*
   `textos-caben.spec.ts`, `capturas-idiomas`), la spec («Cómo quedó») y las casillas de este plan.
 - `tools/matomo/resumen.mjs`: hoy no nombra los idiomas, así que **no cambia**. Se dice en «Cómo quedó».
 
-- [ ] **Paso 1: Lanzar** `npx vitest run tests/unit/eventCatalog.test.ts` → verde.
-- [ ] **Paso 2: Commit** `docs: siete idiomas nuevos al día en README, spec y plan`.
+- [x] **Paso 1: Lanzar** `npx vitest run tests/unit/eventCatalog.test.ts` → verde.
+- [x] **Paso 2: Commit** `docs: siete idiomas nuevos al día en README, spec y plan`.
 
 ### Tarea 11: Web, ficha y versión 2.12.0
 
@@ -321,12 +321,12 @@ gancho medía mal los textos del mapa. Se rehace así.)*
 - Modificar: `web/paginas/prensa.html` y las páginas de la web que digan «11 idiomas» (buscar con `grep -rn "11 idiomas\|11 languages" web`), los sitios
   de la tabla `game/README.md` › Versión (2.12.0, `versionCode` 16), notas de versión.
 
-- [ ] **Paso 1:** web y prensa: «18 idiomas» con la lista; la línea de la ficha dice solo las variantes (inglés de
+- [ ] **Paso 1:** *(portada hecha; la prensa es una edición nueva del kit: pendiente de que David decida)* web y prensa: «18 idiomas» con la lista; la línea de la ficha dice solo las variantes (inglés de
   Reino Unido y de la India, español de Latinoamérica). Commit `feat(web): el juego en 18 idiomas`.
-- [ ] **Paso 2:** comprobar si la privacidad nueva tiene que ir en esta versión (memoria «web al día»: «privacidad
+- [x] **Paso 2:** *(sí: la del 9-dic ya está en `game/public` en esta rama y va sola en la 16)* comprobar si la privacidad nueva tiene que ir en esta versión (memoria «web al día»: «privacidad
   nueva en la vc 16») y decírselo a David.
-- [ ] **Paso 3:** subir la versión a 2.12.0 / 16 en todos los sitios de la tabla. Commit `chore(release): 2.12.0 con versionCode 16`.
-- [ ] **Paso 4:** notas de versión en español → **David las revisa** → se traducen a los 13 idiomas de las notas.
+- [x] **Paso 3:** subir la versión a 2.12.0 / 16 en todos los sitios de la tabla. Commit `chore(release): 2.12.0 con versionCode 16`.
+- [x] **Paso 4:** *(aprobadas por David el 2026-12-15; `game/store/notas-version-2.12.0.txt`)* notas de versión en español → **David las revisa** → se traducen a los 13 idiomas de las notas.
 - [ ] **Paso 5:** con permiso de David: descripción de la ficha («11 idiomas» → «18») en los 21 idiomas por la API
   (`play-ficha.mjs`, privado), subida del servidor del tablón, pasos de la web (`web/README.md`) y AAB (se abre y se
   comprueban fecha, versión, identificadores y privacidad antes de dárselo).
