@@ -222,7 +222,7 @@ gancho medía mal los textos del mapa. Se rehace así.)*
   página de Mary en neerlandés con 21 palabras: acortada.)*
 - [x] **Paso 4: Lanzar** `npm test` y `npm run typecheck` → verde (salvo `legal.test.ts`, que ya fallaba). Comprobado
   en el navegador del panel (568×320): la lista enseña los 18 en 4 columnas, todos con su sitio, y elegir «Polski»
-  cambia el idioma con las letras polacas en Baloo 2. (David) `npx playwright test tests/e2e/languages.spec.ts --workers=1` → pendiente.
+  cambia el idioma con las letras polacas en Baloo 2. (David) `npx playwright test tests/e2e/languages.spec.ts --workers=1` → verde (2026-12-15).
 - [x] **Paso 5: Commit** `feat(i18n): el juego en 18 idiomas, con chino tradicional para Taiwán y Hong Kong`.
 
 ### Tarea 7: Lista de 18 idiomas en Ajustes
