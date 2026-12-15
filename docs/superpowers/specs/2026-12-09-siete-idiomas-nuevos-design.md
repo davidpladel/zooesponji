@@ -237,4 +237,23 @@ David lanza todas las pruebas locales; Claude le da los comandos y el resultado 
 
 ## Cómo quedó
 
-*(Se rellena al terminar.)*
+*(2026-12-15; se completa al sacar la versión.)*
+
+- **Idiomas:** los 18 en `LANGUAGES`. Un móvil con escritura tradicional (`Hant`) o de Taiwán, Hong Kong o Macao
+  elige `zh-TW`; uno con `Hans` o cualquier otro chino, `zh`. Un guardado de la 2.11.0 con `zh` sigue en
+  simplificado. Los 7 archivos de textos se tradujeron desde `en.ts` y `es.ts`.
+- **Letra:** Baloo 2 con su parte `latin-ext` en las dos gruesas, cargada junto con la normal (`ui/font.ts`).
+- **Corte de líneas (`ui/wrap.ts`):** las palabras más anchas que su sitio se parten con guion; «「『（【〔〈《(» no se
+  quedan al final de línea. El coreano se corta por espacios, como el latín.
+- **Ajustes:** la lista de idiomas es una rejilla (`ui/pickerLayout.ts`); detalles en «Cómo quedó» de la tarea 7
+  del plan.
+- **Medidor:** `core/textCheck.ts` + gancho `textReport()`; recorrido `tests/e2e/textos-caben.spec.ts` por todas las
+  pantallas, en tres medidas apaisadas. Los 11 idiomas de antes, sin fallos el 2026-12-14; los 7 nuevos, sin fallos
+  el 2026-12-15 (no hizo falta acortar ninguna traducción).
+- **Capturas (6.4):** `npm run capturas-idiomas` no tiene recorrido propio: lanza el mismo `textos-caben.spec.ts` con
+  `ZOO_CAPTURAS=<carpeta>`, y cada pantalla medida se guarda también como foto. Por defecto, los 7 idiomas nuevos en
+  baja y alargada, en `Documentos\zooesponji-capturas\idiomas-2.12.0`. Así no hay dos recorridos que mantener.
+- **Servidor del tablón:** `OTROS_IDIOMAS` con los 7, y sus pruebas (PHPUnit y `community.test.ts`, con un idioma
+  que el juego no tiene). Sin subir todavía al servidor real.
+- **Estadísticas:** sin eventos nuevos; esta spec, en la lista de `eventCatalog.test.ts`. `tools/matomo/resumen.mjs`
+  no nombra los idiomas, así que no cambia.

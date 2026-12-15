@@ -17,6 +17,7 @@ npm run check:aab      # comprueba que el AAB de publicación salió de R8 (con 
 npm run make:ui-assets # copia la letra y los iconos de la interfaz a public/ (solo si cambian)
 npm run make:test-map  # regenera el mapa de prueba
 npm run make:zoo-map   # regenera el mapa del zoo desde scripts/make-zoo-map.mjs (nunca se toca a mano el .tmj)
+npm run capturas-idiomas # foto de cada pantalla en los 7 idiomas nuevos, en móvil bajo y alargado, a Documentos\zooesponji-capturas (opciones --salida, --idiomas, --medidas)
 npm run map:snapshot   # vuelve a sacar la «foto» de los caminos (solo si se quitan caminos a propósito)
 npm run map:preview -- --salida <png>  # dibuja el mapa lógico en un PNG para revisarlo
 npx playwright test recorrido  # la cuidadora y Luna recorren a pie todos los caminos y el interior de los recintos (unos minutos)
@@ -46,7 +47,10 @@ Icono y ficha de Play (desde `game/store/`, Python + Pillow + numpy): `python ma
   las sombras ni los emojis); `markBox(texto, ancho, alto?)` apunta el sitio de un texto y `markText(texto, { small })`
   lo marca como pequeño a propósito (mínimo 12 px en vez de 16). `?textos-largos` repite cada texto tres veces para
   comprobar que el medidor encuentra fallos.
-- **Capturas para revisar a ojo:** un `.spec.ts` temporal en `tests/e2e/` que hace `page.screenshot` a una carpeta
+- **Capturas de todas las pantallas por idioma:** `npm run capturas-idiomas` lanza `textos-caben.spec.ts` con
+  `ZOO_CAPTURAS=<carpeta>`: cada pantalla que mide la guarda también como `<idioma>/<medida>-<nn>-<pantalla>.png`.
+  Por defecto, los 7 idiomas nuevos de la 2.12.0 en baja y alargada, fuera del repo.
+- **Otras capturas para revisar a ojo:** un `.spec.ts` temporal en `tests/e2e/` que hace `page.screenshot` a una carpeta
   fuera del repo y se borra al acabar. En idiomas de derecha a izquierda, el lienzo se busca con
   `page.locator('canvas').first()`: en árabe hay más de un `canvas` en la página.
 
@@ -207,18 +211,22 @@ encargo de cada jugador: `scripts/ia/instrucciones.md`.
 Las piezas de los menús (píldoras, paneles, carteles, chapa de cerrar, monedas) están en `src/ui/`. Se pintan con Canvas 2D en texturas porque el juego usa `pixelArt: true`. Todo botón pasa por `makePressable` (`src/ui/press.ts`), que le da el efecto al pulsar, y todo texto de la interfaz se crea con `addUiText` (`src/ui/text.ts`) para que no tiemble al cambiar de tamaño. Los bocetos de referencia están en `docs/superpowers/mockups/`.
 
 - **Sin palabras cuando se pueda:** iconos, números y el dibujo del juego (la moneda de `coinImage`, la comida de
-  la bandeja, la tiendita o la cruz de `core/guideArt.ts`) en lugar de texto. Así cabe en los 11 idiomas sin
+  la bandeja, la tiendita o la cruz de `core/guideArt.ts`) en lugar de texto. Así cabe en los 18 idiomas sin
   traducir y lo entienden los niños que no leen (botón de la tienda y de la clínica, monedas del libro).
 - **Árabe (derecha a izquierda):** un número con signo («+1») sale al revés («1+»). Se aísla con
   `String.fromCodePoint(0x2066)` delante y `0x2069` detrás, como en las monedas del libro. Nunca se pegan esos
   caracteres tal cual en el código: no se ven al leerlo.
+- **Letra y corte de líneas:** Baloo 2 lleva también su parte `latin-ext` (polaco y turco: ą ł ş ğ İ…), que se
+  carga junto con la normal (`ui/font.ts`). `ui/wrap.ts` corta letra a letra en chino y japonés sin dejar «「（» al
+  final de línea (el coreano lleva espacios y se corta por palabras), y parte con guion las palabras más anchas que su sitio (alemán). La lista de idiomas de
+  Ajustes es una rejilla (`ui/pickerLayout.ts`) que cabe con los 18 en 568×320.
 - **Sin emoji para algo:** se dibuja a píxeles en una tabla de letras (la toalla en `ui/towelArt.ts`, la tiendita y
   la cruz en `core/guideArt.ts`) con su prueba de medidas y colores.
 
 ## Estructura
 
 - `src/core/` — lógica pura sin Phaser (reacciones, economía y extras, guardado, A*, mapas, movimiento, `flock` para que los animales no se pisen, `petting` para el aforo de la granja de contacto, `back` para el botón atrás, `adPacing` para el ritmo de la publicidad, `adConfig` para la configuración de AdMob). Todo con tests.
-- `src/data/` — contenido: animales, comidas, tienda, libro del zoo (`book.ts`: ids de página y qué las desbloquea) y textos (`strings/`: `es.ts` y `en.ts`, una clave por texto; `en.ts` no compila si le falta una; todo texto visible pasa por `t()`, que usa el idioma activo).
+- `src/data/` — contenido: animales, comidas, tienda, libro del zoo (`book.ts`: ids de página y qué las desbloquea) y textos (`strings/`: un archivo por idioma, 18, una clave por texto; `en.ts` manda y los demás no compilan si les falta una; todo texto visible pasa por `t()`, que usa el idioma activo).
 - `src/systems/` — eventos, sesión, almacenamiento, zoom, `audio` (samples y música), `platform` (botón atrás, segundo plano, girar el móvil), `errors` (pantalla ¡Ups!), `language` (idioma activo y detección por el idioma del móvil), `ads` (publicidad con premio: cuándo se pide y se ofrece un anuncio), `adProvider` (avisos del SDK), `adsInstall` (único archivo que toca el complemento de AdMob; solo instala en Android).
 - `src/scenes/` — escenas de Phaser (solo dibujan y recogen input): Boot, Preload, Title, World, Feed (dar de comer), Clean (limpieza), Shop (tienda), Clinic (la clínica por dentro), Cure (curar), Book (libro del zoo), Hud, Settings (menú ⚙️: ajustes, idioma, créditos, privacidad y salir), Quit (¿Salir?), Rotate (gira el móvil), AdOffer (panel que ofrece un anuncio), UpdateNotice (aviso para actualizar: ventana suave o bloqueo), TutorialOffer (aviso de la primera vez y de las lecciones de limpieza y clínica) y Tutorial (la mano que enseña; una cola de lecciones: inicio, limpieza y clínica; pasos en `core/tutorial.ts`, qué avisos tocan y con qué animal se practica en `core/lessons.ts`).
 - Luna: `core/petFollow.ts` (sigue el rastro de la cuidadora y espera en la puerta de los recintos) y `world/ShopPet.ts` (curiosea por la tienda; destinos con `pickShopSpot` de `core/shopWalk.ts`).
@@ -230,7 +238,7 @@ Las piezas de los menús (píldoras, paneles, carteles, chapa de cerrar, monedas
 2. Recinto en `src/data/pens.ts`: precio (sin precio, viene abierto de inicio) y lista ordenada de residentes (`id`, especie, aspecto). Su capítulo del libro se elige en `CHAPTER_PENS` (`src/data/book.ts`) y las páginas salen solas. El `id` de cada residente es el de su página en `src/data/book.ts`. La tienda sale de esta tabla.
 3. Sprites del aspecto: entrada en `art/art.config.json` (hoja del pack o dibujo de los niños) y `npm run art:import`.
 4. En el mapa de Tiled, capa `objetos`: rectángulo de tipo `recinto` y objeto de tipo `puerta`, ambos con la propiedad `penId`, que lleva el id del recinto.
-5. Textos en los dos idiomas: nombre de la especie, frase del tendero (`shop.about.*`), «otro…» (`shop.extra.*`) y título y texto de la página de cada residente (`book.page.<id>.*`). El nombre propio no se traduce.
+5. Textos en los 18 idiomas: nombre de la especie, frase del tendero (`shop.about.*`), «otro…» (`shop.extra.*`) y título y texto de la página de cada residente (`book.page.<id>.*`). El nombre propio no se traduce.
 
 Los tests de contenido fallan si falta alguna de estas piezas.
 

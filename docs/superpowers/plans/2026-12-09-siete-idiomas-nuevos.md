@@ -112,10 +112,10 @@ gancho medía mal los textos del mapa. Se rehace así.)*
   (David) `npx playwright test tests/e2e/textos-caben.spec.ts --workers=1 -g "es baja|medidor"` → unos minutos.
 - [x] **Paso 4: Ampliar** a los 11 idiomas y las tres medidas. (David) la tanda entera → la lista de lo que ya se
   sale hoy.
-- [ ] **Paso 5:** *(en marcha: Ajustes, botones, aviso legal, tienda, limpieza, clínica, tablón y avisos ya
+- [x] **Paso 5:** *(hecho; tanda del 2026-12-14 sin fallos en los 11 idiomas y las 3 medidas. Antes: Ajustes, botones, aviso legal, tienda, limpieza, clínica, tablón y avisos ya
   arreglados y comprobados en el navegador; la lista de idiomas, en la tarea 7)* arreglar cada fallo real (más espacio, partir en líneas, encoger sin pasar del mínimo; en último
   caso, traducción más corta), un commit `fix(…)` por arreglo, y volver a lanzar → todo en verde.
-- [ ] **Paso 6: Commit** `test(textos): recorrido por todas las pantallas en los 11 idiomas`.
+- [x] **Paso 6: Commit** `test(textos): recorrido por todas las pantallas en los 11 idiomas`.
 
 ### Tarea 3: Letra de Baloo 2 para el polaco y el turco
 
@@ -266,17 +266,17 @@ gancho medía mal los textos del mapa. Se rehace así.)*
 **Interfaces:**
 - Produce: `OTROS_IDIOMAS = ['fr', 'pt-BR', 'pt-PT', 'it', 'ru', 'ar', 'hi', 'zh', 'ja', 'de', 'nl', 'pl', 'tr', 'id', 'ko', 'zh-TW']`.
 
-- [ ] **Paso 1: Pruebas**
+- [x] **Paso 1: Pruebas** *(el desconocido es `sv`; el caso de la 2.11.0 lo cubre `sv`: es el mismo camino, solo mira los idiomas que conoce)*
   - `testGuardaLosOtrosIdiomasYDescartaLosDesconocidos`: `'de' => 'Delfine'` pasa a **guardarse**
     (`assertSame('Delfine', $titulo['de'])`), y el desconocido pasa a ser `'sv' => 'Delfiner'`
     (`assertArrayNotHasKey('sv', …)`). Uno más con `'zh-TW' => '海豚'` y `'ko' => '돌고래'`.
   - `community.test.ts`: un título con `ko` y `sv` → se lee `ko` y se descarta `sv`; con la lista de la 2.11.0
     (los 11 idiomas), un título con `ko` se sigue leyendo sin error (no se pierde la votación).
-- [ ] **Paso 2: Lanzar** (David, desde `C:\Projects\games\zooesponji\server`) `vendor/bin/phpunit tests/ContenidoTest.php`
+- [ ] **Paso 2: Lanzar** (David, desde `C:\Projects\games\zooesponji\server`) `C:\xampp\php\php.exe herramientas\phpunit.phar` *(el plan decía `vendor/bin/phpunit`, que no existe; el paso 3 se hizo sin esperar al rojo)*
   → falla el de `de`.
-- [ ] **Paso 3:** cambiar `OTROS_IDIOMAS`.
+- [x] **Paso 3:** cambiar `OTROS_IDIOMAS`.
 - [ ] **Paso 4: Lanzar** PHPUnit entero y `npx vitest run tests/unit/community.test.ts` → verde.
-- [ ] **Paso 5: Commit** `feat(comunidad): el servidor acepta títulos en los 7 idiomas nuevos`. La subida al servidor
+- [x] **Paso 5: Commit** `feat(comunidad): el servidor acepta títulos en los 7 idiomas nuevos`. La subida al servidor
   real se hace al sacar la versión (tarea 11), siguiendo las notas privadas y **con permiso de David**.
 
 ### Tarea 9: Medidor con los 18 idiomas y capturas para David
@@ -298,11 +298,11 @@ gancho medía mal los textos del mapa. Se rehace así.)*
 - [x] **Paso 2:** arreglar cada fallo (más espacio, partir en líneas o una traducción más corta), con un commit
   `fix(i18n): …` por arreglo. *(No hubo fallos que arreglar.)*
 - [ ] **Paso 3: Lanzar** el mismo comando → todo en verde, en los 18 idiomas.
-- [ ] **Paso 4:** escribir el script de capturas. (David) `npm run capturas-idiomas` → una carpeta por idioma con
+- [ ] **Paso 4:** *(script escrito: reutiliza `textos-caben.spec.ts` con `ZOO_CAPTURAS`, sin recorrido propio; por defecto baja y alargada)* escribir el script de capturas. (David) `npm run capturas-idiomas` → una carpeta por idioma con
   unas 40 imágenes.
 - [ ] **Paso 5:** **David revisa las capturas.** Lo que vea mal: primero una prueba que lo reproduzca, después el
   arreglo.
-- [ ] **Paso 6: Commit** `feat(herramientas): capturas de todas las pantallas en los idiomas nuevos`.
+- [x] **Paso 6: Commit** `feat(herramientas): capturas de todas las pantallas en los idiomas nuevos`.
 
 ### Tarea 10: Estadísticas y documentación
 
