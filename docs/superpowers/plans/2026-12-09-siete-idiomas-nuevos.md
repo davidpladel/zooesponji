@@ -292,10 +292,11 @@ gancho medía mal los textos del mapa. Se rehace así.)*
   `<carpeta>/<idioma>/<medida>-<nn>-<pantalla>.png`. Sin `--salida`, usa
   `C:\Users\david\Documents\zooesponji-capturas\idiomas-2.12.0` (fuera del repo).
 
-- [ ] **Paso 1: Lanzar** (David) `npx playwright test tests/e2e/textos-caben.spec.ts --workers=1` → sale la lista
-  de lo que no cabe en los idiomas nuevos.
-- [ ] **Paso 2:** arreglar cada fallo (más espacio, partir en líneas o una traducción más corta), con un commit
-  `fix(i18n): …` por arreglo.
+- [x] **Paso 1: Lanzar** (David) `npx playwright test tests/e2e/textos-caben.spec.ts --workers=1` → sale la lista
+  de lo que no cabe en los idiomas nuevos. *(2026-12-15: lanzado con los 7 nuevos (`-g`); los 21 casos —7 idiomas ×
+  baja, alargada y tableta— dicen «sin fallos».)*
+- [x] **Paso 2:** arreglar cada fallo (más espacio, partir en líneas o una traducción más corta), con un commit
+  `fix(i18n): …` por arreglo. *(No hubo fallos que arreglar.)*
 - [ ] **Paso 3: Lanzar** el mismo comando → todo en verde, en los 18 idiomas.
 - [ ] **Paso 4:** escribir el script de capturas. (David) `npm run capturas-idiomas` → una carpeta por idioma con
   unas 40 imágenes.
