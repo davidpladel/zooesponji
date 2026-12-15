@@ -297,7 +297,9 @@ gancho medía mal los textos del mapa. Se rehace así.)*
   baja, alargada y tableta— dicen «sin fallos».)*
 - [x] **Paso 2:** arreglar cada fallo (más espacio, partir en líneas o una traducción más corta), con un commit
   `fix(i18n): …` por arreglo. *(No hubo fallos que arreglar.)*
-- [ ] **Paso 3: Lanzar** el mismo comando → todo en verde, en los 18 idiomas.
+- [x] **Paso 3: Lanzar** el mismo comando → todo en verde, en los 18 idiomas. *(En dos tandas: los 11 de antes, sin
+  fallos el 2026-12-14; los 7 nuevos, sin fallos el 2026-12-15. La lista de Ajustes con los 18 se midió en las
+  tandas de los 7 nuevos, y es la misma en cualquier idioma.)*
 - [ ] **Paso 4:** *(script escrito: reutiliza `textos-caben.spec.ts` con `ZOO_CAPTURAS`, sin recorrido propio; por defecto baja y alargada)* escribir el script de capturas. (David) `npm run capturas-idiomas` → una carpeta por idioma con
   unas 40 imágenes.
 - [ ] **Paso 5:** **David revisa las capturas.** Lo que vea mal: primero una prueba que lo reproduzca, después el
