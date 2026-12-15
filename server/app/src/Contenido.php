@@ -17,7 +17,7 @@ final class Contenido
     private const MAX_TITULO = 30;
     private const MAX_NOMBRE = 20;
     /** Idiomas del juego además de es y en (obligatorios). Opcionales: el juego usa el inglés si falta. */
-    public const OTROS_IDIOMAS = ['fr', 'pt-BR', 'pt-PT', 'it', 'ru', 'ar', 'hi', 'zh', 'ja'];
+    public const OTROS_IDIOMAS = ['fr', 'pt-BR', 'pt-PT', 'it', 'ru', 'ar', 'hi', 'zh', 'ja', 'de', 'nl', 'pl', 'tr', 'id', 'ko', 'zh-TW'];
 
     /** Devuelve solo las claves conocidas, ya limpias. */
     public static function validar(mixed $datos): array
