@@ -329,6 +329,6 @@ gancho medía mal los textos del mapa. Se rehace así.)*
   nueva en la vc 16») y decírselo a David.
 - [x] **Paso 3:** subir la versión a 2.12.0 / 16 en todos los sitios de la tabla. Commit `chore(release): 2.12.0 con versionCode 16`.
 - [x] **Paso 4:** *(aprobadas por David el 2026-12-15; `game/store/notas-version-2.12.0.txt`)* notas de versión en español → **David las revisa** → se traducen a los 13 idiomas de las notas.
-- [ ] **Paso 5:** con permiso de David: descripción de la ficha («11 idiomas» → «18») en los 21 idiomas por la API
+- [ ] **Paso 5:** *(2026-12-15: AAB 2.12.0 / 16 compilado, comprobado y subido a producción con permiso de David; ficha preparada con «21 idiomas y variantes» en `zooesponji-private/aso/ficha-play-18-idiomas-2026-12-15.*`, sin subir; faltan servidor del tablón y web)* con permiso de David: descripción de la ficha («11 idiomas» → «18») en los 21 idiomas por la API
   (`play-ficha.mjs`, privado), subida del servidor del tablón, pasos de la web (`web/README.md`) y AAB (se abre y se
   comprueban fecha, versión, identificadores y privacidad antes de dárselo).

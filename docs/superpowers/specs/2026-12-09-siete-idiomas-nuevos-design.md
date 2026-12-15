@@ -237,7 +237,7 @@ David lanza todas las pruebas locales; Claude le da los comandos y el resultado 
 
 ## Cómo quedó
 
-*(2026-12-15; se completa al sacar la versión.)*
+*(2026-12-15: 2.12.0 / versionCode 16 subida a producción en Play, en revisión. En la ficha, las notas y la web se dice «21 idiomas y variantes», por decisión de David: 18 traducciones y 21 versiones de la ficha.)*
 
 - **Idiomas:** los 18 en `LANGUAGES`. Un móvil con escritura tradicional (`Hant`) o de Taiwán, Hong Kong o Macao
   elige `zh-TW`; uno con `Hans` o cualquier otro chino, `zh`. Un guardado de la 2.11.0 con `zh` sigue en
