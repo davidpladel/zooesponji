@@ -103,10 +103,22 @@ async function play(page: Page): Promise<void> {
   await until(page, () => window.__ZOO__!.activeScenes().includes('Hud'), 'el zoo');
 }
 
+/**
+ * Capturas para revisar a ojo (`npm run capturas-idiomas`): con `ZOO_CAPTURAS=<carpeta>`, cada pantalla medida se
+ * guarda también como `<carpeta>/<idioma>/<medida>-<nn>-<pantalla>.png`. Sin la variable no se guarda nada.
+ */
+const CAPTURAS = process.env.ZOO_CAPTURAS;
+let shot: { dir: string; prefix: string; n: number } | null = null;
+
 /** Mide lo que se ve ahora (cuando acaban las animaciones de entrada) y apunta los problemas. */
 async function measure(page: Page, screen: string, out: string[]): Promise<void> {
   await page.waitForFunction(() => !window.__ZOO__!.animating(), null, { timeout: 5_000 }).catch(() => undefined);
   await page.waitForTimeout(200);
+  if (shot) {
+    shot.n += 1;
+    const name = `${shot.prefix}-${String(shot.n).padStart(2, '0')}-${screen.replace(/[\\/:*?"<>|]/g, '_')}.png`;
+    await page.screenshot({ path: join(shot.dir, name) });
+  }
   const { infos, w, h } = await page.evaluate(() => ({
     infos: window.__ZOO__!.textReport(),
     w: window.__GAME__!.scale.width,
@@ -126,6 +138,10 @@ for (const lang of LANGUAGES) {
         test.setTimeout(600_000);
         page.setDefaultTimeout(20_000);
         const problems: string[] = [];
+        if (CAPTURAS) {
+          shot = { dir: join(CAPTURAS, lang), prefix: sizeName, n: 0 };
+          mkdirSync(shot.dir, { recursive: true });
+        }
         let server = await fakeServer(page, status({ update: SOFT, open: true }));
 
         /** Un paso: si falla, se apunta y el juego se vuelve a abrir en el zoo para seguir. */
@@ -348,6 +364,7 @@ for (const lang of LANGUAGES) {
 }
 
 test('el medidor encuentra fallos', async ({ page }) => {
+  shot = null;
   await page.setViewportSize(SIZES.baja);
   await boot(page, '/?sin-tutorial&textos-largos');
   const problems: string[] = [];

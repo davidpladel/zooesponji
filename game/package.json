@@ -31,7 +31,8 @@
     "map:preview": "node scripts/map-preview.ts",
     "map:snapshot": "node scripts/map-snapshot.ts",
     "ia:mando": "node scripts/ia/mando.ts",
-    "make:luna": "node scripts/make-luna.ts"
+    "make:luna": "node scripts/make-luna.ts",
+    "capturas-idiomas": "node scripts/capturas-idiomas.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.2.1",
