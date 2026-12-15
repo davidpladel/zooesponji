@@ -139,7 +139,7 @@ export const STRINGS_DE: Record<StringKey, string> = {
   'board.change': 'Ändern',
   'board.see': 'Ansehen!',
   'board.nextSoon': 'Bald gibt es neue Ideen zum Abstimmen',
-  'board.winner': 'Gewonnen hat!',
+  'board.winner': 'Gewonnen!',
   'board.closed': 'Die Abstimmung ist vorbei! Bald kommt der Gewinner',
   'board.noPoll': 'Bald gibt es eine Abstimmung',
   'board.wallTitle': 'Ideen der Spieler',

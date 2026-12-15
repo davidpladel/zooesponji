@@ -108,7 +108,7 @@ export class SettingsScene extends Phaser.Scene {
     // Cada ficha tiene su hueco a lo ancho del panel: su nombre (16 px como poco) no puede pasar de ahí.
     const pitch = Math.min((panelW - 40) / slots, 200);
     const size = Phaser.Math.Clamp(Math.min(height * 0.2, pitch * 0.75), 56, 140);
-    this.labelRoom = pitch - 8;
+    this.labelRoom = pitch - 4;
     const slotX = (i: number): number => width / 2 + (i - (slots - 1) / 2) * pitch;
     const rowY = height * 0.36;
     TOGGLES.forEach((toggle, i) => {
