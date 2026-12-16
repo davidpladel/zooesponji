@@ -216,7 +216,8 @@ export class ClinicScene extends Phaser.Scene {
     return this.pet?.feet ?? null;
   }
 
-  private openCure(residentId: string): void {
+  /** Abre la cura de un animal de la clínica (al tocar su camilla; las pruebas, directamente). */
+  openCure(residentId: string): void {
     this.keeper.stopRoute();
     sfx.play('tap');
     this.scene.pause();
@@ -256,7 +257,7 @@ export class ClinicScene extends Phaser.Scene {
         this.tweens.add({ targets: portrait, scaleY: portrait.scaleY * 0.96, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
         const sad = this.add.text(c.x + 12 * s, c.y - portrait.displayHeight * 0.8, '🤒', { fontSize: `${Math.round(9 * s)}px`, padding: { x: 4, y: 4 } }).setOrigin(0.5).setDepth(depth + 1);
         this.tweens.add({ targets: sad, scale: 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-        const label = addUiText(this, c.x, c.y + 10 * s, t('clinic.sick'), textStyle(Math.round(Math.max(13, 5.5 * s)), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500);
+        const label = addUiText(this, c.x, c.y + 10 * s, t('clinic.sick'), textStyle(Math.round(Math.max(16, 5.5 * s)), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500);
         parts.push(portrait, sad, label);
       }
     }

@@ -3,7 +3,9 @@ import type { Vec } from '../core/movement';
 import { sfx } from '../systems/audio';
 import { getCommunity } from '../systems/community';
 import { bus } from '../systems/events';
-import { addEmoji, addUiText, fitText } from '../ui/text';
+import { addEmoji, addUiText } from '../ui/text';
+import { markBox } from '../ui/textBox';
+import { wrapStyle } from '../ui/wrap';
 import { localized } from '../core/community';
 import { getLanguage } from '../systems/language';
 import { textStyle, UI } from '../ui/theme';
@@ -58,7 +60,16 @@ export class PollNoticeScene extends Phaser.Scene {
     if (win) {
       // Ganadora: copa, nombre de la idea y botón que lleva al tablón a verla.
       addEmoji(this, cx, cy - panelH * 0.22, '🏆', panelH * 0.26);
-      fitText(addUiText(this, cx, cy + panelH * 0.04, `${t('board.winner')} ${localized(win.titulo, getLanguage())}`, textStyle(Math.round(panelH * 0.09), UI.brown, UI.cream)).setOrigin(0.5), panelW * 0.86);
+      // Si el nombre es largo va en dos líneas: la letra no baja de 16 px.
+      const room = panelW * 0.86;
+      const name = addUiText(this, cx, cy + panelH * 0.04, `${t('board.winner')} ${localized(win.titulo, getLanguage())}`, {
+        ...textStyle(Math.max(16, Math.round(panelH * 0.09)), UI.brown, UI.cream),
+        align: 'center',
+        wordWrap: wrapStyle(room),
+      })
+        .setLineSpacing(-4)
+        .setOrigin(0.5);
+      markBox(name, room);
       this.yes = addPillButton(this, cx, cy + panelH * 0.3, Math.min(panelW * 0.8, button * 3), button, { color: 'green', icon: 'play', label: t('board.see'), onTap: () => this.finish(true) });
       community.markWinnerNoticed();
       if (PollNoticeScene.shownFor !== `winner:${poll.id}`) {

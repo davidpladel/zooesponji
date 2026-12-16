@@ -43,9 +43,15 @@ import { sfx } from './audio';
 import { getLanguage, isLanguage } from './language';
 import type { Platform } from './platform';
 import { getSession } from './session';
+import type { TextInfo } from '../core/textCheck';
+import { animating, textReport } from './textReport';
 
 export interface ZooTestApi {
   activeScenes(): string[];
+  /** Los textos que se ven en las escenas activas, para el medidor de textos. */
+  textReport(): TextInfo[];
+  /** Hay animaciones de entrada todavía en marcha (se espera a que acaben antes de medir). */
+  animating(): boolean;
   keeperPosition(): Vec | null;
   /** Casilla de la cuidadora (null fuera del mapa). */
   keeperTile(): { x: number; y: number } | null;
@@ -138,6 +144,8 @@ export interface ZooTestApi {
   clinicBedPos(index: number): Vec | null;
   /** En la cura abierta: dosis dadas, y dónde están el animal y las medicinas. */
   cureDoses(): number | null;
+  /** Con la clínica abierta: abre la cura de ese animal, sin ir andando a su camilla. */
+  openCure(residentId: string): void;
   cureTargets(): { animal: Vec; medicines: Partial<Record<MedicineId, Vec>> } | null;
   /** Abre la limpieza de un animal sin andar hasta él. */
   openClean(residentId: string): void;
@@ -186,6 +194,7 @@ export interface ZooTestApi {
   /** Idioma activo: 'es' o 'en'. */
   language(): string;
   titlePlayLabel(): string | null;
+  titlePlayPos(): Vec | null;
   settingsLanguagePos(): Vec | null;
   settingsLanguageOptionPos(lang: string): Vec | null;
   settingsLanguageLabel(): string | null;
@@ -299,6 +308,8 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
   window.__GAME__ = game;
   window.__ZOO__ = {
     activeScenes: () => game.scene.getScenes(true).map((scene) => scene.scene.key),
+    textReport: () => textReport(game),
+    animating: () => animating(game),
     keeperPosition: () => activeScene<WorldScene>('World')?.keeperPosition() ?? null,
     keeperTile: () => activeScene<WorldScene>('World')?.keeperTile() ?? null,
     tourWaypoints: (maxStep, withPens) => game.scene.getScene<WorldScene>('World').tourWaypoints(maxStep, withPens),
@@ -379,6 +390,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     openClinic: () => game.scene.getScene<WorldScene>('World').openClinic(),
     clinicBeds: () => activeScene<ClinicScene>('Clinic')?.bedResidents() ?? null,
     clinicBedPos: (index) => activeScene<ClinicScene>('Clinic')?.bedScreenPos(index) ?? null,
+    openCure: (id) => activeScene<ClinicScene>('Clinic')?.openCure(id),
     cureDoses: () => activeScene<CureScene>('Cure')?.dosesGiven() ?? null,
     cureTargets: () => activeScene<CureScene>('Cure')?.targetsOnScreen() ?? null,
     openClean: (residentId) => {
@@ -424,6 +436,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     settings: () => ({ ...getSession().settings }),
     settingsCredits: () => activeScene<SettingsScene>('Settings')?.creditsText() ?? null,
     language: () => getLanguage(),
+    titlePlayPos: () => activeScene<TitleScene>('Title')?.playPos() ?? null,
     titlePlayLabel: () => activeScene<TitleScene>('Title')?.playLabel() ?? null,
     settingsLanguagePos: () => activeScene<SettingsScene>('Settings')?.languagePos() ?? null,
     settingsLanguageOptionPos: (lang) => (isLanguage(lang) ? activeScene<SettingsScene>('Settings')?.languageOptionPos(lang) ?? null : null),
@@ -555,3 +568,4 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     },
   };
 }
+

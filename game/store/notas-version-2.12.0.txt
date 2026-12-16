@@ -1,0 +1,78 @@
+<es-ES>
+¡Novedades en Zoo Esponji!
+• ¡Ya en 21 idiomas y variantes! Nuevos: alemán, neerlandés, polaco, turco, indonesio, coreano y chino tradicional.
+• La lista de idiomas de Ajustes ⚙️, más fácil de usar.
+• Ajustados algunos fallos.
+</es-ES>
+<es-419>
+¡Novedades en Zoo Esponji!
+• ¡Ya en 21 idiomas y variantes! Nuevos: alemán, neerlandés, polaco, turco, indonesio, coreano y chino tradicional.
+• La lista de idiomas de Ajustes ⚙️, más fácil de usar.
+• Ajustados algunos fallos.
+</es-419>
+<en-US>
+What's new in Zoo Esponji!
+• Now in 21 languages and variants! New: German, Dutch, Polish, Turkish, Indonesian, Korean and Traditional Chinese.
+• The language list in Settings ⚙️ is easier to use.
+• Some bugs fixed.
+</en-US>
+<en-GB>
+What's new in Zoo Esponji!
+• Now in 21 languages and variants! New: German, Dutch, Polish, Turkish, Indonesian, Korean and Traditional Chinese.
+• The language list in Settings ⚙️ is easier to use.
+• Some bugs fixed.
+</en-GB>
+<fr-FR>
+Nouveautés dans Zoo Esponji !
+• Maintenant en 21 langues et variantes ! Nouvelles : allemand, néerlandais, polonais, turc, indonésien, coréen et chinois traditionnel.
+• La liste des langues dans Réglages ⚙️ est plus facile à utiliser.
+• Quelques bugs corrigés.
+</fr-FR>
+<it-IT>
+Novità in Zoo Esponji!
+• Ora in 21 lingue e varianti! Nuove: tedesco, olandese, polacco, turco, indonesiano, coreano e cinese tradizionale.
+• L'elenco delle lingue in Impostazioni ⚙️ è più facile da usare.
+• Corretti alcuni errori.
+</it-IT>
+<pt-BR>
+Novidades no Zoo Esponji!
+• Agora em 21 idiomas e variantes! Novos: alemão, holandês, polonês, turco, indonésio, coreano e chinês tradicional.
+• A lista de idiomas em Ajustes ⚙️ ficou mais fácil de usar.
+• Alguns erros corrigidos.
+</pt-BR>
+<pt-PT>
+Novidades no Zoo Esponji!
+• Agora em 21 idiomas e variantes! Novos: alemão, neerlandês, polaco, turco, indonésio, coreano e chinês tradicional.
+• A lista de idiomas nas Definições ⚙️ está mais fácil de usar.
+• Alguns erros corrigidos.
+</pt-PT>
+<ru-RU>
+Новое в Zoo Esponji!
+• Теперь на 21 языке и варианте! Новые: немецкий, нидерландский, польский, турецкий, индонезийский, корейский и китайский традиционный.
+• Список языков в Настройках ⚙️ стал удобнее.
+• Исправлены некоторые ошибки.
+</ru-RU>
+<ar>
+الجديد في Zoo Esponji!
+• الآن بـ 21 لغة ولهجة! الجديدة: الألمانية والهولندية والبولندية والتركية والإندونيسية والكورية والصينية التقليدية.
+• قائمة اللغات في الإعدادات ⚙️ أسهل في الاستخدام.
+• إصلاح بعض الأخطاء.
+</ar>
+<hi-IN>
+Zoo Esponji में नया क्या है!
+• अब 21 भाषाओं और रूपों में! नई भाषाएँ: जर्मन, डच, पोलिश, तुर्की, इंडोनेशियाई, कोरियाई और पारंपरिक चीनी।
+• सेटिंग्स ⚙️ में भाषाओं की सूची अब इस्तेमाल करना आसान है।
+• कुछ गड़बड़ियाँ ठीक की गईं।
+</hi-IN>
+<ja-JP>
+Zoo Esponjiの新機能！
+• 21の言語とバリエーションに対応！新しく追加：ドイツ語、オランダ語、ポーランド語、トルコ語、インドネシア語、韓国語、繁体字中国語。
+• 設定 ⚙️ の言語リストが使いやすくなりました。
+• いくつかの不具合を修正しました。
+</ja-JP>
+<zh-CN>
+Zoo Esponji 新内容！
+• 现已支持 21 种语言及变体！新增：德语、荷兰语、波兰语、土耳其语、印尼语、韩语和繁体中文。
+• 设置 ⚙️ 中的语言列表更好用了。
+• 修复了一些问题。
+</zh-CN>

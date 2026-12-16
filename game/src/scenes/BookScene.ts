@@ -15,6 +15,7 @@ import { textStyle } from '../ui/theme';
 import { addEmoji, addUiText } from '../ui/text';
 import { wrapStyle } from '../ui/wrap';
 import { addCloseBadge, addPanel, addPillButton, addRibbonTitle, addVeil, coinImage, pillImage, restartOnResize, setRibbonText, tileImage } from '../ui/widgets';
+import { markText } from '../ui/textBox';
 
 export interface BookSceneData {
   /** Página por la que se abre (id). Sin ella: donde se quedó, o la portada. */
@@ -201,7 +202,7 @@ export class BookScene extends Phaser.Scene {
       const edge = rowW / 2 - rowW * 0.07;
       const rowSize = Math.round(Math.min(size * 0.85, rowH * 0.4));
       row.add(addUiText(this, -edge, 0, t(chapterTitleKey(chapter)), textStyle(rowSize, '#5d4037', '#ffe9b8')).setOrigin(0, 0.5));
-      row.add(addUiText(this, edge, 0, t('book.count', { n, total }), textStyle(Math.round(rowSize * 0.75), '#8d6e63', '#ffe9b8')).setOrigin(1, 0.5));
+      row.add(markText(addUiText(this, edge, 0, t('book.count', { n, total }), textStyle(Math.round(rowSize * 0.75), '#8d6e63', '#ffe9b8')).setOrigin(1, 0.5), { small: true }));
       // Un deslizamiento pasa página; solo un toque abre el capítulo.
       makePressable(row, (pointer) => {
         if (pointer.getDistance() > SWIPE_PX) return;
@@ -280,7 +281,8 @@ export class BookScene extends Phaser.Scene {
     this.content.push(heading, this.fitText(text, rightX, textTop, columnW, textBottom - textTop, size));
     if (footer) {
       this.content.push(
-        addUiText(this, rightX, p.bottom - p.height * 0.07, footer, { ...textStyle(Math.round(size * 0.62), '#8d6e63'), strokeThickness: 0 }).setOrigin(0.5),
+        // Número de página: informa, no hace falta leerlo. Pequeño a propósito.
+        markText(addUiText(this, rightX, p.bottom - p.height * 0.07, footer, { ...textStyle(Math.round(size * 0.62), '#8d6e63'), strokeThickness: 0 }).setOrigin(0.5), { small: true }),
       );
     }
     return pictureObjects[0] as Phaser.GameObjects.Image;

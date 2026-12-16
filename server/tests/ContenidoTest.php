@@ -51,11 +51,21 @@ final class ContenidoTest extends TestCase
     public function testGuardaLosOtrosIdiomasYDescartaLosDesconocidos(): void
     {
         $d = self::ejemplo();
-        $d['votacion']['opciones'][0]['titulo'] += ['zh' => '海豚', 'pt-BR' => 'Golfinhos', 'de' => 'Delfine'];
+        $d['votacion']['opciones'][0]['titulo'] += ['zh' => '海豚', 'pt-BR' => 'Golfinhos', 'de' => 'Delfine', 'sv' => 'Delfiner'];
         $titulo = Contenido::validar($d)['votacion']['opciones'][0]['titulo'];
         self::assertSame('海豚', $titulo['zh']);
         self::assertSame('Golfinhos', $titulo['pt-BR']);
-        self::assertArrayNotHasKey('de', $titulo);
+        self::assertSame('Delfine', $titulo['de']);
+        self::assertArrayNotHasKey('sv', $titulo);
+    }
+
+    public function testGuardaElCoreanoYElChinoTradicional(): void
+    {
+        $d = self::ejemplo();
+        $d['votacion']['opciones'][0]['titulo'] += ['zh-TW' => '海豚', 'ko' => '돌고래'];
+        $titulo = Contenido::validar($d)['votacion']['opciones'][0]['titulo'];
+        self::assertSame('海豚', $titulo['zh-TW']);
+        self::assertSame('돌고래', $titulo['ko']);
     }
 
     public function testDescartaLasClavesDesconocidas(): void

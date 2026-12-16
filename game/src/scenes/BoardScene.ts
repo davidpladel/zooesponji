@@ -10,6 +10,8 @@ import { getLanguage } from '../systems/language';
 import { addEmoji, addUiText, fitText } from '../ui/text';
 import { UI, textStyle } from '../ui/theme';
 import { addCloseBadge, addPanel, addPillButton, addRibbonTitle, addTile, addVeil, restartOnResize } from '../ui/widgets';
+import { markBox, markText } from '../ui/textBox';
+import { wrapStyle } from '../ui/wrap';
 
 export type BoardZone = 'poll' | 'wall' | 'idea';
 export type PollView = 'cards' | 'bars' | 'winner' | 'closed' | 'none' | 'offline';
@@ -187,12 +189,20 @@ export class BoardScene extends Phaser.Scene {
     this.view = phase === 'voted' ? 'bars' : 'closed';
     const mine = community.memory.voted[poll.id] ?? null;
     const rowH = Math.min((b.height * 0.7) / poll.opciones.length, 70);
-    const barX = b.x + rowH * 1.2 + b.width * 0.22;
+    // El nombre tiene su columna; si no cabe en una línea va en dos, sin bajar de 16 px.
+    const barX = b.x + rowH * 1.2 + b.width * 0.4;
     const barW = b.right - barX - b.width * 0.04;
     poll.opciones.forEach((option, i) => {
       const y = b.y + rowH * (i + 0.5);
       this.drawing(option.dibujo, b.x + rowH * 0.6, y, rowH * 0.9);
-      fitText(addUiText(this, b.x + rowH * 1.2, y, localized(option.titulo, lang), textStyle(Math.round(rowH * 0.3), UI.brown, UI.cream)).setOrigin(0, 0.5), barX - b.x - rowH * 1.2 - 8);
+      const nameRoom = barX - b.x - rowH * 1.2 - 8;
+      const name = addUiText(this, b.x + rowH * 1.2, y, localized(option.titulo, lang), {
+        ...textStyle(Math.max(16, Math.round(rowH * 0.3)), UI.brown, UI.cream),
+        wordWrap: wrapStyle(nameRoom),
+      })
+        .setLineSpacing(-4)
+        .setOrigin(0, 0.5);
+      markBox(name, nameRoom, rowH);
       const share = poll.reparto[option.id] ?? 0;
       const bar = this.add.graphics();
       bar.fillStyle(0xffffff, 0.35).fillRoundedRect(barX, y - rowH * 0.25, barW, rowH * 0.5, 8);
@@ -270,11 +280,12 @@ export class BoardScene extends Phaser.Scene {
     const room = stampX - stampW / 2 - 16 - textX;
     const gap = rowH * 0.15;
     const titleStyle = (size: number) => textStyle(size, UI.brown, UI.cream);
-    const whoStyle = (size: number) => ({ ...textStyle(size, UI.brown, UI.cream), fontStyle: '500' });
+    // «Idea de…»: pequeño a propósito, pero no menos de 12 px.
+    const whoStyle = (size: number) => ({ ...textStyle(Math.max(12, size), UI.brown, UI.cream), fontStyle: '500' });
     const lineSize = Math.min(...status.muro.map((entry) => {
       let size = Math.round(rowH * 0.36);
       const title = addUiText(this, 0, 0, t('board.titleLine', { title: localized(entry.titulo, lang) }), titleStyle(size));
-      const who = entry.ideaDe ? addUiText(this, 0, 0, t('board.ideaLine', { name: entry.ideaDe }), whoStyle(size)) : null;
+      const who = entry.ideaDe ? markText(addUiText(this, 0, 0, t('board.ideaLine', { name: entry.ideaDe }), whoStyle(size)), { small: true }) : null;
       while (title.width + (who ? gap + who.width : 0) > room && size > 9) {
         size -= 1;
         title.setFontSize(size);
@@ -292,7 +303,7 @@ export class BoardScene extends Phaser.Scene {
       const stampText = addUiText(this, stampX, y, done ? t('board.done') : t('board.chosen'), { ...stampStyle, fontSize: `${stampSize}px` }).setOrigin(0.5).setDepth(1);
       this.add.image(stampX, y, this.flatPill(stampW, stampText.height + rowH * 0.08, done ? '#43a047' : '#1e88e5'));
       const title = addUiText(this, textX, y, t('board.titleLine', { title: localized(entry.titulo, lang) }), titleStyle(lineSize)).setOrigin(0, 0.5);
-      if (entry.ideaDe) addUiText(this, textX + title.width + gap, y, t('board.ideaLine', { name: entry.ideaDe }), whoStyle(lineSize)).setOrigin(0, 0.5);
+      if (entry.ideaDe) markText(addUiText(this, textX + title.width + gap, y, t('board.ideaLine', { name: entry.ideaDe }), whoStyle(lineSize)).setOrigin(0, 0.5), { small: true });
     });
   }
 
@@ -316,9 +327,25 @@ export class BoardScene extends Phaser.Scene {
     const card = addTile(this, x, y, size, size, tappable ? () => this.pick(option.id) : undefined);
     const lang = getLanguage();
     // Dibujo arriba y los textos por encima del canto de abajo de la tarjeta, sin salirse de ella.
-    card.add(this.drawing(option.dibujo, 0, -size * 0.13, size * 0.5));
-    card.add(fitText(addUiText(this, 0, size * 0.2, localized(option.titulo, lang), textStyle(Math.round(size * 0.1), UI.brown, UI.cream)).setOrigin(0.5), size * 0.86));
-    if (option.ideaDe) card.add(fitText(addUiText(this, 0, size * 0.31, t('board.ideaOf', { name: option.ideaDe }), textStyle(Math.round(size * 0.07), UI.brown, UI.cream)).setOrigin(0.5), size * 0.86));
+    // El nombre no baja de 16 px: si no cabe en una línea va en dos y el dibujo se hace un poco más pequeño.
+    const room = size * 0.86;
+    const title = addUiText(this, 0, 0, localized(option.titulo, lang), {
+      ...textStyle(Math.max(16, Math.round(size * 0.1)), UI.brown, UI.cream),
+      align: 'center',
+      wordWrap: wrapStyle(room),
+    })
+      .setLineSpacing(-4)
+      .setOrigin(0.5, 0);
+    const two = title.height > Math.max(16, Math.round(size * 0.1)) * 1.9;
+    card.add(this.drawing(option.dibujo, 0, two ? -size * 0.2 : -size * 0.13, size * (two ? 0.4 : 0.5)));
+    title.setY(two ? size * 0.02 : size * 0.2 - title.height / 2);
+    markBox(title, room);
+    card.add(title);
+    // «idea de Lucía»: pequeño a propósito, debajo del nombre.
+    if (option.ideaDe) {
+      const idea = markText(addUiText(this, 0, title.y + title.height, t('board.ideaOf', { name: option.ideaDe }), textStyle(Math.max(12, Math.round(size * 0.07)), UI.brown, UI.cream)).setOrigin(0.5, 0), { small: true });
+      card.add(fitText(idea, room, 12));
+    }
     return card;
   }
 
@@ -449,7 +476,8 @@ export class BoardScene extends Phaser.Scene {
     this.note = null;
     if (!note) return;
     const b = this.body;
-    const text = fitText(addUiText(this, b.centerX, b.bottom - b.height * 0.24, note, textStyle(26, '#ffffff', UI.outline)).setOrigin(0.5).setDepth(30), b.width);
+    // Aviso de un momento, encima de todo a propósito (se va solo a los 2 s).
+    const text = markText(fitText(addUiText(this, b.centerX, b.bottom - b.height * 0.24, note, textStyle(26, '#ffffff', UI.outline)).setOrigin(0.5).setDepth(30), b.width, 16), { overlay: true });
     this.tweens.add({ targets: text, alpha: 0, delay: 2200, duration: 400, onComplete: () => text.destroy() });
   }
 

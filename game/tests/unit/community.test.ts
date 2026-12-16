@@ -56,6 +56,15 @@ describe('parseStatus', () => {
     expect(s.muro[0]?.recinto).toBe('pinguinos');
   });
 
+  it('títulos en los idiomas nuevos: se leen ko y zh-TW; un idioma que el juego no tiene se descarta sin perder la votación', () => {
+    // Lo mismo le pasa a la 2.11.0 con ko o zh-TW: solo mira los idiomas que conoce y descarta el resto.
+    const r = raw();
+    r.votacion.opciones[0] = { ...r.votacion.opciones[0]!, titulo: { es: 'Delfines', en: 'Dolphins', ko: '돌고래', 'zh-TW': '海豚', sv: 'Delfiner' } as never };
+    const s = parseStatus(r)!;
+    expect(s.votacion?.opciones.map((o) => o.id)).toEqual(['delfines', 'koalas']);
+    expect(s.votacion?.opciones[0]?.titulo).toEqual({ es: 'Delfines', en: 'Dolphins', ko: '돌고래', 'zh-TW': '海豚' });
+  });
+
   it('sin votación', () => {
     expect(status((r) => ({ ...r, votacion: null })).votacion).toBeNull();
   });

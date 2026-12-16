@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { LANGUAGES } from '../../src/systems/language';
 
 async function canvasBox(page: Page) {
   const box = await page.locator('canvas').first().boundingBox();
@@ -34,7 +35,15 @@ for (const [locale, expected, play] of [
   ['hi-IN', 'hi', 'खेलो'],
   ['zh-CN', 'zh', '开始玩'],
   ['ja-JP', 'ja', 'あそぶ'],
-  ['de-DE', 'en', 'Play'],
+  ['de-DE', 'de', 'Spielen'],
+  ['nl-NL', 'nl', 'Spelen'],
+  ['pl-PL', 'pl', 'Graj'],
+  ['tr-TR', 'tr', 'Oyna'],
+  ['id-ID', 'id', 'Main'],
+  ['ko-KR', 'ko', '놀기'],
+  ['zh-TW', 'zh-TW', '開始玩'],
+  ['zh-HK', 'zh-TW', '開始玩'],
+  ['sv-SE', 'en', 'Play'],
 ] as const) {
   test.describe(`móvil en ${locale}`, () => {
     test.use({ locale });
@@ -48,6 +57,23 @@ for (const [locale, expected, play] of [
     });
   });
 }
+
+// Polaco y turco: sus letras (ł ę ğ ş İ…) salen con Baloo 2, no con la del sistema. `fonts.check` da `true` también
+// si no hay ninguna cara para esas letras, así que además se mira que la parte latin-ext esté cargada en los dos gruesos.
+test('letra: las letras del polaco y el turco están en Baloo 2', async ({ page }) => {
+  await page.goto('/?sin-tutorial');
+  await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
+  const font = await page.evaluate(() => ({
+    bold: document.fonts.check('800 20px "Baloo 2"', 'łęıİğş'),
+    regular: document.fonts.check('500 20px "Baloo 2"', 'łęıİğş'),
+    ext: [...document.fonts]
+      .filter((f) => f.family.replace(/"/g, '') === 'Baloo 2' && f.unicodeRange.startsWith('U+100-'))
+      .filter((f) => f.status === 'loaded')
+      .map((f) => f.weight)
+      .sort(),
+  }));
+  expect(font).toEqual({ bold: true, regular: true, ext: ['500', '800'] });
+});
 
 test.describe('lista de idiomas', () => {
   test.use({ locale: 'fr-FR' });
@@ -76,5 +102,37 @@ test.describe('lista de idiomas', () => {
     await page.reload();
     await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
     expect(await page.evaluate(() => window.__ZOO__!.titlePlayLabel())).toBe('あそぶ');
+  });
+});
+
+// Spec 2026-12-09-siete-idiomas-nuevos, apartado 5: en la pantalla más baja (568×320) se llega a todos los idiomas
+// de la lista y cada uno se elige con un toque. Si la lista se tuviera que desplazar, el gancho la desplaza antes.
+test.describe('lista de idiomas en pantalla baja', () => {
+  test.use({ locale: 'es-ES', viewport: { width: 568, height: 320 } });
+
+  test('se elige cada idioma de la lista', async ({ page }) => {
+    test.setTimeout(LANGUAGES.length * 30_000);
+    await startGame(page);
+    for (const lang of LANGUAGES) {
+      await page.evaluate(() => window.__ZOO__!.openSettings());
+      await page.waitForFunction(() => window.__ZOO__!.settingsLanguagePos() !== null);
+      await tap(page, await page.evaluate(() => window.__ZOO__!.settingsLanguagePos()));
+      await page.waitForFunction((l) => window.__ZOO__!.settingsLanguageOptionPos(l) !== null, lang);
+      await tap(page, await page.evaluate((l) => window.__ZOO__!.settingsLanguageOptionPos(l), lang));
+      try {
+        await expect.poll(() => page.evaluate(() => window.__ZOO__!.language()), { message: lang }).toBe(lang);
+      } catch (error) {
+        // Si el toque no elige, se guarda cómo estaba la pantalla para ver qué lo tapó.
+        await page.screenshot({ path: test.info().outputPath(`fallo-${lang}.png`) });
+        const estado = await page.evaluate((l) => ({
+          escenas: window.__ZOO__!.activeScenes(),
+          idioma: window.__ZOO__!.language(),
+          boton: window.__ZOO__!.settingsLanguageOptionPos(l),
+        }), lang);
+        throw new Error(`${lang}: ${JSON.stringify(estado)}`, { cause: error });
+      }
+      // Al cambiar, el menú se monta de nuevo; con el mismo idioma solo se cierra la lista.
+      await page.waitForFunction((l) => window.__ZOO__!.settingsLanguageOptionPos(l) === null && window.__ZOO__!.settingsLanguagePos() !== null, lang);
+    }
   });
 });

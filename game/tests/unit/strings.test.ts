@@ -64,7 +64,11 @@ const markers = (text: string): string[] => [...text.matchAll(/\{(\w+)\}/g)].map
 /** El nombre propio de un título: lo que va antes de la coma (latina, china, japonesa o árabe). */
 const properName = (title: string): string => title.split(/[,，、،]/)[0]!.trim();
 /** En chino y japonés los espacios no separan palabras: ahí no se cuentan. */
-const COUNTS_WORDS = (lang: string): boolean => lang !== 'zh' && lang !== 'ja';
+const COUNTS_WORDS = (lang: string): boolean => lang !== 'zh' && lang !== 'zh-TW' && lang !== 'ja';
+const EN: Record<string, string> = STRINGS.en;
+/** Más del doble de largo que en inglés: no falla, solo dice qué textos mirar primero en las capturas. */
+const tooLong = (T: Record<string, string>): string[] =>
+  Object.keys(EN).filter((key) => Array.from(T[key] ?? '').length > 2 * Array.from(EN[key]!).length);
 
 describe.each(LANGUAGES.filter((lang) => lang !== 'es'))('%s', (lang) => {
   const T: Record<string, string> = STRINGS[lang];
@@ -76,6 +80,12 @@ describe.each(LANGUAGES.filter((lang) => lang !== 'es'))('%s', (lang) => {
   it.each(Object.keys(ES))('%s: no está vacío y conserva los marcadores', (key) => {
     expect(T[key]!.trim()).not.toBe('');
     expect(markers(T[key]!)).toEqual(markers(ES[key]!));
+  });
+
+  it('avisa (sin fallar) de los textos que miden más del doble que en inglés', () => {
+    const long = tooLong(T);
+    if (long.length > 0) console.warn(`${lang}: más del doble que en inglés → ${long.join(', ')}`);
+    expect(Array.isArray(long)).toBe(true);
   });
 
   it('«Zoo Esponji» no se traduce', () => {
@@ -98,7 +108,7 @@ describe.each(LANGUAGES.filter((lang) => lang !== 'es'))('%s', (lang) => {
 });
 
 describe('aviso de actualizar', () => {
-  it('«update.title» está en los 11 idiomas, es una frase corta y no se repite el español en otros idiomas', () => {
+  it('«update.title» está en los 18 idiomas, es una frase corta y no se repite el español en otros idiomas', () => {
     for (const lang of LANGUAGES) {
       const text = STRINGS[lang]['update.title'];
       expect(text, lang).toBeTruthy();

@@ -12,7 +12,7 @@ con un enlace. Mismo juego base que hoy: el jugador maneja al cuidador por el
 parque, da de comer a los animales arrastrando la comida (la mecánica favorita
 de los niños desde la v1.0), gana monedas y desbloquea zonas y animales.
 
-**Público:** niños de 6 a 9 años. Frases muy cortas + iconos + sonido, sin
+**Público:** niños de 5 a 12 años (antes, de 6 a 9; cambiado el 2026-12-09 para que cuadre con Google Play y la web). Frases muy cortas + iconos + sonido, sin
 estados de "perder".
 
 **Dirección a largo plazo:** "cuidador de animales" (tareas con gestos: dar de

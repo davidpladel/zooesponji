@@ -189,7 +189,12 @@ describe('ajustes: idioma', () => {
     expect(parseSave(withLanguage(language))?.settings.language).toBe(language);
   });
 
-  it.each([['de'], ['pt'], ['EN'], ['es-ES'], [3], [null], [true]])('ignora %j y queda en automático', (language) => {
+  // Idiomas nuevos de la 2.12.0 y el chino de antes, que sigue siendo el simplificado.
+  it.each([['ko'], ['zh-TW'], ['de'], ['zh']])('lee %s tal cual', (language) => {
+    expect(parseSave(withLanguage(language))?.settings.language).toBe(language);
+  });
+
+  it.each([['xx'], ['sv'], ['zh-HK'], ['pt'], ['EN'], ['es-ES'], [3], [null], [true]])('ignora %j y queda en automático', (language) => {
     const parsed = parseSave(withLanguage(language))!;
     expect(parsed.settings.language).toBeUndefined();
     expect(parsed.settings.music).toBe(true);

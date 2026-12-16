@@ -4,6 +4,8 @@ import { addIcon, type IconName } from './icons';
 import { coinTexture, panelTexture, pillTexture, ribbonTexture, shadowOf, tileTexture } from './paint';
 import { makePressable } from './press';
 import { addUiText } from './text';
+import { markBox, markText } from './textBox';
+import { wrapStyle } from './wrap';
 import { PILL, UI, textStyle, type PillColor } from './theme';
 
 type Tap = (pointer: Phaser.Input.Pointer) => void;
@@ -44,6 +46,9 @@ export interface PillOptions {
 }
 
 /** Botón píldora. El contenido (icono, texto, moneda y precio) se encoge hasta caber. */
+/** Letra mínima de la interfaz: lo que lee un niño no baja de aquí. */
+const MIN_TEXT = 16;
+
 export function addPillButton(scene: Phaser.Scene, x: number, y: number, w: number, h: number, o: PillOptions): Phaser.GameObjects.Container {
   const button = scene.add.container(x, y);
   button.add(pillImage(scene, w, h, o.color, o.radius));
@@ -71,7 +76,7 @@ export function addPillButton(scene: Phaser.Scene, x: number, y: number, w: numb
     text(o.coin);
   }
   const alone = row.length === 1 && marks.length === 1;
-  let size = Math.round(h * (alone ? 0.58 : 0.46));
+  let size = Math.max(MIN_TEXT, Math.round(h * (alone ? 0.58 : 0.46)));
   const lay = (): number => {
     for (const item of texts) item.setStyle(textStyle(size, '#ffffff', stroke));
     for (const mark of marks) mark.setScale((alone ? size : size * 1.1) / mark.width); // escala uniforme por ancho
@@ -84,7 +89,23 @@ export function addPillButton(scene: Phaser.Scene, x: number, y: number, w: numb
     }
     return total;
   };
-  while (lay() > w * 0.84 && size > 10) size -= 2;
+  // La letra se encoge hasta 16 px como mucho (spec 2026-12-09). Si así no cabe, se quita el dibujo de al lado
+  // y, si aún no cabe, el nombre va en dos líneas.
+  const room = w * 0.84;
+  while (lay() > room && size > MIN_TEXT) size = Math.max(MIN_TEXT, size - 2);
+  if (lay() > room && o.label && o.coin === undefined && texts.length === 1) {
+    for (const mark of marks) {
+      row.splice(row.indexOf(mark), 1);
+      mark.destroy();
+    }
+    marks.length = 0;
+    const label = texts[0];
+    if (lay() > room) {
+      label.setStyle({ ...textStyle(size, '#ffffff', stroke), align: 'center', wordWrap: wrapStyle(room) }).setLineSpacing(-size * 0.3);
+      label.setX(-label.width / 2);
+    }
+  }
+  for (const item of texts) markBox(item, room);
   button.add(row);
   button.setSize(w, h);
   if (o.onTap) makePressable(button, o.onTap);
@@ -94,6 +115,8 @@ export function addPillButton(scene: Phaser.Scene, x: number, y: number, w: numb
 /** Panel crema. Se traga los toques para que no lleguen al velo de detrás. */
 export function addPanel(scene: Phaser.Scene, x: number, y: number, w: number, h: number): Phaser.GameObjects.Image {
   const panel = centered(scene.add.image(x, y, panelTexture(scene, w, h)), h);
+  // Para el medidor de textos: lo que queda debajo del panel no se ve.
+  panel.setData('cover', true);
   scene.add.zone(x, y, w, h).setInteractive();
   return panel;
 }
@@ -118,6 +141,7 @@ export function setRibbonText(ribbon: Phaser.GameObjects.Container, text: string
     size -= 2;
     label.setStyle(textStyle(size));
   }
+  markBox(label, ribbon.width * 0.88);
 }
 
 /** Chapa roja de cerrar. Se ve de `size` px, pero responde en al menos 64 px. */
@@ -174,7 +198,8 @@ export function addVeil(scene: Phaser.Scene, onTap?: () => void): Phaser.GameObj
 /** Texto centrado en x con un corazón amarillo detrás. */
 export function addHeartLine(scene: Phaser.Scene, x: number, y: number, text: string, style: Phaser.Types.GameObjects.Text.TextStyle): Phaser.GameObjects.Text {
   const size = parseInt(String(style.fontSize), 10);
-  const label = addUiText(scene, x - size * 0.6, y, text, style).setOrigin(0.5);
+  // Los créditos son para adultos: letra pequeña a propósito (mínimo 12 px).
+  const label = markText(addUiText(scene, x - size * 0.6, y, text, style).setOrigin(0.5), { small: true });
   addIcon(scene, label.x + label.width / 2 + size * 0.7, y, 'heart', size * 1.1, 0xffd23c);
   return label;
 }
