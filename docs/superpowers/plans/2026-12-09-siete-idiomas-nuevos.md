@@ -323,12 +323,12 @@ gancho medía mal los textos del mapa. Se rehace así.)*
 - Modificar: `web/paginas/prensa.html` y las páginas de la web que digan «11 idiomas» (buscar con `grep -rn "11 idiomas\|11 languages" web`), los sitios
   de la tabla `game/README.md` › Versión (2.12.0, `versionCode` 16), notas de versión.
 
-- [ ] **Paso 1:** *(portada hecha; la prensa es una edición nueva del kit: pendiente de que David decida)* web y prensa: «18 idiomas» con la lista; la línea de la ficha dice solo las variantes (inglés de
+- [x] **Paso 1:** *(2026-12-16: portada con «21 idiomas y variantes» y kit de prensa `20261216` con PDF en los 18 idiomas, publicados; la línea de idiomas de los PDF dice «18 en el juego; 21 idiomas y variantes en Google Play» sin la lista, que no cabía)* web y prensa: «18 idiomas» con la lista; la línea de la ficha dice solo las variantes (inglés de
   Reino Unido y de la India, español de Latinoamérica). Commit `feat(web): el juego en 18 idiomas`.
 - [x] **Paso 2:** *(sí: la del 9-dic ya está en `game/public` en esta rama y va sola en la 16)* comprobar si la privacidad nueva tiene que ir en esta versión (memoria «web al día»: «privacidad
   nueva en la vc 16») y decírselo a David.
 - [x] **Paso 3:** subir la versión a 2.12.0 / 16 en todos los sitios de la tabla. Commit `chore(release): 2.12.0 con versionCode 16`.
 - [x] **Paso 4:** *(aprobadas por David el 2026-12-15; `game/store/notas-version-2.12.0.txt`)* notas de versión en español → **David las revisa** → se traducen a los 13 idiomas de las notas.
-- [ ] **Paso 5:** *(2026-12-15: AAB 2.12.0 / 16 compilado, comprobado y subido a producción con permiso de David; ficha preparada con «21 idiomas y variantes» en `zooesponji-private/aso/ficha-play-18-idiomas-2026-12-15.*`, sin subir; faltan servidor del tablón y web)* con permiso de David: descripción de la ficha («11 idiomas» → «18») en los 21 idiomas por la API
+- [x] **Paso 5:** *(2026-12-15: AAB 2.12.0 / 16 compilado, comprobado y subido a producción con permiso de David; publicado por Google el 2026-12-16. Ese día, ficha con «21 idiomas y variantes» en las 21 versiones enviada a revisión (ya no se podía mandar junto con la versión) y web publicada; falta el servidor del tablón)* con permiso de David: descripción de la ficha («11 idiomas» → «18») en los 21 idiomas por la API
   (`play-ficha.mjs`, privado), subida del servidor del tablón, pasos de la web (`web/README.md`) y AAB (se abre y se
   comprueban fecha, versión, identificadores y privacidad antes de dárselo).
