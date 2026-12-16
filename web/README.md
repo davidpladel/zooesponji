@@ -1,7 +1,7 @@
 # Web de Zoo Esponji (www.zooesponji.com)
 
 Portada, prensa, formulario de ideas y fallos, condiciones, privacidad y cookies, en español e inglés. Sin librerías.
-Prensa: PDF en los 11 idiomas del juego, originales de imágenes y ZIP editorial. Fuentes y guía de regeneración/publicación en [prensa/README.md](prensa/README.md).
+Prensa: PDF en los 18 idiomas del juego, originales de imágenes y ZIP editorial. Fuentes y guía de regeneración/publicación en [prensa/README.md](prensa/README.md).
 El formulario envía a `api.zooesponji.com/envio.php` (código en `server/`).
 
 Medición: Matomo de statscrog.davidpladel.com, **sitio 4** (el juego usa otro sitio aparte). `assets/cookies.js`
@@ -42,7 +42,7 @@ Letras: solo dos, Baloo 2 (títulos y botones) y Nunito (texto), servidas desde 
   `game/store/play/icono-512.png`) va en la pestaña, el iPhone, la tarjeta de la portada y los datos estructurados; el
   **logo** (el león sentado, `icono-192.png`) va en la marca de la cabecera y en la imagen para compartir. Lo comprueba
   `WebTest.php`.
-- Las capturas de la portada son las miniaturas de la edición del kit de prensa (hoy `20261126`), copiadas a
+- Las capturas de la portada son las miniaturas de la edición del kit de prensa (hoy `20261216`, las mismas capturas que `20261126`), copiadas a
   `assets/img/` con nombre nuevo (`comer-2.webp`…): como `assets/` se guarda 10 años en el navegador, una imagen que
   cambia lleva siempre nombre nuevo. Sin cerdos, como el kit de prensa.
 - La privacidad de la web (`privacidad.html`, `privacy.html`) es la misma que la del juego

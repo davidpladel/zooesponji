@@ -134,24 +134,27 @@ final class WebTest extends TestCase
         }
     }
 
-    public function testLaPrensaSeparaLosIdiomasDelJuegoDeLosDeLaFichaDePlay(): void
+    public function testLaPrensaDiceLos18IdiomasDelJuegoYLos21DeLaFicha(): void
     {
         $paginas = [
-            'prensa.html' => ['<li>Idiomas: español, inglés, francés, portugués de Brasil y de Portugal, italiano, ruso, árabe, hindi, chino y japonés</li>',
-                '<li>Ficha de Google Play: en 21 idiomas (también alemán, neerlandés, polaco, turco, indonesio, coreano y chino tradicional)</li>'],
-            'press.html' => ['<li>Languages: Spanish, English, French, Brazilian and European Portuguese, Italian, Russian, Arabic, Hindi, Chinese and Japanese</li>',
-                '<li>Google Play listing: in 21 languages (also German, Dutch, Polish, Turkish, Indonesian, Korean and Traditional Chinese)</li>'],
+            'prensa.html' => ['<li>Idiomas: 18 en el juego; 21 idiomas y variantes en Google Play</li>', 'El dossier en los 18 idiomas del juego'],
+            'press.html' => ['<li>Languages: 18 in the game; 21 languages and variants on Google Play</li>', 'The press kit in all 18 game languages'],
         ];
-        foreach ($paginas as $pagina => [$juego, $ficha]) {
+        foreach ($paginas as $pagina => $textos) {
             $html = (string) file_get_contents(self::WEB . '/paginas/' . $pagina);
-            // El juego tiene 11 idiomas; la ficha de Play, 21: no se mezclan.
-            self::assertStringContainsString($juego . $ficha, $html, $pagina);
+            foreach ($textos as $texto) {
+                self::assertStringContainsString($texto, $html, $pagina);
+            }
+            // Un PDF por idioma del juego.
+            self::assertSame(18, substr_count($html, '<li><a href="/assets/prensa/'), $pagina);
+            self::assertStringNotContainsString('11 idiomas', $html, $pagina);
+            self::assertStringNotContainsString('11 languages', $html, $pagina);
         }
     }
 
-    public function testLaPortadaDiceLos18IdiomasDeLa212(): void
+    public function testLaPortadaDice21IdiomasYVariantes(): void
     {
-        foreach (['inicio.html' => '· 18 idiomas</p>', 'home.html' => '· 18 languages</p>'] as $pagina => $texto) {
+        foreach (['inicio.html' => '· 21 idiomas y variantes', 'home.html' => '· 21 languages and variants'] as $pagina => $texto) {
             $html = (string) file_get_contents(self::WEB . '/paginas/' . $pagina);
             self::assertStringContainsString($texto, $html, $pagina);
             self::assertStringNotContainsString('11 idiomas', $html, $pagina);

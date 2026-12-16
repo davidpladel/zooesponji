@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
 DATA = json.loads((HERE / 'dossiers.json').read_text(encoding='utf-8'))
-STAMP = '20261126'
+STAMP = '20261216'
 REL = '/assets/prensa/' + STAMP
 OUT = ROOT / 'public' / REL.lstrip('/')
 SITE = 'https://www.zooesponji.com'
@@ -30,7 +30,7 @@ def pdfs():
     cache = Path(tempfile.mkdtemp(prefix='zoo-press-fonts-', dir=temp_root)).resolve()
     if cache.parent != temp_root:
         raise ValueError('Unexpected temporary directory')
-    mapping = {'ar':'tahoma.ttf', 'hi':'Nirmala.ttc', 'zh':'msyh.ttc', 'ja':'YuGothR.ttc'}
+    mapping = {'ar':'tahoma.ttf', 'hi':'Nirmala.ttc', 'zh':'msyh.ttc', 'zh-TW':'msjh.ttc', 'ja':'YuGothR.ttc', 'ko':'malgun.ttf'}
     try:
         for lang, d in DATA.items():
             font = fonts / mapping.get(lang, 'arial.ttf')
@@ -44,7 +44,7 @@ def pdfs():
             p.set_title('Zoo Esponji | ' + d['kit']); p.set_author('Zoo Esponji - ' + CONTACT)
             p.set_lang(lang); p.set_subject(d['tagline'])
             align = 'R' if lang == 'ar' else 'L'
-            wrap = 'CHAR' if lang in ('zh','ja') else 'WORD'
+            wrap = 'CHAR' if lang in ('zh','zh-TW','ja') else 'WORD'
             size = 10.4 if lang not in ('hi','ja') else 10
             def text(s, heading=False, link=''):
                 p.set_x(18); p.set_font('body', size=14 if heading else size)
@@ -96,7 +96,7 @@ def pages():
         base=(ROOT/'paginas'/('inicio.html' if es else 'home.html')).read_text(encoding='utf-8')
         head=base[:base.index('<body>')]
         title='Zoo Esponji · '+d['kit']
-        description=('Historia, ficha del juego, PDF en 11 idiomas, capturas originales, logo y tráileres para medios y creadores.' if es else 'The story, game facts, PDFs in 11 languages, original screenshots, logo and trailers for media and creators.')
+        description=('Historia, ficha del juego, PDF en 18 idiomas, capturas originales, logo y tráileres para medios y creadores.' if es else 'The story, game facts, PDFs in 18 languages, original screenshots, logo and trailers for media and creators.')
         head=re.sub(r'<title>.*?</title>','<title>'+title+'</title>',head)
         for key,val in [('name="description"',description),('property="og:title"',title),('property="og:description"',description),('name="twitter:title"',title),('name="twitter:description"',description),('property="og:url"',SITE+'/'+route)]:
             head=re.sub(r'(<meta '+re.escape(key)+r' content=")[^"]*(">)',lambda m:m[1]+e(val,quote=True)+m[2],head)
@@ -122,7 +122,7 @@ def pages():
 <a class="saltar" href="#contenido">{'Saltar al contenido' if es else 'Skip to content'}</a>
 <header class="cabecera-texto"><div class="envoltura"><a class="marca" href="{'/' if es else '/en'}"><img src="/assets/img/icono-192.png" alt="" width="40" height="40">Zoo Esponji</a><nav class="idiomas" aria-label="{'Idioma' if es else 'Language'}"><a href="/prensa" lang="es" {'aria-current="page"' if es else ''}>ES</a><a href="/press" lang="en" {'' if es else 'aria-current="page"'}>EN</a></nav></div></header>
 <main id="contenido">
-<section class="prensa-hero"><div class="envoltura prensa-intro"><div><p class="prensa-etiqueta">{'Para medios y creadores' if es else 'For media and creators'}</p><h1>{d['kit']}</h1><p class="prensa-lema">{d['tagline']}</p><p>{d['intro']}</p><div class="prensa-acciones"><a class="boton" href="{pdf}" download>{download} PDF</a><a class="prensa-secundario" href="#materiales" >{'Ver imágenes y vídeos' if es else 'Browse images and videos'}</a></div></div><figure class="prensa-destacada"><img src="{REL}/miniaturas/comer.webp" alt="{'Tembo, el elefante, encantado con su comida' if es else 'Tembo the elephant loving his food'}" width="960" height="540"><figcaption>Android · PEGI 3 · 11 {'idiomas' if es else 'languages'}</figcaption></figure></div></section>
+<section class="prensa-hero"><div class="envoltura prensa-intro"><div><p class="prensa-etiqueta">{'Para medios y creadores' if es else 'For media and creators'}</p><h1>{d['kit']}</h1><p class="prensa-lema">{d['tagline']}</p><p>{d['intro']}</p><div class="prensa-acciones"><a class="boton" href="{pdf}" download>{download} PDF</a><a class="prensa-secundario" href="#materiales" >{'Ver imágenes y vídeos' if es else 'Browse images and videos'}</a></div></div><figure class="prensa-destacada"><img src="{REL}/miniaturas/comer.webp" alt="{'Tembo, el elefante, encantado con su comida' if es else 'Tembo the elephant loving his food'}" width="960" height="540"><figcaption>Android · PEGI 3 · 21 {'idiomas y variantes' if es else 'languages and variants'}</figcaption></figure></div></section>
 <nav class="prensa-nav envoltura" aria-label="{'En esta página' if es else 'On this page'}">{''.join('<a href="#'+i+'">'+label+'</a>' for i,label in anchors)}</nav>
 <div class="envoltura prensa-columnas"><section id="{anchors[0][0]}">{story}</section><aside id="{anchors[1][0]}" class="prensa-ficha"><h2>{d['factsTitle']}</h2><ul>{''.join('<li>'+e(x)+'</li>' for x in d['facts'])}</ul><a class="boton" href="{e(PLAY)}">Google Play</a></aside></div>
 <section class="envoltura prensa-bloque"><h2>{d['playTitle']}</h2>{paras(d['play'])}<h3>{d['privacyTitle']}</h3>{paras(d['privacy'])}<a href="{'/privacidad' if es else '/privacy'}">{d['links'][2]}</a></section>
@@ -130,7 +130,7 @@ def pages():
 <div class="prensa-logo"><img src="{REL}/identidad/logo-512.png" alt="{'Logo del león de Zoo Esponji' if es else 'Zoo Esponji lion logo'}" width="110" height="110" loading="lazy"><div><h3>Logo</h3><a href="{REL}/identidad/leon-icono-master.png" download>PNG · 2048 × 2048</a> · <a href="{REL}/identidad/logo-512.png" download>PNG · 512 × 512</a></div></div>
 <div class="prensa-logo"><img src="{REL}/identidad/icono-512.png" alt="{'Icono de la app: el león con su moneda' if es else 'App icon: the lion with his coin'}" width="110" height="110" loading="lazy"><div><h3>{'Icono de la app' if es else 'App icon'}</h3><p>{'El que se ve en el móvil y en Google Play.' if es else 'As seen on phones and on Google Play.'}</p><a href="{REL}/identidad/icono-512.png" download>PNG · 512 × 512</a></div></div>
 <h3>{'Tráileres oficiales' if es else 'Official trailers'}</h3><p><a href="{TRAILERS[0]}">{d['links'][4]} · YouTube</a> · <a href="{TRAILERS[1]}">{d['links'][5]} · YouTube</a></p>
-<h3 id="{'idiomas' if es else 'languages'}">{'El dossier en los 11 idiomas del juego' if es else 'The press kit in all 11 game languages'}</h3><ul class="prensa-idiomas">{languageLinks}</ul></div></section>
+<h3 id="{'idiomas' if es else 'languages'}">{'El dossier en los 18 idiomas del juego' if es else 'The press kit in all 18 game languages'}</h3><ul class="prensa-idiomas">{languageLinks}</ul></div></section>
 <section id="{'uso-editorial' if es else 'editorial-use'}" class="envoltura prensa-bloque"><h2>{d['rightsTitle']}</h2>{paras(d['rights'])}<a href="{REL}/{'Uso_editorial_de_materiales.txt' if es else 'Editorial_use.txt'}">{'Condiciones y créditos completos' if es else 'Full terms and credits'}</a></section>
 <section id="{anchors[3][0]}" class="envoltura prensa-contacto"><h2>{d['contact']}</h2><p>{CONTACT} · <a href="mailto:android@davidpladel.com">android@davidpladel.com</a></p><p>{'Para entrevistas, preguntas y material adicional.' if es else 'For interviews, questions and additional materials.'}</p><small>{d['date']}</small></section>
 </main>

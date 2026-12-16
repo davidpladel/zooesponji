@@ -1,6 +1,6 @@
 # Prensa / Press
 
-Páginas estáticas `/prensa` (ES) y `/press` (EN), servidas por `pagina.php` con la misma CSP que el resto de la web. Los PDF están en los once idiomas del juego. `dossiers.json` es el texto editable y no contiene datos de destinatarios ni campañas individuales.
+Páginas estáticas `/prensa` (ES) y `/press` (EN), servidas por `pagina.php` con la misma CSP que el resto de la web. Los PDF están en los 18 idiomas del juego. `dossiers.json` es el texto editable y no contiene datos de destinatarios ni campañas individuales.
 
 ## Regeneración
 
@@ -12,13 +12,13 @@ python -m venv <carpeta-temporal>/venv
 <carpeta-temporal>/venv/Scripts/python.exe web/prensa/build.py
 ```
 
-Desde la raíz del repositorio. Los avisos `MERG NOT subset` de fontTools son normales. Las fuentes se buscan en `C:/Windows/Fonts` o en `PRESS_FONTS_DIR`: arial.ttf, tahoma.ttf, Nirmala.ttc, msyh.ttc y YuGothR.ttc. No se copian los archivos de fuentes al repositorio; los PDF incorporan subconjuntos. Mantener las imágenes y el ZIP de la carpeta de la edición actual (`STAMP`) antes de regenerar. Revisar visualmente las dos páginas de cada idioma después de cambiar textos. Las traducciones no cuentan con revisión profesional externa.
+Desde la raíz del repositorio. Los avisos `MERG NOT subset` de fontTools son normales. Las fuentes se buscan en `C:/Windows/Fonts` o en `PRESS_FONTS_DIR`: arial.ttf, tahoma.ttf, Nirmala.ttc, msyh.ttc, msjh.ttc (chino tradicional), YuGothR.ttc y malgun.ttf (coreano). No se copian los archivos de fuentes al repositorio; los PDF incorporan subconjuntos. Mantener las imágenes y el ZIP de la carpeta de la edición actual (`STAMP`) antes de regenerar. Revisar visualmente las dos páginas de cada idioma después de cambiar textos. Las traducciones no cuentan con revisión profesional externa.
 
-El generador actualiza únicamente los once PDF y las dos páginas. La navegación, rutas, CSS, miniaturas y ZIP se mantienen aparte (ver «Materiales y permisos»). Los textos HTML proceden del mismo JSON que los PDF; la cabecera y el pie se derivan de las portadas existentes para mantener metadatos, fuentes y consentimiento. No editar el HTML generado para cambiar textos del dossier.
+El generador actualiza únicamente los 18 PDF y las dos páginas. La navegación, rutas, CSS, miniaturas y ZIP se mantienen aparte (ver «Materiales y permisos»). Los textos HTML proceden del mismo JSON que los PDF; la cabecera y el pie se derivan de las portadas existentes para mantener metadatos, fuentes y consentimiento. No editar el HTML generado para cambiar textos del dossier.
 
 **Nombre de contacto:** David Plaza (no «David Pladel»; `davidpladel` es solo el nombre de la cuenta de desarrollador y del dominio del correo). Está en `CONTACT` de `build.py` (contacto y autor de los PDF) y en la ficha de cada idioma de `dossiers.json` («Proyecto familiar…»).
 
-**Comprobar tras regenerar:** con `pdftotext` (Git Bash) que los 11 PDF dicen lo nuevo, y con `pypdf` que su autor y sus enlaces apuntan a la carpeta de `STAMP`. Las páginas `/prensa` y `/press` deben cambiar solo en lo esperado (texto, carpeta y tamaños en KB).
+**Comprobar tras regenerar:** con `pdftotext` (Git Bash) que los 18 PDF dicen lo nuevo, y con `pypdf` que su autor y sus enlaces apuntan a la carpeta de `STAMP`. Las páginas `/prensa` y `/press` deben cambiar solo en lo esperado (texto, carpeta y tamaños en KB).
 
 ## Materiales y permisos
 
@@ -54,9 +54,9 @@ Los assets tienen caché de 10 años en el navegador: **nunca sobrescribir un de
    pasa a Apache los que no, así que la redirección 301 a la carpeta nueva solo funciona cuando la vieja ya no está.
 5. Con permiso de David, borrar la carpeta vieja del servidor después de guardar `~/copia-web/prensa-<carpeta>-borrada.tgz`.
 
-Historial: `20261102` (primera edición, borrada el 2026-11-02) → `20261102b` (contacto «David Plaza») → `20261116` (insignia «Aprobada por profesores» de Google Play) → `20261126` (icono nuevo de la app separado del logo, seis capturas del mapa nuevo con baño, textos con el baño y la clínica, icono hecho con ChatGPT en los créditos). Las direcciones de `20261102b` y `20261116` redirigen a las de `20261126` (una sola regla en `web/public/.htaccess`: al sacar edición nueva se cambia el destino y se añade la carpeta anterior a la lista).
+Historial: `20261102` (primera edición, borrada el 2026-11-02) → `20261102b` (contacto «David Plaza») → `20261116` (insignia «Aprobada por profesores» de Google Play) → `20261126` (icono nuevo de la app separado del logo, seis capturas del mapa nuevo con baño, textos con el baño y la clínica, icono hecho con ChatGPT en los créditos) → `20261216` (18 idiomas: PDF nuevos en alemán, neerlandés, polaco, turco, indonesio, coreano y chino tradicional; línea de idiomas «18 en el juego; 21 idiomas y variantes en Google Play»; mismas imágenes y ZIP). Las direcciones de `20261102b`, `20261116` y `20261126` redirigen a las de `20261216` (una sola regla en `web/public/.htaccess`: al sacar edición nueva se cambia el destino y se añade la carpeta anterior a la lista).
 
-Idiomas: el juego tiene 11 y los PDF hablan de esos 11 (`dossiers.json`, «Idiomas»). La ficha de Google Play está en
-21 (también alemán, neerlandés, polaco, turco, indonesio, coreano y chino tradicional): eso solo se dice en una línea
-aparte de `/prensa` y `/press` («Ficha de Google Play», desde el 2026-12-09), nunca mezclado con los idiomas del juego
-(lo comprueba `WebTest.php`). Si el juego gana un idioma, se cambian las dos líneas, los PDF y la portada.
+Idiomas: el juego tiene 18 y los PDF van en esos 18. La línea «Idiomas» de la ficha de cada PDF dice «18 en el juego; 21 idiomas y
+variantes en Google Play» (la ficha de Play suma en-GB, en-IN y es-419), sin la lista de nombres: con ella no cabía en
+la página 2. La portada de la web dice «21 idiomas y variantes». Lo comprueba `WebTest.php`. Si el juego gana un idioma,
+se añade su dossier, su letra en `build.py` si hace falta, y se cambian la línea, los PDF y las pruebas.
