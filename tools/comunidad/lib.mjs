@@ -13,7 +13,7 @@ function esDia(v) {
 }
 
 /** es y en son obligatorios; el resto de idiomas del juego, opcionales (si falta, el juego usa el inglés). */
-export const IDIOMAS = ['es', 'en', 'fr', 'pt-BR', 'pt-PT', 'it', 'ru', 'ar', 'hi', 'zh', 'ja'];
+export const IDIOMAS = ['es', 'en', 'fr', 'pt-BR', 'pt-PT', 'it', 'ru', 'ar', 'hi', 'zh', 'ja', 'de', 'nl', 'pl', 'tr', 'id', 'ko', 'zh-TW'];
 
 function ficha(f, donde, errores) {
   for (const idioma of Object.keys(f.titulo ?? {})) {

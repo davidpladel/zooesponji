@@ -18,7 +18,7 @@ Descarga los envíos a `tools/comunidad/data/envios.json` (ignorado por git). **
 menores: ese archivo no se comparte ni se sube.**
 
 Con Claude: elegir las ideas, redactar las opciones en español e inglés (obligatorios) y traducir el título a los
-otros 9 idiomas del juego (fr, pt-BR, pt-PT, it, ru, ar, hi, zh, ja; si falta uno, el juego usa el inglés), y decidir los créditos
+otros 16 idiomas del juego (fr, pt-BR, pt-PT, it, ru, ar, hi, zh, ja y, desde la 2.12.0, de, nl, pl, tr, id, ko, zh-TW; si falta uno, el juego usa el inglés), y decidir los créditos
 (solo nombre de pila o apodo). Guardar el resultado en `tools/comunidad/data/comunidad.json` y los
 dibujos (PNG cuadrados de 256 px) en `tools/comunidad/data/dibujos/`.
 

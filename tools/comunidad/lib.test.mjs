@@ -36,8 +36,9 @@ test('cada error se nombra con su sitio', () => {
 
 test('los otros idiomas son opcionales, pero no vacíos ni inventados', () => {
   assert.deepEqual(con((d) => { d.votacion.opciones[0].titulo.zh = '海豚'; }), []);
+  assert.deepEqual(con((d) => { d.votacion.opciones[0].titulo['zh-TW'] = '海豚'; d.votacion.opciones[0].titulo.de = 'Delfine'; }), []);
   assert.match(con((d) => { d.votacion.opciones[0].titulo.fr = ' '; })[0], /titulo\.fr/);
-  assert.match(con((d) => { d.votacion.opciones[0].titulo.de = 'Delfine'; })[0], /titulo\.de/);
+  assert.match(con((d) => { d.votacion.opciones[0].titulo.xx = 'Delfine'; })[0], /titulo\.xx/);
 });
 
 test('avisa de un nombre que el juego recortará', () => {
