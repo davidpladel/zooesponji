@@ -255,6 +255,30 @@ describe('GameTracker: tienda', () => {
     expect(t.values.get('tutorial | tutorial-deja | limpieza/jabon')).toBe(8);
   });
 
+  it('lección de montar (2.13.0): aviso, salto, pasos con su lección delante, fin y dejarla', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('tutorial-offered', { lesson: 'montar' });
+    t.events.emit('tutorial-answered', { lesson: 'montar', learn: true });
+    t.events.emit('tutorial-started', { from: 'aviso', lesson: 'montar' });
+    t.events.emit('tutorial-step', { lesson: 'montar', step: 'saddle' });
+    t.clock.time += 4_000;
+    t.events.emit('tutorial-step', { lesson: 'montar', step: 'dismount' });
+    t.clock.time += 6_000;
+    t.events.emit('tutorial-ended', { lesson: 'montar', done: true, step: 'dismount' });
+    t.events.emit('tutorial-answered', { lesson: 'montar', learn: false });
+    t.events.emit('tutorial-started', { from: 'menu', lesson: 'montar' });
+    t.clock.time += 2_000;
+    t.events.emit('tutorial-ended', { lesson: 'montar', done: false, step: 'saddle' });
+    expect(t.sent).toEqual(expect.arrayContaining([
+      'tutorial | tutorial-ofrece | montar', 'tutorial | tutorial-aprende | montar', 'tutorial | tutorial-salta | montar',
+      'tutorial | tutorial-menu | montar', 'tutorial | tutorial-paso | montar/silla',
+    ]));
+    expect(t.values.get('tutorial | tutorial-paso | montar/bajar')).toBe(4);
+    expect(t.values.get('tutorial | tutorial-fin | montar')).toBe(10);
+    expect(t.values.get('tutorial | tutorial-deja | montar/silla')).toBe(2);
+  });
+
   it('comprar a Luna se cuenta como compra de mascota', async () => {
     const t = setup();
     await t.tracker.start();
@@ -777,6 +801,18 @@ describe('acuario (2.13.0)', () => {
     await t.tracker.start();
     t.events.emit('purchase', { itemId: 'acuario', penId: 'acuario', residentId: 'burbuja', cost: 2000 });
     expect(t.sent).toContain('tienda | compra | acuario/burbuja');
+  });
+
+  it('repaso de la revisión: los delfines extra se compran con su nombre y el acuario entra en «tiene» (al comprar y al empezar el día)', async () => {
+    const t = setup({ state: { ...initialState(), counts: { ...initialState().counts, acuario: 2 } } });
+    await t.tracker.start();
+    t.events.emit('purchase', { itemId: 'acuario', penId: 'acuario', residentId: 'burbuja', cost: 2000 });
+    t.events.emit('purchase', { itemId: 'extra-acuario', penId: 'acuario', residentId: 'ola', cost: 250 });
+    expect(t.values.get('tienda | compra | acuario/ola')).toBe(250);
+    expect(t.sent).toEqual(expect.arrayContaining(['tiene | tiene-recinto | acuario', 'tiene | tiene-animal | acuario/burbuja', 'tiene | tiene-animal | acuario/ola']));
+    t.sent.length = 0;
+    t.tracker.sessionStarted(['dia']);
+    expect(t.sent).toEqual(expect.arrayContaining(['tiene | tiene-recinto | acuario', 'tiene | tiene-animal | acuario/burbuja', 'tiene | tiene-animal | acuario/ola']));
   });
 });
 

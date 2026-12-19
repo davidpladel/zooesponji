@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA } from './config.mjs';
-import { MIN_SAMPLE, actionTotals, adByBalance, adSeconds, adTotals, byAction, events, meanText, medianText, share, table, toRows, total, truncated } from './lib.mjs';
+import { LESSONS, MIN_SAMPLE, actionTotals, adByBalance, adSeconds, adTotals, byAction, events, lessonEvents, meanText, medianText, share, table, toRows, total, truncated } from './lib.mjs';
 
 const file = join(DATA, 'events.json');
 if (!existsSync(file)) {
@@ -111,15 +111,16 @@ out.push('## Retención por semana de inicio', '', table(
 ), '');
 
 // Tutorial (desde la 2.9.0): se ofrece al empezar; se aprende entonces o luego desde Ajustes. Desde el 2026-11-10 hay
-// tres lecciones (inicio, limpieza, clínica): cada evento lleva la lección en el nombre; los de antes, sin nombre, son de inicio.
-const LESSONS = ['inicio', 'limpieza', 'clinica'];
-const byLesson = (action, lesson) => (lesson === 'inicio' ? n(action) - n(action, 'limpieza') - n(action, 'clinica') : n(action, lesson));
+// lecciones (inicio, limpieza, clínica y, desde la 2.13.0, montar): cada evento lleva la lección en el nombre; los de
+// antes, sin nombre, son de inicio (`lessonEvents` de lib.mjs).
+const byLesson = (action, lesson) => lessonEvents(n, action, lesson);
 const LESSON_STEPS = {
   inicio: ['moverse', 'tocar-animal', 'arrastrar-comida', 'monedas', 'tienda'],
   limpieza: ['limpieza/tocar-animal', 'limpieza/cacahuete', 'limpieza/cepillo', 'limpieza/jabon', 'limpieza/agua', 'limpieza/toalla'],
   clinica: ['clinica/tocar-animal', 'clinica/comida', 'clinica/cruz', 'clinica/cama', 'clinica/volver', 'clinica/curar'],
+  montar: ['montar/silla', 'montar/bajar'],
 };
-out.push('## Tutorial', '', 'Por lección (inicio, limpieza, clínica). El aviso de inicio sale al empezar; los otros dos, al salir de la tienda con el recinto de barro o la clínica.', '', table(
+out.push('## Tutorial', '', 'Por lección (inicio, limpieza, clínica, montar). El aviso de inicio sale al empezar; los otros, al salir de la tienda con el recinto de barro, la clínica o el establo (o al rato de empezar si ya los tenía).', '', table(
   ['Dato', ...LESSONS],
   [
     ['Se ofrece', ...LESSONS.map((l) => byLesson('tutorial-ofrece', l))],

@@ -161,3 +161,13 @@ test('adSeconds da la media de segundos con el anuncio en pantalla, por hueco y 
   assert.deepEqual(adSeconds(index, 'tienda'), { watched: { mean: 40, n: 4 }, cut: { mean: 7, n: 2 } });
   assert.deepEqual(adSeconds(index, 'pausa'), { watched: { mean: 31, n: 1 }, cut: { mean: 0, n: 0 } });
 });
+
+test('lessonEvents: las de antes sin nombre son de inicio; montar (2.13.0) va aparte y no se suma a inicio', async () => {
+  const { LESSONS, lessonEvents } = await import('./lib.mjs');
+  assert.deepEqual(LESSONS, ['inicio', 'limpieza', 'clinica', 'montar']);
+  const counts = { '': 10, limpieza: 3, clinica: 2, montar: 4 };
+  const n = (action, name) => (name === undefined ? 10 + 3 + 2 + 4 : counts[name] ?? 0);
+  assert.equal(lessonEvents(n, 'tutorial-ofrece', 'inicio'), 10);
+  assert.equal(lessonEvents(n, 'tutorial-ofrece', 'montar'), 4);
+  assert.equal(lessonEvents(n, 'tutorial-ofrece', 'clinica'), 2);
+});

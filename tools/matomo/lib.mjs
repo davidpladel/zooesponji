@@ -168,3 +168,15 @@ export function adByBalance(index, buckets) {
   const sum = (action, bucket) => rowsOf(index, action).filter((row) => row.name.endsWith(`/${bucket}`)).reduce((total, row) => total + row.events, 0);
   return buckets.map((bucket) => ({ bucket, offered: sum('anuncio-ofrece', bucket), declined: sum('anuncio-no', bucket) }));
 }
+
+/** Las lecciones del tutorial: inicio (2.9.0), limpieza y clínica (2026-11-10) y montar a caballo (2.13.0). */
+export const LESSONS = ['inicio', 'limpieza', 'clinica', 'montar'];
+
+/**
+ * Eventos de una acción del tutorial de esa lección. Cada evento lleva la lección en el nombre; los de antes, sin
+ * nombre, son de inicio, así que inicio es el total menos las demás. `n(action, name?)` cuenta eventos.
+ */
+export function lessonEvents(n, action, lesson) {
+  if (lesson !== 'inicio') return n(action, lesson);
+  return LESSONS.filter((l) => l !== 'inicio').reduce((left, l) => left - n(action, l), n(action));
+}
