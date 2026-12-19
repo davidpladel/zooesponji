@@ -18,6 +18,7 @@ export const GUIDE_PALETTE: Readonly<Record<string, string>> = {
   n: '#ffd54a', // fruta amarilla
   o: '#3c3c3c', // puerta
   p: '#fff6dc', // huella
+  q: '#5fa8e0', // agua del mapa
 };
 
 /** La tiendita: toldo amarillo, rayas, mostrador con fruta y puerta (14x11). */
@@ -48,6 +49,21 @@ export const CLINIC_ICON: readonly string[] = [
   'fffhlllhfff',
   '..fhhhhhf..',
   '..fffffff..',
+];
+
+/** El mapa doblado del botón del mapa del zoo (2.13.0): tres hojas, un lago, un camino y la marca roja (14x11). */
+export const MAP_ICON: readonly string[] = [
+  'ffffffffffffff',
+  'fmmmmjcccjmmmf',
+  'fmqqmjcccjmllf',
+  'fqqqmjnnnjmllf',
+  'fqqmnjnccjnmmf',
+  'fmmmnjcccjnmmf',
+  'fmmmnnnccjnmmf',
+  'fmmmmjcnnnnmmf',
+  'fmmmmjcccjmmmf',
+  'fmmmmjcccjmmmf',
+  'ffffffffffffff',
 ];
 
 /** Huella de perro: cuatro dedos en arco y almohadilla (9x9), apuntando hacia arriba. */

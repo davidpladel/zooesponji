@@ -16,6 +16,8 @@ export const HUD_COIN: Vec = { x: 38, y: 38 };
 export const HUD_SHOP: Vec = { x: 38, y: 100 };
 /** Botón de la clínica: justo debajo del de la tienda. */
 export const HUD_CLINIC: Vec = { x: 38, y: 172 };
+/** Botón del mapa del zoo (2.13.0): a la derecha del de la tienda. El de bajarse del caballo va a su derecha. */
+export const HUD_PLAN: Vec = { x: 110, y: 100 };
 
 /** Las texturas llevan la sombra por debajo: el origen se sube para que (x, y) sea el centro del cuerpo. */
 function centered(image: Phaser.GameObjects.Image, bodyH: number): Phaser.GameObjects.Image {

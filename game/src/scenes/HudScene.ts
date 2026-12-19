@@ -1,7 +1,7 @@
 import { placeClearAll, type Rect } from '../core/bubbleLayout';
 import * as Phaser from 'phaser';
 import { edgeHint } from '../core/guideArt';
-import { clinicButtonVisible, dismountButtonVisible, gearVisible } from '../core/hud';
+import { clinicButtonVisible, dismountButtonVisible, gearVisible, planButtonVisible } from '../core/hud';
 import { saddleIconTexture } from '../ui/saddle';
 import { JOYSTICK_RADIUS, inJoystickZone, joystickVector, knobOffset } from '../core/joystick';
 import type { Vec } from '../core/movement';
@@ -15,9 +15,9 @@ import { getLanguage, isRtl } from '../systems/language';
 import { getSession } from '../systems/session';
 import { textStyle } from '../ui/theme';
 import { addUiText } from '../ui/text';
-import { addShopBubble, clinicIconTexture, setBubbleTail, shopIconTexture } from '../ui/pixelArt';
+import { addShopBubble, clinicIconTexture, mapIconTexture, setBubbleTail, shopIconTexture } from '../ui/pixelArt';
 import { makePressable } from '../ui/press';
-import { HUD_CLINIC, HUD_COIN, HUD_SHOP, addCoinCounter, addPillButton, type CoinCounter } from '../ui/widgets';
+import { HUD_CLINIC, HUD_COIN, HUD_PLAN, HUD_SHOP, addCoinCounter, addPillButton, type CoinCounter } from '../ui/widgets';
 import type { TutorialScene } from './TutorialScene';
 import type { WorldScene } from './WorldScene';
 
@@ -48,6 +48,9 @@ export class HudScene extends Phaser.Scene {
   private clinicButton!: Phaser.GameObjects.Container;
   /** Botón de la silla (2.13.0): montada, la baja (el caballo vuelve al establo). Debajo de los de la tienda y la clínica. */
   private dismountButton!: Phaser.GameObjects.Container;
+  /** Botón del mapa del zoo (2.13.0): a la derecha del de la tienda; late hasta que se abre por primera vez. */
+  private planButton!: Phaser.GameObjects.Container;
+  private planPulse: Phaser.Tweens.Tween | null = null;
   /** Bocadillo en el borde de la pantalla con la tiendita, apuntando a la tienda cuando no se ve. */
   private shopEdge!: Phaser.GameObjects.Container;
   private stickBase!: Phaser.GameObjects.Arc;
@@ -74,6 +77,11 @@ export class HudScene extends Phaser.Scene {
     makePressable(this.shopButton, () => this.tapShop());
     this.clinicButton = addShopBubble(this, GUIDE_SCALE, null, clinicIconTexture(this)).setPosition(HUD_CLINIC.x, HUD_CLINIC.y).setSize(64, 64);
     makePressable(this.clinicButton, () => this.tapClinic());
+    this.planButton = addShopBubble(this, GUIDE_SCALE, null, mapIconTexture(this)).setPosition(HUD_PLAN.x, HUD_PLAN.y).setSize(64, 64);
+    makePressable(this.planButton, () => this.tapPlan());
+    this.planPulse = getSession().plan.opened
+      ? null
+      : this.tweens.add({ targets: this.planButton, scale: 1.15, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.dismountButton = addShopBubble(this, GUIDE_SCALE, null, saddleIconTexture(this)).setSize(64, 64).setVisible(false);
     makePressable(this.dismountButton, () => this.tapDismount());
     this.shopEdge = addShopBubble(this, GUIDE_SCALE, 'up').setVisible(false);
@@ -136,10 +144,16 @@ export class HudScene extends Phaser.Scene {
     this.gear.setVisible(inZoo);
     this.shopButton.setVisible(inZoo);
     this.clinicButton.setVisible(clinicButtonVisible(active, getSession().clinicVisits));
+    this.planButton.setVisible(planButtonVisible(active));
+    if (this.planPulse && getSession().plan.opened) {
+      this.planPulse.remove();
+      this.planPulse = null;
+      this.planButton.setScale(1);
+    }
     const ride = this.scene.get<WorldScene>('World').riding();
     this.dismountButton.setVisible(dismountButtonVisible(active, ride !== null && !ride.returning));
-    // A la derecha del de la tienda: debajo de la clínica, en pantalla baja, pisaba el engranaje.
-    this.dismountButton.setPosition(HUD_SHOP.x + 72, HUD_SHOP.y);
+    // A la derecha del del mapa (que va a la derecha del de la tienda): debajo de la clínica, en pantalla baja, pisaba el engranaje.
+    this.dismountButton.setPosition(HUD_PLAN.x + 72, HUD_PLAN.y);
     this.updateShopEdge(inZoo);
   }
 
@@ -156,6 +170,21 @@ export class HudScene extends Phaser.Scene {
     if (!this.clinicButton.visible || !this.scene.isActive('World')) return;
     sfx.play('tap');
     if (this.scene.get<WorldScene>('World').walkToClinic()) bus.emit('clinic-guide', { mode: 'andando' });
+  }
+
+  /** Toque en el botón del mapa: se abre el mapa del zoo encima del mundo. */
+  tapPlan(): void {
+    if (!this.planButton.visible || !this.scene.isActive('World')) return;
+    sfx.play('tap');
+    this.scene.get<WorldScene>('World').openPlan();
+  }
+
+  planButtonPos(): { x: number; y: number } | null {
+    return this.planButton.visible ? { x: this.planButton.x, y: this.planButton.y } : null;
+  }
+
+  planButtonPulsing(): boolean {
+    return this.planPulse !== null;
   }
 
   /** Toque en la silla: el caballo vuelve al establo y ella se baja. */
@@ -190,7 +219,7 @@ export class HudScene extends Phaser.Scene {
 
   /** ¿El toque cae en un botón del HUD? Entonces el mapa no lo toma como «ve ahí». */
   coversPoint(x: number, y: number): boolean {
-    return [this.shopButton, this.clinicButton, this.dismountButton, this.gear].some((b) => b.visible && b.getBounds().contains(x, y));
+    return [this.shopButton, this.clinicButton, this.planButton, this.dismountButton, this.gear].some((b) => b.visible && b.getBounds().contains(x, y));
   }
 
   shopButtonPos(): { x: number; y: number } {
@@ -279,6 +308,7 @@ export class HudScene extends Phaser.Scene {
     if (this.shopButton.visible && this.shopButton.getBounds().contains(point.x, point.y)) return;
     if (this.clinicButton.visible && this.clinicButton.getBounds().contains(point.x, point.y)) return;
     if (this.dismountButton.visible && this.dismountButton.getBounds().contains(point.x, point.y)) return;
+    if (this.planButton.visible && this.planButton.getBounds().contains(point.x, point.y)) return;
     if (!inJoystickZone(point, this.scale.width, this.scale.height)) return;
     this.stickPointerId = pointer.id;
     this.stickOrigin = point;

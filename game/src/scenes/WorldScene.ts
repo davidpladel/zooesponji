@@ -840,6 +840,14 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('Shop', {});
   }
 
+  /** Abre el mapa del zoo (2.13.0): el mundo queda en pausa debajo (montada, sigue encima del caballo). */
+  openPlan(): void {
+    if (this.scene.isActive('Plan') || this.busyRiding()) return;
+    this.stopWalking();
+    this.scene.pause();
+    this.scene.launch('Plan', {});
+  }
+
   /** Abre el tablón: el mundo queda en pausa debajo. */
   openBoard(): void {
     if (!getCommunity() || this.scene.isActive('Board')) return;

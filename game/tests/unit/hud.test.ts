@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { clinicButtonVisible, dismountButtonVisible, gearVisible } from '../../src/core/hud';
+import { clinicButtonVisible, dismountButtonVisible, gearVisible, planButtonVisible } from '../../src/core/hud';
+import { GUIDE_PALETTE, MAP_ICON } from '../../src/core/guideArt';
 
 describe('engranaje de ajustes', () => {
   it('se ve andando por el zoo', () => {
@@ -44,5 +45,31 @@ describe('botón de bajarse del caballo (2.13.0)', () => {
 
   it.each(['Shop', 'Feed', 'Book', 'Settings'])('no se ve con %s abierta', (overlay) => {
     expect(dismountButtonVisible(['World', 'Hud', overlay], true)).toBe(false);
+  });
+});
+
+describe('botón del mapa (2.13.0)', () => {
+  it('se ve andando por el zoo, desde el principio', () => {
+    expect(planButtonVisible(['World', 'Hud'])).toBe(true);
+  });
+
+  it.each(['Plan', 'Shop', 'Feed', 'Book', 'Settings'])('no se ve con %s abierta', (overlay) => {
+    expect(planButtonVisible(['World', 'Hud', overlay])).toBe(false);
+  });
+
+  it('no sale mientras el tutorial enseña a jugar', () => {
+    expect(planButtonVisible(['World', 'Hud', 'Tutorial'])).toBe(false);
+  });
+
+  it('con el mapa abierto también se esconde el engranaje', () => {
+    expect(gearVisible(['World', 'Hud', 'Plan'])).toBe(false);
+  });
+
+  it('el dibujo del mapa doblado mide 14×11, como la tiendita, y solo usa colores de la paleta', () => {
+    expect(MAP_ICON).toHaveLength(11);
+    for (const row of MAP_ICON) {
+      expect(row).toHaveLength(14);
+      for (const c of row) if (c !== '.') expect(GUIDE_PALETTE[c], `color ${c}`).toBeDefined();
+    }
   });
 });
