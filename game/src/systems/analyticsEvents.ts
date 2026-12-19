@@ -128,6 +128,13 @@ export class GameTracker implements AnalyticsHooks {
     on('shop-guide', ({ mode }) => this.send('mapa', 'boton-tienda', mode));
     on('clinic-guide', ({ mode }) => this.send('mapa', 'boton-clinica', mode));
     on('clinic-locked', () => this.send('mapa', 'clinica-cerrada'));
+    // Acuario (2.13.0, spec 2026-12-19). La compra, `tiene` y `progreso` salen solos: es un recinto.
+    on('aquarium-locked', () => this.send('mapa', 'acuario-cerrado'));
+    on('aquarium-opened', ({ dolphins }) => this.send('acuario', 'acuario-entra', undefined, dolphins));
+    on('tank-opened', () => this.send('acuario', 'cristal-abre', 'delfines'));
+    on('dolphin-ate', ({ residentId, coins }) => this.send('acuario', 'delfin-come', residentName(residentId), coins));
+    on('dolphin-played', ({ residentId, toy }) => this.send('acuario', 'delfin-juega', `${residentName(residentId)}/${toy}`));
+    on('tank-closed', ({ seconds }) => this.send('acuario', 'cristal-fin', 'delfines', seconds));
     on('drag-hint', ({ residentId, foodId }) => this.send('comer', 'pista-arrastrar', part(residentName(residentId), foodId)));
     on('control-used', ({ mode }) => {
       if (this.controls.has(mode)) return;

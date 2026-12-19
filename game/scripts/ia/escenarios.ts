@@ -49,4 +49,30 @@ export const ESCENARIOS: Record<string, Escenario> = {
       care: { dirty: ['rosita', 'trufa', 'tembo'], sick: ['morrito', 'raja'], muddy: ['cerdos', 'elefantes-africanos'] },
     },
   },
+  /**
+   * Todo comprado (2.13.0): todos los recintos llenos, el acuario con sus 4 delfines, Luna y la clínica, para probar
+   * el acuario (y, en los bloques siguientes, el caballo y el mapa) sin gastar acciones en comprar. Sin estadísticas.
+   */
+  todo: {
+    key: SAVE_KEY,
+    save: {
+      version: 2,
+      state: {
+        coins: 500,
+        counts: {
+          leon: 1, cabra: 5, pantera: 2, panda: 3, estanque: 5, ovejas: 5, cerdos: 5, establo: 8,
+          pinguinos: 5, sabana: 8, 'elefantes-africanos': 2, 'elefantes-asiaticos': 2, acuario: 4,
+        },
+        shopUnlocked: true,
+        luna: true,
+        clinic: true,
+      },
+      settings: { music: true, sfx: true, joystick: false, stats: false },
+      book: { seen: [], hinted: true, page: null, opened: true },
+      tutorial: { offered: true, cleanOffered: true, clinicOffered: true },
+      shop: { visits: 5 },
+      clinic: { visits: 1 },
+      care: { dirty: [], sick: [], muddy: [] },
+    },
+  },
 };

@@ -724,3 +724,58 @@ describe('GameTracker: cuidados (cerdos, limpieza y clínica)', () => {
     expect(knownSteps(state, defaultBook())).toContain('primer-paso');
   });
 });
+
+describe('acuario (2.13.0)', () => {
+  it('pisar la puerta del acuario sin tenerlo', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('aquarium-locked', {});
+    expect(t.sent).toContain('mapa | acuario-cerrado');
+  });
+
+  it('entrar en el acuario, con los delfines comprados de valor', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('aquarium-opened', { dolphins: 3 });
+    expect(t.sent).toContain('acuario | acuario-entra');
+    expect(t.values.get('acuario | acuario-entra')).toBe(3);
+  });
+
+  it('abrir el cristal de los delfines', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('tank-opened', {});
+    expect(t.sent).toContain('acuario | cristal-abre | delfines');
+  });
+
+  it('un delfín atrapa el pescado: el delfín con su recinto y las monedas', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('dolphin-ate', { residentId: 'ola', coins: 12 });
+    expect(t.sent).toContain('acuario | delfin-come | acuario/ola');
+    expect(t.values.get('acuario | delfin-come | acuario/ola')).toBe(12);
+  });
+
+  it('un delfín juega con la pelota o salta el aro', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('dolphin-played', { residentId: 'burbuja', toy: 'pelota' });
+    t.events.emit('dolphin-played', { residentId: 'perla', toy: 'aro' });
+    expect(t.sent).toEqual(expect.arrayContaining(['acuario | delfin-juega | acuario/burbuja/pelota', 'acuario | delfin-juega | acuario/perla/aro']));
+  });
+
+  it('se cierra el cristal, con los segundos', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('tank-closed', { seconds: 42 });
+    expect(t.sent).toContain('acuario | cristal-fin | delfines');
+    expect(t.values.get('acuario | cristal-fin | delfines')).toBe(42);
+  });
+
+  it('comprar el acuario y sus delfines sale solo como recinto', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('purchase', { itemId: 'acuario', penId: 'acuario', residentId: 'burbuja', cost: 2000 });
+    expect(t.sent).toContain('tienda | compra | acuario/burbuja');
+  });
+});

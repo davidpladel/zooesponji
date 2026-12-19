@@ -165,6 +165,20 @@ out.push('## Cuidados', '', table(['Dato', 'Valor'], [
   CLEAN_STEPS.map((step) => [step, leftAt(step)]),
 ), '');
 
+// Acuario (2.13.0, spec 2026-12-19): de quienes lo tienen, si entran y con qué juegan.
+const playsWith = (toy) => of('delfin-juega').filter((r) => r.name.endsWith(`/${toy}`)).reduce((sum, r) => sum + r.events, 0);
+out.push('## Acuario', '', 'Desde la 2.13.0. La compra y lo que se tiene salen como un recinto más (`acuario/…`). Solo cuentan quienes lo tienen.', '', table(['Dato', 'Valor'], [
+  ['Tienen el acuario (jugadores por día)', n('tiene-recinto', 'acuario')],
+  ['Compras del acuario', n('compra', 'acuario/burbuja')],
+  ['Puerta del acuario pisada sin tenerlo', n('acuario-cerrado')],
+  ['Entradas en el acuario', n('acuario-entra')],
+  ['Cristal abierto (de las entradas)', share(n('cristal-abre'), n('acuario-entra'))],
+  ['Pescados atrapados', n('delfin-come')],
+  ['Juegos con la pelota', playsWith('pelota')],
+  ['Saltos por el aro', playsWith('aro')],
+  ['Segundos delante del cristal (media)', avg(index.get('cristal-fin')?.get('delfines'))],
+]), '');
+
 const AD_SLOTS = ['tienda', 'pausa'];
 // Los tramos de `coinsBucket` del juego (src/core/eventCatalog.ts).
 const AD_BALANCES = ['0-19', '20-49', '50-149', '150-399', '400-899', '900-1599', '1600+'];
