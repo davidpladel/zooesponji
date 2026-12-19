@@ -58,4 +58,10 @@ describe('Luna sigue el rastro de la cuidadora', () => {
     expect(PET_SNAP).toBeLessThan(440);
     expect(along(step.trail, step.pos)).toBeCloseTo(PET_GAP, 0);
   });
+
+  it('con la cuidadora a caballo, Luna trota más deprisa (velocidad que se le pasa)', () => {
+    const slow = followTrail({ x: 4, y: 0 }, lTrail(), 100);
+    const fast = followTrail({ x: 4, y: 0 }, lTrail(), 100, 160);
+    expect(fast.pos.x - 4).toBeCloseTo(2 * (slow.pos.x - 4), 5);
+  });
 });

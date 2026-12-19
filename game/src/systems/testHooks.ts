@@ -141,6 +141,12 @@ export interface ZooTestApi {
   clinicDoorTile(): { x: number; y: number } | null;
   /** Acuario (2.13.0): su puerta en el mapa, si sigue cerrado, y entrar sin andar. */
   aquariumDoorTile(): { x: number; y: number } | null;
+  /** Montar a caballo (2.13.0): la montura en curso, subirse sin la silla, reloj falso y quién está en el establo. */
+  ride(): { residentId: string; via: 'comida' | 'valla'; elapsedMs: number; returning: boolean } | null;
+  mount(residentId: string, via: 'comida' | 'valla'): boolean;
+  advanceRide(ms: number): void;
+  horsesInStable(): string[];
+  keeperSpeed(): number;
   aquariumLocked(): boolean;
   openAquarium(): void;
   /** Dentro del acuario: dónde tocar el cristal y la puerta. */
@@ -325,6 +331,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     'board-opened', 'board-voted', 'board-qr', 'board-offline', 'poll-notice', 'poll-winner-notice',
     'update-offered', 'update-accepted', 'update-later', 'update-forced', 'update-failed',
     'tutorial-offered', 'tutorial-answered', 'tutorial-started', 'tutorial-step', 'tutorial-ended', 'tutorial-prepared',
+    'saddle-hint', 'ride-started', 'ride-ended',
     'aquarium-locked', 'aquarium-opened', 'aquarium-closed', 'tank-opened', 'tank-closed', 'dolphin-ate', 'dolphin-played',
   ];
   const busLog: string[] = [];
@@ -411,6 +418,11 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     feedCrossPos: () => activeScene<FeedScene>('Feed')?.crossScreenPos() ?? null,
     clinicDoorTile: () => game.scene.getScene<WorldScene>('World').clinicDoorTile(),
     aquariumDoorTile: () => game.scene.getScene<WorldScene>('World').aquariumDoorTile(),
+    ride: () => game.scene.getScene<WorldScene>('World').riding(),
+    mount: (residentId, via) => game.scene.getScene<WorldScene>('World').mount(residentId, via),
+    advanceRide: (ms) => game.scene.getScene<WorldScene>('World').advanceRide(ms),
+    horsesInStable: () => game.scene.getScene<WorldScene>('World').horsesInStable(),
+    keeperSpeed: () => game.scene.getScene<WorldScene>('World').keeperSpeed(),
     aquariumLocked: () => getSession().state.counts.acuario === 0,
     openAquarium: () => game.scene.getScene<WorldScene>('World').openAquarium(),
     aquariumGlassPos: () => activeScene<AquariumScene>('Aquarium')?.glassScreenPos() ?? null,

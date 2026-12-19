@@ -32,6 +32,8 @@ interface Wanderer {
   /** Sin arte: punto alrededor del que se balancea, y desfase del balanceo. */
   base: Vec;
   phase: number;
+  /** Prestado (2.13.0): la cuidadora va montada en él por el zoo; no está en el recinto. */
+  lent: boolean;
 }
 
 interface Pen {
@@ -120,6 +122,7 @@ const wanderer = (walker: Walker, residentId: string | null, species: AnimalId |
   roam: { pos: { x: walker.x, y: walker.y }, target: null, rest, radius },
   base: { x: walker.x, y: walker.y },
   phase: Math.random() * Math.PI * 2,
+  lent: false,
 });
 
 const radiusOf = (species: AnimalId): number => ANIMALS[species].radius ?? BODY_RADIUS;
@@ -205,6 +208,7 @@ export class Pens {
       if (pen.petting && pen.shown) this.pet(pen, time, delta, people, art);
       const all = this.members(pen);
       for (const w of all) {
+        if (w.lent) continue;
         if (w.residentId !== null && w.residentId === this.held) {
           w.walker.stop();
           continue;
@@ -379,7 +383,7 @@ export class Pens {
   }
 
   private roam(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): void {
-    const others = all.filter((o) => o !== w).map((o) => o.roam);
+    const others = all.filter((o) => o !== w && !o.lent).map((o) => o.roam);
     const next = stepRoamer(w.roam, others, pen.space, delta, Math.random);
     const moved = next.pos.x !== w.roam.pos.x || next.pos.y !== w.roam.pos.y;
     w.roam = next;
@@ -411,7 +415,7 @@ export class Pens {
     for (const pen of this.pens) {
       if (!isPenOpen(state, pen.id)) continue;
       for (const w of this.members(pen)) {
-        if (w.residentId === null) continue;
+        if (w.residentId === null || w.lent) continue;
         const distance = tapDistance({ x: w.walker.x, y: w.walker.y }, w.radius, point);
         if (distance <= bestDistance) {
           best = { penId: pen.id, residentId: w.residentId };
@@ -424,7 +428,69 @@ export class Pens {
 
   positionOf(residentId: string): Vec | null {
     const w = this.find(residentId);
-    return w ? { x: w.walker.x, y: w.walker.y } : null;
+    return w && !w.lent ? { x: w.walker.x, y: w.walker.y } : null;
+  }
+
+  /**
+   * Montar a caballo (2.13.0): el animal sale del recinto (se esconde) mientras alguien lo lleva por el zoo.
+   * Devuelve dónde estaba, o null si no está (o ya está prestado).
+   */
+  lend(residentId: string): Vec | null {
+    const w = this.find(residentId);
+    if (!w || w.lent || !w.walker.object.visible) return null;
+    w.lent = true;
+    this.scene.tweens.killTweensOf(w.walker.object);
+    w.walker.object.setVisible(false);
+    if (this.held === residentId) this.held = null;
+    return { x: w.walker.x, y: w.walker.y };
+  }
+
+  /** Vuelve a su recinto: aparece en `from` y entra andando hasta dentro de la puerta. */
+  giveBack(residentId: string, from: Vec): void {
+    const pen = this.pens.find((p) => p.animals.some((a) => a.residentId === residentId));
+    const w = pen?.animals.find((a) => a.residentId === residentId);
+    if (!pen || !w || !w.lent) return;
+    const entry = rectContains(pen.rect, from) ? this.clampInside(pen, from) : this.entryOf(pen);
+    const object = w.walker.object;
+    w.walker.moveTo(from.x, from.y);
+    object.setVisible(true).setAlpha(1).setScale(1);
+    const step = { x: from.x, y: from.y };
+    this.scene.tweens.add({
+      targets: step,
+      x: entry.x,
+      y: entry.y,
+      duration: Math.max(200, Math.hypot(entry.x - from.x, entry.y - from.y) * 20),
+      onUpdate: () => w.walker.moveTo(step.x, step.y),
+      onComplete: () => {
+        w.walker.stop();
+        w.roam = { pos: { ...entry }, target: null, rest: 800, radius: w.roam.radius };
+        w.base = { ...entry };
+        w.lent = false;
+      },
+    });
+  }
+
+  /** Los caballos que están en su recinto (sin el prestado), para elegir el más cercano. */
+  horsesIn(penId: PenId): { id: string; pos: Vec }[] {
+    const pen = this.pens.find((p) => p.id === penId);
+    if (!pen || !pen.shown) return [];
+    return pen.animals
+      .filter((w) => !w.lent && w.species === 'caballo' && w.residentId !== null)
+      .map((w) => ({ id: w.residentId!, pos: { x: w.walker.x, y: w.walker.y } }));
+  }
+
+  /** Dentro del recinto, junto a su puerta. */
+  private entryOf(pen: Pen): Vec {
+    const inner = pen.space.inner;
+    return {
+      x: Phaser.Math.Clamp((pen.gate.x + 1) * TILE_SIZE, inner.x + 8, inner.x + inner.width - 8),
+      y: Phaser.Math.Clamp((pen.gate.y + 0.5) * TILE_SIZE, inner.y + 8, inner.y + inner.height - 8),
+    };
+  }
+
+  private clampInside(pen: Pen, at: Vec): Vec {
+    const inner = pen.space.inner;
+    return { x: Phaser.Math.Clamp(at.x, inner.x + 8, inner.x + inner.width - 8), y: Phaser.Math.Clamp(at.y, inner.y + 8, inner.y + inner.height - 8) };
   }
 
   /** Punto sobre la cabeza del animal, donde irán los iconos de estado (hambre, enfermo). */
@@ -454,7 +520,7 @@ export class Pens {
   petting(state: GameState): Petting | null {
     const pen = this.pens.find((p) => p.petting && isPenOpen(state, p.id));
     if (!pen) return null;
-    return { area: pen.rect, spots: () => pen.animals.map((w) => ({ x: w.walker.x, y: w.walker.y })) };
+    return { area: pen.rect, spots: () => pen.animals.filter((w) => !w.lent).map((w) => ({ x: w.walker.x, y: w.walker.y })) };
   }
 
   rectOf(penId: PenId): Rect {
@@ -479,7 +545,7 @@ export class Pens {
     const standing = people.standing.filter((p) => rectContains(pen.rect, p));
 
     for (const w of art ? pen.animals : []) {
-      if (w.residentId === this.held) continue;
+      if (w.residentId === this.held || w.lent) continue;
       const pos = w.roam.pos;
       const passer = nearestWithin(people.walking, pos, FLEE_RADIUS);
       // undefined: pasea a su aire. null: se queda donde está.
@@ -509,6 +575,7 @@ export class Pens {
     let best: Wanderer | null = null;
     let bestDistance = Number.POSITIVE_INFINITY;
     for (const w of pen.animals) {
+      if (w.lent) continue;
       const d = Math.hypot(w.walker.x - point.x, w.walker.y - point.y);
       if (d < bestDistance) {
         best = w;
@@ -572,11 +639,7 @@ export class Pens {
 
   /** Nuevo animal en la puerta del recinto, con el mismo efecto que al desbloquear. */
   private addAnimal(pen: Pen): void {
-    const inner = pen.space.inner;
-    const entry = {
-      x: Phaser.Math.Clamp((pen.gate.x + 1) * TILE_SIZE, inner.x + 8, inner.x + inner.width - 8),
-      y: Phaser.Math.Clamp((pen.gate.y + 0.5) * TILE_SIZE, inner.y + 8, inner.y + inner.height - 8),
-    };
+    const entry = this.entryOf(pen);
     const resident = PENS[pen.id].residents[pen.animals.length];
     if (!resident) return;
     const w = wanderer(createAnimal(this.scene, resident.species, entry.x, entry.y, resident.look), resident.id, resident.species, radiusOf(resident.species), 800);
