@@ -251,7 +251,7 @@ export class WorldScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     this.visitors.update(delta);
-    this.pens.update(time, delta, this.cameras.main.worldView, { keeper: this.keeperPosition(), ...this.visitors.people() });
+    this.pens.update(time, delta, this.cameras.main.worldView, { keeper: this.keeperPosition(), ...this.visitors.people(), seat: (at, r) => this.visitors.seat(at, r) });
     this.tickCare(delta);
     this.watchRide();
     this.watchSaddle();
@@ -600,7 +600,7 @@ export class WorldScene extends Phaser.Scene {
   /** Los visitantes andan por los caminos y, si está abierta, por dentro de la granja de contacto. */
   private syncVisitors(state: GameState): void {
     this.visitors.setGrid(withPenInteriors(this.pathGrid, this.pens.visitorSpaces(state), TILE_SIZE));
-    this.visitors.setPetting(this.pens.petting(state));
+    this.visitors.setPetting(this.pens.pettings(state));
   }
 
   visitorsInPen(penId: PenId): number {
@@ -610,7 +610,16 @@ export class WorldScene extends Phaser.Scene {
   /** Para pruebas: un visitante aparece delante de la puerta del recinto y entra a acariciar. */
   sendVisitorInside(penId: PenId): boolean {
     const tile = this.gateApproachTile(penId);
-    return tile ? this.visitors.sendInside(tileCenter(tile, TILE_SIZE)) : false;
+    return tile ? this.visitors.sendInside(tileCenter(tile, TILE_SIZE), penId) : false;
+  }
+
+  /** Para pruebas: caballos que han montado los visitantes, y paseos en marcha. */
+  visitorRideHorses(): string[] {
+    return [...this.pens.visitorRideHorses];
+  }
+
+  visitorRidesNow(): number {
+    return this.pens.visitorRidesNow();
   }
 
   petHearts(): number {

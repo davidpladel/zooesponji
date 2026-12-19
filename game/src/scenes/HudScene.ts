@@ -138,8 +138,8 @@ export class HudScene extends Phaser.Scene {
     this.clinicButton.setVisible(clinicButtonVisible(active, getSession().clinicVisits));
     const ride = this.scene.get<WorldScene>('World').riding();
     this.dismountButton.setVisible(dismountButtonVisible(active, ride !== null && !ride.returning));
-    // Debajo del de la clínica (o en su sitio si no se ve).
-    this.dismountButton.setPosition(HUD_CLINIC.x, this.clinicButton.visible ? HUD_CLINIC.y + (HUD_CLINIC.y - HUD_SHOP.y) : HUD_CLINIC.y);
+    // A la derecha del de la tienda: debajo de la clínica, en pantalla baja, pisaba el engranaje.
+    this.dismountButton.setPosition(HUD_SHOP.x + 72, HUD_SHOP.y);
     this.updateShopEdge(inZoo);
   }
 

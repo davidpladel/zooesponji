@@ -15,7 +15,8 @@ import { shopItemForPen } from '../data/shop';
 import { t } from '../data/strings';
 import { addPillButton } from '../ui/widgets';
 import { createAnimal, createCompanion, type Walker } from './Actors';
-import type { Petting } from './VisitorCrowd';
+import type { Petting, Seated } from './VisitorCrowd';
+import { Mount } from './Mount';
 
 /** Algo que pasea dentro de un recinto: un animal o su acompañante (la leona). */
 interface Wanderer {
@@ -34,6 +35,8 @@ interface Wanderer {
   phase: number;
   /** Prestado (2.13.0): la cuidadora va montada en él por el zoo; no está en el recinto. */
   lent: boolean;
+  /** Ms que descansa un caballo tras un paseo con un visitante antes de llevar a otro. */
+  rideRest: number;
 }
 
 interface Pen {
@@ -102,7 +105,30 @@ export interface People {
   keeper: Vec;
   walking: Vec[];
   standing: Vec[];
+  /** Sienta en un caballo a un visitante parado cerca de `at` (2.13.0); sin esto, nadie monta. */
+  seat?: (at: Vec, radius: number) => Seated | null;
 }
+
+/** Un visitante paseando a caballo por dentro del establo. */
+interface VisitorRide {
+  pen: Pen;
+  horse: Wanderer;
+  mount: Mount;
+  seated: Seated;
+  /** Puntos por los que pasea, despacio. */
+  stops: Vec[];
+  leftMs: number;
+  smileMs: number;
+}
+
+/** Recintos donde los visitantes se suben a los caballos. */
+const RIDING_PENS: readonly PenId[] = ['establo'];
+/** Lo que dura un paseo de un visitante (ms), su velocidad (px/s) y cada cuánto le sale una carita. */
+const VISITOR_RIDE_MS = 8000;
+const VISITOR_RIDE_SPEED = 14;
+const SMILE_EVERY = 1600;
+const SMILES = ['😄', '😊', '🤩'];
+const HORSE_REST_MS = 5000;
 const REACTION_EMOJI: Record<Reaction, string> = { come: '😋', rechaza: '🤢', especial: '🤩' };
 
 const LABEL_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
@@ -123,6 +149,7 @@ const wanderer = (walker: Walker, residentId: string | null, species: AnimalId |
   base: { x: walker.x, y: walker.y },
   phase: Math.random() * Math.PI * 2,
   lent: false,
+  rideRest: 0,
 });
 
 const radiusOf = (species: AnimalId): number => ANIMALS[species].radius ?? BODY_RADIUS;
@@ -139,6 +166,9 @@ export class Pens {
   private zoom: number;
   /** Veces que han salido corazones entre un visitante y un animal (para pruebas). */
   heartsShown = 0;
+  /** Paseos a caballo de visitantes en marcha, y los caballos que han montado (para pruebas). */
+  private readonly rides: VisitorRide[] = [];
+  readonly visitorRideHorses: string[] = [];
   private readonly puddles: Puddle[] = [];
   private care: CareState = emptyCare();
   /** Manchas de barro de cada animal sucio, que van con él. */
@@ -204,6 +234,8 @@ export class Pens {
   update(time: number, delta: number, view: Rect, people: People): void {
     const art = getArt() !== null;
     for (const pen of this.pens) {
+      // Los visitantes se suben a los caballos también fuera de la cámara (es barato: un vistazo por visitante).
+      if (art && pen.petting && pen.shown) this.startRides(pen, people);
       if (!rectsOverlap(view, pen.rect, TILE_SIZE * 2)) continue;
       if (pen.petting && pen.shown) this.pet(pen, time, delta, people, art);
       const all = this.members(pen);
@@ -221,7 +253,77 @@ export class Pens {
           );
       }
     }
+    this.stepRides(delta);
     this.followCare();
+  }
+
+  /** Paseos de visitantes a caballo: despacio por dentro, con caritas; al acabar, se bajan. */
+  private stepRides(delta: number): void {
+    for (const pen of this.pens) for (const w of pen.animals) if (w.rideRest > 0) w.rideRest = Math.max(0, w.rideRest - delta);
+    for (const ride of [...this.rides]) {
+      ride.leftMs -= delta;
+      ride.smileMs -= delta;
+      if (ride.smileMs <= 0) {
+        ride.smileMs = SMILE_EVERY;
+        const smile = this.sparkle(SMILES[Math.floor(Math.random() * SMILES.length)]!).setPosition(ride.mount.x, ride.mount.y - 24);
+        this.scene.tweens.add({ targets: smile, y: smile.y - 12, alpha: 0, duration: 1100, onComplete: () => smile.setVisible(false) });
+      }
+      const target = ride.stops[0];
+      if (ride.leftMs <= 0 || !target) {
+        this.endRide(ride);
+        continue;
+      }
+      const dx = target.x - ride.mount.x;
+      const dy = target.y - ride.mount.y;
+      const d = Math.hypot(dx, dy);
+      const step = (VISITOR_RIDE_SPEED * delta) / 1000;
+      if (d <= step) {
+        ride.mount.moveTo(target.x, target.y);
+        ride.stops.shift();
+      } else ride.mount.moveTo(ride.mount.x + (dx / d) * step, ride.mount.y + (dy / d) * step);
+    }
+  }
+
+  private endRide(ride: VisitorRide): void {
+    this.rides.splice(this.rides.indexOf(ride), 1);
+    const at = { x: ride.mount.x, y: ride.mount.y };
+    ride.mount.release();
+    ride.seated.release(at);
+    ride.mount.destroy();
+    const w = ride.horse;
+    w.walker.moveTo(at.x, at.y);
+    w.walker.stop();
+    w.walker.object.setVisible(true);
+    w.roam = { pos: { ...at }, target: null, rest: 1200, radius: w.roam.radius };
+    w.base = { ...at };
+    w.lent = false;
+    w.rideRest = HORSE_REST_MS;
+  }
+
+  /** Un visitante parado junto a un caballo libre del establo se sube a dar una vuelta. */
+  private startRides(pen: Pen, people: People): void {
+    if (!people.seat || !RIDING_PENS.includes(pen.id)) return;
+    for (const visitor of people.standing) {
+      if (!rectContains(pen.rect, visitor)) continue;
+      // El caballo libre más cercano (no la gallina de al lado).
+      const free = pen.animals.filter((w) => !w.lent && w.species === 'caballo' && w.residentId !== null && w.residentId !== this.held && w.rideRest <= 0);
+      const horse = nearestWithin(free.map((w) => Object.assign({ x: w.walker.x, y: w.walker.y }, { w })), visitor, HEART_RADIUS)?.w;
+      if (!horse) continue;
+      const seated = people.seat(visitor, 2);
+      if (!seated) continue;
+      const look = PENS[pen.id].residents.find((r) => r.id === horse.residentId)?.look ?? 'caballo';
+      this.lend(horse.residentId!);
+      const mount = new Mount(this.scene, seated.walker, look, horse.walker.x, horse.walker.y);
+      const stops = spreadPositions(pen.space, 3, Math.random, 8, 16);
+      this.rides.push({ pen, horse, mount, seated, stops, leftMs: VISITOR_RIDE_MS, smileMs: 300 });
+      this.visitorRideHorses.push(horse.residentId!);
+      return;
+    }
+  }
+
+  /** Paseos de visitantes en marcha (para pruebas). */
+  visitorRidesNow(): number {
+    return this.rides.length;
   }
 
   /** Charco del recinto, en el hueco libre más céntrico. */
@@ -516,11 +618,11 @@ export class Pens {
     return this.pens.filter((pen) => pen.petting && isPenOpen(state, pen.id)).map((pen) => pen.space);
   }
 
-  /** La granja de contacto, si está abierta: su zona y dónde están sus animales. */
-  petting(state: GameState): Petting | null {
-    const pen = this.pens.find((p) => p.petting && isPenOpen(state, p.id));
-    if (!pen) return null;
-    return { area: pen.rect, spots: () => pen.animals.filter((w) => !w.lent).map((w) => ({ x: w.walker.x, y: w.walker.y })) };
+  /** Las granjas de contacto abiertas: su zona y dónde están sus animales. */
+  pettings(state: GameState): Petting[] {
+    return this.pens
+      .filter((p) => p.petting && isPenOpen(state, p.id))
+      .map((pen) => ({ penId: pen.id, area: pen.rect, spots: () => pen.animals.filter((w) => !w.lent).map((w) => ({ x: w.walker.x, y: w.walker.y })) }));
   }
 
   rectOf(penId: PenId): Rect {

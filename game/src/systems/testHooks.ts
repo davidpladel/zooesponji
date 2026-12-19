@@ -155,6 +155,9 @@ export interface ZooTestApi {
   dismountButtonPos(): Vec | null;
   /** ¿Va sentada en el caballo? (no aparcada dentro de un sitio ni subiéndose) */
   riderSeated(): boolean;
+  /** Visitantes a caballo en el establo: los caballos que han montado y los paseos en marcha. */
+  visitorRideHorses(): string[];
+  visitorRidesNow(): number;
   aquariumLocked(): boolean;
   openAquarium(): void;
   /** Dentro del acuario: dónde tocar el cristal y la puerta. */
@@ -435,6 +438,8 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     feedSaddleHint: () => activeScene<FeedScene>('Feed')?.saddleHintShown() ?? false,
     fenceSaddleTile: () => game.scene.getScene<WorldScene>('World').fenceSaddleTile(),
     fenceSaddlePos: () => game.scene.getScene<WorldScene>('World').fenceSaddleScreenPos(),
+    visitorRideHorses: () => game.scene.getScene<WorldScene>('World').visitorRideHorses(),
+    visitorRidesNow: () => game.scene.getScene<WorldScene>('World').visitorRidesNow(),
     riderSeated: () => game.scene.getScene<WorldScene>('World').riderSeated(),
     dismountButtonPos: () => activeScene<HudScene>('Hud')?.dismountButtonPos() ?? null,
     aquariumLocked: () => getSession().state.counts.acuario === 0,

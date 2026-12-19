@@ -192,3 +192,28 @@ test('cerrar el juego montada: la próxima vez empieza andando y el caballo est�
   expect(await ride(page)).toBeNull();
   expect(await stable(page)).toContain('canela');
 });
+
+test('los visitantes entran en el establo y montan un caballo, con caritas, y se bajan', async ({ page }) => {
+  await startGame(page);
+  await buyStable(page);
+  expect(await page.evaluate(() => window.__ZOO__!.sendVisitorInside('establo'))).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.visitorRideHorses()), { timeout: 60_000 }).toContain('canela');
+  // Mientras monta, el caballo no está suelto en el establo; al acabar, vuelve.
+  expect(await page.evaluate(() => window.__ZOO__!.visitorRidesNow())).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.visitorRidesNow()), { timeout: 30_000 }).toBe(0);
+  await expect.poll(() => stable(page)).toContain('canela');
+  expect(await page.evaluate(() => window.__ZOO__!.visitorsInPen('establo'))).toBeLessThanOrEqual(3);
+});
+
+test('ningún visitante monta el caballo que lleva la cuidadora', async ({ page }) => {
+  await startGame(page);
+  await buyStable(page, 2);
+  expect(await page.evaluate(() => window.__ZOO__!.mount('canela', 'comida'))).toBe(true);
+  await expect.poll(() => seated(page)).toBe(true);
+  for (let i = 0; i < 3; i++) {
+    await page.evaluate(() => window.__ZOO__!.sendVisitorInside('establo'));
+    await page.waitForTimeout(8000);
+  }
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.visitorRideHorses()), { timeout: 60_000 }).toContain('lucero');
+  expect(await page.evaluate(() => window.__ZOO__!.visitorRideHorses())).not.toContain('canela');
+});
