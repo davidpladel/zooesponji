@@ -245,7 +245,12 @@ for (const lang of LANGUAGES) {
           await home(page);
         });
         await step('aviso de acuario cerrado', async () => {
-          await zoo(page, () => window.__ZOO__!.toastAquariumLocked());
+          // Con la cámara en la puerta del acuario, donde sale el aviso (y no junto a las cabras, al salir de la tienda).
+          await zoo(page, () => {
+            const door = window.__ZOO__!.aquariumDoorTile()!;
+            window.__ZOO__!.lookAtTile(door.x, door.y - 2);
+            window.__ZOO__!.toastAquariumLocked();
+          });
           await until(page, () => window.__ZOO__!.hudToast() !== null, 'el aviso');
           await measure(page, 'aviso de acuario cerrado', problems);
         });

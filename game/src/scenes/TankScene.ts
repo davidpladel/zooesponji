@@ -249,7 +249,7 @@ export class TankScene extends Phaser.Scene {
   }
 
   private toySprite(toy: Toy, x: number, y: number): Sprite {
-    const size = Phaser.Math.Clamp(this.scale.height * 0.1, 34, 72);
+    const size = Phaser.Math.Clamp(this.scale.height * 0.14, 44, 96);
     const tex = toyTexture(this, toy);
     if (tex) {
       const img = this.add.image(x, y, tex.key, tex.frame);

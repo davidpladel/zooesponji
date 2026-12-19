@@ -192,13 +192,19 @@ export class BookScene extends Phaser.Scene {
     const state = getSession().state;
     this.heading(t('book.index.title'));
     const chapters = BOOK_CHAPTERS.filter((chapter) => CHAPTER_PENS[chapter].length > 0);
-    const rowH = (p.height * 0.78) / chapters.length;
-    const rowW = p.width * 0.82;
+    // Con más de 5 capítulos (el acuario, 2.13.0), en dos columnas: en una, la letra no cabía en pantallas bajas.
+    const cols = chapters.length > 5 ? 2 : 1;
+    const rows = Math.ceil(chapters.length / cols);
+    const rowH = (p.height * 0.78) / rows;
+    const colW = (p.width * 0.86) / cols;
+    const rowW = cols === 1 ? p.width * 0.82 : colW * 0.94;
     const top = p.y + p.height * 0.14;
     chapters.forEach((chapter, i) => {
-      const y = top + i * rowH + rowH / 2;
+      const col = cols === 1 ? 0 : Math.floor(i / rows);
+      const y = top + (i % rows) * rowH + rowH / 2;
+      const x = cols === 1 ? p.centerX : p.centerX + (col - (cols - 1) / 2) * colW;
       const { n, total } = chapterProgress(state, chapter);
-      const row = this.add.container(p.centerX, y).setSize(rowW, rowH * 0.82);
+      const row = this.add.container(x, y).setSize(rowW, rowH * 0.82);
       row.add(pillImage(this, rowW, rowH * 0.82, 'sand'));
       const edge = rowW / 2 - rowW * 0.07;
       const rowSize = Math.round(Math.min(size * 0.85, rowH * 0.4));
@@ -211,7 +217,7 @@ export class BookScene extends Phaser.Scene {
         this.goTo(chapterPageId(chapter));
       });
       this.content.push(row);
-      this.indexRows.set(chapter, { x: p.centerX, y });
+      this.indexRows.set(chapter, { x, y });
     });
   }
 

@@ -563,8 +563,9 @@ export class ShopScene extends Phaser.Scene {
     if (entry.kind === 'extra') {
       // Cuántos tienes ya, en letra pequeña bajo el precio (o el sello): informa, no pide nada.
       const have = t('shop.have', { n: entry.count ?? 0, max: entry.max ?? 0 });
-      // Justo debajo del precio (o del sello), sin pisarlo.
-      const haveY = done ? pos.y + 4 * s : pos.y + 12 * s + Math.round(Math.max(26, 11 * s)) + 1;
+      // Debajo de la fila de precios, también con el sello: a la altura del precio pisaba el de al lado si tenía
+      // 4 cifras (el acuario, 2000; inglés en pantalla baja, 2026-12-20).
+      const haveY = pos.y + 12 * s + Math.round(Math.max(26, 11 * s)) + 1;
       parts.push(markText(addUiText(this, pos.x, haveY, have, textStyle(Math.max(12, Math.round(fontSize * 0.7)), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500), { small: true }));
     }
 
