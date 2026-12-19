@@ -18,7 +18,7 @@ const DOLPHIN_DARK = 0x4f8fbf;
 const BELLY = 0xf4fbff;
 
 /** Delfín saltando (de lado, mirando a la derecha), a píxeles: `#` cuerpo, `b` tripa, `o` ojo, `d` aleta. */
-const DOLPHIN_ART = [
+export const DOLPHIN_ART = [
   '..........dd..........',
   '.........ddd..........',
   '....######dd######....',
@@ -121,4 +121,24 @@ export class AquariumBuilding {
     if (state.counts[AQUARIUM_PEN] === 0 || !this.lock.visible) return;
     this.lock.scene.tweens.add({ targets: this.lock, scale: this.lock.scale * 1.8, alpha: 0, duration: 400, onComplete: () => this.lock.setVisible(false) });
   }
+}
+
+/** El delfín del letrero sin el edificio, en una textura (icono del acuario en el mapa del zoo). */
+export function dolphinSignTexture(scene: Phaser.Scene): string {
+  const key = 'acuario-letrero-delfin';
+  if (scene.textures.exists(key)) return key;
+  const w = DOLPHIN_ART[0]!.length;
+  const canvas = scene.textures.createCanvas(key, w, DOLPHIN_ART.length);
+  if (!canvas) throw new Error(`No se pudo crear ${key}`);
+  const ctx = canvas.getContext();
+  const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
+  DOLPHIN_ART.forEach((row, y) =>
+    [...row].forEach((c, x) => {
+      if (c === '.') return;
+      ctx.fillStyle = hex(c === 'b' ? BELLY : c === 'o' ? OUTLINE : c === 'd' ? DOLPHIN_DARK : DOLPHIN);
+      ctx.fillRect(x, y, 1, 1);
+    }),
+  );
+  canvas.refresh();
+  return key;
 }

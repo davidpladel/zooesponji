@@ -12,6 +12,7 @@ import { findPathOrNearest, isWalkable, type Point, type WalkGrid } from '../cor
 import { withPenInteriors } from '../core/penGrid';
 import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
+import type { PlanPlace } from '../core/zooPlan';
 import { PET_SPEED, followTrail, recordTrail } from '../core/petFollow';
 import { HORSE_PEN, RIDE_SPEED, canRide, isHorse, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
 import { noPen, stepNear, type NearState } from '../core/penNear';
@@ -848,6 +849,41 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('Plan', {});
   }
 
+  /** Dónde está la cuidadora (px del mundo) y, si va montada, el aspecto del caballo: para el mapa del zoo. */
+  planKeeper(): { world: Vec; horseLook: string | null } {
+    const horse = this.ride ? findResident(this.ride.residentId)?.resident.look ?? null : null;
+    return { world: this.keeperPosition(), horseLook: horse };
+  }
+
+  /**
+   * Desde el mapa del zoo: la cuidadora va andando (o montada) a la puerta del sitio. Si está cerrado, al llegar sale
+   * el aviso de siempre. False si no puede ir (el caballo vuelve al establo) o ya está allí.
+   */
+  walkToPlace(place: PlanPlace): boolean {
+    if (place === 'tienda') return this.walkToShop();
+    if (place === 'clinica') return this.walkToClinic();
+    if (place === AQUARIUM_PEN) return this.walkToAquarium();
+    return this.walkToPen(place);
+  }
+
+  /** A la puerta de la tienda andando, aunque aún no se haya entrado nunca (sin huellas). */
+  walkToShop(): boolean {
+    const door = this.shopDoorTile();
+    if (!door || this.busyRiding()) return false;
+    this.cancelFeedTarget();
+    this.trail.hide();
+    return this.goToTile(door.x, door.y);
+  }
+
+  /** A la casilla de delante de la puerta de un recinto (cerrado: ahí sale el aviso de la tienda). */
+  walkToPen(penId: PenId): boolean {
+    const at = this.gateApproachTile(penId);
+    if (!at || this.busyRiding()) return false;
+    this.cancelFeedTarget();
+    this.trail.hide();
+    return this.goToTile(at.x, at.y);
+  }
+
   /** Abre el tablón: el mundo queda en pausa debajo. */
   openBoard(): void {
     if (!getCommunity() || this.scene.isActive('Board')) return;
@@ -889,7 +925,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncPet();
   }
 
-  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean; ride?: string }): void {
+  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean; ride?: string; go?: PlanPlace | null }): void {
     if (data?.from === 'shop') this.leaveShop();
     if (data?.from === 'clinic') this.leaveClinic();
     if (data?.from === 'aquarium') this.leaveAquarium();
@@ -900,6 +936,11 @@ export class WorldScene extends Phaser.Scene {
     if (data?.ride) {
       // Desde la silla de la comida: se sube a ese caballo, sin anuncios ni avisos por medio.
       this.mount(data.ride, 'comida');
+      return;
+    }
+    if (data?.from === 'plan') {
+      // Desde el mapa del zoo: a donde se tocó, sin anuncios ni avisos por medio.
+      if (data.go) this.walkToPlace(data.go);
       return;
     }
     if (data?.clinic) {

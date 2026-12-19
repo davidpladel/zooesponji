@@ -1,0 +1,192 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Bloque 4 de la 2.13.0: el mapa del zoo (spec 2026-12-19). Una prueba por caso de la spec.
+test.setTimeout(150_000);
+
+const watched = new WeakSet<Page>();
+
+async function startGame(page: Page): Promise<void> {
+  if (!watched.has(page)) {
+    watched.add(page);
+    page.on('pageerror', (e) => console.log('ERROR DEL JUEGO:', e.message, e.stack));
+  }
+  await page.goto('/?sin-tutorial');
+  await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'), undefined, { timeout: 120_000 });
+  const box = (await page.locator('canvas').first().boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
+  await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('World'));
+}
+
+const log = (page: Page) => page.evaluate(() => window.__ZOO__!.busLog());
+const scenes = (page: Page) => page.evaluate(() => window.__ZOO__!.activeScenes());
+const plan = (page: Page) => page.evaluate(() => window.__ZOO__!.plan());
+const keeperTile = (page: Page) => page.evaluate(() => window.__ZOO__!.keeperTile());
+
+async function tap(page: Page, pos: { x: number; y: number } | null): Promise<void> {
+  expect(pos).not.toBeNull();
+  const box = (await page.locator('canvas').first().boundingBox())!;
+  await page.mouse.click(box.x + pos!.x, box.y + pos!.y);
+}
+
+/** Abre el mapa tocando su botón. */
+async function openPlan(page: Page): Promise<void> {
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.planButtonPos())).not.toBeNull();
+  // Late: se espera a que no esté a media escala para tocar el centro igual.
+  await tap(page, await page.evaluate(() => window.__ZOO__!.planButtonPos()));
+  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Plan'));
+}
+
+async function closedPlan(page: Page): Promise<void> {
+  await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Plan') && window.__ZOO__!.activeScenes().includes('World'));
+}
+
+/** Toca un sitio en el mapa. */
+async function tapPlace(page: Page, place: string): Promise<void> {
+  await tap(page, await page.evaluate((p) => window.__ZOO__!.planPlacePos(p), place));
+  await closedPlan(page);
+}
+
+/** Espera a que la cuidadora pise la casilla. */
+async function arrives(page: Page, tile: { x: number; y: number } | null, timeout = 60_000): Promise<void> {
+  expect(tile).not.toBeNull();
+  await expect.poll(async () => {
+    const at = await keeperTile(page);
+    return at ? Math.abs(at.x - tile!.x) + Math.abs(at.y - tile!.y) : 99;
+  }, { timeout }).toBe(0);
+}
+
+/** Todo comprado (recintos llenos y la clínica). */
+async function buyEverything(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const all = { leon: 1, cabra: 1, pantera: 1, panda: 1, estanque: 1, ovejas: 1, cerdos: 1, establo: 1, pinguinos: 1, sabana: 1, 'elefantes-africanos': 1, 'elefantes-asiaticos': 1, acuario: 1 };
+    await window.__ZOO__!.setCounts(all);
+    await window.__ZOO__!.giveClinic();
+  });
+}
+
+test('abrir y cerrar con la X: late hasta la primera vez, el mundo en pausa y luego sigue', async ({ page }) => {
+  await startGame(page);
+  expect(await page.evaluate(() => window.__ZOO__!.planButtonPulsing())).toBe(true);
+  expect(await page.evaluate(() => window.__ZOO__!.planOpened())).toBe(false);
+  await openPlan(page);
+  expect(await log(page)).toContain('plan-opened');
+  expect(await page.evaluate(() => window.__GAME__!.scene.isPaused('World'))).toBe(true);
+  // 13 recintos (con el acuario), la tienda y la clínica.
+  expect((await plan(page))!.places).toHaveLength(15);
+  await tap(page, await page.evaluate(() => window.__ZOO__!.planClosePos()));
+  await closedPlan(page);
+  expect(await log(page)).toContain('plan-closed');
+  expect(await log(page)).not.toContain('plan-go');
+  expect(await page.evaluate(() => window.__ZOO__!.planButtonPulsing())).toBe(false);
+  // Abierto una vez: tras volver a entrar, ya no late.
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.planOpened())).toBe(true);
+  await startGame(page);
+  expect(await page.evaluate(() => window.__ZOO__!.planButtonPulsing())).toBe(false);
+});
+
+test('cerrar tocando fuera del zoo y con el botón atrás; dentro del zoo sin icono no se cierra', async ({ page }) => {
+  await startGame(page);
+  await openPlan(page);
+  await tap(page, await page.evaluate(() => window.__ZOO__!.planOutsidePos()));
+  await closedPlan(page);
+  await openPlan(page);
+  // Un punto del zoo lejos de los iconos (la esquina de arriba a la izquierda del mapa).
+  const places = (await plan(page))!.places;
+  const minX = Math.min(...places.map((p) => p.x));
+  const minY = Math.min(...places.map((p) => p.y));
+  await tap(page, { x: minX - 4, y: minY - places[0]!.size });
+  await page.waitForTimeout(300);
+  expect(await scenes(page)).toContain('Plan');
+  expect(await page.evaluate(() => window.__ZOO__!.back())).toBe('close-overlay');
+  await closedPlan(page);
+  expect((await log(page)).filter((n) => n === 'plan-closed')).toHaveLength(2);
+});
+
+test('el icono de la cuidadora está donde está ella', async ({ page }) => {
+  await startGame(page);
+  await openPlan(page);
+  const before = (await plan(page))!.keeper;
+  expect(before.riding).toBe(false);
+  await page.evaluate(() => window.__ZOO__!.back());
+  await closedPlan(page);
+  // Sube por la avenida: en el mapa, el icono sube.
+  await page.evaluate(() => window.__ZOO__!.goToTile(50, 57));
+  await expect.poll(async () => (await keeperTile(page))?.y ?? 99, { timeout: 30_000 }).toBeLessThanOrEqual(58);
+  await openPlan(page);
+  const after = (await plan(page))!.keeper;
+  expect(after.y).toBeLessThan(before.y - 10);
+});
+
+test('partida de inicio: recinto abierto, recinto cerrado (aviso de la tienda) y estadística', async ({ page }) => {
+  await startGame(page);
+  await openPlan(page);
+  const places = (await plan(page))!.places;
+  expect(places.find((p) => p.place === 'cabra')!.locked).toBe(false);
+  const locked = places.find((p) => p.locked && !['acuario', 'clinica'].includes(p.place))!;
+  expect(locked).toBeDefined();
+  await tapPlace(page, 'cabra');
+  expect(await log(page)).toContain('plan-go');
+  await arrives(page, await page.evaluate(() => window.__ZOO__!.gateApproachTile('cabra')));
+  await openPlan(page);
+  await tapPlace(page, locked.place);
+  await arrives(page, await page.evaluate((p) => window.__ZOO__!.gateApproachTile(p), locked.place));
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.hudToast()?.shopIcon ?? false)).toBe(true);
+});
+
+test('tienda, clínica y acuario: cerrados sale el aviso; comprados, se entra al llegar', async ({ page }) => {
+  await startGame(page);
+  await openPlan(page);
+  expect((await plan(page))!.places.filter((p) => ['acuario', 'clinica'].includes(p.place)).every((p) => p.locked)).toBe(true);
+  await tapPlace(page, 'acuario');
+  await arrives(page, await page.evaluate(() => window.__ZOO__!.aquariumDoorTile()));
+  await expect.poll(async () => (await log(page)).includes('aquarium-locked')).toBe(true);
+  await openPlan(page);
+  await tapPlace(page, 'clinica');
+  await arrives(page, await page.evaluate(() => window.__ZOO__!.clinicDoorTile()));
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.hudToast()?.shopIcon ?? false)).toBe(true);
+  await openPlan(page);
+  await tapPlace(page, 'tienda');
+  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Shop'), undefined, { timeout: 60_000 });
+  await page.evaluate(() => window.__ZOO__!.back());
+  await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Shop'));
+  await buyEverything(page);
+  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('World') && !window.__ZOO__!.activeScenes().includes('AdOffer'));
+  await openPlan(page);
+  expect((await plan(page))!.places.filter((p) => p.locked)).toEqual([]);
+  await tapPlace(page, 'acuario');
+  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Aquarium'), undefined, { timeout: 60_000 });
+});
+
+test('montada a caballo: el mapa enseña el caballo y llega montada', async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(async () => {
+    await window.__ZOO__!.addCoins(400);
+    await window.__ZOO__!.buy('establo');
+  });
+  expect(await page.evaluate(() => window.__ZOO__!.mount('canela', 'comida'))).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.riderSeated())).toBe(true);
+  await openPlan(page);
+  expect((await plan(page))!.keeper.riding).toBe(true);
+  await tapPlace(page, 'clinica');
+  await arrives(page, await page.evaluate(() => window.__ZOO__!.clinicDoorTile()));
+  expect((await page.evaluate(() => window.__ZOO__!.ride()))?.residentId).toBe('canela');
+  expect(await page.evaluate(() => window.__ZOO__!.riderSeated())).toBe(true);
+});
+
+test('pantalla baja apaisada (568×320): todo dentro, iconos del tamaño del dedo, y tocar uno funciona', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await startGame(page);
+  await buyEverything(page);
+  await openPlan(page);
+  const { places } = (await plan(page))!;
+  for (const p of places) {
+    expect(p.size).toBeGreaterThanOrEqual(36);
+    expect(p.x - p.size / 2).toBeGreaterThanOrEqual(0);
+    expect(p.y - p.size / 2).toBeGreaterThanOrEqual(0);
+    expect(p.x + p.size / 2).toBeLessThanOrEqual(568);
+    expect(p.y + p.size / 2).toBeLessThanOrEqual(320);
+  }
+  await tapPlace(page, 'pinguinos');
+  expect(await log(page)).toContain('plan-go');
+  await arrives(page, await page.evaluate(() => window.__ZOO__!.gateApproachTile('pinguinos')));
+});

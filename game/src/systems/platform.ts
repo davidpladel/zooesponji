@@ -13,6 +13,7 @@ import type { TankScene } from '../scenes/TankScene';
 import type { CureScene } from '../scenes/CureScene';
 import type { FeedScene } from '../scenes/FeedScene';
 import type { QuitScene, QuitSceneData } from '../scenes/QuitScene';
+import type { PlanScene } from '../scenes/PlanScene';
 import type { BoardScene } from '../scenes/BoardScene';
 import type { BookScene } from '../scenes/BookScene';
 import type { SettingsScene } from '../scenes/SettingsScene';
@@ -92,7 +93,7 @@ export class Platform {
     return decideBack({
       quitDialogOpen: this.active('Quit'),
       settingsOpen: this.active('Settings') || this.active('Book'),
-      overlayOpen: this.active('Feed') || this.active('Clean') || this.active('Shop') || this.active('Board') || this.active('Clinic') || this.active('Cure') || this.active('Aquarium') || this.active('Tank'),
+      overlayOpen: this.active('Feed') || this.active('Clean') || this.active('Shop') || this.active('Board') || this.active('Clinic') || this.active('Cure') || this.active('Aquarium') || this.active('Tank') || this.active('Plan'),
       adOfferOpen: this.active('AdOffer') || this.active('PollNotice') || this.active('TutorialOffer'),
       updateNotice: this.updateNoticeState(),
       screen,
@@ -132,6 +133,7 @@ export class Platform {
         else if (this.active('Clinic')) scene<ClinicScene>('Clinic').close();
         if (this.active('Shop')) scene<ShopScene>('Shop').close();
         if (this.active('Board')) scene<BoardScene>('Board').close();
+        if (this.active('Plan')) scene<PlanScene>('Plan').close();
         // La pecera va encima del acuario: atrás cierra solo la pecera.
         if (this.active('Tank')) scene<TankScene>('Tank').close();
         else if (this.active('Aquarium')) scene<AquariumScene>('Aquarium').close();

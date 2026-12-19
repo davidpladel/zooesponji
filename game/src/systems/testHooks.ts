@@ -24,6 +24,8 @@ import { BOOK_PAGES } from '../data/book';
 import type { CureScene } from '../scenes/CureScene';
 import type { FeedScene } from '../scenes/FeedScene';
 import { PollNoticeScene } from '../scenes/PollNoticeScene';
+import type { PlanScene } from '../scenes/PlanScene';
+import type { PlanPlace } from '../core/zooPlan';
 import type { HudScene } from '../scenes/HudScene';
 import type { BookScene } from '../scenes/BookScene';
 import type { QuitScene } from '../scenes/QuitScene';
@@ -160,6 +162,15 @@ export interface ZooTestApi {
   peacockScreenPos(i: number): Vec | null;
   advancePark(ms: number): void;
   bringPeacock(i: number): void;
+  /** Mapa del zoo (2.13.0). */
+  openPlan(): void;
+  planButtonPos(): Vec | null;
+  planButtonPulsing(): boolean;
+  plan(): { places: { place: string; locked: boolean; x: number; y: number; size: number }[]; keeper: { x: number; y: number; riding: boolean } } | null;
+  planPlacePos(place: string): Vec | null;
+  planClosePos(): Vec | null;
+  planOutsidePos(): Vec | null;
+  planOpened(): boolean;
   /** Monedas de la partida. */
   coins(): number;
   /** ¿Va sentada en el caballo? (no aparcada dentro de un sitio ni subiéndose) */
@@ -351,6 +362,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     'board-opened', 'board-voted', 'board-qr', 'board-offline', 'poll-notice', 'poll-winner-notice',
     'update-offered', 'update-accepted', 'update-later', 'update-forced', 'update-failed',
     'tutorial-offered', 'tutorial-answered', 'tutorial-started', 'tutorial-step', 'tutorial-ended', 'tutorial-prepared',
+    'plan-opened', 'plan-go', 'plan-closed',
     'saddle-hint', 'ride-started', 'ride-ended', 'squirrel-tapped', 'peacock-tapped',
     'aquarium-locked', 'aquarium-opened', 'aquarium-closed', 'tank-opened', 'tank-closed', 'dolphin-ate', 'dolphin-played',
   ];
@@ -456,6 +468,14 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     peacockScreenPos: (i) => game.scene.getScene<WorldScene>('World').peacockScreenPos(i),
     advancePark: (ms) => game.scene.getScene<WorldScene>('World').advancePark(ms),
     bringPeacock: (i) => game.scene.getScene<WorldScene>('World').bringPeacock(i),
+    openPlan: () => game.scene.getScene<WorldScene>('World').openPlan(),
+    planButtonPos: () => activeScene<HudScene>('Hud')?.planButtonPos() ?? null,
+    planButtonPulsing: () => activeScene<HudScene>('Hud')?.planButtonPulsing() ?? false,
+    plan: () => activeScene<PlanScene>('Plan')?.snapshot() ?? null,
+    planPlacePos: (place) => activeScene<PlanScene>('Plan')?.placeScreenPos(place as PlanPlace) ?? null,
+    planClosePos: () => activeScene<PlanScene>('Plan')?.closeScreenPos() ?? null,
+    planOutsidePos: () => activeScene<PlanScene>('Plan')?.outsidePos() ?? null,
+    planOpened: () => getSession().plan.opened,
     coins: () => getSession().state.coins,
     dismountButtonPos: () => activeScene<HudScene>('Hud')?.dismountButtonPos() ?? null,
     aquariumLocked: () => getSession().state.counts.acuario === 0,
