@@ -193,6 +193,15 @@ out.push('## Montar a caballo', '', 'Desde la 2.13.0. Solo cuentan quienes tiene
   ['Minutos montada (media, con el botón)', avg(index.get('desmonta')?.get('boton'))],
 ]), '');
 
+// Parque (2.13.0, spec 2026-12-19): ardillas y pavos reales tocados (lo que hacen solos no se cuenta).
+const coinsOf = (name) => (index.get('pavo-toca')?.get(name)?.sum ?? 0);
+out.push('## Ardillas y pavos reales', '', 'Desde la 2.13.0. Salen en todas las partidas. Solo cuenta lo que toca el niño.', '', table(['Dato', 'Valor'], [
+  ['Toca una ardilla', n('ardilla-toca')],
+  ['Toca un pavo y le da grano (moneda)', n('pavo-toca', 'grano')],
+  ['Toca un pavo antes de 2 minutos (solo la cola)', n('pavo-toca', 'cola')],
+  ['Monedas de los pavos', coinsOf('grano')],
+]), '');
+
 const AD_SLOTS = ['tienda', 'pausa'];
 // Los tramos de `coinsBucket` del juego (src/core/eventCatalog.ts).
 const AD_BALANCES = ['0-19', '20-49', '50-149', '150-399', '400-899', '900-1599', '1600+'];

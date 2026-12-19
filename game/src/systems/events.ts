@@ -102,6 +102,9 @@ export interface GameEvents {
   'saddle-hint': { residentId: string };
   'ride-started': { residentId: string; via: RideVia };
   'ride-ended': { reason: RideEnd; minutes: number };
+  /** Parque (2.13.0): se toca una ardilla; se toca un pavo real (grano y moneda, o solo la cola). */
+  'squirrel-tapped': Record<string, never>;
+  'peacock-tapped': { kind: 'grano' | 'cola'; coins: number };
   /** Una comida tocada sin arrastrar: la mano enseña a arrastrarla. */
   'drag-hint': { residentId: string; foodId: FoodId };
   /** Se ha pisado la puerta de la tienda sin monedas suficientes para abrirla. */

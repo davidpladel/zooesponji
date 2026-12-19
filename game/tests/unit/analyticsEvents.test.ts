@@ -807,3 +807,22 @@ describe('caballos (2.13.0)', () => {
     expect(t.values.get('caballos | desmonta | boton')).toBe(2.5);
   });
 });
+
+describe('parque (2.13.0)', () => {
+  it('se toca una ardilla', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('squirrel-tapped', {});
+    expect(t.sent).toContain('parque | ardilla-toca');
+  });
+
+  it('se toca un pavo real: con grano y moneda, o solo la cola', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('peacock-tapped', { kind: 'grano', coins: 1 });
+    t.events.emit('peacock-tapped', { kind: 'cola', coins: 0 });
+    expect(t.sent).toEqual(expect.arrayContaining(['parque | pavo-toca | grano', 'parque | pavo-toca | cola']));
+    expect(t.values.get('parque | pavo-toca | grano')).toBe(1);
+    expect(t.values.get('parque | pavo-toca | cola')).toBe(0);
+  });
+});
