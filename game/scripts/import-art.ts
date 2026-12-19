@@ -93,23 +93,28 @@ for (const [name, p] of Object.entries(config.interior ?? {})) {
   interior[name] = image(crop(readSource(p), p.x, p.y, p.w, p.h), `interior-${name}.png`);
 }
 
-// Acuario (2.13.0): el dibujo final si está en el repo privado y mide lo que toca; si no, el provisional.
-const acuario: Record<string, { file: string; width: number; height: number }> = {};
-for (const [name, a] of Object.entries(config.acuario ?? {})) {
+// Acuario y caballos (2.13.0): el dibujo final si está en el repo privado y mide lo que toca; si no, el provisional.
+function finalOrDraft(section: 'acuario' | 'caballos'): Record<string, { file: string; width: number; height: number }> {
+const result: Record<string, { file: string; width: number; height: number }> = {};
+for (const [name, a] of Object.entries(config[section] ?? {})) {
   const final = finished(a.override);
   let png: PNG | null = null;
   if (existsSync(final)) {
     const candidate = PNG.sync.read(readFileSync(final));
     if (candidate.width === a.w && candidate.height === a.h) {
       png = candidate;
-      console.log(`  acuario ${name}: usando el dibujo final (${a.override})`);
+      console.log(`  ${section} ${name}: usando el dibujo final (${a.override})`);
     } else {
-      console.warn(`  acuario ${name}: ${a.override} mide ${candidate.width}x${candidate.height} y debe medir ${a.w}x${a.h}: se usa el provisional`);
+      console.warn(`  ${section} ${name}: ${a.override} mide ${candidate.width}x${candidate.height} y debe medir ${a.w}x${a.h}: se usa el provisional`);
     }
   }
-  if (!png && a.file) png = PNG.sync.read(readFileSync(join(root, 'art/acuario', a.file)));
-  if (png) acuario[name] = image(png, `acuario-${name}.png`);
+  if (!png && a.file) png = PNG.sync.read(readFileSync(join(root, `art/${section}`, a.file)));
+  if (png) result[name] = image(png, `${section}-${name}.png`);
 }
+return result;
+}
+const acuario = finalOrDraft('acuario');
+const caballos = finalOrDraft('caballos');
 
 const manifest = {
   version: 1,
@@ -126,6 +131,7 @@ const manifest = {
   vets,
   interior,
   acuario,
+  caballos,
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Arte importado en ${outDir}`);

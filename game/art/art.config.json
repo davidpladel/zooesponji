@@ -287,6 +287,9 @@
     "delfin-salpicon": { "file": "delfin-salpicon.png", "w": 192, "h": 128, "override": "delfin-salpicon.png" },
     "juguetes": { "file": "juguetes.png", "w": 64, "h": 16, "override": "juguetes.png" }
   },
+  "caballos": {
+    "silla": { "file": "silla.png", "w": 32, "h": 16, "override": "silla.png" }
+  },
   "pets": {
     "luna": { "file": "luna.png" }
   },

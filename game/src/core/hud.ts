@@ -12,3 +12,8 @@ export function gearVisible(activeScenes: readonly string[]): boolean {
 export function clinicButtonVisible(activeScenes: readonly string[], clinic: ClinicProgress): boolean {
   return gearVisible(activeScenes) && clinicVisited(clinic);
 }
+
+/** El botón de la silla para bajarse del caballo (2.13.0): como el engranaje, y solo montada. */
+export function dismountButtonVisible(activeScenes: readonly string[], riding: boolean): boolean {
+  return riding && gearVisible(activeScenes);
+}

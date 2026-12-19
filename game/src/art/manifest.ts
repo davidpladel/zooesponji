@@ -45,6 +45,8 @@ export interface ArtManifest {
   interior: Record<string, ImageInfo>;
   /** Acuario (2.13.0): fachada, pecera, hojas de los delfines (por aspecto) y juguetes; vacío = por código y emojis. */
   acuario: Record<string, ImageInfo>;
+  /** Montar a caballo (2.13.0): la silla (2 fotogramas de 16×16); vacío = se pinta por código. */
+  caballos: Record<string, ImageInfo>;
 }
 
 type Loose = Record<string, unknown>;
@@ -162,10 +164,21 @@ export function parseManifest(value: unknown): ArtManifest | null {
     }
   }
 
+  const caballos: Record<string, ImageInfo> = {};
+  if (value.caballos !== undefined) {
+    if (!isObject(value.caballos)) return null;
+    for (const [name, raw] of Object.entries(value.caballos)) {
+      const img = asImage(raw);
+      if (!img) return null;
+      caballos[name] = img;
+    }
+  }
+
   return {
     props,
     interior,
     acuario,
+    caballos,
     foods,
     companions,
     pets,

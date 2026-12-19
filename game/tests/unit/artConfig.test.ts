@@ -94,3 +94,16 @@ describe('configuración de arte: acuario (2.13.0)', () => {
     }
   });
 });
+
+describe('configuración de arte: caballos (2.13.0)', () => {
+  const caballos = (JSON.parse(readFileSync(new URL('../../art/art.config.json', import.meta.url), 'utf8')) as {
+    caballos?: Record<string, { file?: string; w: number; h: number; override: string }>;
+  }).caballos;
+
+  it('la silla (sola y en la valla, 32×16), con el dibujo de David que la sustituye', () => {
+    expect(Object.keys(caballos ?? {})).toEqual(['silla']);
+    expect(caballos!.silla).toMatchObject({ file: 'silla.png', w: 32, h: 16, override: 'silla.png' });
+    const buf = readFileSync(new URL('../../art/caballos/silla.png', import.meta.url));
+    expect({ width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }).toEqual({ width: 32, height: 16 });
+  });
+});

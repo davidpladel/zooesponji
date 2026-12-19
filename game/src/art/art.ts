@@ -36,6 +36,9 @@ export const idleFrame = (facing: Facing): number => FACING_ROWS[facing] * 3 + 1
 
 const url = (file: string): string => withVersion(`art/${file}`);
 
+/** Textura de una pieza de montar a caballo (`silla`). */
+export const horseArtKey = (piece: string): string => `caballos-${piece}`;
+
 /** Textura de una pieza del acuario (`delfin-ola`, `juguetes`, `fachada`, `pecera`). */
 export const aquariumKey = (piece: string): string => `acuario-${piece}`;
 
@@ -80,6 +83,10 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
     if (piece.startsWith('delfin')) scene.load.spritesheet(aquariumKey(piece), url(img.file), { frameWidth: img.width / 4, frameHeight: img.height / 4 });
     else if (piece === 'juguetes') scene.load.spritesheet(aquariumKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
     else scene.load.image(aquariumKey(piece), url(img.file));
+  }
+  // Caballos (2.13.0): la silla, en 2 fotogramas cuadrados (sola y en la valla).
+  for (const [piece, img] of Object.entries(m.caballos ?? {})) {
+    scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
   }
 }
 

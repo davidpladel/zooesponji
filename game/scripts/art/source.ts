@@ -54,6 +54,8 @@ export interface ArtConfig {
    * existe y mide `w`×`h`.
    */
   acuario?: Record<string, { file?: string; w: number; h: number; override: string }>;
+  /** Montar a caballo (2.13.0): la silla (`game/art/caballos/silla.png`, o el dibujo de David con `override`). */
+  caballos?: Record<string, { file?: string; w: number; h: number; override: string }>;
 }
 
 /** Carpeta `game/`. */

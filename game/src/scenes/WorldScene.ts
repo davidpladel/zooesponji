@@ -13,7 +13,7 @@ import { withPenInteriors } from '../core/penGrid';
 import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
 import { PET_SPEED, followTrail, recordTrail } from '../core/petFollow';
-import { HORSE_PEN, RIDE_SPEED, canRide, isHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
+import { HORSE_PEN, RIDE_SPEED, canRide, isHorse, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
 import { noPen, stepNear, type NearState } from '../core/penNear';
 import { buildWalkGrid, isShopDoor, readAquarium, readBoard, readClinic, readEnclosures, readGates, readProps, readWater, readShop, readSpawn, withSolidProps, type TiledMap } from '../core/tiledmap';
 import { AQUARIUM_PEN, PEN_IDS, findResident, residentsIn, type PenId } from '../data/pens';
@@ -33,6 +33,8 @@ import { createKeeper, createPet, type Walker } from '../world/Actors';
 import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
 import { Mount } from '../world/Mount';
+import { saddleImage } from '../ui/saddle';
+import { depthForY } from '../core/depth';
 import { ShopBuilding } from '../world/ShopBuilding';
 import { ClinicBuilding } from '../world/ClinicBuilding';
 import { AquariumBuilding } from '../world/AquariumBuilding';
@@ -103,6 +105,9 @@ export class WorldScene extends Phaser.Scene {
   private rideEnd: RideEnd = 'tiempo';
   /** El caballo está llegando o ella se está subiendo: no se mueve. */
   private mounting = false;
+  /** La silla apoyada en la valla del establo (se ve con el establo comprado), y si la cuidadora va hacia ella. */
+  private fenceSaddle: Phaser.GameObjects.Image | null = null;
+  private toSaddle = false;
   private marker!: Phaser.GameObjects.Image;
   private route: Vec[] = [];
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -167,6 +172,8 @@ export class WorldScene extends Phaser.Scene {
     this.mounted = null;
     this.ride = null;
     this.mounting = false;
+    this.toSaddle = false;
+    this.fenceSaddle = this.buildFenceSaddle();
     // El reloj de la montura corre con el juego, también con la tienda o la comida abiertas (el mundo en pausa).
     this.game.events.on(Phaser.Core.Events.STEP, this.onStep, this);
     this.route = [];
@@ -247,6 +254,7 @@ export class WorldScene extends Phaser.Scene {
     this.pens.update(time, delta, this.cameras.main.worldView, { keeper: this.keeperPosition(), ...this.visitors.people() });
     this.tickCare(delta);
     this.watchRide();
+    this.watchSaddle();
     this.moveKeeper(delta);
     this.updatePet(delta);
     const pos = this.keeperPosition();
@@ -289,6 +297,7 @@ export class WorldScene extends Phaser.Scene {
   /** Entra en el acuario: el mundo queda en pausa debajo. */
   openAquarium(): void {
     this.stopWalking();
+    this.parkHorse();
     this.trail.hide();
     this.scene.pause();
     this.scene.launch('Aquarium', {});
@@ -330,6 +339,7 @@ export class WorldScene extends Phaser.Scene {
     // Desde la primera entrada sale su botón debajo del de la tienda.
     void getSession().countClinicVisit();
     this.stopWalking();
+    this.parkHorse();
     this.trail.hide();
     this.scene.pause();
     this.scene.launch('Clinic', {});
@@ -659,6 +669,7 @@ export class WorldScene extends Phaser.Scene {
   private onPointerUp(pointer: Phaser.Input.Pointer): void {
     if (pointer.getDistance() > TAP_MAX_DISTANCE) return;
     if (this.busyRiding()) return;
+    this.toSaddle = false;
     const down = { x: pointer.downX, y: pointer.downY };
     if (getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height)) return;
     if (this.scene.isActive('Hud') && this.scene.get<HudScene>('Hud').coversPoint(down.x, down.y)) return;
@@ -666,8 +677,12 @@ export class WorldScene extends Phaser.Scene {
     const point = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const world = { x: point.x, y: point.y };
     const state = getSession().state;
-    const hit = this.pens.residentAt(world, state, TAP_REACH);
     this.usedControl('toque');
+    if (this.fenceSaddle?.visible && this.fenceSaddle.getBounds().contains(world.x, world.y)) {
+      this.walkToSaddle();
+      return;
+    }
+    const hit = this.pens.residentAt(world, state, TAP_REACH);
     if (hit) {
       bus.emit('animal-tapped', { residentId: hit.residentId });
       this.feedResident(hit.residentId);
@@ -696,6 +711,7 @@ export class WorldScene extends Phaser.Scene {
 
   private openClean(residentId: string): void {
     this.stopWalking();
+    this.parkHorse();
     this.feedTarget = null;
     this.pens.hold(residentId);
     sfx.play('tap');
@@ -706,6 +722,7 @@ export class WorldScene extends Phaser.Scene {
 
   private openFeed(residentId: string): void {
     this.stopWalking();
+    this.parkHorse();
     this.feedTarget = null;
     this.pens.hold(residentId);
     sfx.play('tap');
@@ -717,6 +734,7 @@ export class WorldScene extends Phaser.Scene {
 
   private openShop(): void {
     this.stopWalking();
+    this.parkHorse();
     this.trail.hide();
     bus.emit('shop-opened', {});
     this.scene.pause();
@@ -762,16 +780,23 @@ export class WorldScene extends Phaser.Scene {
     this.shop?.sync(state);
     this.clinic?.sync(state);
     this.aquarium?.sync(state);
+    this.fenceSaddle?.setVisible(canRide(state));
     this.syncPet();
   }
 
-  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean }): void {
+  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean; ride?: string }): void {
     if (data?.from === 'shop') this.leaveShop();
     if (data?.from === 'clinic') this.leaveClinic();
     if (data?.from === 'aquarium') this.leaveAquarium();
     this.refresh();
+    this.remount();
     // Lo visto en el tablón apaga la estrellita.
     this.board?.sync();
+    if (data?.ride) {
+      // Desde la silla de la comida: se sube a ese caballo, sin anuncios ni avisos por medio.
+      this.mount(data.ride, 'comida');
+      return;
+    }
     if (data?.clinic) {
       // Desde la cruz de un animal malito: a la clínica, sin anuncios ni avisos por medio.
       this.walkToClinic();
@@ -1015,6 +1040,62 @@ export class WorldScene extends Phaser.Scene {
     return this.pet ? { x: this.pet.x, y: this.pet.y } : null;
   }
 
+  /** Casilla delante de la puerta del establo (donde se baja del caballo) y la de la valla con la silla. */
+  private stableSpots(): { approach: Point; saddle: Point } | null {
+    const gate = readGates(this.mapData).find((g) => g.penId === HORSE_PEN);
+    const approach = this.gateApproachTile(HORSE_PEN);
+    if (!gate || !approach) return null;
+    // La valla corre de lado a lado de la puerta (de 2 casillas): la silla, justo después.
+    const across = approach.y !== gate.tile.y ? { x: 1, y: 0 } : { x: 0, y: 1 };
+    return { approach, saddle: { x: gate.tile.x + across.x * 2, y: gate.tile.y + across.y * 2 } };
+  }
+
+  /** La silla de la valla del establo, apoyada en la valla por fuera. */
+  private buildFenceSaddle(): Phaser.GameObjects.Image | null {
+    const spots = this.stableSpots();
+    if (!spots) return null;
+    const out = { x: spots.approach.x - this.gateOf(HORSE_PEN)!.x, y: spots.approach.y - this.gateOf(HORSE_PEN)!.y };
+    const at = tileCenter(spots.saddle, TILE_SIZE);
+    const x = at.x + out.x * TILE_SIZE * 0.3;
+    const y = at.y + out.y * TILE_SIZE * 0.3;
+    return saddleImage(this, x, y, true).setDepth(depthForY(y + 6)).setVisible(canRide(getSession().state));
+  }
+
+  private gateOf(penId: PenId): Point | null {
+    return readGates(this.mapData).find((g) => g.penId === penId)?.tile ?? null;
+  }
+
+  /** Tocar la silla de la valla: la cuidadora va hasta ella y se sube al caballo más cercano. */
+  private walkToSaddle(): void {
+    const spots = this.stableSpots();
+    if (!spots) return;
+    this.cancelFeedTarget();
+    this.toSaddle = true;
+    this.goToTile(spots.approach.x, spots.approach.y);
+  }
+
+  /** Ha llegado a la silla de la valla (o no hay camino): se sube al caballo más cercano a la silla. */
+  private watchSaddle(): void {
+    if (!this.toSaddle || this.route.length > 0 || this.mounting) return;
+    this.toSaddle = false;
+    const spots = this.stableSpots();
+    if (!spots || !this.fenceSaddle) return;
+    const here = this.keeperPosition();
+    const door = tileCenter(spots.approach, TILE_SIZE);
+    if (Math.hypot(here.x - door.x, here.y - door.y) > TILE_SIZE * 1.5) return;
+    const horse = nearestHorse(this.pens.horsesIn(HORSE_PEN), { x: this.fenceSaddle.x, y: this.fenceSaddle.y });
+    if (horse) this.mount(horse, 'valla');
+  }
+
+  /** Para pruebas: la silla de la valla, en el mapa y en pantalla (null sin el establo). */
+  fenceSaddleTile(): Point | null {
+    return this.fenceSaddle?.visible ? worldToTile(this.fenceSaddle, TILE_SIZE) : null;
+  }
+
+  fenceSaddleScreenPos(): Vec | null {
+    return this.fenceSaddle?.visible ? this.worldToScreen({ x: this.fenceSaddle.x, y: this.fenceSaddle.y }) : null;
+  }
+
   /** Velocidad de la cuidadora: andando, montada (1,6 ×) o de vuelta al establo al galope. */
   keeperSpeed(): number {
     if (!this.ride) return KEEPER_SPEED;
@@ -1117,6 +1198,21 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.onFoot.object, true);
     this.stopWalking();
     this.pens.giveBack(ride.residentId, at);
+  }
+
+  /** Para pruebas: ¿va sentada en el caballo? */
+  riderSeated(): boolean {
+    return (this.mounted?.seated ?? false) && !this.mounting;
+  }
+
+  /** Montada, al entrar en un sitio (tienda, clínica, acuario, comida, limpieza) se baja y el caballo la espera. */
+  private parkHorse(): void {
+    if (this.mounted && !this.mounting) this.mounted.park();
+  }
+
+  /** Al salir, vuelve a subir de un salto. */
+  private remount(): void {
+    if (this.mounted && !this.mounting && !this.mounted.seated) this.mounted.hop();
   }
 
   /** Para pruebas: la montura en curso. */

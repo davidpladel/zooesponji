@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clinicButtonVisible, gearVisible } from '../../src/core/hud';
+import { clinicButtonVisible, dismountButtonVisible, gearVisible } from '../../src/core/hud';
 
 describe('engranaje de ajustes', () => {
   it('se ve andando por el zoo', () => {
@@ -33,5 +33,16 @@ describe('botón de la clínica (debajo del de la tienda)', () => {
   it('se esconde con una ventana abierta, como la tienda', () => {
     expect(clinicButtonVisible(['World', 'Hud', 'Shop'], { visits: 2 })).toBe(false);
     expect(clinicButtonVisible(['Hud'], { visits: 2 })).toBe(false);
+  });
+});
+
+describe('botón de bajarse del caballo (2.13.0)', () => {
+  it('solo se ve montada y andando por el zoo', () => {
+    expect(dismountButtonVisible(['World', 'Hud'], true)).toBe(true);
+    expect(dismountButtonVisible(['World', 'Hud'], false)).toBe(false);
+  });
+
+  it.each(['Shop', 'Feed', 'Book', 'Settings'])('no se ve con %s abierta', (overlay) => {
+    expect(dismountButtonVisible(['World', 'Hud', overlay], true)).toBe(false);
   });
 });

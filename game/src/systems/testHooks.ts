@@ -147,6 +147,14 @@ export interface ZooTestApi {
   advanceRide(ms: number): void;
   horsesInStable(): string[];
   keeperSpeed(): number;
+  /** La silla de la comida (y si salió su mano), la de la valla y el botón de bajarse. */
+  feedSaddlePos(): Vec | null;
+  feedSaddleHint(): boolean;
+  fenceSaddleTile(): { x: number; y: number } | null;
+  fenceSaddlePos(): Vec | null;
+  dismountButtonPos(): Vec | null;
+  /** ¿Va sentada en el caballo? (no aparcada dentro de un sitio ni subiéndose) */
+  riderSeated(): boolean;
   aquariumLocked(): boolean;
   openAquarium(): void;
   /** Dentro del acuario: dónde tocar el cristal y la puerta. */
@@ -423,6 +431,12 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     advanceRide: (ms) => game.scene.getScene<WorldScene>('World').advanceRide(ms),
     horsesInStable: () => game.scene.getScene<WorldScene>('World').horsesInStable(),
     keeperSpeed: () => game.scene.getScene<WorldScene>('World').keeperSpeed(),
+    feedSaddlePos: () => activeScene<FeedScene>('Feed')?.saddleScreenPos() ?? null,
+    feedSaddleHint: () => activeScene<FeedScene>('Feed')?.saddleHintShown() ?? false,
+    fenceSaddleTile: () => game.scene.getScene<WorldScene>('World').fenceSaddleTile(),
+    fenceSaddlePos: () => game.scene.getScene<WorldScene>('World').fenceSaddleScreenPos(),
+    riderSeated: () => game.scene.getScene<WorldScene>('World').riderSeated(),
+    dismountButtonPos: () => activeScene<HudScene>('Hud')?.dismountButtonPos() ?? null,
     aquariumLocked: () => getSession().state.counts.acuario === 0,
     openAquarium: () => game.scene.getScene<WorldScene>('World').openAquarium(),
     aquariumGlassPos: () => activeScene<AquariumScene>('Aquarium')?.glassScreenPos() ?? null,

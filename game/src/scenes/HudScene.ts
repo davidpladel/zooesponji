@@ -1,7 +1,8 @@
 import { placeClearAll, type Rect } from '../core/bubbleLayout';
 import * as Phaser from 'phaser';
 import { edgeHint } from '../core/guideArt';
-import { clinicButtonVisible, gearVisible } from '../core/hud';
+import { clinicButtonVisible, dismountButtonVisible, gearVisible } from '../core/hud';
+import { saddleIconTexture } from '../ui/saddle';
 import { JOYSTICK_RADIUS, inJoystickZone, joystickVector, knobOffset } from '../core/joystick';
 import type { Vec } from '../core/movement';
 import { ANIMALS } from '../data/animals';
@@ -45,6 +46,8 @@ export class HudScene extends Phaser.Scene {
   private shopButton!: Phaser.GameObjects.Container;
   /** Botón de la clínica: debajo del de la tienda, desde la primera vez que se entra en ella. */
   private clinicButton!: Phaser.GameObjects.Container;
+  /** Botón de la silla (2.13.0): montada, la baja (el caballo vuelve al establo). Debajo de los de la tienda y la clínica. */
+  private dismountButton!: Phaser.GameObjects.Container;
   /** Bocadillo en el borde de la pantalla con la tiendita, apuntando a la tienda cuando no se ve. */
   private shopEdge!: Phaser.GameObjects.Container;
   private stickBase!: Phaser.GameObjects.Arc;
@@ -71,6 +74,8 @@ export class HudScene extends Phaser.Scene {
     makePressable(this.shopButton, () => this.tapShop());
     this.clinicButton = addShopBubble(this, GUIDE_SCALE, null, clinicIconTexture(this)).setPosition(HUD_CLINIC.x, HUD_CLINIC.y).setSize(64, 64);
     makePressable(this.clinicButton, () => this.tapClinic());
+    this.dismountButton = addShopBubble(this, GUIDE_SCALE, null, saddleIconTexture(this)).setSize(64, 64).setVisible(false);
+    makePressable(this.dismountButton, () => this.tapDismount());
     this.shopEdge = addShopBubble(this, GUIDE_SCALE, 'up').setVisible(false);
     this.layout();
 
@@ -131,6 +136,10 @@ export class HudScene extends Phaser.Scene {
     this.gear.setVisible(inZoo);
     this.shopButton.setVisible(inZoo);
     this.clinicButton.setVisible(clinicButtonVisible(active, getSession().clinicVisits));
+    const ride = this.scene.get<WorldScene>('World').riding();
+    this.dismountButton.setVisible(dismountButtonVisible(active, ride !== null && !ride.returning));
+    // Debajo del de la clínica (o en su sitio si no se ve).
+    this.dismountButton.setPosition(HUD_CLINIC.x, this.clinicButton.visible ? HUD_CLINIC.y + (HUD_CLINIC.y - HUD_SHOP.y) : HUD_CLINIC.y);
     this.updateShopEdge(inZoo);
   }
 
@@ -147,6 +156,17 @@ export class HudScene extends Phaser.Scene {
     if (!this.clinicButton.visible || !this.scene.isActive('World')) return;
     sfx.play('tap');
     if (this.scene.get<WorldScene>('World').walkToClinic()) bus.emit('clinic-guide', { mode: 'andando' });
+  }
+
+  /** Toque en la silla: el caballo vuelve al establo y ella se baja. */
+  tapDismount(): void {
+    if (!this.dismountButton.visible || !this.scene.isActive('World')) return;
+    sfx.play('tap');
+    this.scene.get<WorldScene>('World').dismount('boton');
+  }
+
+  dismountButtonPos(): { x: number; y: number } | null {
+    return this.dismountButton.visible ? { x: this.dismountButton.x, y: this.dismountButton.y } : null;
   }
 
   /** Mientras hay huellas (o el tutorial lleva a la tienda) y la puerta no se ve, el bocadillo la señala desde el borde. */
@@ -170,7 +190,7 @@ export class HudScene extends Phaser.Scene {
 
   /** ¿El toque cae en un botón del HUD? Entonces el mapa no lo toma como «ve ahí». */
   coversPoint(x: number, y: number): boolean {
-    return [this.shopButton, this.clinicButton, this.gear].some((b) => b.visible && b.getBounds().contains(x, y));
+    return [this.shopButton, this.clinicButton, this.dismountButton, this.gear].some((b) => b.visible && b.getBounds().contains(x, y));
   }
 
   shopButtonPos(): { x: number; y: number } {
@@ -258,6 +278,7 @@ export class HudScene extends Phaser.Scene {
     if (this.gear.visible && this.gear.getBounds().contains(point.x, point.y)) return; // la rueda no arranca el joystick
     if (this.shopButton.visible && this.shopButton.getBounds().contains(point.x, point.y)) return;
     if (this.clinicButton.visible && this.clinicButton.getBounds().contains(point.x, point.y)) return;
+    if (this.dismountButton.visible && this.dismountButton.getBounds().contains(point.x, point.y)) return;
     if (!inJoystickZone(point, this.scale.width, this.scale.height)) return;
     this.stickPointerId = pointer.id;
     this.stickOrigin = point;
