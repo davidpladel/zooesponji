@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { initialState } from '../../src/core/economy';
+import { MAX_RIDE_TICK_MS, RIDE_MS, RIDE_SPEED, canRide, isHorse, nearestHorse, rideExpired, rideMinutes, saddleHintDue, startRide, tickRide } from '../../src/core/riding';
+
+describe('montar a caballo (2.13.0)', () => {
+  it('valores de la spec: 10 minutos y 1,6 veces más deprisa', () => {
+    expect(RIDE_MS).toBe(600_000);
+    expect(RIDE_SPEED).toBe(1.6);
+  });
+
+  it('empieza a cero, por dónde se subió', () => {
+    expect(startRide('canela', 'valla')).toEqual({ residentId: 'canela', via: 'valla', elapsedMs: 0, returning: false });
+  });
+
+  it('el reloj suma el rato de juego, sin negativos', () => {
+    const ride = tickRide(tickRide(startRide('canela', 'comida'), 400), -50);
+    expect(ride.elapsedMs).toBe(400);
+  });
+
+  it('un salto grande (vuelta de segundo plano) cuenta como mucho 1 s', () => {
+    expect(MAX_RIDE_TICK_MS).toBe(1000);
+    expect(tickRide(startRide('canela', 'comida'), 300_000).elapsedMs).toBe(1000);
+  });
+
+  it('se acaba a los 10 minutos, ni un segundo antes', () => {
+    let ride = startRide('lucero', 'comida');
+    for (let i = 0; i < 599; i++) ride = tickRide(ride, 1000);
+    expect(rideExpired(ride)).toBe(false);
+    ride = tickRide(ride, 1000);
+    expect(rideExpired(ride)).toBe(true);
+  });
+
+  it('los minutos montada, con un decimal', () => {
+    let ride = startRide('lucero', 'comida');
+    for (let i = 0; i < 90; i++) ride = tickRide(ride, 1000);
+    expect(rideMinutes(ride)).toBe(1.5);
+  });
+
+  it('solo se montan los caballos', () => {
+    expect(isHorse('canela')).toBe(true);
+    expect(isHorse('lucero')).toBe(true);
+    expect(isHorse('pepa')).toBe(false);
+    expect(isHorse('bills')).toBe(false);
+    expect(isHorse('nadie')).toBe(false);
+  });
+
+  it('hace falta tener el establo', () => {
+    const state = initialState();
+    expect(canRide(state)).toBe(false);
+    expect(canRide({ ...state, counts: { ...state.counts, establo: 1 } })).toBe(true);
+  });
+
+  it('el caballo más cercano, sin el que se excluye', () => {
+    const horses = [
+      { id: 'canela', pos: { x: 0, y: 0 } },
+      { id: 'lucero', pos: { x: 10, y: 0 } },
+      { id: 'tizon', pos: { x: 50, y: 0 } },
+    ];
+    expect(nearestHorse(horses, { x: 9, y: 0 })).toBe('lucero');
+    expect(nearestHorse(horses, { x: 9, y: 0 }, 'lucero')).toBe('canela');
+    expect(nearestHorse([], { x: 0, y: 0 })).toBeNull();
+  });
+
+  it('la mano de la silla, solo con un caballo y la primera vez', () => {
+    expect(saddleHintDue({ saddleHinted: false }, 'canela')).toBe(true);
+    expect(saddleHintDue({ saddleHinted: true }, 'canela')).toBe(false);
+    expect(saddleHintDue({ saddleHinted: false }, 'pepa')).toBe(false);
+  });
+});

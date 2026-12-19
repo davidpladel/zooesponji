@@ -75,6 +75,8 @@ export const PENS: Record<PenId, PenDef> = {
     id: 'establo',
     nameKey: 'pen.establo',
     cost: 400,
+    // 2.13.0: los visitantes entran a montar.
+    visitors: true,
     residents: [
       one('canela', 'caballo'),
       one('pepa', 'gallina'),

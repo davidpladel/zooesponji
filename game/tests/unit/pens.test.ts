@@ -73,7 +73,7 @@ describe('recintos', () => {
   });
 
   it('solo en el recinto de ovejas entran los visitantes', () => {
-    expect(PEN_IDS.filter((id) => PENS[id].visitors)).toEqual(['ovejas']);
+    expect(PEN_IDS.filter((id) => PENS[id].visitors)).toEqual(['ovejas', 'establo']);
   });
 
   it('residentsIn da los que han llegado, en orden', () => {

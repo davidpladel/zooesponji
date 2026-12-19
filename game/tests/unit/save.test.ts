@@ -64,6 +64,7 @@ describe('parseSave', () => {
       shop: { visits: 1 },
       clinic: { visits: 0 },
       care: { dirty: [], sick: [], muddy: [] },
+      horses: { saddleHinted: false },
     });
   });
 
@@ -112,6 +113,7 @@ describe('parseSave', () => {
       shop: { visits: 1 },
       clinic: { visits: 0 },
       care: { dirty: [], sick: [], muddy: [] },
+      horses: { saddleHinted: false },
     });
   });
 });
@@ -363,5 +365,22 @@ describe('guardado de la suciedad y las enfermedades', () => {
       care: { dirty: ['morrito'], sick: ['kali'], muddy: ['cerdos'] },
     };
     expect(roundTrip(full)).toEqual(full);
+  });
+});
+
+describe('guardado de la silla de montar (2.13.0)', () => {
+  const roundTrip = (data: unknown) => parseSave(JSON.parse(JSON.stringify(data)));
+
+  it('una partida de la 2.12.0 (sin el dato) carga con la silla sin enseñar', () => {
+    const { horses: _omit, ...old } = defaultSave();
+    expect(roundTrip(old)!.horses).toEqual({ saddleHinted: false });
+    expect(defaultSave().horses).toEqual({ saddleHinted: false });
+    expect(migrateLegacy('25', null)!.horses).toEqual({ saddleHinted: false });
+  });
+
+  it('ya enseñada se conserva; un valor raro cuenta como no enseñada', () => {
+    expect(roundTrip({ ...defaultSave(), horses: { saddleHinted: true } })!.horses.saddleHinted).toBe(true);
+    expect(roundTrip({ ...defaultSave(), horses: { saddleHinted: 'si' } })!.horses.saddleHinted).toBe(false);
+    expect(roundTrip({ ...defaultSave(), horses: null })!.horses.saddleHinted).toBe(false);
   });
 });

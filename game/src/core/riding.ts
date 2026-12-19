@@ -1,0 +1,75 @@
+import { findResident } from '../data/pens';
+import { isPenOpen, type GameState } from './economy';
+import type { Vec } from './movement';
+import type { HorseProgress } from './save';
+
+/** Montar a caballo (2.13.0): lo que dura la montura y lo deprisa que va, sin dibujo. */
+
+/** Diez minutos de juego (el segundo plano no cuenta). */
+export const RIDE_MS = 600_000;
+/** Montada va 1,6 veces más deprisa que andando. */
+export const RIDE_SPEED = 1.6;
+/** Un fotograma no puede sumar más de esto: una vuelta de segundo plano no adelanta el reloj. */
+export const MAX_RIDE_TICK_MS = 1000;
+/** Recinto de los caballos. */
+export const HORSE_PEN = 'establo' as const;
+
+/** Por dónde se subió: la silla de la pantalla de comida o la de la valla. */
+export type RideVia = 'comida' | 'valla';
+/** Por qué se bajó: se acabó el tiempo, el botón de la silla o se subió a otro caballo. */
+export type RideEnd = 'tiempo' | 'boton' | 'cambio';
+
+export interface Ride {
+  residentId: string;
+  via: RideVia;
+  /** Rato de juego montada (ms). */
+  elapsedMs: number;
+  /** El caballo ya va de vuelta al establo. */
+  returning: boolean;
+}
+
+export function startRide(residentId: string, via: RideVia): Ride {
+  return { residentId, via, elapsedMs: 0, returning: false };
+}
+
+export function tickRide(ride: Ride, deltaMs: number): Ride {
+  const step = Math.min(Math.max(0, deltaMs), MAX_RIDE_TICK_MS);
+  return step === 0 ? ride : { ...ride, elapsedMs: ride.elapsedMs + step };
+}
+
+export function rideExpired(ride: Ride): boolean {
+  return ride.elapsedMs >= RIDE_MS;
+}
+
+/** Minutos montada, con un decimal (para las estadísticas). */
+export function rideMinutes(ride: Ride): number {
+  return Math.round(ride.elapsedMs / 6000) / 10;
+}
+
+export function isHorse(residentId: string): boolean {
+  return findResident(residentId)?.resident.species === 'caballo';
+}
+
+export function canRide(state: GameState): boolean {
+  return isPenOpen(state, HORSE_PEN);
+}
+
+/** El caballo más cercano a `from` (sin `exclude`), o null si no hay ninguno. */
+export function nearestHorse(horses: readonly { id: string; pos: Vec }[], from: Vec, exclude: string | null = null): string | null {
+  let best: string | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const horse of horses) {
+    if (horse.id === exclude) continue;
+    const d = Math.hypot(horse.pos.x - from.x, horse.pos.y - from.y);
+    if (d < bestDistance) {
+      best = horse.id;
+      bestDistance = d;
+    }
+  }
+  return best;
+}
+
+/** La primera vez que se abre la comida de un caballo, la mano señala la silla. */
+export function saddleHintDue(horses: HorseProgress, residentId: string): boolean {
+  return !horses.saddleHinted && isHorse(residentId);
+}

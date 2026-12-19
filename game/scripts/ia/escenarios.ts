@@ -15,6 +15,7 @@ export interface Escenario {
     shop: { visits: number };
     clinic: { visits: number };
     care: { dirty: string[]; sick: string[]; muddy: string[] };
+    horses: { saddleHinted: boolean };
   };
 }
 
@@ -47,6 +48,7 @@ export const ESCENARIOS: Record<string, Escenario> = {
       // Ya ha entrado en la clínica: sale su botón debajo del de la tienda.
       clinic: { visits: 1 },
       care: { dirty: ['rosita', 'trufa', 'tembo'], sick: ['morrito', 'raja'], muddy: ['cerdos', 'elefantes-africanos'] },
+      horses: { saddleHinted: false },
     },
   },
   /**
@@ -73,6 +75,7 @@ export const ESCENARIOS: Record<string, Escenario> = {
       shop: { visits: 5 },
       clinic: { visits: 1 },
       care: { dirty: [], sick: [], muddy: [] },
+      horses: { saddleHinted: false },
     },
   },
 };

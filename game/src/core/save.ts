@@ -70,6 +70,16 @@ function parseClinic(raw: unknown): ClinicProgress {
   return { visits: typeof visits === 'number' && Number.isInteger(visits) && visits >= 0 ? visits : 0 };
 }
 
+/** Montar a caballo (2.13.0): la mano ya enseñó la silla de la pantalla de comida. */
+export interface HorseProgress {
+  saddleHinted: boolean;
+}
+
+/** Sin dato (partidas de antes) o roto: sin enseñar. */
+function parseHorses(raw: unknown): HorseProgress {
+  return { saddleHinted: isObject(raw) && raw.saddleHinted === true };
+}
+
 export interface SaveData {
   version: typeof SAVE_VERSION;
   state: GameState;
@@ -80,6 +90,7 @@ export interface SaveData {
   clinic: ClinicProgress;
   /** Animales sucios o malitos y charcos de barro. Sin dato (partidas de antes), todo limpio y sano. */
   care: CareState;
+  horses: HorseProgress;
 }
 
 export const SAVE_KEY = 'zooesponji_v3_save';
@@ -156,6 +167,7 @@ export function defaultSave(): SaveData {
     shop: { visits: 0 },
     clinic: { visits: 0 },
     care: emptyCare(),
+    horses: { saddleHinted: false },
   };
 }
 
@@ -203,6 +215,7 @@ export function parseSave(value: unknown): SaveData | null {
     shop: parseShop(value.shop, { luna, counts }),
     clinic: parseClinic(value.clinic),
     care: sanitizeCare(value.care, counts),
+    horses: parseHorses(value.horses),
   };
 }
 
@@ -236,6 +249,7 @@ export function migrateLegacy(coinsRaw: string | null, purchasesRaw: string | nu
     shop: { visits: 0 },
     clinic: { visits: 0 },
     care: emptyCare(),
+    horses: { saddleHinted: false },
   };
 }
 
