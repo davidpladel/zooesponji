@@ -1,0 +1,121 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { initialState, type GameState } from '../../src/core/economy';
+import { readShop, readSpawn, readWater, type TiledMap } from '../../src/core/tiledmap';
+import {
+  PLAN_MIN_ICON,
+  planCells,
+  planIconSize,
+  planLayout,
+  planPlaceName,
+  planPlaces,
+  planIconCenters,
+} from '../../src/core/zooPlan';
+import { PEN_IDS, type PenId } from '../../src/data/pens';
+
+const url = new URL('../../public/assets/maps/zoo.tmj', import.meta.url);
+const map = JSON.parse(readFileSync(fileURLToPath(url), 'utf8')) as TiledMap;
+const TILE = map.tilewidth;
+
+const everything = (): GameState => ({
+  ...initialState(),
+  counts: Object.fromEntries(PEN_IDS.map((id) => [id, 1])) as Record<PenId, number>,
+  clinic: true,
+});
+
+describe('mapa del zoo: colores de las casillas', () => {
+  const cells = planCells(map);
+  const at = (x: number, y: number) => cells[y * map.width + x];
+
+  it('una por casilla', () => expect(cells).toHaveLength(map.width * map.height));
+
+  it('la tienda es edificio, el agua es agua y la entrada es camino', () => {
+    const shop = readShop(map)!;
+    expect(at(Math.floor((shop.x + shop.width / 2) / TILE), Math.floor((shop.y + shop.height / 2) / TILE))).toBe('edificio');
+    const lake = readWater(map).find((w) => w.kind === 'agua')!;
+    expect(at(Math.floor((lake.x + lake.width / 2) / TILE), Math.floor((lake.y + lake.height / 2) / TILE))).toBe('agua');
+    const spawn = readSpawn(map);
+    expect(at(spawn.x, spawn.y)).toBe('camino');
+    expect(cells).toContain('recinto');
+    expect(cells).toContain('hierba');
+  });
+});
+
+describe('mapa del zoo: sitios', () => {
+  it('partida de inicio: los 13 recintos, la tienda y la clínica; clínica y acuario cerrados', () => {
+    const places = planPlaces(map, initialState());
+    expect(places).toHaveLength(PEN_IDS.length + 2);
+    expect(places.map((p) => p.place)).toEqual(expect.arrayContaining([...PEN_IDS, 'tienda', 'clinica']));
+    const of = (id: string) => places.find((p) => p.place === id)!;
+    expect(of('clinica').locked).toBe(true);
+    expect(of('acuario').locked).toBe(true);
+    expect(of('tienda').locked).toBe(false);
+    expect(of('cabra').locked).toBe(false);
+  });
+
+  it('todo comprado: ninguno cerrado', () => {
+    expect(planPlaces(map, everything()).filter((p) => p.locked)).toEqual([]);
+  });
+
+  it('cada sitio cae dentro del mapa', () => {
+    for (const p of planPlaces(map, initialState())) {
+      expect(p.tile.x).toBeGreaterThan(0);
+      expect(p.tile.x).toBeLessThan(map.width);
+      expect(p.tile.y).toBeGreaterThan(0);
+      expect(p.tile.y).toBeLessThan(map.height);
+    }
+  });
+});
+
+describe('mapa del zoo: cabe en la pantalla', () => {
+  for (const [w, h] of [[568, 320], [800, 360], [1280, 800]] as const) {
+    it(`${w}×${h}: el zoo entero dentro, los iconos sin pisarse y del tamaño del dedo`, () => {
+      const layout = planLayout(map.width, map.height, w, h);
+      expect(layout.x).toBeGreaterThanOrEqual(0);
+      expect(layout.y).toBeGreaterThanOrEqual(0);
+      expect(layout.x + map.width * layout.scale).toBeLessThanOrEqual(w);
+      expect(layout.y + map.height * layout.scale).toBeLessThanOrEqual(h);
+      const size = planIconSize(layout.scale);
+      expect(size).toBeGreaterThanOrEqual(PLAN_MIN_ICON);
+      const centers = planIconCenters(planPlaces(map, initialState()).map((p) => p.tile), layout, size, w, h);
+      for (const c of centers) {
+        expect(c.x - size / 2).toBeGreaterThanOrEqual(0);
+        expect(c.y - size / 2).toBeGreaterThanOrEqual(0);
+        expect(c.x + size / 2).toBeLessThanOrEqual(w);
+        expect(c.y + size / 2).toBeLessThanOrEqual(h);
+      }
+      for (let i = 0; i < centers.length; i++)
+        for (let j = i + 1; j < centers.length; j++) {
+          const a = centers[i]!;
+          const b = centers[j]!;
+          const overlap = Math.abs(a.x - b.x) < size && Math.abs(a.y - b.y) < size;
+          expect(overlap, `iconos ${i} y ${j} se pisan`).toBe(false);
+        }
+    });
+  }
+});
+
+describe('mapa del zoo: nombre para las estadísticas', () => {
+  it('con /cerrado si no se tiene', () => {
+    expect(planPlaceName('acuario', true)).toBe('acuario/cerrado');
+    expect(planPlaceName('clinica', false)).toBe('clinica');
+    expect(planPlaceName('tienda', false)).toBe('tienda');
+    expect(planPlaceName('cerdos', true)).toBe('cerdos/cerrado');
+  });
+});
+
+describe('mapa del zoo: iconos apartados', () => {
+  it('los que no se pisan se quedan en el centro de su sitio', () => {
+    const layout = planLayout(map.width, map.height, 1280, 800);
+    const places = planPlaces(map, initialState());
+    const size = planIconSize(layout.scale);
+    const centers = planIconCenters(places.map((p) => p.tile), layout, size, 1280, 800);
+    const leon = places.findIndex((p) => p.place === 'leon');
+    expect(centers[leon]!.x).toBeCloseTo(layout.x + places[leon]!.tile.x * layout.scale, 5);
+  });
+  it('dos encima: se separan', () => {
+    const [a, b] = planIconCenters([{ x: 10, y: 10 }, { x: 10, y: 10.2 }], { scale: 4, x: 0, y: 0 }, 36, 568, 320);
+    expect(Math.abs(a!.y - b!.y) >= 36 || Math.abs(a!.x - b!.x) >= 36).toBe(true);
+  });
+});
