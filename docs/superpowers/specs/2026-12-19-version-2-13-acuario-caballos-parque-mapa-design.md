@@ -1,0 +1,404 @@
+# Versión 2.13.0: acuario, montar a caballo, ardillas y pavos reales, y mapa del zoo — diseño
+
+Fecha: 2026-12-19 · Estado: **diseño, pendiente de aprobar por David**. Sin código todavía.
+
+Lo marcado como **[decisión mía]** no lo ha dicho David: es una propuesta de Claude para que la cambie si no le
+gusta. Todo lo demás lo decidió David en la conversación del 2026-12-19.
+
+## Por qué
+
+- **La votación `2026-12`** (del 3 al 20 de diciembre) acaba empatada a falta de un día: **acuario con delfines
+  35 %** (idea de Diego) y **montar a caballo 35 %** (idea de Bea); animales que se escapan 20 %, heladería 5 %.
+  David decide que entran **las dos ganadoras** en la misma versión.
+- **Los niños se pierden** en el zoo, y cuanto más crece, peor (los jugadores con IA ya se quejaban de cruzar la
+  plaza a toques). Hace falta un **mapa** que se entienda sin leer.
+- **Vida en el parque:** en los zoos de verdad hay ardillas y pavos reales sueltos. Dan vidilla, y David quiere que
+  la cuidadora pueda dar de comer a los pavos.
+
+## Objetivos
+
+1. Un **acuario** que se compra (la compra más cara del juego), con delfines que se ven a través de un cristal
+   gigante y con los que se juega (pescado, pelota y aro).
+2. **Montar a caballo:** la cuidadora pasea por el zoo montada, y los visitantes montan dentro del establo.
+3. **Ardillas** que cruzan el parque y suben a los árboles, y **pavos reales** que pasean y a los que se les echa
+   grano.
+4. Un **mapa** con iconos, sin texto, que enseña dónde está la cuidadora y la lleva a donde se toque.
+5. Todo con sus estadísticas, sus textos en los 18 idiomas, sus pruebas y arte provisional hecho por Claude,
+   que David sustituirá con dibujos de ChatGPT (prompts al final).
+
+## No objetivos y antiobjetivos
+
+- **No entran:** túnel del acuario, peces, tiburones u otras peceras (el edificio deja sitio para ellos más
+  adelante); pista de saltos con el caballo; página del libro para ardillas y pavos; animales que se escapan y
+  heladería (siguen en el tablón para otra votación).
+- **Antiobjetivos** (aunque funcione, sería un fallo):
+  - Que algo nuevo necesite leer: el mapa, la silla, el acuario cerrado y el pavo se tienen que entender con
+    dibujos, la mano guía y sonidos.
+  - Que montar estorbe: el niño nunca tiene que bajarse a mano para hacer algo. Si toca la tienda, una jaula o el
+    acuario, todo funciona igual que andando.
+  - Que el mapa tape el juego más de lo necesario o no se pueda cerrar con un toque y con el botón atrás.
+  - Que ardillas o pavos frenen el juego en móviles modestos o se metan en recintos, edificios o el agua.
+  - Que una partida guardada antigua no se pueda leer o pierda algo.
+  - Texto en el mundo que haya que traducir (el letrero del acuario es un delfín, no la palabra «ACUARIO»).
+
+## Lo que ya existe y se reutiliza
+
+- **Recintos** (`data/pens.ts`): cada uno tiene su precio, sus residentes por orden de llegada y `visitors`
+  (granja de contacto, como las ovejas, con como mucho 3 visitantes dentro, `core/petting.ts`).
+- **Clínica** (`world/ClinicBuilding.ts`, `ClinicScene`): un edificio pintado por código, con candado y precio
+  mientras no se compra, y aviso «se compra en la tienda» al pisar la puerta. Por dentro se anda como en la tienda
+  (`core/shopWalk.ts`, `tienda.tmj` hecho por script).
+- **Ir andando sola** a un sitio: el botón de la tienda y el de la clínica (huellas de Luna, `PawTrail`, A\*).
+- **Dar de comer** (`FeedScene`): comidas abajo que se arrastran, reacciones, monedas y la mano que enseña a
+  arrastrar.
+- **Medallón** con el animal de frente (`world/Medallion.ts`): sirve para sacar el **icono** de cada animal.
+- **El mapa** sale de `scripts/make-zoo-map.mjs` (`zoo.tmj`, 117×75 casillas): recintos, caminos, edificios,
+  árboles y agua están en el propio mapa.
+- **Ardillas** en los packs que ya usamos: `Biome Tileset Pack A`, `temperate_forest/sprites/fauna/$squirrel.png`
+  (marrón) y `boreal_forest/.../$squirrel_red.png` (roja), con animación.
+
+---
+
+## 1. Acuario con delfines
+
+### Compra y lugar
+
+- Es un **recinto más** en los datos (`acuario` en `PEN_IDS`, al final), pero se dibuja como **edificio**.
+  Cuesta **2000 🪙**, la compra más cara del juego, por detrás de los elefantes asiáticos (1600). Viene con
+  **un delfín**, y se compran **3 más a 250 🪙** cada uno (4 en total). **[decisión mía: hasta 4]** Así el libro,
+  los extras, `tiene-recinto` y el guardado funcionan como en cualquier recinto, sin código aparte. Lo que sí es
+  distinto: los delfines no andan por el mundo, no hay cerca ni cartel, y no se les da de comer tocándolos en el
+  mapa, sino desde el cristal.
+  Hoy llega a los elefantes asiáticos 1 de cada 10 jugadores, así que el acuario es para quien lleva mucho tiempo
+  jugando y también le da una meta nueva a quien ya lo tiene todo.
+- **Edificio grande** en el zoo, en una zona nueva del mapa con camino propio desde el parque. Dónde exactamente lo
+  decide quien construya, con `map:preview` para que David lo vea. **[decisión mía]**
+- **Antes de comprarlo, el edificio ya se ve**, con la puerta cerrada, el candado y su precio, como la clínica. Al
+  pisar la puerta sale el aviso de que se compra en la tienda.
+- **Por fuera:** fachada moderna de cristal azul oscuro, inspirada en las fotos de David (el Acuario de Sevilla y la
+  pirámide de cristal). Encima de la puerta, **un delfín grande dibujado** en lugar de la palabra.
+
+### Por dentro
+
+- Al entrar se ve el interior, igual que en la tienda: la cuidadora **anda dentro** (con un mapa hecho por script,
+  como `tienda.tmj`). Es una **sala oscura y azul** con cristales grandes en las paredes, la luz moviéndose en el
+  agua y algún visitante mirando a contraluz.
+- En esta versión hay **un cristal** que lleva a la pecera de los delfines. El mapa interior deja sitio para más
+  cristales (peces, tiburones) en el futuro. **[decisión mía: los demás cristales todavía no se ven]**
+- **Al acercarse al cristal**, la vista cambia a una pantalla como la de dar de comer, pero **apaisada y con el
+  cristal ocupando toda la pantalla**: agua, rocas, luz desde arriba, burbujas y los delfines comprados nadando,
+  subiendo a la superficie y saltando de vez en cuando.
+
+### Delante del cristal
+
+Abajo están los juguetes para arrastrar, igual que las comidas:
+
+| Juguete | Qué pasa al soltarlo en el agua | Monedas |
+|---|---|---|
+| **Pescado** | El delfín más cercano va, lo atrapa y salta de alegría. | Como al dar de comer: las del delfín (las decide quien construya, alrededor de las de los elefantes). **[decisión mía]** |
+| **Pelota** | Un delfín la empuja con el morro y la lanza por el aire; la pelota cae y se puede volver a arrastrar. | No da monedas: es para jugar. **[decisión mía]** |
+| **Aro** | El aro se queda flotando sobre el agua y un delfín salta a través de él. | No da monedas. **[decisión mía]** |
+
+- Tocar el agua o un delfín lo hace acercarse al cristal. **[decisión mía]**
+- Con el pescado pasa lo mismo que con la comida: si se suelta fuera del agua, vuelve a su sitio.
+- Se sale con la X o con el botón atrás, y se vuelve al interior del acuario.
+
+### Los delfines
+
+- Cuatro con nombre propio y página en el libro, en un capítulo nuevo, «Acuario». Nombres: **Burbuja, Ola, Perla y
+  Salpicón** **[decisión mía]**. Cada uno con algo propio además del color: una mancha, una aleta con muesca, un
+  tono más claro o una cola distinta.
+- Su página sigue el formato de siempre: dibujo, monedas sin palabras y texto corto en los 18 idiomas.
+
+---
+
+## 2. Montar a caballo
+
+### La cuidadora monta
+
+- Hace falta **tener el establo** (400 🪙, ya existe). Se monta en cualquier caballo comprado.
+- **Hay dos formas de subirse**, y en las dos se ve a la cuidadora subirse al caballo:
+  1. En la pantalla de dar de comer a un caballo, **junto a las comidas, sale una silla de montar**. Al tocarla
+     se cierra la pantalla de la comida y la cuidadora se sube a **ese** caballo.
+  2. **Apoyada en la valla del establo hay una silla de montar**. Al tocarla, la cuidadora va hasta ella y se sube
+     al **caballo más cercano**. **[decisión mía: el más cercano]**
+- **La primera vez** que se abre la pantalla de comida de un caballo, la mano guía señala la silla, como hace con
+  la comida. **[decisión mía]**
+- **Montada**, la cuidadora pasea por todo el zoo **más deprisa que andando** (en torno a 1,6 veces más, lo ajusta
+  quien construya). El caballo sale del establo mientras tanto. Luna va trotando a su lado.
+- **Unos 10 minutos de juego después** (sin contar el rato con el juego en segundo plano), el caballo **vuelve solo
+  al establo**, ella se baja y el caballo se queda en su recinto.
+- **Mientras monta, todo funciona igual.** Si toca la tienda, la clínica, el acuario o una jaula para dar de comer,
+  el caballo la lleva hasta la puerta, ella **se baja, hace lo suyo y al salir vuelve a subir** sola. El tiempo
+  sigue corriendo mientras tanto. **[decisión mía]**
+- Para bajarse antes: mientras monta, en la pantalla hay un **botón con la silla de montar**. Al tocarlo, el caballo
+  vuelve al establo como si se hubiera acabado el tiempo. **[decisión mía]**
+- Si ya va montada y toca la silla en la pantalla de comida de **otro** caballo, cambia de caballo: el primero vuelve
+  al establo y el tiempo empieza de nuevo. **[decisión mía]**
+- Montar **no da monedas ni cuesta nada**: es un premio por tener el establo. **[decisión mía]**
+- Si se cierra el juego montada, la próxima vez empieza andando y el caballo está en su establo (no se guarda).
+  **[decisión mía]**
+
+### Los visitantes montan dentro del establo
+
+- El establo pasa a ser **de contacto**, como las ovejas: entran visitantes (3 como mucho a la vez).
+- Un visitante entra, **se sube a un caballo** que esté libre, da unas vueltas despacio por dentro del recinto, le
+  salen **caritas contentas**, se baja y sale.
+- El caballo en el que va la cuidadora no está en el establo, así que nadie lo monta.
+
+---
+
+## 3. Ardillas y pavos reales
+
+- **No se compran**: salen en cualquier partida, desde el principio. **[decisión mía]**
+- **Ardillas:** de vez en cuando (aproximadamente una cada minuto, cerca de la cámara) una ardilla **cruza corriendo**
+  entre dos árboles del parque o de los caminos, **trepa** al árbol y desaparece en la copa. Nunca entra en recintos,
+  edificios ni agua. **Al tocarla**, se asusta, **corre al árbol más cercano** y desaparece. Marrón y, alguna vez, roja.
+  **[decisión mía: frecuencia y colores]**
+- **Pavos reales:** **dos** pasean despacio por los caminos y la plaza, entre los visitantes, y a veces abren la cola
+  solos. **[decisión mía: dos, y la cola solos]**
+- **Al tocar un pavo real**, la cuidadora va hasta él, le **echa unos granos** en el suelo, el pavo **picotea**, **abre
+  la cola** con un sonido y suelta **1 🪙**. A cada pavo se le puede dar grano **una vez cada 2 minutos**: si se toca
+  antes, solo abre la cola, sin monedas ni grano. **[decisión mía: así no se convierte en una fuente de monedas
+  infinita]**
+- Sin página en el libro. **[decisión mía]**
+- Rendimiento: como mucho 1 ardilla y 2 pavos a la vez, y fuera de la cámara no se animan. **[decisión mía]**
+
+---
+
+## 4. Mapa del zoo
+
+Se construye **el último**, cuando el acuario ya está en el zoo.
+
+- **Botón con un mapa doblado** en la pantalla, junto a los de la tienda y la clínica, desde el principio.
+  Parpadea hasta que se abre por primera vez. **[decisión mía]**
+- Al abrirlo, se ve **el zoo entero en pequeño** ocupando casi toda la pantalla: hierba, caminos y agua en
+  **colores planos**, sin el detalle del juego.
+- **Solo iconos, ningún texto:**
+  - **la cara del animal** en cada recinto (la del medallón, sin el marco), con el primero de sus residentes;
+  - la **tienda**, la **clínica** (cruz) y el **acuario** (delfín) con su icono;
+  - **la cuidadora**, con un brillo o un latido para que se vea dónde está (y el caballo debajo si va montada).
+- **Lo que aún no se ha comprado** sale con su icono **en gris y con un candado**. **[decisión mía]**
+- **Tocar un recinto o un edificio en el mapa:** se cierra el mapa y la cuidadora **va andando sola** hasta allí, como
+  con el botón de la tienda (o montada, si va a caballo). Si está cerrado, llega a la puerta y sale el aviso de
+  siempre.
+- **Cerrar** con la X, tocando fuera del zoo o con el botón atrás: el niño sigue andando por su cuenta.
+- **El dibujo sale del propio mapa** (`zoo.tmj`) al abrirlo. No se pinta a mano: cuando se añada un recinto, sale
+  solo.
+- **Pantalla baja apaisada:** el zoo se ajusta a lo que quepa sin cortar iconos; los iconos no se encogen por debajo
+  de un tamaño que se pueda tocar con el dedo.
+
+---
+
+## Cosas que se guardan
+
+Siguiendo la regla de lo publicado: cada campo nuevo tiene su valor por defecto y una prueba en `save.test.ts`
+con un guardado de la 2.12.0.
+
+- **Acuario y delfines:** como cualquier recinto (`counts.acuario`, 0 por defecto). Un guardado sin él se lee igual.
+- **Ya se enseñó la silla** (la mano de la primera vez): `false` por defecto.
+- **El mapa ya se abrió alguna vez** (para dejar de parpadear): `false` por defecto.
+- **No se guarda:** ir montada, el tiempo del caballo, las ardillas, los pavos ni su espera de 2 minutos.
+
+## Textos (18 idiomas)
+
+Pocos, porque casi todo es dibujo:
+
+- nombre del recinto «Acuario» (tienda y libro), aviso de acuario cerrado (como el de la clínica);
+- capítulo «Acuario» del libro y las 4 páginas de los delfines;
+- nada nuevo para el mapa, los caballos, las ardillas ni los pavos.
+
+## Estadísticas (Matomo)
+
+Con la forma de siempre (spec de analítica detallada y protocolo de `game/README.md`): acciones únicas en todo el
+catálogo, el animal con su recinto delante (`acuario/burbuja`), sin textos ni nada que identifique a nadie.
+
+**Acuario.** La compra y lo que se tiene salen solos al ser un recinto: `tienda | compra | acuario/burbuja` (y los
+delfines extra con su nombre), `tiene | tiene-recinto | acuario`, `tiene-animal`, `cerca-cerrado`, `toca-cerrado` y
+los de `progreso`. Hay que comprobar que `cerca-cerrado` y `toca-cerrado` salen con la puerta del edificio, porque no
+es una cerca.
+
+| Categoría | Acción | Nombre | Valor | Cuándo |
+|---|---|---|---|---|
+| `mapa` | `acuario-cerrado` | — | — | se pisa la puerta del acuario sin tenerlo |
+| `acuario` | `acuario-entra` | — | delfines comprados | se entra en el acuario |
+| `acuario` | `cristal-abre` | `delfines` | — | se abre la vista del cristal |
+| `acuario` | `delfin-come` | `acuario/<delfín>` | monedas | un delfín atrapa el pescado |
+| `acuario` | `delfin-juega` | `acuario/<delfín>/pelota` o `/aro` | — | un delfín juega con la pelota o salta el aro |
+| `acuario` | `cristal-fin` | `delfines` | segundos | se cierra la vista del cristal |
+
+**Caballos** (categoría `caballos`):
+
+| Acción | Nombre | Valor | Cuándo |
+|---|---|---|---|
+| `silla-pista` | `establo/<caballo>` | — | la mano enseña la silla la primera vez |
+| `monta` | `establo/<caballo>/comida` o `/valla` | — | la cuidadora se sube (por dónde) |
+| `desmonta` | `tiempo` o `boton` | minutos montada | el caballo vuelve al establo |
+
+Los visitantes que montan no se cuentan: no lo hace el niño ni le pasa a él, es decorado.
+
+**Parque** (categoría `parque`):
+
+| Acción | Nombre | Valor | Cuándo |
+|---|---|---|---|
+| `ardilla-toca` | — | — | se toca una ardilla |
+| `pavo-toca` | `grano` o `cola` | monedas | se toca un pavo real (con grano y moneda o solo la cola) |
+
+Las ardillas y los pavos que aparecen solos no se cuentan, por la misma razón.
+
+**Mapa del zoo** (categoría `plano`, para no confundirlo con `mapa`, que es el mundo):
+
+| Acción | Nombre | Valor | Cuándo |
+|---|---|---|---|
+| `plano-abre` | — | — | se abre el mapa |
+| `plano-va` | recinto, `tienda`, `clinica` o `acuario`, con `/cerrado` si no se tiene | — | se toca un sitio y la cuidadora va |
+| `plano-cierra` | — | segundos | se cierra sin elegir sitio |
+
+Además, en `tools/matomo/resumen.mjs`, un apartado por bloque: entran al acuario y juegan con cada juguete
+(de quienes lo tienen); montan, por dónde y cuánto tiempo (de quienes tienen el establo); tocan ardillas y pavos;
+abren el mapa y a dónde van. Los jugadores con IA, con las estadísticas apagadas como siempre.
+
+## Arte
+
+David eligió: **primero arte provisional de Claude, después los dibujos de David con ChatGPT**, que lo sustituyen
+sin tocar el código (`override` en `art.config.json`, con el provisional de reserva).
+
+| Pieza | Provisional (Claude) | Final |
+|---|---|---|
+| Edificio del acuario por fuera | pintado por código, como la clínica | prompt 1 |
+| Interior del acuario | mapa por script con el pack *Interior* y cristales por código | se queda así |
+| Fondo de la pecera (vista del cristal) | pintado por código | prompt 2 |
+| Delfines (×4) | pixel art por programa | prompt 3 |
+| Pescado, pelota, aro y grano | pixel art por programa | prompt 4 |
+| Pavo real | pixel art por programa | prompt 5 |
+| Ardillas | del pack (marrón y roja) | se quedan |
+| Silla de montar (comida y valla) | pixel art por programa | prompt 6 |
+| Cuidadora y visitantes montados | por capas: el caballo del pack y encima la mitad de arriba de la persona sentada | se quedan si quedan bien; si no, se piden aparte |
+| Iconos del mapa | sacados de los sprites que ya hay | se quedan |
+
+**Protocolo** (lo aprendido con los cerdos y Luna, `game/README.md` › Arte): ChatGPT no saca imágenes de 48×64
+exactas. Las hace grandes, con bordes semitransparentes, a veces más pequeñas que los demás animales y con las filas
+de lado cambiadas. Por eso los prompts piden **el dibujo ampliado**, cada píxel como un bloque cuadrado, sobre una
+rejilla, y Claude lo reduce al tamaño exacto, quita la semitransparencia y corrige el orden de las filas antes de
+usarlo. **Siempre se adjunta a ChatGPT una imagen de referencia** del estilo (de `zooesponji-private/art-work/plantillas/`),
+y se pide **una imagen por conversación**.
+
+### Prompts para ChatGPT
+
+**Reglas que van en todos** (ya incluidas en cada prompt): pixel art del estilo de la referencia adjunta, vista
+desde arriba en 3/4 como en los juegos RPG; contorno de 1 píxel gris muy oscuro `#414040`; colores planos, sin
+degradados, sin antialiasing y sin píxeles semitransparentes; fondo transparente; sin sombra en el suelo, sin texto,
+sin firma y sin marco.
+
+**Prompt 1: edificio del acuario por fuera** (adjuntar `establo_juntos_para_ver.png` como referencia de estilo)
+
+> Dibuja en pixel art el edificio de un acuario para un zoo de un videojuego infantil, visto desde arriba en 3/4
+> como los edificios de los juegos RPG, con el mismo estilo que la imagen adjunta. El dibujo mide exactamente
+> 160×128 píxeles lógicos (10×8 casillas de 16 px) y cada píxel lógico es un cuadrado de 6×6 píxeles en la
+> imagen, que mide 960×768. Fachada moderna de cristal azul oscuro con una rejilla de marcos claros, paredes
+> gris claro, una puerta de cristal grande abajo en el centro (2 casillas de ancho, tocando el borde de abajo) y
+> encima de la puerta un delfín grande azul claro saltando, en lugar de letras. Ninguna palabra ni letra. Contorno
+> de 1 píxel lógico de color #414040, colores planos (como mucho 10), sin degradados, sin antialiasing, sin
+> píxeles semitransparentes y fondo transparente. Sin sombra en el suelo, sin árboles y sin personas.
+
+**Prompt 2: la pecera vista desde el cristal** (sin referencia o con una captura de la pantalla de dar de comer)
+
+> Dibuja en pixel art el fondo de una pecera gigante de delfines vista desde dentro de un acuario, para un
+> videojuego infantil. 320×180 píxeles lógicos, y cada píxel lógico es un cuadrado de 4×4 en la imagen, que mide
+> 1280×720. Agua azul de claro arriba a más oscuro abajo en 4 franjas de color planas (sin degradados suaves),
+> rayos de luz claros que bajan desde la superficie, la superficie del agua arriba del todo, rocas y algas en el
+> fondo, abajo a izquierda y derecha, y el centro despejado para que naden los delfines. Sin animales, sin
+> personas, sin texto y sin marco. Colores planos (como mucho 12), sin antialiasing y sin píxeles semitransparentes.
+
+**Prompt 3: un delfín** (repetir cuatro veces, una por conversación, cambiando el final)
+
+> Hoja de sprites en pixel art de un delfín de lado para un videojuego infantil, con el estilo sencillo de la
+> imagen adjunta. Rejilla de 4 columnas × 4 filas de fotogramas de 48×32 píxeles lógicos (192×128 en total). Cada
+> píxel lógico es un cuadrado de 6×6 en la imagen, que mide 1152×768. El delfín mira siempre a la derecha y ocupa
+> casi todo el fotograma (unos 44 px de largo). Fila 1: nadando (4 fotogramas, la cola sube y baja). Fila 2:
+> saltando en arco (saliendo, arriba, bajando, entrando). Fila 3: abriendo la boca para atrapar un pez (2) y
+> contento con la boca abierta (2). Fila 4: empujando con el morro hacia arriba (4). Contorno de 1 píxel lógico
+> #414040, colores planos (como mucho 6), sin degradados, sin antialiasing, sin píxeles semitransparentes y fondo
+> transparente. Sin agua, sin burbujas y sin texto.
+>
+> - Burbuja: gris azulado con la tripa blanca.
+> - Ola: gris más oscuro, con la tripa blanca y una muesca pequeña en la aleta de arriba.
+> - Perla: gris muy claro, casi blanco, con las mejillas rosadas.
+> - Salpicón: gris azulado con manchitas más oscuras en el lomo y la cola más grande.
+
+**Prompt 4: juguetes y grano** (adjuntar `piezas_para_ver.png`)
+
+> Cuatro objetos en pixel art para un videojuego infantil, con el estilo de la imagen adjunta, en una fila de 4
+> fotogramas de 16×16 píxeles lógicos (64×16 en total). Cada píxel lógico es un cuadrado de 12×12 en la imagen, que
+> mide 768×192. De izquierda a derecha: un pez plateado entero, una pelota de playa de gajos rojo, amarillo y azul,
+> un aro naranja y blanco de los de acuario, y un montoncito de granos de maíz amarillos. Cada objeto ocupa casi
+> todo su fotograma. Contorno de 1 píxel lógico #414040, colores planos, sin degradados, sin antialiasing, sin
+> píxeles semitransparentes y fondo transparente. Sin texto.
+
+**Prompt 5: pavo real** (adjuntar `establo_juntos_para_ver.png`)
+
+> Hoja de sprites en pixel art de un pavo real para un juego visto desde arriba en 3/4, con el estilo de los
+> animales de la imagen adjunta. Rejilla de 3 columnas × 5 filas de fotogramas de 32×32 píxeles lógicos (96×160 en
+> total). Cada píxel lógico es un cuadrado de 6×6 en la imagen, que mide 576×960. Filas 1 a 4: andando, de frente,
+> mirando a la izquierda, mirando a la derecha y de espaldas; en cada fila 3 fotogramas de andar, con el del
+> centro quieto y los otros dos con las patas en paso distinto. Con la cola cerrada, el pavo ocupa unos 20 px de
+> alto y las patas tocan el borde de abajo del fotograma. Fila 5: de frente abriendo la cola en abanico (cerrada,
+> a medias, abierta del todo); abierta, la cola ocupa casi todo el fotograma, con los ojos de las plumas en azul,
+> verde y dorado. Cuerpo azul intenso. Contorno de 1 píxel lógico #414040, colores planos (como mucho 8), sin
+> degradados, sin antialiasing, sin píxeles semitransparentes y fondo transparente. Sin sombra y sin texto.
+
+**Prompt 6: silla de montar** (adjuntar `establo_juntos_para_ver.png`)
+
+> Dos objetos en pixel art con el estilo de la imagen adjunta, en una fila de 2 fotogramas de 16×16 píxeles lógicos
+> (32×16 en total). Cada píxel lógico es un cuadrado de 16×16 en la imagen, que mide 512×256. A la izquierda, una
+> silla de montar marrón de cuero con el borde más claro y un estribo colgando, vista de lado. A la derecha, la
+> misma silla apoyada sobre el travesaño de una valla de madera. Cada objeto ocupa casi todo su fotograma. Contorno
+> de 1 píxel lógico #414040, colores planos, sin degradados, sin antialiasing, sin píxeles semitransparentes y fondo
+> transparente. Sin texto.
+
+Al recibir cada imagen, Claude la revisa con el protocolo de `game/README.md` › Arte (tamaño, transparencia, filas,
+patas tocando el borde, columna del medio distinta, cada delfín distinto) antes de engancharla.
+
+## Pruebas
+
+Cada cosa, en todos sus casos (unitarias y, si se ve o se toca, de juego con Playwright de una en una):
+
+- **Acuario:** comprarlo con y sin monedas; edificio cerrado y aviso; entrar y andar dentro; abrir el cristal;
+  pescado al agua y fuera del agua; pelota; aro; cerrar con la X y con atrás; comprar los 3 delfines extra y ver que
+  aparecen; libro (capítulo y páginas, también bloqueadas); guardado de la 2.12.0 sin acuario; pantalla baja
+  apaisada; los 18 idiomas en `textos-caben.spec.ts`.
+- **Caballos:** silla en la pantalla de comida (solo en caballos), mano la primera vez y no la segunda; silla de la
+  valla; montar sin establo (no hay silla); ir a la tienda, la clínica, el acuario y otra jaula montada y volver a
+  subir; fin a los 10 minutos (con reloj falso); botón de bajarse; cerrar el juego montada; visitantes montando en
+  el establo y nunca en el caballo que lleva la cuidadora.
+- **Parque:** ardillas que no entran en recintos ni agua; tocar una ardilla; pavo con grano y moneda; pavo antes de
+  2 minutos (solo cola); límite de animales a la vez.
+- **Mapa:** abrir y cerrar (X, fuera y atrás); icono de la cuidadora en su sitio; recinto abierto y cerrado;
+  tienda, clínica y acuario; ir montada; mapa con el zoo de inicio y con todo comprado; pantalla baja apaisada;
+  parpadeo hasta la primera vez.
+- **Estadísticas:** una prueba por acción en `analyticsEvents.test.ts`; la spec en la lista de `eventCatalog.test.ts`.
+- **Jugadores con IA:** un escenario nuevo con todo comprado para probar acuario, caballo y mapa.
+- Cada fallo que aparezca: primero una prueba que lo reproduzca y falle.
+
+## Orden de construcción
+
+Un plan por bloque, en este orden, en la rama de novedades. Cada bloque se cierra con las pruebas en verde, la
+validación de David jugando o con capturas, y la documentación al día:
+
+1. **Acuario** (cambia el mapa del zoo: foto al histórico del mapa).
+2. **Caballos.**
+3. **Ardillas y pavos reales.**
+4. **Mapa del zoo** (al final, con el zoo ya completo).
+5. **Versión 2.13.0**, versionCode **17**: versión en los sitios de la tabla, notas de versión revisadas por David y
+   después traducidas, AAB comprobado, ficha y web si toca.
+
+Fuera de los bloques: al cerrar la votación `2026-12` (el 20 de diciembre), acuario y caballos pasan al muro como
+«elegidas» (`comunidad.json`, lo sube David), y como «hechas» al publicar la 2.13.0.
+
+## Lo que queda para quien construya
+
+- Dónde va el acuario en el mapa, y su camino (con `map:preview` para David).
+- Monedas por delfín y velocidad del caballo exactas.
+- Cómo se ve la cuidadora al subirse (salto corto, fundido…), mientras dure menos de un segundo.
+- Frecuencia exacta de las ardillas y por dónde pasean los pavos.
+- Si los iconos de los visitantes montados por capas no quedan bien, avisar a David para pedir el arte aparte.
