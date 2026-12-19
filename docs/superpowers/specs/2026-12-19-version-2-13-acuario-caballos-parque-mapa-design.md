@@ -793,6 +793,62 @@ jugando o con las capturas (`Documentos\zooesponji-capturas\revision\`). El dibu
 
 Sin acción nueva en el catálogo: el tutorial de montar usa las acciones del tutorial con su lección.
 
+### Qué se hizo: fase B, dibujo (2026-12-19)
+
+Con el plan, tareas 8 a 12. David trajo los dibujos de ChatGPT (revisados por Claude) a
+`zooesponji-private/art-work/terminados/`, así que la tarea 7 (prompts) se saltó. **Falta la validación de David**
+con las capturas de `Documentos\zooesponji-capturas\revision-b\` (en pantalla alargada, 915×412, y baja, 568×320).
+
+- **Edificio, pecera, delfines, juguetes, pavo y silla** (tareas 8, 10 y 11). Ya estaban enganchados con `override`
+  en `art.config.json`: bastó `npm run art:import`, que ahora dice «usando el dibujo final» en cada uno. Sin el repo
+  privado siguen los provisionales.
+- **La cuidadora montada** (tarea 12). Ya no es la mitad de arriba de ella encima del caballo: es el dibujo de David,
+  una hoja por caballo (`cuidadora-montada.png` para Canela y `cuidadora-montada-lucero/tizon/mancha.png`, 3×4 de
+  32×48, en `caballos.montada*` de `art.config.json`, sin provisional). `world/Mount.ts` la pone en lugar del caballo
+  y de ella mientras va sentada, y en cada vuelta le copia el sitio, la profundidad y el paso del caballo, así que los
+  pasos van con los del caballo. Su punto está puesto para que el caballo del dibujo pise justo donde el caballo
+  solo (`MOUNTED_ORIGIN_Y` en `core/riding.ts`): no salta al subirse ni al bajarse. Al bajarse (en una tienda, la
+  comida o al acabar), vuelven el caballo y ella por separado. Sin el dibujo, por capas como antes. Los visitantes
+  siguen montando por capas (a David le gusta).
+- **La sala del acuario** (tarea 9):
+  - **Decoración de los packs**, como la tienda: el suelo y la pared del pack de interior, teñidos de azul noche;
+    palmeras, helechos y rocas con musgo a los lados del cristal y las plantas del pack en las esquinas (puntos
+    `deco` de `make-aquarium-map.mjs`, que no se pisan); los bancos, el del parque. Todo a la luz azul de la sala. Sin
+    arte, colores y emojis como en la tienda, y los bancos por código.
+  - **El cristal** enseña la pecera de David (la parte de abajo: arena, rocas y coral) y **los delfines que se
+    tienen, con su dibujo, de lado y a la mitad de tamaño**, nadando de un lado a otro. Cada 5–10 s uno salta hasta
+    la superficie con los dibujos de su salto.
+  - **Visitantes del juego de espaldas**: de 1 a 3, en 4 sitios delante del cristal; cada 9–16 s se va uno, llega
+    otro o se cambian (aparecen y se desvanecen poco a poco; `core/aquariumRoom.ts`). Cuando salta un delfín del
+    cristal, dan un saltito y les sale una carita (😮 🤩 😄 👏). Sin arte, siluetas.
+  - **[decisión mía]**: los visitantes, un poco teñidos de azul (la luz de la sala), sin ser figuras negras; las
+    caritas sin sonido; las cifras de tiempos.
+- **Estadísticas:** nada nuevo que el niño pueda tocar (lo que pasa en la sala es decorado), así que no hay eventos
+  nuevos.
+
+**Pruebas.** Unitarias: `aquariumRoom.test.ts` (nueva: de 1 a 3 visitantes, rotan y cambian, delfines del cristal),
+el mapa de la sala en `aquariummap.test.ts`, la hoja de cada caballo y el punto en `riding.test.ts`, y las hojas en
+`artConfig.test.ts`. De juego: `acuario.spec.ts` (la sala: visitantes que cambian y reaccionan; el cristal con los
+4 delfines en pantalla baja) y `caballos.spec.ts` (la cuidadora montada en los 4 caballos: el dibujo de cada uno, en
+el sitio del caballo y al paso). Las pruebas de dibujos se saltan si no hay
+arte importado (GitHub). Resultados del 2026-12-19: `npm test` 9000 de 9000 y `typecheck` limpio; de una en una,
+`acuario.spec.ts` 12/12, `caballos.spec.ts` 11/11, `tutorial-montar.spec.ts` 5/5 y `parque.spec.ts` 3/5 en tanda
+(las dos de las ardillas, por lentitud del equipo: una no llegó a cargar el título y la otra tocó donde ya no
+estaba la ardilla) y 2/2 al relanzarlas solas.
+
+**[decisión mía]** también: la cuidadora montada deja de copiar el paso del caballo si la escena del mundo se cierra
+con ella montada (sin prueba propia: no se ha visto pasar, es por precaución).
+
+**Pendiente** (fase B):
+- **Validación de David** con las capturas de `revision-b\`: el edificio, la sala (con gente, cuando cambia y cuando
+  salta un delfín), el cristal de cerca, la pecera con los 4 delfines y los juguetes, el pavo con la cola abierta, las
+  dos sillas y la cuidadora montada en los 4 caballos y las 4 direcciones (`alargada-10-montada-todas-cerca.png`
+  las junta), todo en pantalla alargada y baja.
+- Las dos pruebas de las ardillas son sensibles a la carga del equipo (pasan solas). Mirarlo en la tanda entera.
+- La tanda entera de pruebas de juego y `textos-caben`, con David, antes de sacar la 2.13.0. En GitHub las pruebas
+  ya fallaban antes de esta fase (sin arte); no se ha mirado por qué.
+
+
 **Pendiente** (fuera de la fase A):
 - **`plano-cierra` al cerrar la app con el mapa abierto** (del bloque 4): no sale, igual que `tienda-fin` y
   `libro-fin` si se cierra la app con la tienda o el libro abiertos. Se deja así para no tratar el mapa distinto; si

@@ -218,9 +218,24 @@ test('ningún visitante monta el caballo que lleva la cuidadora', async ({ page 
   expect(await page.evaluate(() => window.__ZOO__!.visitorRideHorses())).not.toContain('canela');
 });
 
+/** ¿Tiene el arte importado esta pieza? (en GitHub no hay arte: las pruebas de dibujos se saltan) */
+const artHas = (page: Page, section: string, piece: string) =>
+  page.evaluate(
+    async ([s, p]) => {
+      try {
+        const m = (await (await fetch('/art/manifest.json')).json()) as Record<string, Record<string, unknown> | undefined>;
+        return Boolean(m[s]?.[p]);
+      } catch {
+        return false;
+      }
+    },
+    [section, piece] as const,
+  );
+
 // Revisión de David (fase B): la cuidadora montada es el dibujo de David de cada caballo, no la mitad de arriba de ella.
 test('la cuidadora montada: el dibujo de su caballo, en el sitio del caballo y al paso de él', async ({ page }) => {
   await startGame(page);
+  test.skip(!(await artHas(page, 'caballos', 'montada-mancha')), 'Solo con los dibujos de David importados');
   await page.evaluate(() => window.__ZOO__!.addCoins(3000));
   // Los 4 caballos (con las gallinas y el gallo de por medio: 7 compras tras Canela).
   await buyStable(page, 7);

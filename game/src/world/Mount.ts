@@ -48,6 +48,8 @@ export class Mount implements Walker {
     if (keeper && getArt()?.caballos?.[piece] && this.horse.object instanceof Phaser.GameObjects.Sprite) {
       this.drawn = scene.add.sprite(x, y, horseArtKey(piece)).setOrigin(0.5, MOUNTED_ORIGIN_Y).setVisible(false);
       scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.sync);
+      // Si la escena se cierra con ella montada, deja de copiar (el aviso es de la escena, que sobrevive al cierre).
+      scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.sync));
     }
     this.parked = !seated;
     if (seated) this.seat();
@@ -178,7 +180,7 @@ export class Mount implements Walker {
   /** Con el dibujo de David: lo enseña mientras va sentada y le copia el sitio y el paso del caballo. */
   private syncDrawn(): void {
     const drawn = this.drawn;
-    if (!drawn) return;
+    if (!drawn || !drawn.active || !this.horse.object.active) return;
     const on = this.seated;
     if (on !== this.showingDrawn) this.showDrawn(on);
     if (!on) return;

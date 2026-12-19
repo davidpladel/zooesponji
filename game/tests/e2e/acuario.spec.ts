@@ -228,13 +228,28 @@ test('partida de la 2.12.0 (sin acuario guardado): carga sin él y con el edific
   expect(await page.evaluate(() => window.__ZOO__!.aquariumLocked())).toBe(true);
 });
 
+/** ¿Tiene el arte importado esta pieza? (en GitHub no hay arte: las pruebas de dibujos se saltan) */
+const artHas = (page: Page, section: string, piece: string) =>
+  page.evaluate(
+    async ([s, p]) => {
+      try {
+        const m = (await (await fetch('/art/manifest.json')).json()) as Record<string, Record<string, unknown> | undefined>;
+        return Boolean(m[s]?.[p]);
+      } catch {
+        return false;
+      }
+    },
+    [section, piece] as const,
+  );
+
 // Revisión de David (fase B): la sala con visitantes del juego que rotan y reaccionan, y los delfines del cristal.
 test('la sala: de 1 a 3 visitantes que cambian con el tiempo y saltan con carita cuando salta un delfín del cristal', async ({ page }) => {
   await startGame(page);
   await buyAquarium(page);
   await walkIn(page);
-  // Con un delfín, uno en el cristal, con su dibujo.
-  expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassDolphins())).toEqual(['acuario-delfin']);
+  // Con un delfín, uno en el cristal, con su dibujo (o el emoji sin arte).
+  const withArt = await artHas(page, 'acuario', 'delfin');
+  expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassDolphins())).toEqual([withArt ? 'acuario-delfin' : null]);
   const visitors = () => page.evaluate(() => window.__ZOO__!.aquariumVisitors());
   const first = (await visitors())!;
   expect(first.length).toBeGreaterThanOrEqual(1);
@@ -262,12 +277,9 @@ test('el cristal: con los 4 delfines comprados se ven los 4, de lado con su dibu
   await startGame(page);
   await buyAquarium(page, 3);
   await walkIn(page);
-  expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassDolphins())).toEqual([
-    'acuario-delfin',
-    'acuario-delfin-ola',
-    'acuario-delfin-perla',
-    'acuario-delfin-salpicon',
-  ]);
+  const looks = ['acuario-delfin', 'acuario-delfin-ola', 'acuario-delfin-perla', 'acuario-delfin-salpicon'];
+  const withArt = await artHas(page, 'acuario', 'delfin');
+  expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassDolphins())).toEqual(withArt ? looks : [null, null, null, null]);
   const v = (await page.evaluate(() => window.__ZOO__!.aquariumVisitors()))!;
   expect(v.length).toBeGreaterThanOrEqual(1);
 });
