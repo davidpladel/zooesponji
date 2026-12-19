@@ -179,6 +179,20 @@ out.push('## Acuario', '', 'Desde la 2.13.0. La compra y lo que se tiene salen c
   ['Segundos delante del cristal (media)', avg(index.get('cristal-fin')?.get('delfines'))],
 ]), '');
 
+// Caballos (2.13.0, spec 2026-12-19): de quienes tienen el establo, si montan, por dónde y cuánto rato.
+const mountsBy = (via) => of('monta').filter((r) => r.name.endsWith(`/${via}`)).reduce((sum, r) => sum + r.events, 0);
+out.push('## Montar a caballo', '', 'Desde la 2.13.0. Solo cuentan quienes tienen el establo. Los visitantes que montan no se cuentan (es decorado).', '', table(['Dato', 'Valor'], [
+  ['Tienen el establo (jugadores por día)', n('tiene-recinto', 'establo')],
+  ['La mano enseñó la silla', n('silla-pista')],
+  ['Se sube desde la comida', mountsBy('comida')],
+  ['Se sube desde la valla', mountsBy('valla')],
+  ['Se baja al acabar los 10 minutos', n('desmonta', 'tiempo')],
+  ['Se baja con el botón', n('desmonta', 'boton')],
+  ['Cambia de caballo', n('desmonta', 'cambio')],
+  ['Minutos montada (media, al acabar el tiempo)', avg(index.get('desmonta')?.get('tiempo'))],
+  ['Minutos montada (media, con el botón)', avg(index.get('desmonta')?.get('boton'))],
+]), '');
+
 const AD_SLOTS = ['tienda', 'pausa'];
 // Los tramos de `coinsBucket` del juego (src/core/eventCatalog.ts).
 const AD_BALANCES = ['0-19', '20-49', '50-149', '150-399', '400-899', '900-1599', '1600+'];

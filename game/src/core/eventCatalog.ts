@@ -24,6 +24,7 @@ export const CATALOG = {
     'enferma', 'puaj', 'cruz', 'clinica-abre', 'cura-abre', 'cura', 'cura-deja', 'cura-tiempo',
   ],
   acuario: ['acuario-entra', 'cristal-abre', 'delfin-come', 'delfin-juega', 'cristal-fin'],
+  caballos: ['silla-pista', 'monta', 'desmonta'],
   libro: ['abre', 'lee', 'hojea', 'bloqueada', 'indice', 'libro-fin'],
   ajustes: ['musica', 'sonidos', 'joystick', 'idioma', 'privacidad', 'salir-pregunta', 'salir-si', 'salir-no'],
   anuncio: ['anuncio-ofrece', 'anuncio-acepta', 'anuncio-no', 'anuncio-visto', 'anuncio-cortado', 'anuncio-fallo', 'anuncio-vacio', 'anuncio-segundos'],

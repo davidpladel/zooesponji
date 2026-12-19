@@ -1,3 +1,4 @@
+import type { RideEnd, RideVia } from '../core/riding';
 import type { AdSlot } from '../core/adPacing';
 import type { Settings } from '../core/save';
 import type { LessonId } from '../core/tutorial';
@@ -97,6 +98,10 @@ export interface GameEvents {
   'tank-closed': { seconds: number };
   'dolphin-ate': { residentId: string; coins: number };
   'dolphin-played': { residentId: string; toy: 'pelota' | 'aro' };
+  /** Montar a caballo (2.13.0): la mano señala la silla la primera vez, la cuidadora se sube y se baja. */
+  'saddle-hint': { residentId: string };
+  'ride-started': { residentId: string; via: RideVia };
+  'ride-ended': { reason: RideEnd; minutes: number };
   /** Una comida tocada sin arrastrar: la mano enseña a arrastrarla. */
   'drag-hint': { residentId: string; foodId: FoodId };
   /** Se ha pisado la puerta de la tienda sin monedas suficientes para abrirla. */

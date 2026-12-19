@@ -779,3 +779,31 @@ describe('acuario (2.13.0)', () => {
     expect(t.sent).toContain('tienda | compra | acuario/burbuja');
   });
 });
+
+describe('caballos (2.13.0)', () => {
+  it('la mano enseña la silla la primera vez', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('saddle-hint', { residentId: 'lucero' });
+    expect(t.sent).toContain('caballos | silla-pista | establo/lucero');
+  });
+
+  it('la cuidadora se sube, por la comida o por la valla', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('ride-started', { residentId: 'canela', via: 'comida' });
+    t.events.emit('ride-started', { residentId: 'tizon', via: 'valla' });
+    expect(t.sent).toEqual(expect.arrayContaining(['caballos | monta | establo/canela/comida', 'caballos | monta | establo/tizon/valla']));
+  });
+
+  it('se baja: por qué y los minutos montada', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('ride-ended', { reason: 'tiempo', minutes: 10 });
+    t.events.emit('ride-ended', { reason: 'boton', minutes: 2.5 });
+    t.events.emit('ride-ended', { reason: 'cambio', minutes: 1 });
+    expect(t.sent).toEqual(expect.arrayContaining(['caballos | desmonta | tiempo', 'caballos | desmonta | boton', 'caballos | desmonta | cambio']));
+    expect(t.values.get('caballos | desmonta | tiempo')).toBe(10);
+    expect(t.values.get('caballos | desmonta | boton')).toBe(2.5);
+  });
+});
