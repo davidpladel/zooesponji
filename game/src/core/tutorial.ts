@@ -1,9 +1,10 @@
 import { trayFoods, ANIMALS, type AnimalId } from '../data/animals';
 import type { FoodId } from '../data/foods';
 import type { CleanStep } from './cleaning';
+import type { RideEnd } from './riding';
 
-/** Las lecciones: la de inicio (aprender a jugar), la de la limpieza y la de la clínica. */
-export type LessonId = 'inicio' | 'limpieza' | 'clinica';
+/** Las lecciones: la de inicio (aprender a jugar), la de la limpieza, la de la clínica y la de montar a caballo (2.13.0). */
+export type LessonId = 'inicio' | 'limpieza' | 'clinica' | 'montar';
 
 /** Pasos del tutorial, en el orden que fijó David: moverse, tocar, arrastrar la comida, monedas y tienda. */
 export const TUTORIAL_STEPS = ['move', 'tap-animal', 'drag-food', 'coins', 'shop'] as const;
@@ -81,7 +82,9 @@ export type LessonEvent =
   | { type: 'clinic-opened' }
   | { type: 'clinic-closed' }
   | { type: 'cure-opened' }
-  | { type: 'cure-closed'; done: boolean };
+  | { type: 'cure-closed'; done: boolean }
+  | { type: 'ride-started' }
+  | { type: 'ride-ended'; reason: RideEnd };
 
 /** Cada paso de la limpieza avanza cuando ese paso se completa; si cierra a medias, vuelve a tocar al animal. */
 export function advanceClean(step: CleanLessonStep, event: LessonEvent): CleanLessonStep | 'done' {
@@ -112,6 +115,24 @@ export function advanceClinic(step: ClinicLessonStep, event: LessonEvent): Clini
   }
 }
 
+/**
+ * Lección de montar (revisión de David, 2026-12-19: a su hijo le costó saber bajarse): la silla de la valla del establo
+ * la sube a un caballo y el botón de la silla la baja.
+ */
+export const RIDE_LESSON_STEPS = ['saddle', 'dismount'] as const;
+export type RideLessonStep = (typeof RIDE_LESSON_STEPS)[number];
+
+/** Si ya va montada al empezar, directa al botón de bajarse. */
+export function firstRideStep(riding: boolean): RideLessonStep {
+  return riding ? 'dismount' : 'saddle';
+}
+
+/** Cambiar de caballo (`cambio`) no es bajarse: la lección sigue esperando el botón. */
+export function advanceRide(step: RideLessonStep, event: LessonEvent): RideLessonStep | 'done' {
+  if (step === 'saddle') return event.type === 'ride-started' ? 'dismount' : step;
+  return event.type === 'ride-ended' && event.reason !== 'cambio' ? 'done' : step;
+}
+
 /** Nombre de cada paso del tutorial de inicio en Matomo (en español, como el resto de nombres). */
 const START_STEP_NAMES: Record<string, string> = {
   move: 'moverse', 'tap-animal': 'tocar-animal', 'drag-food': 'arrastrar-comida', coins: 'monedas', shop: 'tienda',
@@ -129,5 +150,7 @@ export function lessonStepName(lesson: LessonId, step: string): string {
       return `limpieza/${step === 'tap-dirty' ? 'tocar-animal' : step}`;
     case 'clinica':
       return `clinica/${CLINIC_STEP_NAMES[step] ?? step}`;
+    case 'montar':
+      return `montar/${step === 'saddle' ? 'silla' : step === 'dismount' ? 'bajar' : step}`;
   }
 }

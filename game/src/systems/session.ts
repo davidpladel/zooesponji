@@ -9,7 +9,7 @@ import { PEN_IDS, PENS, findResident, type PenId } from '../data/pens';
 import { bus, type EventBus, type GameEvents } from './events';
 
 /** Dónde se guarda que salió el aviso de cada lección. */
-const LESSON_OFFER_KEY = { inicio: 'offered', limpieza: 'cleanOffered', clinica: 'clinicOffered' } as const satisfies Record<LessonId, keyof TutorialProgress>;
+const LESSON_OFFER_KEY = { inicio: 'offered', limpieza: 'cleanOffered', clinica: 'clinicOffered', montar: 'rideOffered' } as const satisfies Record<LessonId, keyof TutorialProgress>;
 
 export class Session {
   private constructor(

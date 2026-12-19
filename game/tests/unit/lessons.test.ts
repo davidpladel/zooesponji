@@ -3,6 +3,7 @@ import { emptyCare, type CareState } from '../../src/core/care';
 import { initialState, type GameState } from '../../src/core/economy';
 import { cleanPractice, menuLessons, pendingLessonOffers, sickPractice } from '../../src/core/lessons';
 import type { TutorialProgress } from '../../src/core/save';
+import { advanceRide, firstRideStep, lessonStepName } from '../../src/core/tutorial';
 import { findResident, residentsIn } from '../../src/data/pens';
 
 const care = (c: Partial<CareState>): CareState => ({ ...emptyCare(), ...c });
@@ -11,7 +12,7 @@ const game = (counts: Partial<GameState['counts']> = {}, clinic = false): GameSt
   clinic,
   counts: { ...initialState().counts, ...counts },
 });
-const progress = (p: Partial<TutorialProgress> = {}): TutorialProgress => ({ offered: true, cleanOffered: false, clinicOffered: false, ...p });
+const progress = (p: Partial<TutorialProgress> = {}): TutorialProgress => ({ offered: true, cleanOffered: false, clinicOffered: false, rideOffered: false, ...p });
 const penOf = (id: string) => findResident(id)?.penId;
 
 describe('lecciones: qué avisos tocan', () => {
@@ -98,5 +99,51 @@ describe('lecciones: con qué animal se practica la clínica', () => {
 
   it('sin clínica no hay a quién enfermar', () => {
     expect(sickPractice(emptyCare(), game())).toBeNull();
+  });
+});
+
+describe('lección de montar (revisión de David, 2026-12-19)', () => {
+  it('con el establo comprado y sin haber salido, el aviso de montar', () => {
+    expect(pendingLessonOffers(game({ establo: 1 }), progress())).toEqual(['montar']);
+  });
+
+  it('sin establo, nada', () => {
+    expect(pendingLessonOffers(game(), progress())).toEqual([]);
+  });
+
+  it('si ya salió, nada', () => {
+    expect(pendingLessonOffers(game({ establo: 1 }), progress({ rideOffered: true }))).toEqual([]);
+  });
+
+  it('va detrás de la limpieza y la clínica', () => {
+    expect(pendingLessonOffers(game({ establo: 1, 'elefantes-asiaticos': 1 }, true), progress())).toEqual(['limpieza', 'clinica', 'montar']);
+  });
+
+  it('en el botón Aprender en cuanto tiene el establo, la última', () => {
+    expect(menuLessons(game({ establo: 1 }))).toEqual(['inicio', 'montar']);
+    expect(menuLessons(game({ establo: 1, cerdos: 2 }, true))).toEqual(['inicio', 'limpieza', 'clinica', 'montar']);
+  });
+});
+
+describe('lección de montar: pasos', () => {
+  it('la silla: al subirse, el botón de bajarse', () => {
+    expect(advanceRide('saddle', { type: 'feed-opened' })).toBe('saddle');
+    expect(advanceRide('saddle', { type: 'ride-started' })).toBe('dismount');
+  });
+
+  it('el botón: al bajarse (botón o tiempo), se acaba; cambiar de caballo no cuenta', () => {
+    expect(advanceRide('dismount', { type: 'ride-ended', reason: 'boton' })).toBe('done');
+    expect(advanceRide('dismount', { type: 'ride-ended', reason: 'tiempo' })).toBe('done');
+    expect(advanceRide('dismount', { type: 'ride-ended', reason: 'cambio' })).toBe('dismount');
+  });
+
+  it('ya montada al empezar: directa al botón', () => {
+    expect(firstRideStep(true)).toBe('dismount');
+    expect(firstRideStep(false)).toBe('saddle');
+  });
+
+  it('nombres para Matomo', () => {
+    expect(lessonStepName('montar', 'saddle')).toBe('montar/silla');
+    expect(lessonStepName('montar', 'dismount')).toBe('montar/bajar');
   });
 });

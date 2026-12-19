@@ -39,6 +39,8 @@ export interface TutorialProgress {
   offered: boolean;
   cleanOffered: boolean;
   clinicOffered: boolean;
+  /** Lección de montar a caballo (2.13.0). Sin dato (partidas de antes), pendiente. */
+  rideOffered: boolean;
 }
 
 /**
@@ -152,7 +154,7 @@ function parseBook(raw: unknown): BookProgress {
 /** Sin dato (partidas de antes), el aviso está pendiente: sale una vez a todos. */
 function parseTutorial(raw: unknown): TutorialProgress {
   const flag = (key: string): boolean => isObject(raw) && raw[key] === true;
-  return { offered: flag('offered'), cleanOffered: flag('cleanOffered'), clinicOffered: flag('clinicOffered') };
+  return { offered: flag('offered'), cleanOffered: flag('cleanOffered'), clinicOffered: flag('clinicOffered'), rideOffered: flag('rideOffered') };
 }
 
 /**
@@ -174,7 +176,7 @@ export function defaultSave(): SaveData {
     state: initialState(),
     settings: defaultSettings(),
     book: defaultBook(),
-    tutorial: { offered: false, cleanOffered: false, clinicOffered: false },
+    tutorial: { offered: false, cleanOffered: false, clinicOffered: false, rideOffered: false },
     shop: { visits: 0 },
     clinic: { visits: 0 },
     care: emptyCare(),
@@ -258,7 +260,7 @@ export function migrateLegacy(coinsRaw: string | null, purchasesRaw: string | nu
     },
     settings: defaultSettings(),
     book: defaultBook(),
-    tutorial: { offered: false, cleanOffered: false, clinicOffered: false },
+    tutorial: { offered: false, cleanOffered: false, clinicOffered: false, rideOffered: false },
     shop: { visits: 0 },
     clinic: { visits: 0 },
     care: emptyCare(),

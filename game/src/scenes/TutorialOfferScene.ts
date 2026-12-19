@@ -6,6 +6,7 @@ import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import type { LessonId } from '../core/tutorial';
 import { addRedCross } from '../ui/redCross';
+import { saddleImage } from '../ui/saddle';
 import { addEmoji, addUiText } from '../ui/text';
 import { textStyle } from '../ui/theme';
 import { wrapStyle } from '../ui/wrap';
@@ -17,7 +18,7 @@ export interface TutorialOfferSceneData {
   lesson?: LessonId;
 }
 
-/** Frase de cada lección (la de inicio no lleva: se entiende con el dibujo). */
+/** Frase de cada lección (la de inicio y la de montar no llevan: se entienden con el dibujo). */
 const OFFER_TEXT = { limpieza: 'lesson.clean.offer', clinica: 'lesson.clinic.offer' } as const;
 
 /**
@@ -52,7 +53,7 @@ export class TutorialOfferScene extends Phaser.Scene {
     const cy = height / 2;
     addPanel(this, cx, cy, panelW, panelH);
     this.drawPicture(cx, cy, panelW, panelH);
-    if (this.lesson !== 'inicio') {
+    if (this.lesson === 'limpieza' || this.lesson === 'clinica') {
       // La frase, debajo del dibujo y encima de los botones: encoge hasta caber en su hueco, en cualquier idioma.
       const maxW = panelW * 0.86;
       const maxH = panelH * 0.2;
@@ -79,11 +80,17 @@ export class TutorialOfferScene extends Phaser.Scene {
   /** El dibujo de cada lección: una mano que toca a un animalito, a un cerdito manchado de barro o la cruz de la clínica. */
   private drawPicture(cx: number, cy: number, _panelW: number, panelH: number): void {
     // Con frase, el dibujo sube y encoge un poco para dejarle sitio.
-    const lift = this.lesson === 'inicio' ? 0 : panelH * 0.06;
-    const size = this.lesson === 'inicio' ? 1 : 0.8;
+    const wordless = this.lesson === 'inicio' || this.lesson === 'montar';
+    const lift = wordless ? 0 : panelH * 0.06;
+    const size = wordless ? 1 : 0.8;
     const ax = cx - panelH * 0.08;
     const ay = cy - panelH * 0.14 - lift;
-    if (this.lesson === 'clinica') {
+    if (this.lesson === 'montar') {
+      // Un caballo con la silla encima: la mano la toca (sin palabras).
+      addEmoji(this, ax, ay, '🐴', panelH * 0.26);
+      const saddle = saddleImage(this, ax + panelH * 0.02, ay - panelH * 0.06, false);
+      saddle.setScale(Math.max(1, Math.round((panelH * 0.14) / saddle.height)));
+    } else if (this.lesson === 'clinica') {
       addRedCross(this, ax, ay, panelH * 0.2 * size);
     } else {
       addEmoji(this, ax, ay, this.lesson === 'limpieza' ? '🐷' : '🐐', panelH * 0.26 * size);

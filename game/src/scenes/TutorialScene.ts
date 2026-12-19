@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import type { Vec } from '../core/movement';
 import { cleanPractice, sickPractice } from '../core/lessons';
+import { canRide } from '../core/riding';
 import {
   CLEAN_LESSON_STEPS,
   COINS_SHOW_MS,
@@ -8,11 +9,14 @@ import {
   advance,
   advanceClean,
   advanceClinic,
+  advanceRide,
+  firstRideStep,
   goodFood,
   type CleanLessonStep,
   type ClinicLessonStep,
   type LessonEvent,
   type LessonId,
+  type RideLessonStep,
   type TutorialEvent,
   type TutorialStep,
 } from '../core/tutorial';
@@ -60,7 +64,7 @@ export interface TutorialSceneData {
   lessons?: LessonId[];
 }
 
-type LessonStep = TutorialStep | CleanLessonStep | ClinicLessonStep;
+type LessonStep = TutorialStep | CleanLessonStep | ClinicLessonStep | RideLessonStep;
 type AnyEvent = TutorialEvent | LessonEvent;
 /** Pasos de la limpieza que se hacen dentro (cada herramienta). */
 const TOOL_STEPS: readonly string[] = CLEAN_LESSON_STEPS.slice(1);
@@ -145,6 +149,8 @@ export class TutorialScene extends Phaser.Scene {
       bus.on('clinic-closed', () => this.on({ type: 'clinic-closed' })),
       bus.on('cure-opened', () => this.on({ type: 'cure-opened' })),
       bus.on('cure-closed', ({ done }) => this.on({ type: 'cure-closed', done })),
+      bus.on('ride-started', () => this.on({ type: 'ride-started' })),
+      bus.on('ride-ended', ({ reason }) => this.on({ type: 'ride-ended', reason })),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       offs.forEach((off) => off());
@@ -169,9 +175,11 @@ export class TutorialScene extends Phaser.Scene {
         this.scene.stop();
         return;
       }
-      if (lesson !== 'inicio' && !this.prepare(lesson)) continue;
+      if ((lesson === 'limpieza' || lesson === 'clinica') && !this.prepare(lesson)) continue;
+      // Montar: hace falta el establo (sin él, se salta).
+      if (lesson === 'montar' && !canRide(getSession().state)) continue;
       this.lesson = lesson;
-      this.step = lesson === 'inicio' ? 'move' : lesson === 'limpieza' ? 'tap-dirty' : 'tap-sick';
+      this.step = this.firstStep(lesson);
       this.clock = 0;
       this.moveFrom = null;
       bus.emit('tutorial-started', { from: this.from, lesson });
@@ -179,6 +187,19 @@ export class TutorialScene extends Phaser.Scene {
       this.prepared = null;
       bus.emit('tutorial-step', { lesson, step: this.step });
       return;
+    }
+  }
+
+  private firstStep(lesson: LessonId): LessonStep {
+    switch (lesson) {
+      case 'inicio':
+        return 'move';
+      case 'limpieza':
+        return 'tap-dirty';
+      case 'clinica':
+        return 'tap-sick';
+      case 'montar':
+        return firstRideStep(this.scene.get<WorldScene>('World').riding() !== null);
     }
   }
 
@@ -217,6 +238,8 @@ export class TutorialScene extends Phaser.Scene {
         return advanceClean(this.step as CleanLessonStep, event as LessonEvent);
       case 'clinica':
         return advanceClinic(this.step as ClinicLessonStep, event as LessonEvent);
+      case 'montar':
+        return advanceRide(this.step as RideLessonStep, event as LessonEvent);
     }
   }
 
@@ -287,6 +310,7 @@ export class TutorialScene extends Phaser.Scene {
   private currentGesture(): Gesture | null {
     if (this.lesson === 'limpieza') return this.cleanGesture();
     if (this.lesson === 'clinica') return this.clinicGesture();
+    if (this.lesson === 'montar') return this.rideGesture();
     const world = this.world();
     switch (this.step as TutorialStep) {
       case 'move': {
@@ -372,6 +396,21 @@ export class TutorialScene extends Phaser.Scene {
         return from ? { kind: 'drag', from, to: targets.animal } : null;
       }
     }
+  }
+
+  /**
+   * Montar: la silla de la valla del establo (si no se ve, el bocadillo del borde) y, ya montada, el botón de la silla
+   * para bajarse. Mientras el caballo vuelve al establo no hay botón: la mano se esconde hasta que se baja.
+   */
+  private rideGesture(): Gesture | null {
+    const world = this.world();
+    if (!world) return null;
+    if (this.step === 'saddle') {
+      const at = world.fenceSaddleScreenPos();
+      return at ? { kind: 'tap', at } : null;
+    }
+    const at = this.scene.isActive('Hud') ? this.scene.get<HudScene>('Hud').dismountButtonPos() : null;
+    return at ? { kind: 'tap', at, ui: true } : null;
   }
 
   private clinicButtonTap(): Gesture | null {

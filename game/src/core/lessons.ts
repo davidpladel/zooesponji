@@ -1,5 +1,6 @@
 import { MUD_PENS, fallSick, makeMuddy, sickCandidates, soil, type CareState } from './care';
 import { isPenOpen, penCount, type GameState } from './economy';
+import { canRide } from './riding';
 import type { TutorialProgress } from './save';
 import type { LessonId } from './tutorial';
 import { findResident, residentsIn, type PenId } from '../data/pens';
@@ -15,10 +16,12 @@ const hasMudPen = (state: GameState): boolean => MUD_PENS.some((penId) => isPenO
  * Avisos que tocan al salir de la tienda: no se guarda una lista de pendientes, se deduce de lo que tiene abierto
  * y de los avisos que ya salieron (así entran también quienes ya tenían elefantes). Siempre la limpieza primero.
  */
-export function pendingLessonOffers(state: GameState, progress: TutorialProgress): ('limpieza' | 'clinica')[] {
-  const out: ('limpieza' | 'clinica')[] = [];
+export function pendingLessonOffers(state: GameState, progress: TutorialProgress): ('limpieza' | 'clinica' | 'montar')[] {
+  const out: ('limpieza' | 'clinica' | 'montar')[] = [];
   if (hasMudPen(state) && !progress.cleanOffered) out.push('limpieza');
   if (state.clinic && !progress.clinicOffered) out.push('clinica');
+  // Montar a caballo (2.13.0), la última: con el establo comprado.
+  if (canRide(state) && !progress.rideOffered) out.push('montar');
   return out;
 }
 
@@ -27,6 +30,7 @@ export function menuLessons(state: GameState): LessonId[] {
   const out: LessonId[] = ['inicio'];
   if (hasMudPen(state)) out.push('limpieza');
   if (state.clinic) out.push('clinica');
+  if (canRide(state)) out.push('montar');
   return out;
 }
 

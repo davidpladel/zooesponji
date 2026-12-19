@@ -227,6 +227,8 @@ export class WorldScene extends Phaser.Scene {
     // tienda, o al terminar la lección, sale seguido.
     const afterLesson = (skipped: boolean) => {
       if (skipped && this.lessonOffers === 'start') this.waitForLessonOffer(this.lessonDelay(LESSON_SKIP_WAIT_MS));
+      // El de montar (2.13.0) nunca justo después de otro aviso o lección: espera su rato de juego. [decisión mía]
+      else if (pendingLessonOffers(getSession().state, getSession().tutorial)[0] === 'montar') this.waitForLessonOffer(this.lessonDelay(LESSON_START_MS));
       else nextLessonOffer();
     };
     const offLessonEnded = bus.on('tutorial-ended', ({ done }) => afterLesson(!done));

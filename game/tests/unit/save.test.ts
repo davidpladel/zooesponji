@@ -59,7 +59,7 @@ describe('parseSave', () => {
       state: { coins: 5, counts: { ...initialCounts(), leon: 1, cabra: 1, pantera: 0, panda: 1 }, shopUnlocked: true, luna: false, clinic: false },
       settings: { music: true, sfx: false, joystick: false, stats: true },
       book: { seen: [], hinted: false, page: null, opened: false },
-      tutorial: { offered: false, cleanOffered: false, clinicOffered: false },
+      tutorial: { offered: false, cleanOffered: false, clinicOffered: false, rideOffered: false },
       // Tenía el panda (de compra): ya había entrado en la tienda.
       shop: { visits: 1 },
       clinic: { visits: 0 },
@@ -110,7 +110,7 @@ describe('parseSave', () => {
       state: { ...old.state, luna: false, clinic: false },
       settings: { ...old.settings, stats: true },
       book: { ...old.book, opened: true },
-      tutorial: { offered: false, cleanOffered: false, clinicOffered: false },
+      tutorial: { offered: false, cleanOffered: false, clinicOffered: false, rideOffered: false },
       shop: { visits: 1 },
       clinic: { visits: 0 },
       care: { dirty: [], sick: [], muddy: [] },
@@ -242,7 +242,7 @@ describe('guardado de Luna, el tutorial, las visitas a la tienda y el libro', ()
   it('una partida nueva: sin Luna, aviso del tutorial pendiente, 0 visitas y libro sin abrir', () => {
     const data = defaultSave();
     expect(data.state.luna).toBe(false);
-    expect(data.tutorial).toEqual({ offered: false, cleanOffered: false, clinicOffered: false });
+    expect(data.tutorial).toEqual({ offered: false, cleanOffered: false, clinicOffered: false, rideOffered: false });
     expect(data.shop).toEqual({ visits: 0 });
     expect(data.book.opened).toBe(false);
   });
@@ -262,7 +262,7 @@ describe('guardado de Luna, el tutorial, las visitas a la tienda y el libro', ()
 
   it('ida y vuelta conserva todo', () => {
     const data = defaultSave();
-    const full = { ...data, state: { ...data.state, luna: true }, tutorial: { offered: true, cleanOffered: true, clinicOffered: false }, shop: { visits: 4 }, clinic: { visits: 2 }, book: { ...data.book, opened: true } };
+    const full = { ...data, state: { ...data.state, luna: true }, tutorial: { offered: true, cleanOffered: true, clinicOffered: false, rideOffered: false }, shop: { visits: 4 }, clinic: { visits: 2 }, book: { ...data.book, opened: true } };
     expect(roundTrip(full)).toEqual(full);
   });
 
@@ -275,7 +275,7 @@ describe('guardado de Luna, el tutorial, las visitas a la tienda y el libro', ()
     };
     const parsed = roundTrip(old)!;
     expect(parsed.state.luna).toBe(false);
-    expect(parsed.tutorial).toEqual({ offered: false, cleanOffered: false, clinicOffered: false });
+    expect(parsed.tutorial).toEqual({ offered: false, cleanOffered: false, clinicOffered: false, rideOffered: false });
     // Tenía 2 cabras (una comprada): cuenta como que ya entró en la tienda.
     expect(parsed.shop).toEqual({ visits: 1 });
     expect(parsed.book.opened).toBe(true);
@@ -299,11 +299,11 @@ describe('guardado de Luna, el tutorial, las visitas a la tienda y el libro', ()
   });
 
   it('una partida de antes sin cleanOffered ni clinicOffered los lee como false', () => {
-    expect(roundTrip({ ...defaultSave(), tutorial: { offered: true } })!.tutorial).toEqual({ offered: true, cleanOffered: false, clinicOffered: false });
+    expect(roundTrip({ ...defaultSave(), tutorial: { offered: true } })!.tutorial).toEqual({ offered: true, cleanOffered: false, clinicOffered: false, rideOffered: false });
   });
 
   it('guarda y lee los tres avisos', () => {
-    const tutorial = { offered: true, cleanOffered: true, clinicOffered: false };
+    const tutorial = { offered: true, cleanOffered: true, clinicOffered: false, rideOffered: false };
     expect(roundTrip({ ...defaultSave(), tutorial })!.tutorial).toEqual(tutorial);
   });
 
@@ -401,5 +401,18 @@ describe('guardado del mapa del zoo (2.13.0)', () => {
     expect(roundTrip({ ...defaultSave(), plan: { opened: true } })!.plan.opened).toBe(true);
     expect(roundTrip({ ...defaultSave(), plan: { opened: 'si' } })!.plan.opened).toBe(false);
     expect(roundTrip({ ...defaultSave(), plan: null })!.plan.opened).toBe(false);
+  });
+});
+
+describe('tutorial de montar (2.13.0, revisión de David)', () => {
+  const roundTrip = (data: unknown) => parseSave(JSON.parse(JSON.stringify(data)));
+  it('una partida vieja (2.12.0, sin rideOffered) lo lee como false: le sale el aviso', () => {
+    const old = { ...defaultSave(), tutorial: { offered: true, cleanOffered: true, clinicOffered: true } };
+    expect(roundTrip(old)!.tutorial).toEqual({ offered: true, cleanOffered: true, clinicOffered: true, rideOffered: false });
+  });
+
+  it('se guarda y se lee', () => {
+    const data = { ...defaultSave(), tutorial: { offered: true, cleanOffered: false, clinicOffered: false, rideOffered: true } };
+    expect(roundTrip(data)!.tutorial.rideOffered).toBe(true);
   });
 });
