@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { PEN_IDS } from '../../src/data/pens';
+import { PEN_IDS, isBuildingPen } from '../../src/data/pens';
 import { approachTile } from '../../src/core/interaction';
 import { findPath, isWalkable } from '../../src/core/pathfinding';
 import { buildWalkGrid, isShopDoor, readClinic, readEnclosures, readBoard, readGates, readProps, readShop, readSpawn, readWater, withSolidProps, type TiledMap } from '../../src/core/tiledmap';
@@ -141,7 +141,8 @@ describe('mapa del zoo', () => {
   });
 
   it('los recintos del mapa son los del juego', () => {
-    expect([...MAP_PENS].sort()).toEqual([...PEN_IDS].sort());
+    // El acuario es un edificio, no un recinto con cerca (2.13.0).
+    expect([...MAP_PENS].sort()).toEqual(PEN_IDS.filter((id) => !isBuildingPen(id)).sort());
   });
 
   it('cada recinto tiene bioma', () => {

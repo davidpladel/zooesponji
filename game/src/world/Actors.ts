@@ -112,7 +112,7 @@ export function createVisitor(scene: Phaser.Scene, index: number, x: number, y: 
 
 /** `look`: hoja de sprites de ese animal en concreto (por defecto, la de su especie). */
 export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, y: number, look: string = species): Walker {
-  if (getArt()) {
+  if (getArt()?.animals[lookOr(look, species)]) {
     const key = animalKey(lookOr(look, species));
     const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75).setDepth(5);
     return new SpriteWalker(sprite, key);
@@ -138,8 +138,8 @@ export function animalPortrait(
     const scale = Math.max(1, Math.floor(targetHeight / sheet.frameHeight));
     return scene.add.sprite(x, y, companionKey(species), idleFrame('right')).setScale(scale);
   }
-  if (art) {
-    const use = lookOr(look, species);
+  const use = lookOr(look, species);
+  if (art?.animals[use]) {
     const scale = Math.max(1, Math.floor(targetHeight / animalSheet(art, use).frameHeight));
     return scene.add.sprite(x, y, animalKey(use), idleFrame('right')).setScale(scale);
   }

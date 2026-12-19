@@ -1,10 +1,12 @@
-import { ANIMAL_IDS, type AnimalId } from './animals';
+import { WALKING_ANIMAL_IDS, isTankSpecies, type AnimalId } from './animals';
 import type { StringKey } from './strings';
 
 export const PEN_IDS = [
   'leon', 'cabra', 'pantera', 'panda',
   // En el orden en que se ofrecen en la tienda.
   'estanque', 'ovejas', 'cerdos', 'establo', 'pinguinos', 'sabana', 'elefantes-africanos', 'elefantes-asiaticos',
+  // Edificio, no cerca (2.13.0): se ve como la clínica.
+  'acuario',
 ] as const;
 export type PenId = (typeof PEN_IDS)[number];
 
@@ -117,7 +119,21 @@ export const PENS: Record<PenId, PenDef> = {
     cost: 1600,
     residents: [one('raja', 'elefante-asiatico'), one('mali', 'elefante-asiatico', 'mali')],
   },
+  acuario: {
+    id: 'acuario',
+    nameKey: 'pen.acuario',
+    cost: 2000,
+    residents: [one('burbuja', 'delfin'), one('ola', 'delfin', 'ola'), one('perla', 'delfin', 'perla'), one('salpicon', 'delfin', 'salpicon')],
+  },
 };
+
+/** El acuario: un recinto en los datos, pero en el mundo es un edificio sin cerca. */
+export const AQUARIUM_PEN: PenId = 'acuario';
+
+/** Recintos que son edificios: sin cerca, sin puerta de recinto y sin animales sueltos en el mapa. */
+export function isBuildingPen(id: PenId): boolean {
+  return id === AQUARIUM_PEN;
+}
 
 export function isPenId(value: string): value is PenId {
   return (PEN_IDS as readonly string[]).includes(value);
@@ -148,9 +164,9 @@ export function findResident(residentId: string): { penId: PenId; index: number;
   return null;
 }
 
-/** Aspectos que el juego dibuja: el de cada especie (retratos genéricos) y el de cada residente. */
+/** Aspectos con hoja de andar: el de cada especie (retratos genéricos) y el de cada residente. Los delfines van aparte (su pecera). */
 export function allLooks(): string[] {
-  const looks = new Set<string>(ANIMAL_IDS);
-  for (const id of PEN_IDS) for (const r of PENS[id].residents) looks.add(r.look);
+  const looks = new Set<string>(WALKING_ANIMAL_IDS);
+  for (const id of PEN_IDS) for (const r of PENS[id].residents) if (!isTankSpecies(r.species)) looks.add(r.look);
   return [...looks];
 }

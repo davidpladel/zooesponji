@@ -5,7 +5,10 @@ import { penSpace, spreadPositions } from '../../src/core/flock';
 import { rectContains } from '../../src/core/interaction';
 import { penGridFor } from './penHelpers';
 import { isWalkable } from '../../src/core/pathfinding';
-import { PEN_IDS, PENS, penCapacity, type PenId } from '../../src/data/pens';
+import { PEN_IDS, PENS, isBuildingPen, penCapacity, type PenId } from '../../src/data/pens';
+
+/** Los recintos con cerca: el acuario es un edificio (2.13.0). */
+const FENCED = PEN_IDS.filter((id) => !isBuildingPen(id));
 import { readEnclosures, readGates, readProps, readWater, type PropInfo, type TiledMap } from '../../src/core/tiledmap';
 
 const map = JSON.parse(readFileSync(fileURLToPath(new URL('../../public/assets/maps/zoo.tmj', import.meta.url)), 'utf8')) as TiledMap;
@@ -17,7 +20,7 @@ const props = readProps(map);
 const waters = readWater(map);
 
 /** Piezas mínimas del paisaje de cada especie (diseño del 2026-11-06, bloque 3). */
-const PAISAJE: Record<PenId, RegExp[]> = {
+const PAISAJE: Record<Exclude<PenId, 'acuario'>, RegExp[]> = {
   leon: [/^acacia$/, /^rock-savannah-big$/, /^grass-tall-dry/, /^log-savannah$/],
   cabra: [/^plateau$/, /^cave$/, /^(rock-grey|boulder-alpine)/, /^pine/, /^flowers-alpine/],
   pantera: [/^waterfall$/, /^jungle-tree-vines$/, /^rock-moss/, /^fern$/, /^flowers-red$/],
@@ -54,12 +57,12 @@ function seeded(seed: number): () => number {
 }
 
 describe('recintos', () => {
-  it.each(PEN_IDS)('%s tiene su paisaje', (id) => {
+  it.each(FENCED)('%s tiene su paisaje', (id) => {
     const names = propsIn(id).map((p) => p.prop);
-    for (const re of PAISAJE[id]) expect(names.some((n) => re.test(n)), `${id}: falta ${re}`).toBe(true);
+    for (const re of PAISAJE[id as keyof typeof PAISAJE]) expect(names.some((n) => re.test(n)), `${id}: falta ${re}`).toBe(true);
   });
 
-  it.each(PEN_IDS)('%s: la puerta y las casillas de dentro junto a ella quedan libres', (id) => {
+  it.each(FENCED)('%s: la puerta y las casillas de dentro junto a ella quedan libres', (id) => {
     const { inside } = gateFront(id);
     const grid = penGridFor(map, id);
     for (const t of inside) {
@@ -69,7 +72,7 @@ describe('recintos', () => {
     }
   });
 
-  it.each(PEN_IDS)('%s: desde la puerta se llega a todo el interior que no es agua ni obstáculo', (id) => {
+  it.each(FENCED)('%s: desde la puerta se llega a todo el interior que no es agua ni obstáculo', (id) => {
     const space = penSpace(enclosure(id), props, T, waters);
     const grid = penGridFor(map, id);
     const start = gateFront(id).inside[0]!;
@@ -96,13 +99,13 @@ describe('recintos', () => {
     expect(lost, `${id}: casillas a las que no se llega`).toEqual([]);
   });
 
-  it.each(PEN_IDS)('%s: caben todos sus animales separados', (id) => {
+  it.each(FENCED)('%s: caben todos sus animales separados', (id) => {
     const space = penSpace(enclosure(id), props, T, waters);
     const n = penCapacity(id) + (PENS[id].companion ? 1 : 0);
     expect(spreadPositions(space, n, seeded(7), 8, 24).length).toBe(n);
   });
 
-  it.each(PEN_IDS)('%s: ningún adorno se sale del recinto ni pisa la valla', (id) => {
+  it.each(FENCED)('%s: ningún adorno se sale del recinto ni pisa la valla', (id) => {
     const inner = innerOf(id);
     for (const p of propsIn(id)) {
       const info = art.props[p.prop]!;

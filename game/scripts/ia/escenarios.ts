@@ -34,7 +34,7 @@ export const ESCENARIOS: Record<string, Escenario> = {
         coins: 300,
         counts: {
           leon: 1, cabra: 1, pantera: 0, panda: 0, estanque: 0, ovejas: 0, cerdos: 5, establo: 0,
-          pinguinos: 0, sabana: 0, 'elefantes-africanos': 2, 'elefantes-asiaticos': 2,
+          pinguinos: 0, sabana: 0, 'elefantes-africanos': 2, 'elefantes-asiaticos': 2, acuario: 0,
         },
         shopUnlocked: true,
         luna: false,

@@ -25,14 +25,14 @@ const withCounts = (counts: Partial<GameState['counts']>): GameState => ({
 });
 
 describe('libro del zoo', () => {
-  it('tiene 56 páginas que cuentan: 4 de inicio (con Luna) y una por cada animal', () => {
-    expect(BOOK_PAGES.filter(isContentPage)).toHaveLength(56);
+  it('tiene 60 páginas que cuentan: 4 de inicio (con Luna) y una por cada animal (con los 4 delfines de la 2.13.0)', () => {
+    expect(BOOK_PAGES.filter(isContentPage)).toHaveLength(60);
   });
 
   it('empieza por la portada y el índice, y cada capítulo con animales abre con su portadilla', () => {
     expect(BOOK_PAGES.slice(0, 4).map((p) => p.id)).toEqual(['cover', 'index', 'story', 'mary']);
     expect(BOOK_PAGES.filter((p) => p.role === 'divider').map((p) => p.id)).toEqual([
-      'chapter-centro', 'chapter-montana', 'chapter-granja', 'chapter-polo', 'chapter-sabana',
+      'chapter-centro', 'chapter-montana', 'chapter-granja', 'chapter-polo', 'chapter-sabana', 'chapter-acuario',
     ]);
   });
 

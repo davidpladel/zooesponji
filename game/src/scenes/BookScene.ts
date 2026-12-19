@@ -333,9 +333,9 @@ export class BookScene extends Phaser.Scene {
     const art = getArt();
     const pic = page.picture;
     let obj: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | Phaser.GameObjects.Text;
-    if (art && pic.kind === 'animal') {
-      // Cada página enseña a su animal, no a uno cualquiera de la especie.
-      const look = lookOr(findResident(page.id)?.resident.look ?? pic.animalId, pic.animalId);
+    // Cada página enseña a su animal, no a uno cualquiera de la especie (los delfines, sin hoja de andar: su emoji).
+    const look = pic.kind === 'animal' ? lookOr(findResident(page.id)?.resident.look ?? pic.animalId, pic.animalId) : '';
+    if (art && pic.kind === 'animal' && art.animals[look]) {
       obj = this.add.sprite(x, y, animalKey(look), idleFrame('right'));
     } else if (art && pic.kind === 'companion' && art.companions[pic.animalId]) {
       obj = this.add.sprite(x, y, companionKey(pic.animalId), idleFrame('left'));

@@ -1,5 +1,5 @@
 import { ANIMALS, type AnimalId } from '../data/animals';
-import { PEN_IDS, findResident, residentsIn, type PenId } from '../data/pens';
+import { PEN_IDS, findResident, isBuildingPen, residentsIn, type PenId } from '../data/pens';
 import { isPenOpen, penCount, type GameState } from './economy';
 import type { PenSpace } from './flock';
 
@@ -80,7 +80,7 @@ export function clean(care: CareState, penId: MudPenId, residentId: string): Car
 export function sickCandidates(care: CareState, state: GameState): string[] {
   if (!state.clinic || care.sick.length >= MAX_SICK) return [];
   const busy = new Set(care.sick.map(penOf));
-  return PEN_IDS.filter((penId) => isPenOpen(state, penId) && !busy.has(penId)).flatMap((penId) =>
+  return PEN_IDS.filter((penId) => !isBuildingPen(penId) && isPenOpen(state, penId) && !busy.has(penId)).flatMap((penId) =>
     residentsIn(penId, penCount(state, penId)).map((r) => r.id),
   );
 }

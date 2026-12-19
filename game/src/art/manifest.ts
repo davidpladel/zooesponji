@@ -1,4 +1,4 @@
-import { ANIMAL_IDS, type AnimalId } from '../data/animals';
+import { ANIMAL_IDS, WALKING_ANIMAL_IDS, type AnimalId } from '../data/animals';
 import { FOOD_IDS, type FoodId } from '../data/foods';
 
 export interface SheetInfo {
@@ -78,7 +78,7 @@ export function parseManifest(value: unknown): ArtManifest | null {
     animals[look] = s;
   }
   // La hoja de cada especie es obligatoria; las de aspectos concretos, no (ver `resolveLook`).
-  if (ANIMAL_IDS.some((id) => !animals[id])) return null;
+  if (WALKING_ANIMAL_IDS.some((id) => !animals[id])) return null;
 
   if (!isObject(value.decor)) return null;
   const decor = {} as Record<DecorKind, ImageInfo>;
