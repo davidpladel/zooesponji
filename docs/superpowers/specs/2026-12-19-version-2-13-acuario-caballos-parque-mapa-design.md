@@ -1,6 +1,6 @@
 # Versión 2.13.0: acuario, montar a caballo, ardillas y pavos reales, y mapa del zoo — diseño
 
-Fecha: 2026-12-19 · Estado: **aprobado por David el 2026-12-19**. Bloque 1 (acuario) hecho el 2026-12-20, pendiente de la validación de David (ver «Cómo quedó: acuario» al final); bloques 2 a 4 por hacer.
+Fecha: 2026-12-19 · Estado: **aprobado por David el 2026-12-19**. Bloque 1 (acuario) y bloque 2 (caballos) hechos el 2026-12-20, pendientes de la validación de David (ver «Cómo quedó» al final); bloques 3 y 4 por hacer.
 
 Lo marcado como **[decisión mía]** no lo ha dicho David: es una propuesta de Claude para que la cambie si no le
 gusta. Todo lo demás lo decidió David en la conversación del 2026-12-19.
@@ -492,3 +492,68 @@ acuario, aviso de cerrado, interior y pecera, en los 18 idiomas).
 - **Foto del zoo entero** al histórico del mapa (`foto-mapa.mjs` del repo privado): sin hacer.
 - **Carteles de zona** del mundo con letra de 7 px (14 en pantalla baja): fuera del bloque.
 
+
+## Cómo quedó: caballos (bloque 2, 2026-12-20)
+
+Hecho en la rama `feat/plaza-recintos-recorrido` con el plan `docs/superpowers/plans/2026-12-19-caballos.md`.
+**Falta la validación de David** jugando o con las capturas (en `Documentos\zooesponji-capturas\caballos\`, fuera
+del repo): no se da por cerrado hasta su visto bueno.
+
+**Lógica** (`core/riding.ts`, sin dibujo): 10 minutos de juego (`RIDE_MS`), 1,6 × la velocidad andando
+(`RIDE_SPEED`), el caballo más cercano y si toca la mano de la silla. El reloj corre con el bucle del juego (también
+con la tienda, la clínica, el acuario o la comida abiertos) y cada fotograma suma como mucho 1 s, así que el segundo
+plano no cuenta. Al acabarse con un sitio abierto, la vuelta empieza al salir.
+
+**La cuidadora montada** (`world/Mount.ts`): por capas, el caballo del pack y encima la mitad de arriba de la
+cuidadora (recortada). Mientras monta, el mundo mueve el `Mount` en lugar de la cuidadora a pie, así que caminos,
+puertas, cámara y Luna funcionan igual; Luna trota más deprisa para no quedarse atrás. El caballo montado sale del
+establo (`Pens.lend`) y al acabar vuelve a entrar por la puerta (`giveBack`). Al subirse, el caballo llega hasta ella
+y se sube de un salto de 0,3 s.
+
+**Las dos sillas** (`ui/saddle.ts`, píxeles en `src/art/saddlePixels.ts`): en la pantalla de comida de un caballo,
+en un hueco más al final de la bandeja; la primera vez la señala la mano (`horses.saddleHinted` en el guardado, `false`
+en partidas de antes). Tocarla cierra la comida y la sube a ese caballo. En la valla, al lado de la puerta del establo
+(solo con el establo comprado): tocarla la lleva a la puerta y se sube al caballo más cercano a la silla. El botón de
+la silla para bajarse sale a la derecha del de la tienda solo mientras monta (debajo del de la clínica, en pantalla
+baja, pisaba el engranaje). **[decisión mía]**
+
+**Montada, todo igual:** al entrar en la tienda, la clínica, el acuario, la comida o la limpieza se baja (el caballo
+la espera al lado) y al salir vuelve a subir de un salto. El reloj sigue corriendo.
+
+**Visitantes:** el establo es granja de contacto (`visitors: true`). Ya no hay una sola granja: `VisitorCrowd` reparte
+entre las ovejas y el establo. Un visitante parado junto a un caballo libre se sube, da una vuelta despacio por dentro
+(8 s, por 3 puntos) con caritas 😄 😊 🤩 y se baja. Quien se baja no vuelve a montar en 20 s y el caballo descansa 5 s
+(sin eso, se volvía a subir al instante). Nunca montan el caballo que lleva la cuidadora (no está en el establo).
+
+**[decisión mía]**, además de las de arriba de la spec:
+- De vuelta al establo, el caballo va al galope (2 × andando) y no atiende al joystick, los toques ni los botones de la
+  tienda o la clínica: es un momento.
+- Al cambiar de caballo ya montada sale `caballos | desmonta | cambio` (la tabla solo nombraba `tiempo` y `boton`).
+- Con un caballo malito no sale la silla en su comida: primero, a la clínica.
+- Al subirse desde la silla de la comida, al volver al zoo no salen anuncios ni avisos en esa vuelta.
+- Mientras el caballo llega y ella se sube (menos de un segundo), los toques no la mueven.
+- La cuidadora no puede elegir un caballo que lleva a un visitante (no está suelto en el establo), así que nunca hace
+  falta bajar a nadie.
+
+**Estadísticas** (categoría `caballos`): `silla-pista`, `monta` (`establo/<caballo>/comida` o `/valla`) y `desmonta`
+(`tiempo`, `boton` o `cambio`, con los minutos montada de valor), con su prueba en `analyticsEvents.test.ts` y apartado
+«Montar a caballo» en `tools/matomo/resumen.mjs`. Los visitantes que montan no se cuentan.
+
+**Arte.** Sin textos nuevos. La silla provisional (32×16: sola y en la valla) se pinta desde código aunque no haya
+arte cargado; `npm run make:horse-art` saca `game/art/caballos/silla.png` para `art:import`. El dibujo de David
+(prompt 6) va en `zooesponji-private/art-work/terminados/silla.png`, ya reducido a 32×16. Si la cuidadora o los
+visitantes por capas no le gustan, hay que pedir esos dibujos aparte.
+
+**Pruebas.** Unitarias: `riding.test.ts`, la silla en `save.test.ts`, el botón en `hud.test.ts`, la silla en
+`artConfig.test.ts`, Luna más rápida en `petFollow.test.ts` y las tres estadísticas en `analyticsEvents.test.ts`. De
+juego, `caballos.spec.ts` (10): montar, velocidad y vuelta a los 10 minutos con reloj falso; silla en la comida solo
+en caballos, mano la primera vez y no la segunda; silla de la valla (y sin establo no hay); botón de bajarse y cambio
+de caballo; entrar montada en la tienda, la clínica y el acuario; dar de comer a otro animal montada; el reloj con la
+tienda abierta; cerrar el juego montada; visitantes montando y nunca en el caballo de la cuidadora. Además
+`zoo-grande.spec.ts` (las ovejas siguen igual) en verde.
+
+**Pendiente:**
+- **Validación de David** con las capturas: cómo se ve la cuidadora montada en los 4 caballos y de cada lado, las
+  sillas, la mano y los visitantes.
+- Ver a ojo en pantalla baja apaisada (568×320) el botón de la silla junto al de la tienda (hay captura).
+- La tanda entera de pruebas de juego y `textos-caben`, al final de la versión (no hay textos nuevos).
