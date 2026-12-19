@@ -42,6 +42,8 @@ import { Decor, getWalkPieces } from '../world/Decor';
 import { TerrainArt } from '../world/TerrainArt';
 import { PawTrail } from '../world/PawTrail';
 import { VisitorCrowd } from '../world/VisitorCrowd';
+import { ParkLife } from '../world/ParkLife';
+import { blockedAreas, parkGrid, parkTrees } from '../core/park';
 import type { AdOfferSceneData } from './AdOfferScene';
 import type { CleanSceneData } from './CleanScene';
 import type { FeedSceneData } from './FeedScene';
@@ -53,6 +55,9 @@ const TAP_MAX_DISTANCE = 12;
 const TAP_REACH = 14;
 /** Distancia (px) a la que la cuidadora ya puede dar de comer a un animal. */
 const FEED_REACH = 18;
+/** Parque (2.13.0): a qué distancia (px del mundo) se toca una ardilla (corre mucho) o un pavo. */
+const SQUIRREL_REACH = 16;
+const PEACOCK_REACH = 14;
 /** El panel de la pausa salta un momento después de volver al mapa: deja acabar el fundido de la tienda. */
 const AD_OFFER_MS = 300;
 /** El aviso de votación se mira un poco después del anuncio, para no pisarse. */
@@ -118,6 +123,9 @@ export class WorldScene extends Phaser.Scene {
   private aquarium: AquariumBuilding | null = null;
   private board: Board | null = null;
   private visitors!: VisitorCrowd;
+  /** Ardillas y pavos reales (2.13.0); el pavo al que va la cuidadora a echar grano. */
+  private parkLife!: ParkLife;
+  private peacockTarget: number | null = null;
   /** Luna, si se ha comprado: sigue el rastro de la cuidadora. */
   private pet: Walker | null = null;
   private petTrail: Vec[] = [];
@@ -163,6 +171,9 @@ export class WorldScene extends Phaser.Scene {
     this.board = boardInfo ? new Board(this, boardInfo) : null;
     this.visitors = new VisitorCrowd(this, this.pathGrid);
     this.syncVisitors(state);
+    const parkBlocked = blockedAreas(mapData);
+    this.parkLife = new ParkLife(this, this.pathGrid, parkGrid(mapData.width, mapData.height, TILE_SIZE, parkBlocked), parkTrees(readProps(mapData), parkBlocked));
+    this.peacockTarget = null;
     this.trail = new PawTrail(this, TILE_SIZE);
 
     const spawn = tileCenter(readSpawn(mapData), TILE_SIZE);
@@ -255,7 +266,9 @@ export class WorldScene extends Phaser.Scene {
     this.tickCare(delta);
     this.watchRide();
     this.watchSaddle();
+    this.parkLife.update(delta, this.cameras.main.worldView);
     this.moveKeeper(delta);
+    this.watchPeacock();
     this.updatePet(delta);
     const pos = this.keeperPosition();
     this.watchPens(pos, delta);
@@ -636,6 +649,7 @@ export class WorldScene extends Phaser.Scene {
       this.route = [];
       this.marker.setVisible(false);
       if (this.feedTarget) this.cancelFeedTarget();
+      this.dropPeacockTarget();
       const distance = ((speed * delta) / 1000) * Math.min(1, length);
       const next = tryMove(
         this.grid,
@@ -679,6 +693,7 @@ export class WorldScene extends Phaser.Scene {
     if (pointer.getDistance() > TAP_MAX_DISTANCE) return;
     if (this.busyRiding()) return;
     this.toSaddle = false;
+    this.dropPeacockTarget();
     const down = { x: pointer.downX, y: pointer.downY };
     if (getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height)) return;
     if (this.scene.isActive('Hud') && this.scene.get<HudScene>('Hud').coversPoint(down.x, down.y)) return;
@@ -697,6 +712,17 @@ export class WorldScene extends Phaser.Scene {
       this.feedResident(hit.residentId);
       return;
     }
+    if (this.parkLife.squirrelAt(world, SQUIRREL_REACH)) {
+      this.cancelFeedTarget();
+      this.parkLife.scareSquirrel();
+      return;
+    }
+    const peacock = this.parkLife.peacockAt(world, PEACOCK_REACH);
+    if (peacock !== null) {
+      this.cancelFeedTarget();
+      this.tapPeacock(peacock);
+      return;
+    }
     if (this.board?.hit(world)) {
       this.cancelFeedTarget();
       const at = this.board.info.tile;
@@ -710,6 +736,68 @@ export class WorldScene extends Phaser.Scene {
       bus.emit('toast', { text: t('toast.needShop'), icon: 'shop' });
     }
     this.goTo(world);
+  }
+
+  /** Un pavo tocado: si toca grano, la cuidadora va a echárselo; si no (antes de 2 minutos), solo abre la cola. */
+  private tapPeacock(i: number): void {
+    if (this.parkLife.busy(i)) return;
+    if (!this.parkLife.canFeed(i)) {
+      this.parkLife.fanPeacock(i);
+      return;
+    }
+    const at = this.parkLife.holdPeacock(i);
+    if (!at) return;
+    this.peacockTarget = i;
+    if (!this.goTo(at)) this.stopWalking();
+  }
+
+  /** Va hacia un pavo: al llegar, le echa el grano; si no hay camino o se para lejos, el pavo sigue a lo suyo. */
+  private watchPeacock(): void {
+    const i = this.peacockTarget;
+    if (i === null) return;
+    const at = this.parkLife.peacockPos(i);
+    const pos = this.keeperPosition();
+    if (at && Math.hypot(at.x - pos.x, at.y + 6 - pos.y) <= FEED_REACH) {
+      this.peacockTarget = null;
+      this.stopWalking();
+      this.keeper.stop();
+      this.parkLife.feedPeacock(i, pos);
+      return;
+    }
+    if (this.route.length === 0) this.dropPeacockTarget();
+  }
+
+  private dropPeacockTarget(): void {
+    if (this.peacockTarget === null) return;
+    this.peacockTarget = null;
+    this.parkLife.releasePeacock();
+  }
+
+  /** Parque (para pruebas): ardillas y pavos, sacar una ardilla, dónde tocarlos, reloj falso y traer un pavo. */
+  parkSnapshot(): ReturnType<ParkLife['snapshot']> {
+    return this.parkLife.snapshot();
+  }
+
+  spawnSquirrel(): boolean {
+    return this.parkLife.spawnSquirrel(this.cameras.main.worldView);
+  }
+
+  squirrelScreenPos(): Vec | null {
+    const at = this.parkLife.squirrelPos();
+    return at ? this.worldToScreen(at) : null;
+  }
+
+  peacockScreenPos(i: number): Vec | null {
+    const at = this.parkLife.peacockPos(i);
+    return at ? this.worldToScreen(at) : null;
+  }
+
+  advancePark(ms: number): void {
+    this.parkLife.advance(ms);
+  }
+
+  bringPeacock(i: number): void {
+    this.parkLife.placePeacock(i, this.keeperPosition());
   }
 
   /** Al llegar junto a un animal: si está sucio, a limpiarlo; si no (o si está malito), a darle de comer. */

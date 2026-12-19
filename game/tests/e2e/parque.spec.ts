@@ -1,0 +1,125 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Bloque 3 de la 2.13.0: ardillas y pavos reales (spec 2026-12-19). Una prueba por caso de la spec.
+test.setTimeout(150_000);
+
+const watched = new WeakSet<Page>();
+
+async function startGame(page: Page): Promise<void> {
+  if (!watched.has(page)) {
+    watched.add(page);
+    page.on('pageerror', (e) => console.log('ERROR DEL JUEGO:', e.message, e.stack));
+  }
+  await page.goto('/?sin-tutorial');
+  await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
+  const box = (await page.locator('canvas').first().boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
+  await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('World'));
+}
+
+const park = (page: Page) => page.evaluate(() => window.__ZOO__!.park());
+const log = (page: Page) => page.evaluate(() => window.__ZOO__!.busLog());
+const coins = (page: Page) => page.evaluate(() => window.__ZOO__!.coins());
+const sounds = (page: Page) => page.evaluate(() => window.__ZOO__!.soundsPlayed());
+const count = (list: string[], name: string) => list.filter((n) => n === name).length;
+
+async function tap(page: Page, pos: { x: number; y: number } | null): Promise<void> {
+  expect(pos).not.toBeNull();
+  const box = (await page.locator('canvas').first().boundingBox())!;
+  await page.mouse.click(box.x + pos!.x, box.y + pos!.y);
+}
+
+/** La cuidadora sube por la avenida hasta los primeros árboles del parque (desde la entrada no se ve ninguno). */
+async function walkToTrees(page: Page): Promise<void> {
+  await page.evaluate(() => window.__ZOO__!.goToTile(50, 57));
+  await expect.poll(async () => (await page.evaluate(() => window.__ZOO__!.keeperTile()))?.y ?? 99, { timeout: 20_000 }).toBeLessThanOrEqual(58);
+}
+
+/** Toca el pavo `i`, que se ha traído cerca de la cuidadora (anda despacio: se lee su sitio justo antes). */
+async function tapPeacock(page: Page, i: number): Promise<void> {
+  await tap(page, await page.evaluate((n) => window.__ZOO__!.peacockScreenPos(n), i));
+}
+
+/** Espera a que el pavo `i` vuelva a pasear (acabó de comer o de enseñar la cola). */
+async function peacockFree(page: Page, i: number): Promise<void> {
+  await expect.poll(async () => (await park(page)).peacocks[i]!.state, { timeout: 30_000 }).toMatch(/anda|quieto/);
+}
+
+test('ardillas: sale una, corre de un árbol a otro, trepa y desaparece; nunca dos a la vez; siempre dos pavos', async ({ page }) => {
+  await startGame(page);
+  expect((await park(page)).peacocks).toHaveLength(2);
+  // Desde la entrada no se ve ningún árbol: no sale.
+  expect(await page.evaluate(() => window.__ZOO__!.spawnSquirrel())).toBe(false);
+  await walkToTrees(page);
+  expect(await page.evaluate(() => window.__ZOO__!.spawnSquirrel())).toBe(true);
+  expect((await park(page)).squirrels).toHaveLength(1);
+  // Mientras corre no sale otra.
+  expect(await page.evaluate(() => window.__ZOO__!.spawnSquirrel())).toBe(false);
+  expect((await park(page)).squirrels).toHaveLength(1);
+  await expect.poll(async () => (await park(page)).squirrels.map((s) => s.state), { timeout: 30_000 }).toContain('trepa');
+  await expect.poll(async () => (await park(page)).squirrels, { timeout: 15_000 }).toHaveLength(0);
+  expect((await park(page)).peacocks).toHaveLength(2);
+  expect(await log(page)).not.toContain('squirrel-tapped');
+});
+
+test('ardillas: al tocarla se asusta, corre al árbol más cercano y desaparece', async ({ page }) => {
+  await startGame(page);
+  await walkToTrees(page);
+  expect(await page.evaluate(() => window.__ZOO__!.spawnSquirrel())).toBe(true);
+  await tap(page, await page.evaluate(() => window.__ZOO__!.squirrelScreenPos()));
+  expect(await log(page)).toContain('squirrel-tapped');
+  expect((await park(page)).squirrels[0]?.state).toMatch(/huye|trepa/);
+  await expect.poll(async () => (await park(page)).squirrels, { timeout: 15_000 }).toHaveLength(0);
+});
+
+test('pavo real: la cuidadora le echa grano, picotea, abre la cola con su sonido y da 1 moneda; antes de 2 minutos, solo la cola', async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => window.__ZOO__!.bringPeacock(0));
+  const before = await coins(page);
+  await tapPeacock(page, 0);
+  await expect.poll(async () => (await park(page)).peacocks[0]!.state, { timeout: 30_000 }).toBe('come');
+  await expect.poll(() => coins(page), { timeout: 15_000 }).toBe(before + 1);
+  expect(await log(page)).toContain('peacock-tapped');
+  expect(await sounds(page)).toContain('pavo');
+  await peacockFree(page, 0);
+
+  // Otra vez enseguida: solo abre la cola, sin grano ni monedas.
+  await page.evaluate(() => window.__ZOO__!.bringPeacock(0));
+  const pavoSounds = count(await sounds(page), 'pavo');
+  await tapPeacock(page, 0);
+  await expect.poll(async () => (await park(page)).peacocks[0]!.state, { timeout: 5_000 }).toBe('cola');
+  expect(count(await sounds(page), 'pavo')).toBe(pavoSounds + 1);
+  expect(count(await log(page), 'peacock-tapped')).toBe(2);
+  await peacockFree(page, 0);
+  expect(await coins(page)).toBe(before + 1);
+
+  // Pasados los 2 minutos, otra vez grano.
+  await page.evaluate(() => window.__ZOO__!.advancePark(120_000));
+  await page.evaluate(() => window.__ZOO__!.bringPeacock(0));
+  await tapPeacock(page, 0);
+  await expect.poll(() => coins(page), { timeout: 30_000 }).toBe(before + 2);
+});
+
+test('pavo real: montada a caballo, también le echa grano', async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(async () => {
+    await window.__ZOO__!.addCoins(400);
+    await window.__ZOO__!.buy('establo');
+  });
+  expect(await page.evaluate(() => window.__ZOO__!.mount('canela', 'comida'))).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.riderSeated()), { timeout: 10_000 }).toBe(true);
+  await page.evaluate(() => window.__ZOO__!.bringPeacock(1));
+  const before = await coins(page);
+  await tapPeacock(page, 1);
+  await expect.poll(() => coins(page), { timeout: 30_000 }).toBe(before + 1);
+  expect(await page.evaluate(() => window.__ZOO__!.ride())).not.toBeNull();
+});
+
+test('pantalla baja apaisada (568×320): tocar un pavo da la moneda', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await startGame(page);
+  await page.evaluate(() => window.__ZOO__!.bringPeacock(0));
+  const before = await coins(page);
+  await tapPeacock(page, 0);
+  await expect.poll(() => coins(page), { timeout: 30_000 }).toBe(before + 1);
+});

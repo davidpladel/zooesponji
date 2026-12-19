@@ -17,7 +17,7 @@ export interface Walker {
 }
 
 /** Sprite con animación de andar en 4 direcciones (hojas 3×4 de VectoRaith). */
-class SpriteWalker implements Walker {
+export class SpriteWalker implements Walker {
   private facing: Facing = 'down';
   private walking = false;
 
@@ -65,7 +65,7 @@ class SpriteWalker implements Walker {
 }
 
 /** Modo provisional: se mueve sin animación. */
-class PlainWalker implements Walker {
+export class PlainWalker implements Walker {
   constructor(
     readonly object: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text,
     private readonly depthOf: (y: number) => number = depthForY,

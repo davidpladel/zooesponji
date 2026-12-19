@@ -153,6 +153,15 @@ export interface ZooTestApi {
   fenceSaddleTile(): { x: number; y: number } | null;
   fenceSaddlePos(): Vec | null;
   dismountButtonPos(): Vec | null;
+  /** Parque (2.13.0): ardillas y pavos, sacar una ardilla, dónde tocarlos, reloj falso y traer un pavo cerca. */
+  park(): { squirrels: { x: number; y: number; state: string }[]; peacocks: { x: number; y: number; state: string; canFeed: boolean }[] };
+  spawnSquirrel(): boolean;
+  squirrelScreenPos(): Vec | null;
+  peacockScreenPos(i: number): Vec | null;
+  advancePark(ms: number): void;
+  bringPeacock(i: number): void;
+  /** Monedas de la partida. */
+  coins(): number;
   /** ¿Va sentada en el caballo? (no aparcada dentro de un sitio ni subiéndose) */
   riderSeated(): boolean;
   /** Visitantes a caballo en el establo: los caballos que han montado y los paseos en marcha. */
@@ -342,7 +351,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     'board-opened', 'board-voted', 'board-qr', 'board-offline', 'poll-notice', 'poll-winner-notice',
     'update-offered', 'update-accepted', 'update-later', 'update-forced', 'update-failed',
     'tutorial-offered', 'tutorial-answered', 'tutorial-started', 'tutorial-step', 'tutorial-ended', 'tutorial-prepared',
-    'saddle-hint', 'ride-started', 'ride-ended',
+    'saddle-hint', 'ride-started', 'ride-ended', 'squirrel-tapped', 'peacock-tapped',
     'aquarium-locked', 'aquarium-opened', 'aquarium-closed', 'tank-opened', 'tank-closed', 'dolphin-ate', 'dolphin-played',
   ];
   const busLog: string[] = [];
@@ -441,6 +450,13 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     visitorRideHorses: () => game.scene.getScene<WorldScene>('World').visitorRideHorses(),
     visitorRidesNow: () => game.scene.getScene<WorldScene>('World').visitorRidesNow(),
     riderSeated: () => game.scene.getScene<WorldScene>('World').riderSeated(),
+    park: () => game.scene.getScene<WorldScene>('World').parkSnapshot(),
+    spawnSquirrel: () => game.scene.getScene<WorldScene>('World').spawnSquirrel(),
+    squirrelScreenPos: () => game.scene.getScene<WorldScene>('World').squirrelScreenPos(),
+    peacockScreenPos: (i) => game.scene.getScene<WorldScene>('World').peacockScreenPos(i),
+    advancePark: (ms) => game.scene.getScene<WorldScene>('World').advancePark(ms),
+    bringPeacock: (i) => game.scene.getScene<WorldScene>('World').bringPeacock(i),
+    coins: () => getSession().state.coins,
     dismountButtonPos: () => activeScene<HudScene>('Hud')?.dismountButtonPos() ?? null,
     aquariumLocked: () => getSession().state.counts.acuario === 0,
     openAquarium: () => game.scene.getScene<WorldScene>('World').openAquarium(),
