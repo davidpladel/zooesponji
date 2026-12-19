@@ -2,15 +2,18 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { initialState, type GameState } from '../../src/core/economy';
-import { readShop, readSpawn, readWater, type TiledMap } from '../../src/core/tiledmap';
+import { readEnclosures, readShop, readSpawn, readWater, type TiledMap } from '../../src/core/tiledmap';
 import {
   PLAN_MIN_ICON,
   planCells,
   planIconSize,
   planLayout,
+  planToScreen,
   planPlaceName,
   planPlaces,
   planIconCenters,
+  planPlaceRect,
+  planPlaceAt,
 } from '../../src/core/zooPlan';
 import { PEN_IDS, type PenId } from '../../src/data/pens';
 
@@ -117,5 +120,43 @@ describe('mapa del zoo: iconos apartados', () => {
   it('dos encima: se separan', () => {
     const [a, b] = planIconCenters([{ x: 10, y: 10 }, { x: 10, y: 10.2 }], { scale: 4, x: 0, y: 0 }, 36, 568, 320);
     expect(Math.abs(a!.y - b!.y) >= 36 || Math.abs(a!.x - b!.x) >= 36).toBe(true);
+  });
+});
+
+describe('mapa del zoo: se toca el sitio entero, no solo el icono (revisión de David)', () => {
+  const layout = planLayout(map.width, map.height, 800, 360);
+  const places = planPlaces(map, initialState());
+  const leon = places.find((p) => p.place === 'leon')!;
+  const pen = readEnclosures(map).find((e) => e.penId === 'leon')!;
+
+  it('planPlaceRect del león cubre su recinto entero', () => {
+    const r = planPlaceRect(leon.rect, layout);
+    expect(r.x).toBeCloseTo(layout.x + (pen.x / TILE) * layout.scale);
+    expect(r.y).toBeCloseTo(layout.y + (pen.y / TILE) * layout.scale);
+    expect(r.width).toBeCloseTo((pen.width / TILE) * layout.scale);
+    expect(r.height).toBeCloseTo((pen.height / TILE) * layout.scale);
+  });
+
+  it('una esquina del recinto, lejos del icono, es del león; el césped de fuera no es de nadie', () => {
+    const r = planPlaceRect(leon.rect, layout);
+    const corner = { x: r.x + 1, y: r.y + r.height - 1 };
+    const icon = planToScreen(layout, leon.tile);
+    expect(Math.hypot(corner.x - icon.x, corner.y - icon.y)).toBeGreaterThan(planIconSize(layout.scale) / 2);
+    expect(planPlaceAt(places, layout, corner)?.place).toBe('leon');
+    // Una casilla de hierba no es de ningún sitio.
+    const cells = planCells(map);
+    const i = cells.findIndex((c) => c === 'hierba');
+    const grass = planToScreen(layout, { x: (i % map.width) + 0.5, y: Math.floor(i / map.width) + 0.5 });
+    expect(planPlaceAt(places, layout, grass)).toBeNull();
+  });
+
+  it('cada sitio tiene su zona: la de los recintos, su cerca; la de los edificios, su edificio', () => {
+    for (const p of planPlaces(map, everything())) {
+      const r = planPlaceRect(p.rect, layout);
+      expect(r.width).toBeGreaterThan(0);
+      expect(r.height).toBeGreaterThan(0);
+      const c = planToScreen(layout, p.tile);
+      expect(planPlaceAt([p], layout, c)?.place).toBe(p.place);
+    }
   });
 });

@@ -9,10 +9,12 @@ import {
   planIconCenters,
   planIconSize,
   planLayout,
+  planPlaceRect,
   planPlaces,
   planToScreen,
   type PlanCell,
   type PlanPlace,
+  type PlanRect,
 } from '../core/zooPlan';
 import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
@@ -60,6 +62,10 @@ export class PlanScene extends Phaser.Scene {
   private openedAt = 0;
   private again = false;
   private icons: PlacedIcon[] = [];
+  /** El recinto o edificio entero de cada sitio, en pantalla. */
+  private zones: { place: PlanPlace; rect: PlanRect }[] = [];
+  /** Un punto de césped lejos de los sitios (para las pruebas). */
+  private grassAt: Vec | null = null;
   private keeperAt: Vec = { x: 0, y: 0 };
   private riding = false;
   private closeAt: Vec = { x: 0, y: 0 };
@@ -74,6 +80,8 @@ export class PlanScene extends Phaser.Scene {
     this.again = data.again === true;
     this.openedAt = data.openedAt ?? Date.now();
     this.icons = [];
+    this.zones = [];
+    this.grassAt = null;
     this.leaving = false;
   }
 
@@ -124,6 +132,13 @@ export class PlanScene extends Phaser.Scene {
     const places = planPlaces(map, getSession().state);
     const size = planIconSize(layout.scale);
     const centers = planIconCenters(places.map((p) => p.tile), layout, size, width, height);
+    // El recinto o el edificio entero también lleva allí (revisión de David); el icono queda encima.
+    for (const p of places) {
+      const rect = planPlaceRect(p.rect, layout);
+      this.zones.push({ place: p.place, rect });
+      const area = this.add.zone(rect.x, rect.y, rect.width, rect.height).setOrigin(0).setInteractive();
+      area.on('pointerup', () => this.go(p.place, p.locked));
+    }
     places.forEach((p, i) => {
       const c = centers[i]!;
       const icon = placeIcon(this, p.place, p.locked);
@@ -140,6 +155,16 @@ export class PlanScene extends Phaser.Scene {
       hit.on('pointerup', () => this.go(p.place, p.locked));
       this.icons.push({ place: p.place, locked: p.locked, x: c.x, y: c.y, size });
     });
+
+    // Para las pruebas: una casilla de césped fuera de los sitios y lejos de los iconos.
+    const cells = planCells(map);
+    for (let i = 0; i < cells.length && !this.grassAt; i++) {
+      if (cells[i] !== 'hierba') continue;
+      const at = planToScreen(layout, { x: (i % map.width) + 0.5, y: Math.floor(i / map.width) + 0.5 });
+      if (this.zones.some((z) => inRect(z.rect, at, size * 0.2))) continue;
+      if (this.icons.some((c) => Math.abs(c.x - at.x) < size && Math.abs(c.y - at.y) < size)) continue;
+      this.grassAt = at;
+    }
 
     // La cuidadora, con un aro que late (y el caballo debajo si va montada).
     const me = world.planKeeper();
@@ -202,6 +227,26 @@ export class PlanScene extends Phaser.Scene {
     return icon ? { x: icon.x, y: icon.y } : null;
   }
 
+  /** Un punto del recinto o edificio de un sitio lejos de su icono (la esquina más lejana) y de los demás. */
+  placeCornerPos(place: PlanPlace): Vec | null {
+    const zone = this.zones.find((z) => z.place === place);
+    const icon = this.icons.find((i) => i.place === place);
+    if (!zone || !icon) return null;
+    const r = zone.rect;
+    const corners = [
+      { x: r.x + 2, y: r.y + 2 },
+      { x: r.x + r.width - 2, y: r.y + 2 },
+      { x: r.x + 2, y: r.y + r.height - 2 },
+      { x: r.x + r.width - 2, y: r.y + r.height - 2 },
+    ].filter((c) => !this.icons.some((i) => Math.abs(i.x - c.x) <= i.size / 2 && Math.abs(i.y - c.y) <= i.size / 2));
+    corners.sort((a, b) => Math.hypot(b.x - icon.x, b.y - icon.y) - Math.hypot(a.x - icon.x, a.y - icon.y));
+    return corners[0] ?? null;
+  }
+
+  grassScreenPos(): Vec | null {
+    return this.grassAt ? { ...this.grassAt } : null;
+  }
+
   closeScreenPos(): Vec {
     return { ...this.closeAt };
   }
@@ -210,4 +255,9 @@ export class PlanScene extends Phaser.Scene {
   outsidePos(): Vec {
     return { x: Math.max(2, this.mapBox.x / 2), y: this.scale.height / 2 };
   }
+}
+
+/** Dentro de un rectángulo, con `pad` px de margen alrededor. */
+function inRect(r: PlanRect, at: Vec, pad = 0): boolean {
+  return at.x >= r.x - pad && at.x <= r.x + r.width + pad && at.y >= r.y - pad && at.y <= r.y + r.height + pad;
 }

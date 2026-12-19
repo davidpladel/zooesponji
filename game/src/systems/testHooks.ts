@@ -170,6 +170,10 @@ export interface ZooTestApi {
   planPlacePos(place: string): Vec | null;
   planClosePos(): Vec | null;
   planOutsidePos(): Vec | null;
+  /** Un punto del recinto o edificio de un sitio lejos de su icono. */
+  planPlaceCornerPos(place: string): Vec | null;
+  /** Un punto de césped del mapa, fuera de los sitios. */
+  planGrassPos(): Vec | null;
   planOpened(): boolean;
   /** Monedas de la partida. */
   coins(): number;
@@ -479,6 +483,8 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     planPlacePos: (place) => activeScene<PlanScene>('Plan')?.placeScreenPos(place as PlanPlace) ?? null,
     planClosePos: () => activeScene<PlanScene>('Plan')?.closeScreenPos() ?? null,
     planOutsidePos: () => activeScene<PlanScene>('Plan')?.outsidePos() ?? null,
+    planPlaceCornerPos: (place) => activeScene<PlanScene>('Plan')?.placeCornerPos(place as PlanPlace) ?? null,
+    planGrassPos: () => activeScene<PlanScene>('Plan')?.grassScreenPos() ?? null,
     planOpened: () => getSession().plan.opened,
     coins: () => getSession().state.coins,
     dismountButtonPos: () => activeScene<HudScene>('Hud')?.dismountButtonPos() ?? null,

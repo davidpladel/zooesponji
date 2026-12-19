@@ -90,11 +90,8 @@ test('cerrar tocando fuera del zoo y con el botón atrás; dentro del zoo sin ic
   await tap(page, await page.evaluate(() => window.__ZOO__!.planOutsidePos()));
   await closedPlan(page);
   await openPlan(page);
-  // Un punto del zoo lejos de los iconos (la esquina de arriba a la izquierda del mapa).
-  const places = (await plan(page))!.places;
-  const minX = Math.min(...places.map((p) => p.x));
-  const minY = Math.min(...places.map((p) => p.y));
-  await tap(page, { x: minX - 4, y: minY - places[0]!.size });
+  // Un punto de césped del zoo, fuera de los recintos y lejos de los iconos.
+  await tap(page, await page.evaluate(() => window.__ZOO__!.planGrassPos()));
   await page.waitForTimeout(300);
   expect(await scenes(page)).toContain('Plan');
   expect(await page.evaluate(() => window.__ZOO__!.back())).toBe('close-overlay');
@@ -131,6 +128,19 @@ test('partida de inicio: recinto abierto, recinto cerrado (aviso de la tienda) y
   await tapPlace(page, locked.place);
   await arrives(page, await page.evaluate((p) => window.__ZOO__!.gateApproachTile(p), locked.place));
   await expect.poll(() => page.evaluate(() => window.__ZOO__!.hudToast()?.shopIcon ?? false)).toBe(true);
+});
+
+test('tocar en cualquier parte del recinto, lejos del icono, lleva allí (revisión de David)', async ({ page }) => {
+  await startGame(page);
+  await openPlan(page);
+  const corner = await page.evaluate(() => window.__ZOO__!.planPlaceCornerPos('leon'));
+  const icon = (await plan(page))!.places.find((p) => p.place === 'leon')!;
+  expect(corner).not.toBeNull();
+  expect(Math.hypot(corner!.x - icon.x, corner!.y - icon.y)).toBeGreaterThan(icon.size / 2);
+  await tap(page, corner);
+  await closedPlan(page);
+  expect(await log(page)).toContain('plan-go');
+  await arrives(page, await page.evaluate(() => window.__ZOO__!.gateApproachTile('leon')));
 });
 
 test('tienda, clínica y acuario: cerrados sale el aviso; comprados, se entra al llegar', async ({ page }) => {

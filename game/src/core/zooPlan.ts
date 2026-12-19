@@ -50,21 +50,56 @@ export function planCells(map: TiledMap): PlanCell[] {
 
 const centerTile = (box: Box, tile: number): Vec => ({ x: (box.x + box.width / 2) / tile, y: (box.y + box.height / 2) / tile });
 
-/** Los sitios con icono: cada recinto, la tienda y la clínica. `tile` es el centro, en casillas (con decimales). */
-export function planPlaces(map: TiledMap, state: GameState): { place: PlanPlace; tile: Vec; locked: boolean }[] {
+/** Un rectángulo, en casillas (con decimales) o en px de pantalla. */
+export interface PlanRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface PlanPlaceInfo {
+  place: PlanPlace;
+  /** El centro, en casillas (con decimales). */
+  tile: Vec;
+  /** Todo el recinto o el edificio, en casillas: se toca en cualquier parte (revisión de David). */
+  rect: PlanRect;
+  locked: boolean;
+}
+
+const tileRect = (box: Box, tile: number): PlanRect => ({ x: box.x / tile, y: box.y / tile, width: box.width / tile, height: box.height / tile });
+
+/** Los sitios con icono: cada recinto, la tienda y la clínica. */
+export function planPlaces(map: TiledMap, state: GameState): PlanPlaceInfo[] {
   const tile = map.tilewidth;
   const enclosures = readEnclosures(map);
   const aquarium = readAquarium(map);
-  const result: { place: PlanPlace; tile: Vec; locked: boolean }[] = [];
+  const result: PlanPlaceInfo[] = [];
+  const add = (place: PlanPlace, box: Box, locked: boolean) => result.push({ place, tile: centerTile(box, tile), rect: tileRect(box, tile), locked });
   for (const id of PEN_IDS) {
     const box = isBuildingPen(id) ? aquarium : enclosures.find((e) => e.penId === id);
-    if (box) result.push({ place: id, tile: centerTile(box, tile), locked: !isPenOpen(state, id) });
+    if (box) add(id, box, !isPenOpen(state, id));
   }
   const shop = readShop(map);
-  if (shop) result.push({ place: 'tienda', tile: centerTile(shop, tile), locked: false });
+  if (shop) add('tienda', shop, false);
   const clinic = readClinic(map);
-  if (clinic) result.push({ place: 'clinica', tile: centerTile(clinic, tile), locked: !state.clinic });
+  if (clinic) add('clinica', clinic, !state.clinic);
   return result;
+}
+
+/** El recinto o edificio entero de un sitio, en la pantalla del mapa. */
+export function planPlaceRect(rect: PlanRect, layout: { scale: number; x: number; y: number }): PlanRect {
+  const at = planToScreen(layout, rect);
+  return { x: at.x, y: at.y, width: rect.width * layout.scale, height: rect.height * layout.scale };
+}
+
+/** El sitio cuyo recinto o edificio cae en ese punto de la pantalla; en el césped o un camino, ninguno. */
+export function planPlaceAt<T extends Pick<PlanPlaceInfo, 'place' | 'rect'>>(places: readonly T[], layout: { scale: number; x: number; y: number }, at: Vec): T | null {
+  for (const p of places) {
+    const r = planPlaceRect(p.rect, layout);
+    if (at.x >= r.x && at.x <= r.x + r.width && at.y >= r.y && at.y <= r.y + r.height) return p;
+  }
+  return null;
 }
 
 /** Escala (px por casilla) y esquina del zoo para que quepa entero, centrado, dejando la franja de la X. */
