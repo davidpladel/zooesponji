@@ -36,6 +36,9 @@ export const idleFrame = (facing: Facing): number => FACING_ROWS[facing] * 3 + 1
 
 const url = (file: string): string => withVersion(`art/${file}`);
 
+/** Textura de una pieza del acuario (`delfin-ola`, `juguetes`, `fachada`, `pecera`). */
+export const aquariumKey = (piece: string): string => `acuario-${piece}`;
+
 export function animalSheet(m: ArtManifest, look: string): SheetInfo {
   const sheet = m.animals[look];
   if (!sheet) throw new Error(`Falta la hoja del aspecto "${look}"`);
@@ -72,6 +75,12 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
   for (const [id, s] of Object.entries(m.pets)) sheet(petKey(id), s);
   m.vets.forEach((v, i) => sheet(vetKey(i), v));
   for (const [piece, img] of Object.entries(m.interior)) scene.load.image(interiorKey(piece), url(img.file));
+  // Acuario (2.13.0): los delfines en hojas de 4x4 fotogramas de 48x32; los juguetes, de 16x16.
+  for (const [piece, img] of Object.entries(m.acuario ?? {})) {
+    if (piece.startsWith('delfin')) scene.load.spritesheet(aquariumKey(piece), url(img.file), { frameWidth: img.width / 4, frameHeight: img.height / 4 });
+    else if (piece === 'juguetes') scene.load.spritesheet(aquariumKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
+    else scene.load.image(aquariumKey(piece), url(img.file));
+  }
 }
 
 export function createWalkAnims(scene: Phaser.Scene, textureKey: string): void {

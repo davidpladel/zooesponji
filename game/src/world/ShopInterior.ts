@@ -46,6 +46,10 @@ function textureFor(piece: string): string | null {
 export interface InteriorOptions {
   /** Texto del cartel de madera de la pared (por defecto, el de la tienda). */
   sign?: string;
+  /** `aquarium`: sala oscura y azul, sin banderines ni cartel (2.13.0). */
+  room?: 'shop' | 'aquarium';
+  /** Sitios ya leídos del mapa (el acuario no tiene tendero ni peanas). */
+  spots?: InteriorSpots;
 }
 
 /** El interior de la tienda (o de la clínica): suelo, pared, muebles y ambiente (luz de ventanas, velas, polvo). */
@@ -61,7 +65,7 @@ export class ShopInterior {
     map: TiledMap | null,
     private readonly options: InteriorOptions = {},
   ) {
-    const spots = map ? readInteriorSpots(map) : null;
+    const spots = options.spots ?? (map ? readInteriorSpots(map) : null);
     if (!spots) console.warn('tienda.tmj no disponible o incompleto: tienda con peanas en fila');
     this.spots = spots ?? FALLBACK_SPOTS;
     this.layout = interiorLayout(scene.scale.width, scene.scale.height, MAP_W, MAP_H);
@@ -84,7 +88,16 @@ export class ShopInterior {
   private drawRoom(rows: number): void {
     const { offsetX: x, offsetY: y } = this.layout;
     const wallH = rows * 16;
-    if (this.withArt) {
+    if (this.options.room === 'aquarium') {
+      // Sala oscura: suelo azul noche con baldosas y pared casi negra (el cristal lo pinta la escena).
+      const g = this.scene.add.graphics().setDepth(-1000);
+      g.fillStyle(0x223459).fillRect(x, y, MAP_W * this.s, MAP_H * this.s);
+      g.lineStyle(Math.max(1, this.s / 2), 0x30466f, 0.8);
+      for (let px = 16; px < MAP_W; px += 16) g.lineBetween(x + px * this.s, y + wallH * this.s, x + px * this.s, y + MAP_H * this.s);
+      for (let py = wallH + 16; py < MAP_H; py += 16) g.lineBetween(x, y + py * this.s, x + MAP_W * this.s, y + py * this.s);
+      g.fillStyle(0x121d33).fillRect(x, y, MAP_W * this.s, wallH * this.s);
+      g.fillStyle(0x1c2b47).fillRect(x, y + (wallH - 4) * this.s, MAP_W * this.s, 4 * this.s);
+    } else if (this.withArt) {
       this.scene.add.tileSprite(x, y, MAP_W, MAP_H, interiorKey('floor')).setOrigin(0).setScale(this.s).setDepth(-1000);
       this.scene.add.tileSprite(x, y, MAP_W, wallH, interiorKey('wall')).setOrigin(0).setScale(this.s).setDepth(-999);
     } else {
@@ -226,6 +239,12 @@ export class ShopInterior {
   }
 
   private addAmbience(): void {
+    if (this.options.room === 'aquarium') {
+      const { offsetX: ax, offsetY: ay } = this.layout;
+      // Luz azul del agua sobre toda la sala.
+      this.scene.add.rectangle(ax, ay, MAP_W * this.s, MAP_H * this.s, 0x3d8bd9, 0.08).setOrigin(0).setBlendMode(Phaser.BlendModes.ADD).setDepth(950);
+      return;
+    }
     this.drawBunting();
     this.drawSign();
     const { offsetX: x, offsetY: y } = this.layout;

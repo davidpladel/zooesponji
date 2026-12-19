@@ -1,0 +1,206 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Bloque 1 de la 2.13.0: el acuario con delfines (spec 2026-12-19). Una prueba por caso de la spec.
+test.setTimeout(180_000);
+
+const watched = new WeakSet<Page>();
+
+async function startGame(page: Page): Promise<void> {
+  // Un error del juego sale en la consola de la prueba (si no, solo se ve la pantalla «¡Ups!»).
+  if (!watched.has(page)) {
+    watched.add(page);
+    page.on('pageerror', (e) => console.log('ERROR DEL JUEGO:', e.message, e.stack));
+  }
+  await page.goto('/?sin-tutorial');
+  await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
+  const box = (await page.locator('canvas').first().boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
+  await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('World'));
+}
+
+const scenes = (page: Page) => page.evaluate(() => window.__ZOO__!.activeScenes());
+const log = (page: Page) => page.evaluate(() => window.__ZOO__!.busLog());
+const coins = (page: Page) => page.evaluate(() => Number(window.__ZOO__!.hudCoinsText()));
+
+async function tap(page: Page, pos: { x: number; y: number } | null): Promise<void> {
+  expect(pos).not.toBeNull();
+  const box = (await page.locator('canvas').first().boundingBox())!;
+  await page.mouse.click(box.x + pos!.x, box.y + pos!.y);
+}
+
+/** Arrastra con el ratón de `from` a `to` en pasos, como un dedo. */
+async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, steps = 12): Promise<void> {
+  const box = (await page.locator('canvas').first().boundingBox())!;
+  await page.mouse.move(box.x + from.x, box.y + from.y);
+  await page.mouse.down();
+  for (let i = 1; i <= steps; i++) await page.mouse.move(box.x + from.x + ((to.x - from.x) * i) / steps, box.y + from.y + ((to.y - from.y) * i) / steps);
+  await page.mouse.up();
+}
+
+async function buyAquarium(page: Page, extra = 0): Promise<void> {
+  await page.evaluate(async (n) => {
+    await window.__ZOO__!.addCoins(2000 + 250 * n);
+    await window.__ZOO__!.buy('acuario');
+    for (let i = 0; i < n; i++) await window.__ZOO__!.buy('extra-acuario');
+  }, extra);
+}
+
+async function walkIn(page: Page): Promise<void> {
+  const door = (await page.evaluate(() => window.__ZOO__!.aquariumDoorTile()))!;
+  await page.evaluate(([x, y]) => window.__ZOO__!.goToTile(x, y), [door.x, door.y] as const);
+  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Aquarium'), undefined, { timeout: 90_000 });
+}
+
+async function openTank(page: Page): Promise<void> {
+  await page.waitForTimeout(600);
+  await tap(page, await page.evaluate(() => window.__ZOO__!.aquariumGlassPos()));
+  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Tank'), undefined, { timeout: 30_000 });
+  await page.waitForTimeout(500);
+}
+
+test('cerrado: pisar la puerta sin tenerlo avisa (sin entrar) y no se puede comprar sin monedas', async ({ page }) => {
+  await startGame(page);
+  expect(await page.evaluate(() => window.__ZOO__!.aquariumLocked())).toBe(true);
+  expect(await page.evaluate(() => window.__ZOO__!.buy('acuario'))).toBe(false);
+  const door = (await page.evaluate(() => window.__ZOO__!.aquariumDoorTile()))!;
+  await page.evaluate(([x, y]) => window.__ZOO__!.goToTile(x, y), [door.x, door.y] as const);
+  await expect.poll(() => log(page), { timeout: 90_000 }).toContain('aquarium-locked');
+  expect(await scenes(page)).not.toContain('Aquarium');
+});
+
+test('comprado: se entra andando, el cristal abre la pecera y atrás vuelve paso a paso al zoo', async ({ page }) => {
+  await startGame(page);
+  await buyAquarium(page);
+  expect(await page.evaluate(() => window.__ZOO__!.counts().acuario)).toBe(1);
+  // Las 10 del principio: el acuario se llevó justo las 2000 que se le dieron.
+  expect(await coins(page)).toBe(10);
+  expect(await page.evaluate(() => window.__ZOO__!.aquariumLocked())).toBe(false);
+  await walkIn(page);
+  expect(await log(page)).toContain('aquarium-opened');
+  await openTank(page);
+  expect(await log(page)).toContain('tank-opened');
+  expect(await page.evaluate(() => window.__ZOO__!.tankDolphins())).toEqual(['burbuja']);
+  // Atrás cierra la pecera y se queda en el acuario; otra vez, sale al zoo delante de la puerta.
+  await page.evaluate(() => window.__ZOO__!.back());
+  await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Tank'));
+  expect(await scenes(page)).toContain('Aquarium');
+  expect(await log(page)).toContain('tank-closed');
+  await page.waitForTimeout(400);
+  await page.evaluate(() => window.__ZOO__!.back());
+  await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Aquarium'));
+  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('World'));
+  // Sale delante de la puerta (de 2 casillas), mirando hacia abajo, como de la clínica.
+  const door = (await page.evaluate(() => window.__ZOO__!.aquariumDoorTile()))!;
+  const out = (await page.evaluate(() => window.__ZOO__!.keeperTile()))!;
+  expect(out.y).toBe(door.y + 1);
+  expect([door.x, door.x + 1]).toContain(out.x);
+  expect(await log(page)).toContain('aquarium-closed');
+});
+
+test('con la X: se cierra la pecera y luego, por la puerta de dentro, el acuario', async ({ page }) => {
+  await startGame(page);
+  await buyAquarium(page);
+  await walkIn(page);
+  await openTank(page);
+  await tap(page, await page.evaluate(() => window.__ZOO__!.tankClosePos()));
+  await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Tank'));
+  await page.waitForTimeout(400);
+  await tap(page, await page.evaluate(() => window.__ZOO__!.aquariumDoorPos()));
+  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('World') && !window.__ZOO__!.activeScenes().includes('Aquarium'), undefined, { timeout: 30_000 });
+});
+
+test('pescado: en el agua un delfín lo atrapa y da 12; fuera del agua vuelve a la bandeja sin monedas', async ({ page }) => {
+  await startGame(page);
+  await buyAquarium(page);
+  await walkIn(page);
+  await openTank(page);
+  const start = await coins(page);
+  // Fuera del agua (por encima de la superficie): vuelve, sin monedas.
+  const fish = (await page.evaluate(() => window.__ZOO__!.tankToyPos('pescado')))!;
+  const air = (await page.evaluate(() => window.__ZOO__!.tankAirPos()))!;
+  await drag(page, fish, air);
+  await page.waitForTimeout(800);
+  expect(await coins(page)).toBe(start);
+  expect(await page.evaluate(() => window.__ZOO__!.tankToysInWater())).toEqual([]);
+  // En el agua: un delfín va, lo atrapa y da sus monedas.
+  const water = (await page.evaluate(() => window.__ZOO__!.tankWaterPos()))!;
+  await drag(page, fish, water);
+  await expect.poll(() => log(page), { timeout: 20_000 }).toContain('dolphin-ate');
+  await expect.poll(() => coins(page), { timeout: 10_000 }).toBe(start + 12);
+});
+
+test('pelota y aro: un delfín juega con cada uno (sin monedas) y vuelven a la bandeja', async ({ page }) => {
+  await startGame(page);
+  await buyAquarium(page);
+  await walkIn(page);
+  await openTank(page);
+  const start = await coins(page);
+  const water = (await page.evaluate(() => window.__ZOO__!.tankWaterPos()))!;
+  for (const toy of ['pelota', 'aro'] as const) {
+    const from = (await page.evaluate((t) => window.__ZOO__!.tankToyPos(t), toy))!;
+    await drag(page, from, water);
+    await expect.poll(() => page.evaluate(() => window.__ZOO__!.tankToysInWater()), { timeout: 3000 }).toContain(toy);
+    await expect.poll(() => page.evaluate(() => window.__ZOO__!.tankToysInWater()), { timeout: 20_000 }).not.toContain(toy);
+  }
+  expect((await log(page)).filter((e) => e === 'dolphin-played')).toHaveLength(2);
+  expect(await coins(page)).toBe(start);
+});
+
+test('con los 3 extra comprados se ven los 4 delfines en la pecera', async ({ page }) => {
+  await startGame(page);
+  await buyAquarium(page, 3);
+  expect(await page.evaluate(() => window.__ZOO__!.counts().acuario)).toBe(4);
+  expect(await page.evaluate(() => window.__ZOO__!.buy('extra-acuario'))).toBe(false);
+  await walkIn(page);
+  await openTank(page);
+  expect(await page.evaluate(() => window.__ZOO__!.tankDolphins())).toEqual(['burbuja', 'ola', 'perla', 'salpicon']);
+});
+
+test('pantalla baja apaisada (568x320): el cristal y la pecera caben y se juega', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await startGame(page);
+  await buyAquarium(page);
+  await walkIn(page);
+  await openTank(page);
+  for (const toy of ['pescado', 'pelota', 'aro'] as const) {
+    const p = (await page.evaluate((t) => window.__ZOO__!.tankToyPos(t), toy))!;
+    expect(p.x).toBeGreaterThan(0);
+    expect(p.x).toBeLessThan(568);
+    expect(p.y).toBeLessThan(320);
+  }
+  const close = (await page.evaluate(() => window.__ZOO__!.tankClosePos()))!;
+  expect(close.x).toBeLessThan(568);
+  expect(close.y).toBeGreaterThan(0);
+  const start = await coins(page);
+  const fish = (await page.evaluate(() => window.__ZOO__!.tankToyPos('pescado')))!;
+  await drag(page, fish, (await page.evaluate(() => window.__ZOO__!.tankWaterPos()))!);
+  await expect.poll(() => coins(page), { timeout: 20_000 }).toBe(start + 12);
+});
+
+test('libro: capítulo del acuario con sus 4 páginas, bloqueadas hasta comprar cada delfín', async ({ page }) => {
+  await startGame(page);
+  const before = await page.evaluate(() => window.__ZOO__!.bookPageState('burbuja'));
+  expect(before).toBe('locked');
+  await buyAquarium(page);
+  expect(await page.evaluate(() => window.__ZOO__!.bookPageState('burbuja'))).toBe('unlocked');
+  expect(await page.evaluate(() => window.__ZOO__!.bookPageState('salpicon'))).toBe('locked');
+});
+
+test('partida de la 2.12.0 (sin acuario guardado): carga sin él y con el edificio cerrado', async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => window.__ZOO__!.addCoins(321));
+  // El guardado, como lo dejaba la 2.12.0: sin `acuario` en los recintos.
+  const edited = await page.evaluate(() => {
+    const key = 'zooesponji_v3_save';
+    const data = JSON.parse(localStorage.getItem(key) ?? 'null');
+    if (!data?.state?.counts) return false;
+    delete data.state.counts.acuario;
+    localStorage.setItem(key, JSON.stringify(data));
+    return true;
+  });
+  expect(edited).toBe(true);
+  await startGame(page);
+  expect(await page.evaluate(() => window.__ZOO__!.counts().acuario)).toBe(0);
+  expect(await coins(page)).toBe(331);
+  expect(await page.evaluate(() => window.__ZOO__!.aquariumLocked())).toBe(true);
+});

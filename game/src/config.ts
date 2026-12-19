@@ -14,4 +14,5 @@ export const MAPS = {
   zoo: 'zoo-map',
   shop: 'shop-map',
   clinic: 'clinic-map',
+  aquarium: 'aquarium-map',
 } as const;

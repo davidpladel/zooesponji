@@ -89,6 +89,14 @@ export interface GameEvents {
   'clinic-guide': { mode: 'andando' };
   /** Se pisa la puerta de la clínica sin haberla comprado (sale «La clínica se compra en la tienda»). */
   'clinic-locked': Record<string, never>;
+  // Acuario (2.13.0).
+  'aquarium-locked': Record<string, never>;
+  'aquarium-opened': { dolphins: number };
+  'aquarium-closed': Record<string, never>;
+  'tank-opened': Record<string, never>;
+  'tank-closed': { seconds: number };
+  'dolphin-ate': { residentId: string; coins: number };
+  'dolphin-played': { residentId: string; toy: 'pelota' | 'aro' };
   /** Una comida tocada sin arrastrar: la mano enseña a arrastrarla. */
   'drag-hint': { residentId: string; foodId: FoodId };
   /** Se ha pisado la puerta de la tienda sin monedas suficientes para abrirla. */

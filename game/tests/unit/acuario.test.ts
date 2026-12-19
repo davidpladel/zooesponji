@@ -127,3 +127,25 @@ describe('acuario: arte de los animales que andan', () => {
     expect(m).not.toBeNull();
   });
 });
+
+describe('acuario: arte en el manifiesto', () => {
+  it('lee las piezas del acuario si las hay, y sin ellas sigue valiendo (vacío)', async () => {
+    const { parseManifest } = await import('../../src/art/manifest');
+    const { WALKING_ANIMAL_IDS } = await import('../../src/data/animals');
+    const sheet = { file: 'x.png', frameWidth: 16, frameHeight: 16 };
+    const image = { file: 'd.png', width: 16, height: 16 };
+    const base = {
+      version: 1,
+      terrain: { file: 't.png', columns: 85 },
+      keeper: sheet,
+      shopkeeper: sheet,
+      visitors: [sheet],
+      animals: Object.fromEntries(WALKING_ANIMAL_IDS.map((id) => [id, sheet])),
+      decor: { shop: image, fountain: image, tree: image, bush: image },
+    };
+    expect(parseManifest(base)?.acuario).toEqual({});
+    const m = parseManifest({ ...base, acuario: { delfin: { file: 'acuario-delfin.png', width: 192, height: 128 } } });
+    expect(m?.acuario.delfin).toEqual({ file: 'acuario-delfin.png', width: 192, height: 128 });
+    expect(parseManifest({ ...base, acuario: { delfin: { file: 3 } } })).toBeNull();
+  });
+});

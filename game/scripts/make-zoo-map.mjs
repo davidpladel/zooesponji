@@ -469,6 +469,8 @@ prop('lamp', (CX + 2 + OX + 1) * T, (PH + OY + 1) * T, { flip: true });
   const props = objects.filter((o) => o.type === 'prop').map(tileOf);
   const lamps = objects.filter((o) => o.type === 'prop' && o.properties[0].value.startsWith('lamp')).map(tileOf);
   const pens = enclosures.map((e) => ({ x0: e.x, y0: e.y, x1: e.x + e.ew - 1, y1: e.y + e.eh - 1 }));
+  // El acuario cuenta como un recinto más: ninguna farola delante de su fachada (2.13.0).
+  pens.push({ x0: AQUARIUM.x - 1, y0: AQUARIUM.y, x1: AQUARIUM.x + AQUARIUM.w, y1: AQUARIUM.y + AQUARIUM.h - 1 });
   const board = objects.find((o) => o.type === 'tablon');
   const boardStand = { x: Math.floor(board.x / T), y: Math.floor(board.y / T) - 1 };
   const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));

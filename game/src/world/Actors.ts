@@ -1,9 +1,10 @@
+import { dolphinLookKey } from './tankArt';
 import * as Phaser from 'phaser';
 import { ART_KEYS, animalKey, animalSheet, companionKey, getArt, idleFrame, lookOr, petKey, visitorKey, walkAnimKey } from '../art/art';
 import { TEXTURES } from '../config';
 import { depthForY } from '../core/depth';
 import { facingFromDelta, type Facing } from '../core/facing';
-import { ANIMALS, type AnimalId } from '../data/animals';
+import { ANIMALS, isTankSpecies, type AnimalId } from '../data/animals';
 
 export interface Walker {
   readonly object: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
@@ -137,6 +138,12 @@ export function animalPortrait(
   if (sheet) {
     const scale = Math.max(1, Math.floor(targetHeight / sheet.frameHeight));
     return scene.add.sprite(x, y, companionKey(species), idleFrame('right')).setScale(scale);
+  }
+  // Los delfines no tienen hoja de andar: su retrato sale de su hoja de la pecera (o el emoji).
+  const tank = isTankSpecies(species) ? dolphinLookKey(scene, look) : null;
+  if (tank) {
+    const frameH = scene.textures.get(tank).get(0).height;
+    return scene.add.sprite(x, y, tank, 0).setScale(Math.max(1, Math.floor(targetHeight / frameH)));
   }
   const use = lookOr(look, species);
   if (art?.animals[use]) {

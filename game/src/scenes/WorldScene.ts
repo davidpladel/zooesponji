@@ -14,8 +14,8 @@ import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
 import { followTrail, recordTrail } from '../core/petFollow';
 import { noPen, stepNear, type NearState } from '../core/penNear';
-import { buildWalkGrid, isShopDoor, readBoard, readClinic, readEnclosures, readGates, readProps, readWater, readShop, readSpawn, withSolidProps, type TiledMap } from '../core/tiledmap';
-import { PEN_IDS, findResident, residentsIn, type PenId } from '../data/pens';
+import { buildWalkGrid, isShopDoor, readAquarium, readBoard, readClinic, readEnclosures, readGates, readProps, readWater, readShop, readSpawn, withSolidProps, type TiledMap } from '../core/tiledmap';
+import { AQUARIUM_PEN, PEN_IDS, findResident, residentsIn, type PenId } from '../data/pens';
 import { SHOP_UNLOCK_COINS } from '../data/shop';
 import { t } from '../data/strings';
 import { getAds } from '../systems/ads';
@@ -33,6 +33,7 @@ import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
 import { ShopBuilding } from '../world/ShopBuilding';
 import { ClinicBuilding } from '../world/ClinicBuilding';
+import { AquariumBuilding } from '../world/AquariumBuilding';
 import { Decor, getWalkPieces } from '../world/Decor';
 import { TerrainArt } from '../world/TerrainArt';
 import { PawTrail } from '../world/PawTrail';
@@ -72,6 +73,7 @@ export class WorldScene extends Phaser.Scene {
   private feedTarget: string | null = null;
   /** La cuidadora está en la puerta de la clínica (para no reabrirla a cada paso). */
   private atClinicDoor = false;
+  private atAquariumDoor = false;
   /**
    * Tocan los avisos de la limpieza y de la clínica que falten, uno detrás de otro: al salir de la tienda (`shop`) o,
    * a quien ya lo tenía todo y quizá no vuelve a la tienda, al empezar la partida (`start`). Null: ahora no.
@@ -93,6 +95,7 @@ export class WorldScene extends Phaser.Scene {
   private pens!: Pens;
   private shop: ShopBuilding | null = null;
   private clinic: ClinicBuilding | null = null;
+  private aquarium: AquariumBuilding | null = null;
   private board: Board | null = null;
   private visitors!: VisitorCrowd;
   /** Luna, si se ha comprado: sigue el rastro de la cuidadora. */
@@ -134,6 +137,8 @@ export class WorldScene extends Phaser.Scene {
     this.shop = shopInfo ? new ShopBuilding(this, shopInfo, state) : null;
     const clinicInfo = readClinic(mapData);
     this.clinic = clinicInfo ? new ClinicBuilding(this, clinicInfo, state, computeZoom(this.scale.width, this.scale.height)) : null;
+    const aquariumInfo = readAquarium(mapData);
+    this.aquarium = aquariumInfo ? new AquariumBuilding(this, aquariumInfo, state, computeZoom(this.scale.width, this.scale.height)) : null;
     const boardInfo = readBoard(mapData);
     this.board = boardInfo ? new Board(this, boardInfo) : null;
     this.visitors = new VisitorCrowd(this, this.pathGrid);
@@ -238,6 +243,45 @@ export class WorldScene extends Phaser.Scene {
     }
     if (this.board?.onKeeperTile(tile)) this.openBoard();
     this.watchClinicDoor(tile, state);
+    this.watchAquariumDoor(tile, state);
+  }
+
+  /** Pisar la puerta del acuario: comprado, se entra; si no, aviso de que se compra en la tienda (como la clínica). */
+  private watchAquariumDoor(tile: Point, state: GameState): void {
+    const aquarium = readAquarium(this.mapData);
+    const onDoor = aquarium !== null && isShopDoor(aquarium, tile);
+    if (!onDoor) {
+      this.atAquariumDoor = false;
+      return;
+    }
+    if (this.atAquariumDoor) return;
+    this.atAquariumDoor = true;
+    if (state.counts[AQUARIUM_PEN] > 0) this.openAquarium();
+    else {
+      bus.emit('toast', { text: t('toast.needAquarium'), icon: 'shop' });
+      bus.emit('aquarium-locked', {});
+    }
+  }
+
+  /** Entra en el acuario: el mundo queda en pausa debajo. */
+  openAquarium(): void {
+    this.stopWalking();
+    this.trail.hide();
+    this.scene.pause();
+    this.scene.launch('Aquarium', {});
+  }
+
+  aquariumDoorTile(): Point | null {
+    return readAquarium(this.mapData)?.door ?? null;
+  }
+
+  /** La cuidadora va andando sola al acuario (el mapa del bloque 4 lo usará). */
+  walkToAquarium(): boolean {
+    const door = this.aquariumDoorTile();
+    if (!door) return false;
+    this.cancelFeedTarget();
+    this.trail.hide();
+    return this.goToTile(door.x, door.y);
   }
 
   /** Pisar la puerta de la clínica: comprada, se entra; si no, aviso de que se compra en la tienda. */
@@ -687,12 +731,14 @@ export class WorldScene extends Phaser.Scene {
     this.syncVisitors(state);
     this.shop?.sync(state);
     this.clinic?.sync(state);
+    this.aquarium?.sync(state);
     this.syncPet();
   }
 
   private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean }): void {
     if (data?.from === 'shop') this.leaveShop();
     if (data?.from === 'clinic') this.leaveClinic();
+    if (data?.from === 'aquarium') this.leaveAquarium();
     this.refresh();
     // Lo visto en el tablón apaga la estrellita.
     this.board?.sync();
@@ -853,6 +899,11 @@ export class WorldScene extends Phaser.Scene {
   /** Al salir de la tienda la cuidadora aparece delante de la puerta, mirando hacia abajo (y no vuelve a entrar). */
   private leaveShop(): void {
     this.stepOutOf(readShop(this.mapData));
+  }
+
+  private leaveAquarium(): void {
+    this.atAquariumDoor = false;
+    this.stepOutOf(readAquarium(this.mapData));
   }
 
   private leaveClinic(): void {

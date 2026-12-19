@@ -78,7 +78,7 @@ export const OBJECTS_LAYER = 'objetos';
 /** Los 3 bits altos del gid de Tiled indican volteos/rotación. */
 const GID_MASK = 0x1fffffff;
 
-function getProperty(properties: TiledProperty[] | undefined, name: string): unknown {
+export function getProperty(properties: TiledProperty[] | undefined, name: string): unknown {
   return properties?.find((p) => p.name === name)?.value;
 }
 

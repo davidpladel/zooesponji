@@ -1,8 +1,9 @@
+import { dolphinLookKey } from '../world/tankArt';
 import * as Phaser from 'phaser';
 import { ART_KEYS, animalKey, companionKey, foodKey, getArt, idleFrame, lookOr, petKey, propKey } from '../art/art';
 import { bookStartPage, chapterProgress, isBookComplete, isContentPage, isPageUnlocked, pageCoins, pagePosition, type PageCoins } from '../core/book';
 import type { Vec } from '../core/movement';
-import { ANIMALS } from '../data/animals';
+import { ANIMALS, isTankSpecies } from '../data/animals';
 import { FOODS } from '../data/foods';
 import { BOOK_BACK_ID, BOOK_CHAPTERS, BOOK_PAGES, CHAPTER_PENS, chapterPageId, chapterTitleKey, type BookPage, type ChapterId } from '../data/book';
 import { findResident } from '../data/pens';
@@ -335,7 +336,10 @@ export class BookScene extends Phaser.Scene {
     let obj: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | Phaser.GameObjects.Text;
     // Cada página enseña a su animal, no a uno cualquiera de la especie (los delfines, sin hoja de andar: su emoji).
     const look = pic.kind === 'animal' ? lookOr(findResident(page.id)?.resident.look ?? pic.animalId, pic.animalId) : '';
-    if (art && pic.kind === 'animal' && art.animals[look]) {
+    const tankKey = pic.kind === 'animal' && isTankSpecies(pic.animalId) ? dolphinLookKey(this, findResident(page.id)?.resident.look ?? pic.animalId) : null;
+    if (tankKey) {
+      obj = this.add.sprite(x, y, tankKey, 0);
+    } else if (art && pic.kind === 'animal' && art.animals[look]) {
       obj = this.add.sprite(x, y, animalKey(look), idleFrame('right'));
     } else if (art && pic.kind === 'companion' && art.companions[pic.animalId]) {
       obj = this.add.sprite(x, y, companionKey(pic.animalId), idleFrame('left'));

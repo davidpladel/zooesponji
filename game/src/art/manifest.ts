@@ -43,6 +43,8 @@ export interface ArtManifest {
   vets: SheetInfo[];
   /** Piezas del interior de la tienda (suelo, pared, muebles); vacío = tienda con colores. */
   interior: Record<string, ImageInfo>;
+  /** Acuario (2.13.0): fachada, pecera, hojas de los delfines (por aspecto) y juguetes; vacío = por código y emojis. */
+  acuario: Record<string, ImageInfo>;
 }
 
 type Loose = Record<string, unknown>;
@@ -150,9 +152,20 @@ export function parseManifest(value: unknown): ArtManifest | null {
     }
   }
 
+  const acuario: Record<string, ImageInfo> = {};
+  if (value.acuario !== undefined) {
+    if (!isObject(value.acuario)) return null;
+    for (const [name, raw] of Object.entries(value.acuario)) {
+      const img = asImage(raw);
+      if (!img) return null;
+      acuario[name] = img;
+    }
+  }
+
   return {
     props,
     interior,
+    acuario,
     foods,
     companions,
     pets,

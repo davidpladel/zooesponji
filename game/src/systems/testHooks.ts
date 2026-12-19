@@ -1,4 +1,4 @@
-import type { StringKey } from '../data/strings';
+import { t, type StringKey } from '../data/strings';
 import type { LessonId } from '../core/tutorial';
 import type * as Phaser from 'phaser';
 import { getArt } from '../art/art';
@@ -16,6 +16,11 @@ import type { AdOfferScene } from '../scenes/AdOfferScene';
 import type { BoardScene, BoardZone, PollView } from '../scenes/BoardScene';
 import type { CleanScene } from '../scenes/CleanScene';
 import type { ClinicScene } from '../scenes/ClinicScene';
+import type { AquariumScene } from '../scenes/AquariumScene';
+import type { TankScene } from '../scenes/TankScene';
+import type { Toy } from '../core/tank';
+import { isPageUnlocked } from '../core/book';
+import { BOOK_PAGES } from '../data/book';
 import type { CureScene } from '../scenes/CureScene';
 import type { FeedScene } from '../scenes/FeedScene';
 import { PollNoticeScene } from '../scenes/PollNoticeScene';
@@ -134,6 +139,26 @@ export interface ZooTestApi {
   feedCrossPos(): Vec | null;
   /** Puerta de la clínica en el mapa. */
   clinicDoorTile(): { x: number; y: number } | null;
+  /** Acuario (2.13.0): su puerta en el mapa, si sigue cerrado, y entrar sin andar. */
+  aquariumDoorTile(): { x: number; y: number } | null;
+  aquariumLocked(): boolean;
+  openAquarium(): void;
+  /** Dentro del acuario: dónde tocar el cristal y la puerta. */
+  aquariumGlassPos(): Vec | null;
+  aquariumDoorPos(): Vec | null;
+  /** La pecera abierta: delfines, juguetes en el agua y dónde tocar. */
+  tankDolphins(): string[] | null;
+  tankToysInWater(): Toy[] | null;
+  tankToyPos(toy: Toy): Vec | null;
+  tankAirPos(): Vec | null;
+  tankWaterPos(): Vec | null;
+  tankClosePos(): Vec | null;
+  /** Pone cuántos animales hay en cada recinto (sin pagar) y refresca el zoo. */
+  setCounts(counts: Partial<Record<PenId, number>>): Promise<void>;
+  /** El aviso de acuario cerrado, sin andar hasta su puerta (medidor de textos). */
+  toastAquariumLocked(): void;
+  /** Página del libro: bloqueada o no (sin abrir el libro). */
+  bookPageState(pageId: string): 'locked' | 'unlocked' | null;
   /** Da la clínica como comprada (sin pasar por la tienda ni pagar). */
   giveClinic(): Promise<void>;
   /** Entra en la clínica sin andar hasta su puerta. */
@@ -300,6 +325,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     'board-opened', 'board-voted', 'board-qr', 'board-offline', 'poll-notice', 'poll-winner-notice',
     'update-offered', 'update-accepted', 'update-later', 'update-forced', 'update-failed',
     'tutorial-offered', 'tutorial-answered', 'tutorial-started', 'tutorial-step', 'tutorial-ended', 'tutorial-prepared',
+    'aquarium-locked', 'aquarium-opened', 'aquarium-closed', 'tank-opened', 'tank-closed', 'dolphin-ate', 'dolphin-played',
   ];
   const busLog: string[] = [];
   let reviewCalls = 0;
@@ -384,6 +410,27 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     puddleOf: (penId) => game.scene.getScene<WorldScene>('World').puddleOf(penId),
     feedCrossPos: () => activeScene<FeedScene>('Feed')?.crossScreenPos() ?? null,
     clinicDoorTile: () => game.scene.getScene<WorldScene>('World').clinicDoorTile(),
+    aquariumDoorTile: () => game.scene.getScene<WorldScene>('World').aquariumDoorTile(),
+    aquariumLocked: () => getSession().state.counts.acuario === 0,
+    openAquarium: () => game.scene.getScene<WorldScene>('World').openAquarium(),
+    aquariumGlassPos: () => activeScene<AquariumScene>('Aquarium')?.glassScreenPos() ?? null,
+    aquariumDoorPos: () => activeScene<AquariumScene>('Aquarium')?.doorScreenPos() ?? null,
+    tankDolphins: () => activeScene<TankScene>('Tank')?.dolphinIds() ?? null,
+    tankToysInWater: () => activeScene<TankScene>('Tank')?.toysInWater() ?? null,
+    tankToyPos: (toy) => activeScene<TankScene>('Tank')?.toyTrayPos(toy) ?? null,
+    tankAirPos: () => activeScene<TankScene>('Tank')?.airPos() ?? null,
+    tankWaterPos: () => activeScene<TankScene>('Tank')?.waterPos() ?? null,
+    tankClosePos: () => activeScene<TankScene>('Tank')?.closePos() ?? null,
+    setCounts: async (counts) => {
+      await getSession().update((s) => ({ ...s, counts: { ...s.counts, ...counts } }));
+      game.scene.getScene<WorldScene>('World').refresh();
+    },
+    toastAquariumLocked: () => bus.emit('toast', { text: t('toast.needAquarium'), icon: 'shop' }),
+    bookPageState: (pageId) => {
+      const page = BOOK_PAGES.find((p) => p.id === pageId);
+      if (!page) return null;
+      return isPageUnlocked(getSession().state, page) ? 'unlocked' : 'locked';
+    },
     giveClinic: async () => {
       await getSession().update((s) => ({ ...s, clinic: true }));
     },
