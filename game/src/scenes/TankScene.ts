@@ -56,7 +56,8 @@ export class TankScene extends Phaser.Scene {
     const trayH = Math.round(Phaser.Math.Clamp(height * 0.24, 76, 150));
     const tankH = height - trayH;
     const ids = residentsIn(AQUARIUM_PEN, getSession().state.counts[AQUARIUM_PEN]).map((r) => r.id);
-    this.state = createTank(ids, width, tankH, Math.random);
+    // Con el alto con que se dibujan, para que nunca se tapen (revisión de David).
+    this.state = createTank(ids, width, tankH, Math.random, this.dolphinSize());
     this.drawWater(width, tankH);
     for (const d of this.state.dolphins) this.dolphins.set(d.id, this.addDolphin(d.id));
     this.drawTray(width, height, trayH);
@@ -242,6 +243,12 @@ export class TankScene extends Phaser.Scene {
       const b = this.add.circle(width * (0.05 + i * 0.1), tankH, 3, 0xe3f6ff, 0.7).setDepth(-4);
       this.tweens.add({ targets: b, y: surface + 4, duration: 3500 + (i % 4) * 700, delay: i * 400, repeat: -1 });
     }
+  }
+
+  /** Alto (px) con que se dibuja un delfín: la hoja (32 px de alto) ampliada a un número entero, o el emoji. */
+  private dolphinSize(): number {
+    const size = Phaser.Math.Clamp(this.scale.height * 0.16, 44, 110);
+    return getArt() ? 32 * Math.max(1, Math.round(size / 32)) : size;
   }
 
   private addDolphin(id: string): Sprite {

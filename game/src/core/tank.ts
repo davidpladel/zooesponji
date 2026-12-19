@@ -41,6 +41,9 @@ export interface TankState {
   surfaceY: number;
   dolphins: Dolphin[];
   toys: TankToy[];
+  /** Lo que mide un delfín dibujado (px): de ancho y el alto mínimo que queda entre dos que nadan a la par. */
+  dolphinW: number;
+  minGapY: number;
 }
 
 export type TankEvent =
@@ -71,9 +74,16 @@ function waterBox(s: TankState) {
   return { x0: m, x1: s.width - m, y0: s.surfaceY + 20, y1: s.height - m };
 }
 
-export function createTank(ids: readonly string[], width: number, height: number, rand: () => number): TankState {
+/** Ancho del delfín dibujado respecto a su alto (hoja de 48×32) y hueco mínimo entre dos a la par (revisión de David). */
+export const DOLPHIN_W_PER_H = 1.5;
+export const DOLPHIN_MIN_GAP_Y = 0.6;
+
+/**
+ * `dolphinH`: el alto con que la escena dibuja los delfines (px). Sin él, el de una pecera de ese alto.
+ */
+export function createTank(ids: readonly string[], width: number, height: number, rand: () => number, dolphinH = clamp(height * 0.21, 44, 110)): TankState {
   const surfaceY = Math.round(height * 0.18);
-  const state: TankState = { width, height, surfaceY, dolphins: [], toys: [] };
+  const state: TankState = { width, height, surfaceY, dolphins: [], toys: [], dolphinW: dolphinH * DOLPHIN_W_PER_H, minGapY: dolphinH * DOLPHIN_MIN_GAP_Y };
   const box = waterBox(state);
   state.dolphins = ids.map((id, i) => ({
     id,
@@ -187,6 +197,92 @@ function moveToward(d: Dolphin, to: { x: number; y: number }, speed: number, dt:
   return Math.hypot(to.x - d.x, to.y - d.y);
 }
 
+/** Lo más deprisa (px/s) que se aparta un delfín de otro, con tiempo, para no taparse. */
+const SEP_SPEED = 110;
+/** Cuenta para no taparse: todos menos el que salta (va por el aire) o come (es un momento). */
+const counts = (d: Dolphin) => d.state !== 'salta' && d.state !== 'come';
+/** Se puede apartar: el que nada o va a por algo; el que empuja la pelota se queda en su sitio. */
+const movable = (d: Dolphin) => d.state === 'nada' || d.state === 'va';
+
+/**
+ * Separa en vertical a dos delfines (`up` encima de `down`) `amount` px entre los dos, sin sacarlos del agua.
+ * Devuelve cuánto se mueve cada uno (negativo, hacia arriba).
+ */
+function split(up: Dolphin, down: Dolphin, amount: number, box: { y0: number; y1: number }): [number, number] {
+  const wu = movable(up) ? 1 : 0;
+  const wd = movable(down) ? 1 : 0;
+  if (wu + wd === 0 || amount <= 0) return [0, 0];
+  let du = (-amount * wu) / (wu + wd);
+  let dd = (amount * wd) / (wu + wd);
+  // Si uno toca el borde, el otro se aparta lo que falta.
+  if (up.y + du < box.y0) {
+    const over = box.y0 - (up.y + du);
+    du += over;
+    if (wd) dd += over;
+  }
+  if (down.y + dd > box.y1) {
+    const over = down.y + dd - box.y1;
+    dd -= over;
+    if (wu) du -= over;
+  }
+  return [du, dd];
+}
+
+/**
+ * Nadar a la par sí, taparse no (revisión de David): entre dos delfines que se cruzan queda siempre al menos
+ * `minGapY` de alto. Primero se apartan poco a poco cuando se acercan (sin tirones); si aun así se pisan (al volver
+ * de un salto, por ejemplo), se separan lo justo.
+ */
+function separate(s: TankState, dt: number, box: { y0: number; y1: number }): void {
+  const ds = s.dolphins.filter(counts);
+  // El que va a caer de un salto aparta antes a los de su sitio (sin esto, al caer encima, el otro daba un tirón).
+  const landing: Dolphin[] = [];
+  for (const d of s.dolphins) {
+    if (d.state !== 'salta' || !d.from || (d.timer ?? 0) > JUMP_MS * 0.6) continue;
+    const x = d.from.x + (d.vx >= 0 ? 1 : -1) * 70;
+    landing.push({ id: `${d.id}-cae`, x, y: clamp(s.surfaceY + 30, box.y0, box.y1), vx: 0, vy: 0, state: 'empuja', target: null });
+  }
+  const pairs = (fn: (up: Dolphin, down: Dolphin) => void) => {
+    for (let i = 0; i < ds.length; i++) {
+      for (let j = i + 1; j < ds.length; j++) {
+        const a = ds[i]!;
+        const b = ds[j]!;
+        if (a.y <= b.y) fn(a, b);
+        else fn(b, a);
+      }
+    }
+  };
+  // Con tiempo: se acercan en horizontal y van a poca altura uno del otro.
+  const soft = new Map<Dolphin, number>();
+  const want = s.minGapY * 1.4;
+  const near = (up: Dolphin, down: Dolphin) => {
+    if (Math.abs(up.x - down.x) >= s.dolphinW * 1.8) return;
+    const gap = down.y - up.y;
+    if (gap >= want) return;
+    const [du, dd] = split(up, down, want - gap, box);
+    soft.set(up, (soft.get(up) ?? 0) + du);
+    soft.set(down, (soft.get(down) ?? 0) + dd);
+  };
+  pairs(near);
+  for (const g of landing) for (const d of ds) if (d.y <= g.y) near(d, g); else near(g, d);
+  const maxStep = (SEP_SPEED * dt) / 1000;
+  for (const [d, dy] of soft) d.y += clamp(dy, -maxStep, maxStep);
+  // Lo justo, si aun así se tapan.
+  for (let pass = 0; pass < 4; pass++) {
+    let clean = true;
+    pairs((up, down) => {
+      if (Math.abs(up.x - down.x) >= s.dolphinW * 0.8) return;
+      const gap = down.y - up.y;
+      if (gap >= s.minGapY) return;
+      clean = false;
+      const [du, dd] = split(up, down, s.minGapY - gap, box);
+      up.y += du;
+      down.y += dd;
+    });
+    if (clean) break;
+  }
+}
+
 export function stepTank(state: TankState, dtMs: number, rand: () => number): { state: TankState; events: TankEvent[] } {
   const dt = clamp(Number.isFinite(dtMs) ? dtMs : 0, 0, MAX_STEP);
   const s = clone(state);
@@ -257,6 +353,8 @@ export function stepTank(state: TankState, dtMs: number, rand: () => number): { 
     d.x = clamp(d.x, box.x0, box.x1);
     d.y = clamp(d.y, box.y0, box.y1);
   }
+
+  separate(s, dt, box);
 
   // La pelota que vuela sube y cae; al caer al agua se queda flotando hasta que acaba el empujón.
   for (const t of s.toys) {

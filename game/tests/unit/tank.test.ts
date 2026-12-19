@@ -176,3 +176,62 @@ describe('pescado encima de un delfín (revisión de David, 2026-12-19)', () => 
     expect(toysBackToTray(new Set(), eaten)).toEqual([]);
   });
 });
+
+describe('los delfines no se tapan (revisión de David, 2026-12-19)', () => {
+  /** Azar con semilla (mulberry32): siempre la misma partida, pero con saltos y vaivenes de verdad. */
+  function seeded(seed: number): () => number {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const busy = (st: string) => st === 'salta' || st === 'come';
+
+  for (const [w, h, dh] of [[568, 244, 51], [800, 280, 58], [1280, 620, 110]] as const) {
+    for (const seed of [1, 7, 42]) {
+      it(`4 delfines, 3000 pasos (${w}×${h}, semilla ${seed}): nunca dos a la vez a menos de su alto de separación`, () => {
+        const rand = seeded(seed);
+        let s = createTank(['burbuja', 'ola', 'perla', 'salpicon'], w, h, rand, dh);
+        expect(s.dolphinW).toBeCloseTo(dh * 1.5);
+        expect(s.minGapY).toBeCloseTo(dh * 0.6);
+        let jumps = 0;
+        for (let i = 0; i < 3000; i++) {
+          // De vez en cuando el dedo llama a uno (los delfines se cruzan más).
+          if (i % 400 === 200) s = callDolphin(s, rand() * w, s.surfaceY + rand() * (h - s.surfaceY));
+          const r = stepTank(s, 33, rand);
+          s = r.state;
+          jumps += r.events.filter((e) => e.kind === 'salta').length;
+          for (let a = 0; a < s.dolphins.length; a++) {
+            for (let b = a + 1; b < s.dolphins.length; b++) {
+              const da = s.dolphins[a]!;
+              const db = s.dolphins[b]!;
+              if (busy(da.state) || busy(db.state)) continue;
+              const tapa = Math.abs(da.x - db.x) < s.dolphinW * 0.8 && Math.abs(da.y - db.y) < s.minGapY - 0.5;
+              if (tapa) throw new Error(`paso ${i}: ${da.id} (${da.x.toFixed(0)},${da.y.toFixed(0)}) tapa a ${db.id} (${db.x.toFixed(0)},${db.y.toFixed(0)})`);
+            }
+          }
+        }
+        expect(jumps).toBeGreaterThan(0);
+      });
+    }
+  }
+
+  it('sin tirones: ningún delfín que nada se mueve más de lo que nada en un paso', () => {
+    const rand = seeded(3);
+    let s = createTank(['burbuja', 'ola', 'perla', 'salpicon'], 800, 280, rand, 58);
+    for (let i = 0; i < 3000; i++) {
+      const before = new Map(s.dolphins.map((d) => [d.id, { ...d }]));
+      s = stepTank(s, 33, rand).state;
+      for (const d of s.dolphins) {
+        const was = before.get(d.id)!;
+        if (was.state !== 'nada' || d.state !== 'nada') continue;
+        // Nadando, a lo sumo ~200 px/s (lo más rápido, el dedo) más la separación (~120 px/s).
+        expect(Math.hypot(d.x - was.x, d.y - was.y)).toBeLessThan((340 * 33) / 1000);
+      }
+    }
+  });
+});
