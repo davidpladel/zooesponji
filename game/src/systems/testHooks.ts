@@ -201,6 +201,16 @@ export interface ZooTestApi {
   /** Dentro del acuario: dónde tocar el cristal y la puerta. */
   aquariumGlassPos(): Vec | null;
   aquariumDoorPos(): Vec | null;
+  /** Sala del acuario (revisión de David): visitantes ahora (sitio y aspecto), o null fuera de la sala. */
+  aquariumVisitors(): { spot: number; look: number }[] | null;
+  /** Adelanta el reloj de la gente de la sala (ms). */
+  aquariumAdvanceRoom(ms: number): void;
+  /** Delfines del cristal: la hoja de cada uno (null = emoji). */
+  aquariumGlassDolphins(): (string | null)[] | null;
+  /** Hace saltar a un delfín del cristal; los visitantes reaccionan. */
+  aquariumGlassJump(): boolean;
+  /** Veces que los visitantes han saltado con carita. */
+  aquariumReactions(): number;
   /** La pecera abierta: delfines, juguetes en el agua y dónde tocar. */
   tankDolphins(): string[] | null;
   tankToysInWater(): Toy[] | null;
@@ -508,6 +518,11 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     openAquarium: () => game.scene.getScene<WorldScene>('World').openAquarium(),
     aquariumGlassPos: () => activeScene<AquariumScene>('Aquarium')?.glassScreenPos() ?? null,
     aquariumDoorPos: () => activeScene<AquariumScene>('Aquarium')?.doorScreenPos() ?? null,
+    aquariumVisitors: () => activeScene<AquariumScene>('Aquarium')?.roomVisitors() ?? null,
+    aquariumAdvanceRoom: (ms) => activeScene<AquariumScene>('Aquarium')?.advanceRoom(ms),
+    aquariumGlassDolphins: () => activeScene<AquariumScene>('Aquarium')?.glassDolphinKeys() ?? null,
+    aquariumGlassJump: () => activeScene<AquariumScene>('Aquarium')?.glassJump() ?? false,
+    aquariumReactions: () => activeScene<AquariumScene>('Aquarium')?.visitorReactions() ?? 0,
     tankDolphins: () => activeScene<TankScene>('Tank')?.dolphinIds() ?? null,
     tankToysInWater: () => activeScene<TankScene>('Tank')?.toysInWater() ?? null,
     tankToyPos: (toy) => activeScene<TankScene>('Tank')?.toyTrayPos(toy) ?? null,

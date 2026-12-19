@@ -227,3 +227,47 @@ test('partida de la 2.12.0 (sin acuario guardado): carga sin él y con el edific
   expect(await coins(page)).toBe(331);
   expect(await page.evaluate(() => window.__ZOO__!.aquariumLocked())).toBe(true);
 });
+
+// Revisión de David (fase B): la sala con visitantes del juego que rotan y reaccionan, y los delfines del cristal.
+test('la sala: de 1 a 3 visitantes que cambian con el tiempo y saltan con carita cuando salta un delfín del cristal', async ({ page }) => {
+  await startGame(page);
+  await buyAquarium(page);
+  await walkIn(page);
+  // Con un delfín, uno en el cristal, con su dibujo.
+  expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassDolphins())).toEqual(['acuario-delfin']);
+  const visitors = () => page.evaluate(() => window.__ZOO__!.aquariumVisitors());
+  const first = (await visitors())!;
+  expect(first.length).toBeGreaterThanOrEqual(1);
+  expect(first.length).toBeLessThanOrEqual(3);
+  // Con el tiempo cambian: cada vez de 1 a 3 y alguna vez distintos de los primeros.
+  const seen = new Set<string>([JSON.stringify(first)]);
+  for (let i = 0; i < 6; i++) {
+    await page.evaluate(() => window.__ZOO__!.aquariumAdvanceRoom(20_000));
+    const now = (await visitors())!;
+    expect(now.length).toBeGreaterThanOrEqual(1);
+    expect(now.length).toBeLessThanOrEqual(3);
+    seen.add(JSON.stringify(now));
+  }
+  expect(seen.size).toBeGreaterThan(1);
+  // Salta un delfín del cristal: los visitantes saltan con su carita.
+  const before = await page.evaluate(() => window.__ZOO__!.aquariumReactions());
+  expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassJump())).toBe(true);
+  expect(await page.evaluate(() => window.__ZOO__!.aquariumReactions())).toBe(before + 1);
+  // Y el cristal sigue abriendo la pecera.
+  await openTank(page);
+});
+
+test('el cristal: con los 4 delfines comprados se ven los 4, de lado con su dibujo, también en pantalla baja', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await startGame(page);
+  await buyAquarium(page, 3);
+  await walkIn(page);
+  expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassDolphins())).toEqual([
+    'acuario-delfin',
+    'acuario-delfin-ola',
+    'acuario-delfin-perla',
+    'acuario-delfin-salpicon',
+  ]);
+  const v = (await page.evaluate(() => window.__ZOO__!.aquariumVisitors()))!;
+  expect(v.length).toBeGreaterThanOrEqual(1);
+});

@@ -26,9 +26,17 @@ const PIECES: Record<string, { w: number; h: number; color: number; emoji?: stri
   'crate-red': { w: 16, h: 24, color: 0xe53935, emoji: '🍎' },
   barrel: { w: 12, h: 15, color: 0x6d4c41 },
   plant: { w: 14, h: 21, color: 0x43a047, emoji: '🪴' },
+  // Acuario (revisión de la 2.13.0): piezas del zoo (props) para la sala.
+  palm: { w: 32, h: 48, color: 0x2e7d32, emoji: '🌴' },
+  fern: { w: 16, h: 16, color: 0x388e3c, emoji: '🌿' },
+  'rock-moss-big': { w: 32, h: 32, color: 0x607d8b, emoji: '🪨' },
+  bench: { w: 32, h: 16, color: 0x6b7c93 },
   flowers: { w: 16, h: 10, color: 0x81c784, emoji: '🌼' },
   'flowers-red': { w: 16, h: 10, color: 0x81c784, emoji: '🌺' },
 };
+
+/** Acuario: el suelo, la pared y los muebles del pack, a la luz azul y oscura de la sala. */
+const AQUARIUM_TINT = { floor: 0x3b5384, wall: 0x2a3654, deco: 0x8ea6d6 } as const;
 
 /** Colores de los banderines: alegres y suaves. */
 const BUNTING = [0xf48fb1, 0xfff176, 0x80cbc4, 0x81d4fa, 0xce93d8, 0xffab91];
@@ -88,8 +96,12 @@ export class ShopInterior {
   private drawRoom(rows: number): void {
     const { offsetX: x, offsetY: y } = this.layout;
     const wallH = rows * 16;
-    if (this.options.room === 'aquarium') {
-      // Sala oscura: suelo azul noche con baldosas y pared casi negra (el cristal lo pinta la escena).
+    if (this.options.room === 'aquarium' && this.withArt) {
+      // Sala oscura (revisión de la 2.13.0): el suelo y la pared del pack, teñidos de azul noche.
+      this.scene.add.tileSprite(x, y, MAP_W, MAP_H, interiorKey('floor')).setOrigin(0).setScale(this.s).setDepth(-1000).setTint(AQUARIUM_TINT.floor);
+      this.scene.add.tileSprite(x, y, MAP_W, wallH, interiorKey('wall')).setOrigin(0).setScale(this.s).setDepth(-999).setTint(AQUARIUM_TINT.wall);
+    } else if (this.options.room === 'aquarium') {
+      // Sin arte: suelo azul noche con baldosas y pared casi negra (el cristal lo pinta la escena).
       const g = this.scene.add.graphics().setDepth(-1000);
       g.fillStyle(0x223459).fillRect(x, y, MAP_W * this.s, MAP_H * this.s);
       g.lineStyle(Math.max(1, this.s / 2), 0x30466f, 0.8);
@@ -125,6 +137,8 @@ export class ShopInterior {
     const texture = this.withArt ? textureFor(deco.piece) : null;
     if (texture) {
       obj = this.scene.add.image(pos.x, pos.y, texture).setOrigin(0.5, originY).setScale(this.s);
+      // En el acuario, todo a la luz azul del agua.
+      if (this.options.room === 'aquarium') obj.setTint(AQUARIUM_TINT.deco);
     } else if (info) {
       obj = this.scene.add
         .rectangle(pos.x, pos.y, info.w * this.s, info.h * this.s, info.color)

@@ -104,4 +104,26 @@ describe('acuario.tmj (por dentro)', () => {
     for (const b of inside.benches) expect(isWalkable(grid, Math.floor(b.x / T), Math.floor((b.y - 1) / T))).toBe(false);
     expect(inside.visitors.length).toBeGreaterThan(0);
   });
+
+  it('decoración de los packs como la tienda (palmeras, helechos, rocas y plantas) que no se pisa, y 4 sitios de visitantes', () => {
+    const map = load('acuario.tmj');
+    const grid = buildWalkGrid(map);
+    const objects = map.layers.flatMap((l) => (l.type === 'objectgroup' ? l.objects : []));
+    const decos = objects
+      .filter((o) => (o.type || o.class) === 'deco')
+      .map((o) => ({ piece: o.properties?.find((p) => p.name === 'pieza')?.value, x: o.x, y: o.y }));
+    expect(decos.map((d) => d.piece).sort()).toEqual(['fern', 'fern', 'palm', 'palm', 'plant', 'plant', 'rock-moss-big', 'rock-moss-big']);
+    for (const d of decos) expect(isWalkable(grid, Math.floor(d.x / T), Math.floor((d.y - 1) / T))).toBe(false);
+    const inside = readAquariumInterior(map)!;
+    expect(inside.visitors).toHaveLength(4);
+    // Delante del cristal (casillas 6 a 13) y por debajo de él.
+    for (const v of inside.visitors) {
+      expect(v.x).toBeGreaterThan(96);
+      expect(v.x).toBeLessThan(224);
+      expect(v.y).toBeGreaterThan(88);
+    }
+    // El cristal se sigue alcanzando desde la puerta.
+    expect(findPath(grid, inside.doorTile, inside.windows[0]!.tile)).not.toBeNull();
+  });
 });
+
