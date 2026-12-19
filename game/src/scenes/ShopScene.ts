@@ -549,7 +549,8 @@ export class ShopScene extends Phaser.Scene {
     // Como en otras tiendas: se compra → precio; no quedan → sello AGOTADO sobre el animal en gris.
     if (done) {
       const stampH = Math.round(Math.max(26, 9 * s));
-      parts.push(addPillButton(this, pos.x, pos.y - 12 * s, stampH * 4.2, stampH, { color: 'red', label: t('shop.soldOut') }).setAngle(-12).setDepth(1500));
+      // Algo por encima del animal: inclinado, un sello largo (ruso) rozaba el precio de 4 cifras de al lado (2026-12-20).
+      parts.push(addPillButton(this, pos.x, pos.y - 15 * s, stampH * 4.2, stampH, { color: 'red', label: t('shop.soldOut') }).setAngle(-12).setDepth(1500));
     } else {
       const cost = String(entry.cost);
       const signH = Math.round(Math.max(26, 11 * s));
