@@ -74,6 +74,10 @@ dominio y correo.
    **cada fallo que aparezca** (lo encuentre David jugando o salga en una revisión) lleva primero una prueba que lo
    reproduzca y falle; después se arregla y se ve pasar. Al empezar la tarea se pregunta a David si las lanza Claude o
    él. Las pesadas van de una en una (`--workers=1`), nunca varios navegadores o jugadores con IA a la vez.
+   **Para no atascarse:** solo se arregla lo del bloque. Un fallo que no es del bloque (textos de otra pantalla,
+   pruebas viejas que se cuelgan) se apunta en la spec como pendiente y se sigue. Un mismo arreglo, como mucho dos
+   intentos; al tercero se para, se apunta y se avisa. La tanda entera de pruebas de juego, una vez al final del
+   bloque; mientras tanto solo las del bloque. Si un bloque pasa de 3 horas, se para y se resume lo que queda.
 6. **Lo visual lo valida David** jugando o con capturas: no se da por terminado sin su prueba.
 7. **Documentación al día al cerrar cada bloque:** README raíz (estado y hoja de ruta), `game/README.md`, el apartado
    «Cómo quedó» o «Estado» de la spec y las casillas del plan.
