@@ -673,3 +673,45 @@ acuario se abre al llegar), montada a caballo, y pantalla baja apaisada con todo
 - **Validación de David** con las capturas: el botón, el mapa de inicio y con todo comprado y montada, en grande,
   alargada y baja.
 - La tanda entera de pruebas de juego y `textos-caben`, al final de la versión (no hay textos nuevos).
+
+## Revisión de David (2026-12-19, jugando con su hijo)
+
+Lo que David vio al probar los cuatro bloques. Lo que dice él va tal cual; lo que no dijo y se propone va marcado
+**[propuesta]**. Plan de arreglos: `docs/superpowers/plans/2026-12-19-revision-2-13.md`. David irá añadiendo más.
+
+**Lo que gustó:** los saltos de los delfines, cómo nadan y suben a la superficie, la comida y los juegos; que a
+veces naden casi a la par («muy chulo»). Montar a caballo «es lo que quería». Cómo se suben y bajan los visitantes.
+El mapa «funciona como quería». Pavos y ardillas «muy graciosas».
+
+**Acuario por dentro (la sala):**
+- Las figuras oscuras parecen manchas: poner de 1 a 3 visitantes de verdad, al azar y rotando, que miren el
+  cristal y reaccionen (saltan, emoticonos) cuando los delfines saltan.
+- La sala tiene que usar la decoración de los packs comprados, como la tienda (`ShopInterior`), no formas
+  dibujadas por código. Seguir siendo un sitio oscuro y azul como las fotos de referencia: rocas, coral, arena clara
+  al fondo de la pecera y gente a contraluz.
+- En el cristal de la sala los delfines parecen caballitos de mar: pintarlos de lado, con el mismo dibujo de la
+  pecera en pequeño. Que salgan tantos como se tienen (ya es así, mantenerlo).
+- La decoración de dentro de la pecera, menos simple: rocas, coral de colores y arena, como en las fotos.
+
+**Pecera (dar de comer y jugar):**
+- A veces un delfín va justo detrás de otro y no se ve, o parece una sombra. Que nadar a la par siga pasando, pero
+  sin taparse: que entre los dos quede siempre algo de alto.
+- El delfín más oscuro parece una orca: pasar a gris azulado de delfín mular, con la tripa clara.
+- Pez, pelota y aro: el dibujo no está a la altura del resto; rehacerlos.
+- **Fallo:** si el pez se suelta justo encima de un delfín, desaparece y ya no se puede dar más pescado. Soltándolo
+  delante o en otro sitio va bien.
+
+**Montar a caballo:**
+- Al hijo de David le costó saber cómo bajarse. **Tutorial de montar** sin texto (o casi), como los anteriores:
+  cómo subirse con la silla y cómo bajarse con el botón. Mismas reglas que las lecciones de limpieza y clínica: no
+  sale justo después de otro aviso. A quien ya no tenga tutoriales pendientes le sale al empezar a jugar.
+- El dibujo de la cuidadora montada «es horrible»: hay que rehacerlo y probarlo.
+
+**Estadísticas:** revisar que todo lo nuevo que el niño puede tocar o le puede pasar lleva su evento.
+
+**Mapa:** al tocar en cualquier parte del recinto en el mapa tiene que ir allí, no solo tocando justo el icono.
+
+**Pavo real:** con la cola abierta parece una sombrilla cerrada; hay que abrirla en abanico (es de los dibujos para
+ChatGPT). Meter **un pavo más** (3).
+
+**Ardillas:** meter algunas más.
