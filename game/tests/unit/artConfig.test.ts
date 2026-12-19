@@ -62,3 +62,35 @@ describe('configuración de arte: charcos de barro', () => {
     }
   });
 });
+
+describe('configuración de arte: acuario (2.13.0)', () => {
+  const PNG_SIZE = (file: string) => {
+    const buf = readFileSync(new URL(`../../art/acuario/${file}`, import.meta.url));
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  };
+  const acuario = (JSON.parse(readFileSync(new URL('../../art/art.config.json', import.meta.url), 'utf8')) as {
+    acuario?: Record<string, { file?: string; w: number; h: number; override: string }>;
+  }).acuario;
+
+  it('declara la fachada, la pecera, los 4 delfines y los juguetes, cada uno con el dibujo final que lo sustituye', () => {
+    expect(Object.keys(acuario ?? {}).sort()).toEqual(
+      ['delfin', 'delfin-ola', 'delfin-perla', 'delfin-salpicon', 'fachada', 'juguetes', 'pecera'].sort(),
+    );
+    expect(acuario!.fachada).toMatchObject({ w: 160, h: 128, override: 'acuario-fuera.png' });
+    expect(acuario!.pecera).toMatchObject({ w: 320, h: 180, override: 'pecera-delfines.png' });
+    expect(acuario!.juguetes).toMatchObject({ w: 64, h: 16, override: 'juguetes.png' });
+    for (const [look, name] of [['delfin', 'burbuja'], ['delfin-ola', 'ola'], ['delfin-perla', 'perla'], ['delfin-salpicon', 'salpicon']]) {
+      expect(acuario![look]).toMatchObject({ w: 192, h: 128, override: `delfin-${name}.png` });
+    }
+  });
+
+  it('los provisionales (delfines y juguetes) existen y miden lo declarado; fachada y pecera se pintan por código', () => {
+    expect(acuario!.fachada!.file).toBeUndefined();
+    expect(acuario!.pecera!.file).toBeUndefined();
+    for (const piece of ['delfin', 'delfin-ola', 'delfin-perla', 'delfin-salpicon', 'juguetes']) {
+      const p = acuario![piece]!;
+      expect(p.file, piece).toBeDefined();
+      expect(PNG_SIZE(p.file!), piece).toEqual({ width: p.w, height: p.h });
+    }
+  });
+});

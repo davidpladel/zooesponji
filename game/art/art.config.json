@@ -278,6 +278,15 @@
     },
     "elefante-asiatico-mali": { "zip": "wild", "file": "16x16/Default format/$elephant_asian_brown.png", "override": "elefante-asiatico-mali.png" }
   },
+  "acuario": {
+    "fachada": { "w": 160, "h": 128, "override": "acuario-fuera.png" },
+    "pecera": { "w": 320, "h": 180, "override": "pecera-delfines.png" },
+    "delfin": { "file": "delfin.png", "w": 192, "h": 128, "override": "delfin-burbuja.png" },
+    "delfin-ola": { "file": "delfin-ola.png", "w": 192, "h": 128, "override": "delfin-ola.png" },
+    "delfin-perla": { "file": "delfin-perla.png", "w": 192, "h": 128, "override": "delfin-perla.png" },
+    "delfin-salpicon": { "file": "delfin-salpicon.png", "w": 192, "h": 128, "override": "delfin-salpicon.png" },
+    "juguetes": { "file": "juguetes.png", "w": 64, "h": 16, "override": "juguetes.png" }
+  },
   "pets": {
     "luna": { "file": "luna.png" }
   },

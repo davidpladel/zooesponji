@@ -93,6 +93,24 @@ for (const [name, p] of Object.entries(config.interior ?? {})) {
   interior[name] = image(crop(readSource(p), p.x, p.y, p.w, p.h), `interior-${name}.png`);
 }
 
+// Acuario (2.13.0): el dibujo final si está en el repo privado y mide lo que toca; si no, el provisional.
+const acuario: Record<string, { file: string; width: number; height: number }> = {};
+for (const [name, a] of Object.entries(config.acuario ?? {})) {
+  const final = finished(a.override);
+  let png: PNG | null = null;
+  if (existsSync(final)) {
+    const candidate = PNG.sync.read(readFileSync(final));
+    if (candidate.width === a.w && candidate.height === a.h) {
+      png = candidate;
+      console.log(`  acuario ${name}: usando el dibujo final (${a.override})`);
+    } else {
+      console.warn(`  acuario ${name}: ${a.override} mide ${candidate.width}x${candidate.height} y debe medir ${a.w}x${a.h}: se usa el provisional`);
+    }
+  }
+  if (!png && a.file) png = PNG.sync.read(readFileSync(join(root, 'art/acuario', a.file)));
+  if (png) acuario[name] = image(png, `acuario-${name}.png`);
+}
+
 const manifest = {
   version: 1,
   terrain: { file: save(terrain, 'terrain.png'), columns: config.terrain.columns },
@@ -107,6 +125,7 @@ const manifest = {
   pets,
   vets,
   interior,
+  acuario,
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Arte importado en ${outDir}`);

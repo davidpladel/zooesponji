@@ -33,6 +33,7 @@
     "map:snapshot": "node scripts/map-snapshot.ts",
     "ia:mando": "node scripts/ia/mando.ts",
     "make:luna": "node scripts/make-luna.ts",
+    "make:aquarium-art": "node scripts/make-aquarium-art.ts",
     "capturas-idiomas": "node scripts/capturas-idiomas.mjs"
   },
   "dependencies": {
