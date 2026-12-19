@@ -1,6 +1,6 @@
 # Versión 2.13.0: acuario, montar a caballo, ardillas y pavos reales, y mapa del zoo — diseño
 
-Fecha: 2026-12-19 · Estado: **diseño, pendiente de aprobar por David**. Sin código todavía.
+Fecha: 2026-12-19 · Estado: **aprobado por David el 2026-12-19**. Bloque 1 (acuario) hecho el 2026-12-20, pendiente de la validación de David (ver «Cómo quedó: acuario» al final); bloques 2 a 4 por hacer.
 
 Lo marcado como **[decisión mía]** no lo ha dicho David: es una propuesta de Claude para que la cambie si no le
 gusta. Todo lo demás lo decidió David en la conversación del 2026-12-19.
@@ -402,3 +402,93 @@ Fuera de los bloques: al cerrar la votación `2026-12` (el 20 de diciembre), acu
 - Cómo se ve la cuidadora al subirse (salto corto, fundido…), mientras dure menos de un segundo.
 - Frecuencia exacta de las ardillas y por dónde pasean los pavos.
 - Si los iconos de los visitantes montados por capas no quedan bien, avisar a David para pedir el arte aparte.
+
+---
+
+## Cómo quedó: acuario (bloque 1, 2026-12-20)
+
+Hecho en la rama `feat/plaza-recintos-recorrido` con el plan `docs/superpowers/plans/2026-12-19-acuario.md`.
+**Falta la validación de David** jugando o con las capturas (en `Documentos\zooesponji-capturas\acuario\`, fuera
+del repo): no se da por cerrado hasta su visto bueno.
+
+**Dónde está.** Edificio de 10×8 casillas en el césped de abajo a la izquierda, entre la avenida del polo y el atajo
+de abajo (casillas 10–19 × 49–56), con la puerta de 2 abajo en el centro y un camino propio que baja recto al atajo.
+Se eligió ahí porque era la única zona grande vacía del zoo, queda a la vista desde el atajo que lleva a la entrada
+y no obliga a mover ningún recinto ni camino. Solo se movieron dos árboles de adorno, que caían dentro del edificio
+y encima de su camino, y las farolas automáticas ya no se ponen delante de su fachada. David no llegó a ver el
+`map:preview` antes de seguir (estaba durmiendo): la imagen está en las capturas por si quiere otro sitio.
+
+**Datos.** `acuario` es el recinto 13 (`PEN_IDS`, al final), 2000 🪙, con Burbuja, Ola, Perla y Salpicón (especie
+`delfin`, 12 🪙 por pescado, extras a 250). `isBuildingPen` dice qué recintos son edificios (sin cerca);
+`isTankSpecies`/`WALKING_ANIMAL_IDS` sacan a los delfines de las hojas de andar: el manifiesto de arte no exige su
+hoja y su retrato en la tienda y el libro sale de su hoja de la pecera (o 🐬). Los delfines nunca se ponen malitos ni
+hay barro en el acuario. El libro tiene un capítulo «Acuario» y pasa de 56 a 60 páginas.
+
+**Consecuencias de ser un recinto más** (sin código aparte): el premio del anuncio con todo abierto pasa de 160 a
+200 (la décima parte del recinto más caro) y `zoo-completo` pide también los 4 delfines.
+
+**En el mundo.** `world/AquariumBuilding.ts` lo pinta por código (cristal azul oscuro con rejilla, paredes gris
+claro, puerta de cristal) con el delfín saltando encima: el de la hoja del delfín si hay arte, o uno a píxeles si no.
+Candado con el precio hasta comprarlo. Al pisar la puerta sin tenerlo, aviso «se compra en la tienda»
+(`toast.needAquarium`). `WorldScene` tiene `openAquarium`, `walkToAquarium` y `aquariumDoorTile` para el mapa del
+bloque 4.
+
+**Por dentro** (`AquariumScene`, `acuario.tmj` con `npm run make:aquarium-map`): sala oscura y azul (el interior de
+la tienda con `room: 'aquarium'`), el cristal grande pintado por código con luz moviéndose, burbujas y siluetas de
+delfines, dos bancos y tres visitantes a contraluz. Se anda como en la clínica; al llegar al cristal (o al tocarlo)
+se abre la pecera. Tras cerrarla no se vuelve a abrir hasta que la cuidadora se aparta del cristal.
+
+**La pecera** (`TankScene`, lógica pura en `core/tank.ts`): apaisada a todo lo ancho, con la bandeja abajo.
+Pescado: el delfín libre más cercano va, lo atrapa y da sus monedas por `session.feed` (sale también el `comer |
+come` de siempre). Pelota: la lanza por el aire y vuelve a la bandeja. Aro: flota en la superficie y un delfín salta
+por él. Fuera del agua, o con otro igual en el agua, el juguete vuelve a su sitio. Tocar el agua acerca un delfín.
+Sin juguetes, a veces salta uno solo (nunca dos a la vez). Atrás o la X cierran la pecera; otra vez, el acuario.
+
+**Estadísticas.** Las seis de la tabla, en `analyticsEvents.ts` con su prueba y `acuario` en `eventCatalog.ts`. La
+compra, `tiene-recinto acuario` y `tiene-animal acuario/…` salen solos. **`cerca-cerrado` y `toca-cerrado` no
+salen para el acuario** (no tiene cerca ni animales en el mapa): lo cubre `mapa | acuario-cerrado`. En
+`tools/matomo/resumen.mjs`, apartado «Acuario». Escenario `todo` de los jugadores con IA (todo comprado, sin
+estadísticas).
+
+**Arte.** Provisional: la fachada y el fondo de la pecera, por código (como dice la tabla de arte); los 4 delfines y
+los juguetes, pixel art por programa en `game/art/acuario/` (`npm run make:aquarium-art`). Los dibujos de David van
+en `zooesponji-private/art-work/terminados/` con los nombres de los prompts (`acuario-fuera.png` 160×128,
+`pecera-delfines.png` 320×180, `delfin-<nombre>.png` 192×128, `juguetes.png` 64×16), **ya reducidos a su tamaño
+exacto**; `npm run art:import` los usa en vez del provisional (si no miden lo que toca, avisa y sigue con el
+provisional). Sección `acuario` de `art.config.json`.
+
+**Índice del libro.** Con el capítulo «Acuario» son 6 capítulos con animales y, en pantalla baja (568×320), la letra
+del índice bajaba de 16 px: el medidor de textos lo cazó. Desde ahora, con más de 5 capítulos el índice va en dos
+columnas (17 px los nombres y 13 px las cuentas en pantalla baja).
+
+**Tienda.** El acuario trae el primer precio de 4 cifras, y el medidor encontró dos roces con el artículo de al
+lado en pantalla baja: el «You have 5 of 5» de un agotado (ahora va siempre debajo de la fila de precios) y el sello
+«РАСПРОДАНО» inclinado (ahora un poco más arriba y más ancho). El «UITVERKOCHT» neerlandés salía como «fuera del
+recuadro» por un falso aviso: el texto gira con el sello, pero el medidor lo comparaba con el hueco sin girar; ahora
+`addPillButton` apunta el hueco girado (opción `tilt`).
+
+**Medidor de textos:** 53 de 55 en verde en la tanda completa del 2026-12-20 (2,7 h) y los 2 que faltaban
+(neerlandés, baja y alargada) en verde tras el arreglo del falso aviso, que no cambia nada de lo que se dibuja.
+
+**Fuera del bloque** (visto al medir el aviso del acuario): los carteles de zona del mundo usan letra de 7 px (14 en
+pantalla baja, por debajo del mínimo de 16) y ninguna pantalla del medidor los mide. Queda apuntado para revisarlo
+aparte; el paso del aviso del acuario centra la cámara en su puerta.
+
+**Pruebas.** Unitarias: `acuario.test.ts`, `aquariummap.test.ts`, `tank.test.ts`, filas nuevas en
+`analyticsEvents.test.ts`, `artConfig.test.ts`, `updatePolicy.test.ts` e `iaEscenarios.test.ts`. De juego:
+`acuario.spec.ts` (cerrado, comprar, entrar, cristal, pescado dentro y fuera, pelota, aro, X y atrás, los 4
+delfines, libro, partida de la 2.12.0 y pantalla baja) y el acuario en `textos-caben.spec.ts` (tienda con el
+acuario, aviso de cerrado, interior y pecera, en los 18 idiomas).
+
+**Pendiente** (se paró el 2026-12-20 a petición de David):
+- **Validación de David** jugando o con las capturas.
+- **Sellos AGOTADO de la tienda:** el último arreglo (la caja girada que se apunta al medidor) solo se probó en
+  neerlandés; no se repitió la tanda completa de `textos-caben.spec.ts` (2,7 h). Conviene relanzarla cuando se toque
+  la tienda. Tampoco se ha mirado a ojo el sello más alto y ancho en todos los idiomas.
+- **Tanda completa de pruebas de juego** (sin los textos): se cortó en la 164 de 180 con 2 fallos, sin relanzar a
+  solas: `actualizacion.spec.ts:194` (568×320, el bloqueo no salió en 15 s) y `lecciones.spec.ts:87` (la limpieza
+  del elefante asiático no se abrió en 60 s). Ninguno toca el acuario, pero hay que lanzarlos solos para saber si
+  son lentitud del equipo o un fallo de verdad. Faltaron las 16 últimas (`valoracion` y `zoo-grande`).
+- **Foto del zoo entero** al histórico del mapa (`foto-mapa.mjs` del repo privado): sin hacer.
+- **Carteles de zona** del mundo con letra de 7 px (14 en pantalla baja): fuera del bloque.
+
