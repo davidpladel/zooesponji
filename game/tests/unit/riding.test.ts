@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialState } from '../../src/core/economy';
-import { MAX_RIDE_TICK_MS, RIDE_MS, RIDE_SPEED, canRide, isHorse, nearestHorse, rideExpired, rideMinutes, saddleHintDue, startRide, tickRide } from '../../src/core/riding';
+import { MOUNTED_ORIGIN_Y, mountedPiece, MAX_RIDE_TICK_MS, RIDE_MS, RIDE_SPEED, canRide, isHorse, nearestHorse, rideExpired, rideMinutes, saddleHintDue, startRide, tickRide } from '../../src/core/riding';
 
 describe('montar a caballo (2.13.0)', () => {
   it('valores de la spec: 10 minutos y 1,6 veces más deprisa', () => {
@@ -65,5 +65,20 @@ describe('montar a caballo (2.13.0)', () => {
     expect(saddleHintDue({ saddleHinted: false }, 'canela')).toBe(true);
     expect(saddleHintDue({ saddleHinted: true }, 'canela')).toBe(false);
     expect(saddleHintDue({ saddleHinted: false }, 'pepa')).toBe(false);
+  });
+});
+
+describe('la cuidadora montada, con su dibujo (revisión de David)', () => {
+  it('cada caballo tiene su hoja: Canela la de siempre y los demás con su nombre', () => {
+    expect(mountedPiece('caballo')).toBe('montada');
+    expect(mountedPiece('caballo-lucero')).toBe('montada-lucero');
+    expect(mountedPiece('caballo-tizon')).toBe('montada-tizon');
+    expect(mountedPiece('caballo-mancha')).toBe('montada-mancha');
+  });
+
+  it('el caballo del dibujo (los 32 px de abajo de 48) cae justo donde el caballo sin jinete: sin saltos al subir o bajar', () => {
+    // Caballo suelto: fotograma de 32 px con el punto a 0,75 → 24 px desde arriba.
+    const horseAnchorFromBottom = 32 - 32 * 0.75;
+    expect(48 - 48 * MOUNTED_ORIGIN_Y).toBeCloseTo(horseAnchorFromBottom);
   });
 });

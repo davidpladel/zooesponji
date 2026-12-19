@@ -101,10 +101,17 @@ describe('configuración de arte: caballos (2.13.0)', () => {
   }).caballos;
 
   it('la silla (sola y en la valla, 32×16), con el dibujo de David que la sustituye', () => {
-    expect(Object.keys(caballos ?? {})).toEqual(['silla']);
+    expect(Object.keys(caballos ?? {})).toEqual(['silla', 'montada', 'montada-lucero', 'montada-tizon', 'montada-mancha']);
     expect(caballos!.silla).toMatchObject({ file: 'silla.png', w: 32, h: 16, override: 'silla.png' });
     const buf = readFileSync(new URL('../../art/caballos/silla.png', import.meta.url));
     expect({ width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }).toEqual({ width: 32, height: 16 });
+  });
+
+  it('la cuidadora montada: un dibujo de David por caballo (3×4 de 32×48), sin provisional (sin él, por capas)', () => {
+    expect(caballos!.montada).toEqual({ w: 96, h: 192, override: 'cuidadora-montada.png' });
+    for (const h of ['lucero', 'tizon', 'mancha']) {
+      expect(caballos![`montada-${h}`]).toEqual({ w: 96, h: 192, override: `cuidadora-montada-${h}.png` });
+    }
   });
 });
 

@@ -87,9 +87,10 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
     else if (piece === 'juguetes') scene.load.spritesheet(aquariumKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
     else scene.load.image(aquariumKey(piece), url(img.file));
   }
-  // Caballos (2.13.0): la silla, en 2 fotogramas cuadrados (sola y en la valla).
+  // Caballos (2.13.0): la silla, en 2 fotogramas cuadrados (sola y en la valla); la cuidadora montada, 3×4 como el caballo.
   for (const [piece, img] of Object.entries(m.caballos ?? {})) {
-    scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
+    if (piece.startsWith('montada')) scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.width / 3, frameHeight: img.height / 4 });
+    else scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
   }
   // Parque (2.13.0): el pavo en 3×5 fotogramas (4 filas de andar y la de la cola); las ardillas, 3×4 como un animal.
   for (const [piece, img] of Object.entries(m.parque ?? {})) {

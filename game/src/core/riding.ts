@@ -12,6 +12,20 @@ export const RIDE_SPEED = 1.6;
 /** Un fotograma no puede sumar más de esto: una vuelta de segundo plano no adelanta el reloj. */
 export const MAX_RIDE_TICK_MS = 1000;
 /** Recinto de los caballos. */
+/**
+ * La cuidadora montada (dibujo de David, revisión de la 2.13.0): una hoja por caballo, `caballos.<pieza>` del arte.
+ * Canela (`caballo`) lleva `montada`; los demás, `montada-<nombre>`.
+ */
+export function mountedPiece(look: string): string {
+  return look === 'caballo' ? 'montada' : `montada-${look.replace(/^caballo-/, '')}`;
+}
+
+/**
+ * Punto de la hoja montada (fotogramas de 32×48, el caballo en los 32 px de abajo): el mismo sitio del caballo que el
+ * del caballo suelto (0,75 de 32 px), para que no salte al subirse ni al bajarse.
+ */
+export const MOUNTED_ORIGIN_Y = (48 - 32 + 32 * 0.75) / 48;
+
 export const HORSE_PEN = 'establo' as const;
 
 /** Por dónde se subió: la silla de la pantalla de comida o la de la valla. */

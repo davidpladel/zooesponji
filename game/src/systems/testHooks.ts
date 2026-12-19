@@ -179,6 +179,20 @@ export interface ZooTestApi {
   coins(): number;
   /** ¿Va sentada en el caballo? (no aparcada dentro de un sitio ni subiéndose) */
   riderSeated(): boolean;
+  /** ¿Se ve la cuidadora a pie? */
+  keeperVisible(): boolean;
+  /** Cómo se ve la cuidadora montada: el dibujo (`caballos-montada…`) o por capas, y dónde, frente al caballo. */
+  riderLook(): {
+    piece: string | null;
+    horseVisible: boolean;
+    riderVisible: boolean;
+    x: number;
+    horseBottom: number;
+    drawnX: number | null;
+    drawnBottom: number | null;
+    horseFrame: string;
+    drawnFrame: string | null;
+  } | null;
   /** Visitantes a caballo en el establo: los caballos que han montado y los paseos en marcha. */
   visitorRideHorses(): string[];
   visitorRidesNow(): number;
@@ -470,6 +484,8 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     visitorRideHorses: () => game.scene.getScene<WorldScene>('World').visitorRideHorses(),
     visitorRidesNow: () => game.scene.getScene<WorldScene>('World').visitorRidesNow(),
     riderSeated: () => game.scene.getScene<WorldScene>('World').riderSeated(),
+    keeperVisible: () => game.scene.getScene<WorldScene>('World').keeperVisible(),
+    riderLook: () => game.scene.getScene<WorldScene>('World').riderLook(),
     park: () => game.scene.getScene<WorldScene>('World').parkSnapshot(),
     spawnSquirrel: () => game.scene.getScene<WorldScene>('World').spawnSquirrel(),
     squirrelScreenPos: () => game.scene.getScene<WorldScene>('World').squirrelScreenPos(),

@@ -1287,7 +1287,7 @@ export class WorldScene extends Phaser.Scene {
     this.cancelFeedTarget();
     this.ride = startRide(residentId, via);
     bus.emit('ride-started', { residentId, via });
-    const mount = new Mount(this, this.onFoot, look, from.x, from.y, false);
+    const mount = new Mount(this, this.onFoot, look, from.x, from.y, false, true);
     this.mounted = mount;
     this.mounting = true;
     // El caballo llega justo donde está ella (por donde se anda) y se sube de un salto.
@@ -1347,6 +1347,16 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.onFoot.object, true);
     this.stopWalking();
     this.pens.giveBack(ride.residentId, at);
+  }
+
+  /** Para pruebas: ¿se ve la cuidadora a pie? */
+  keeperVisible(): boolean {
+    return this.onFoot.object.visible;
+  }
+
+  /** Para pruebas: cómo se ve la cuidadora montada (null si no monta). */
+  riderLook(): ReturnType<Mount['debugLook']> | null {
+    return this.mounted?.debugLook() ?? null;
   }
 
   /** Para pruebas: ¿va sentada en el caballo? */

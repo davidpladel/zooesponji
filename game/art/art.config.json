@@ -288,7 +288,11 @@
     "juguetes": { "file": "juguetes.png", "w": 64, "h": 16, "override": "juguetes.png" }
   },
   "caballos": {
-    "silla": { "file": "silla.png", "w": 32, "h": 16, "override": "silla.png" }
+    "silla": { "file": "silla.png", "w": 32, "h": 16, "override": "silla.png" },
+    "montada": { "w": 96, "h": 192, "override": "cuidadora-montada.png" },
+    "montada-lucero": { "w": 96, "h": 192, "override": "cuidadora-montada-lucero.png" },
+    "montada-tizon": { "w": 96, "h": 192, "override": "cuidadora-montada-tizon.png" },
+    "montada-mancha": { "w": 96, "h": 192, "override": "cuidadora-montada-mancha.png" }
   },
   "parque": {
     "pavo": { "file": "pavo.png", "w": 96, "h": 160, "override": "pavo-real.png" },

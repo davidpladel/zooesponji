@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
-import { getArt } from '../art/art';
+import { getArt, horseArtKey } from '../art/art';
+import { MOUNTED_ORIGIN_Y, mountedPiece } from '../core/riding';
 import { facingFromDelta, type Facing } from '../core/facing';
 import { createAnimal, type Walker } from './Actors';
 
@@ -13,8 +14,11 @@ const PARK_GAP = 12;
 const HOP_MS = 320;
 
 /**
- * Un caballo con alguien encima (2.13.0): la cuidadora o un visitante. Por capas, sin arte nuevo: el caballo del pack
- * y, encima, la mitad de arriba de la persona sentada. Cumple `Walker`: quien lo mueve no sabe que va a caballo.
+ * Un caballo con alguien encima (2.13.0): la cuidadora o un visitante. Cumple `Walker`: quien lo mueve no sabe que va
+ * a caballo. Los visitantes van por capas: el caballo del pack y, encima, la mitad de arriba de la persona sentada. La
+ * cuidadora, con el dibujo de David (`caballos.montada*`, revisión de la 2.13.0) si está: una hoja con el caballo y
+ * ella juntos, que copia sitio, profundidad y fotograma del caballo en cada vuelta (los pasos van con los del caballo).
+ * Sin ese dibujo, por capas como los visitantes.
  */
 export class Mount implements Walker {
   private readonly horse: Walker;
@@ -22,6 +26,11 @@ export class Mount implements Walker {
   /** La persona está de pie a un lado (el caballo la espera). */
   private parked = false;
   private hopping = false;
+  /** El dibujo de ella montada en este caballo (solo la cuidadora y con el arte de David). */
+  private readonly drawn: Phaser.GameObjects.Sprite | null = null;
+  /** Se ve el dibujo (y no el caballo y la persona por separado). */
+  private showingDrawn = false;
+  private readonly sync = (): void => this.syncDrawn();
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -31,8 +40,15 @@ export class Mount implements Walker {
     y: number,
     /** false: el caballo llega sin nadie encima y la persona se sube después con `hop`. */
     seated = true,
+    /** Es la cuidadora: usa su dibujo montada si lo hay. */
+    keeper = false,
   ) {
     this.horse = createAnimal(scene, 'caballo', x, y, look);
+    const piece = mountedPiece(look);
+    if (keeper && getArt()?.caballos?.[piece] && this.horse.object instanceof Phaser.GameObjects.Sprite) {
+      this.drawn = scene.add.sprite(x, y, horseArtKey(piece)).setOrigin(0.5, MOUNTED_ORIGIN_Y).setVisible(false);
+      scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.sync);
+    }
     this.parked = !seated;
     if (seated) this.seat();
   }
@@ -85,6 +101,7 @@ export class Mount implements Walker {
     this.scene.tweens.killTweensOf(this.rider.object);
     this.horse.stop();
     this.seat();
+    this.syncDrawn();
   }
 
   /** Se vuelve a subir con un saltito; `done` al acabar. */
@@ -94,6 +111,7 @@ export class Mount implements Walker {
     const from = this.parked ? { x: person.x, y: person.y } : { x: this.horse.x + PARK_GAP, y: this.horse.y };
     this.parked = false;
     this.hopping = true;
+    this.syncDrawn();
     this.uncrop();
     person.setPosition(from.x, from.y);
     const to = { x: this.horse.x, y: this.horse.y - SEAT };
@@ -122,10 +140,59 @@ export class Mount implements Walker {
     this.uncrop();
     this.parked = true;
     this.hopping = false;
+    this.syncDrawn();
+  }
+
+  /** Nombre del dibujo montado que se ve ahora (`montada-lucero`…), o null si va por capas o no va nadie: para las pruebas. */
+  get drawnPiece(): string | null {
+    return this.showingDrawn && this.drawn ? this.drawn.texture.key : null;
+  }
+
+  /** Para pruebas: qué se ve del caballo montado y dónde (el caballo cuenta aunque esté oculto bajo el dibujo). */
+  debugLook(): { piece: string | null; horseVisible: boolean; riderVisible: boolean; x: number; horseBottom: number; drawnX: number | null; drawnBottom: number | null; horseFrame: string; drawnFrame: string | null } {
+    const horse = this.horse.object;
+    const drawn = this.showingDrawn ? this.drawn : null;
+    return {
+      piece: this.drawnPiece,
+      horseVisible: horse.visible,
+      riderVisible: this.rider.object.visible,
+      x: horse.x,
+      horseBottom: horse.getBottomCenter().y ?? 0,
+      drawnX: drawn ? drawn.x : null,
+      // El caballo del dibujo son sus 32 px de abajo: su borde de abajo es el del caballo.
+      drawnBottom: drawn ? (drawn.getBottomCenter().y ?? 0) : null,
+      horseFrame: String((horse as Phaser.GameObjects.Sprite).frame?.name ?? ''),
+      drawnFrame: drawn ? String(drawn.frame.name) : null,
+    };
   }
 
   destroy(): void {
+    if (this.drawn) {
+      this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.sync);
+      this.showDrawn(false);
+      this.drawn.destroy();
+    }
     this.horse.object.destroy();
+  }
+
+  /** Con el dibujo de David: lo enseña mientras va sentada y le copia el sitio y el paso del caballo. */
+  private syncDrawn(): void {
+    const drawn = this.drawn;
+    if (!drawn) return;
+    const on = this.seated;
+    if (on !== this.showingDrawn) this.showDrawn(on);
+    if (!on) return;
+    const horse = this.horse.object;
+    drawn.setPosition(horse.x, horse.y).setDepth(horse.depth);
+    const frame = (horse as Phaser.GameObjects.Sprite).frame.name;
+    if (drawn.frame.name !== frame) drawn.setFrame(frame);
+  }
+
+  private showDrawn(on: boolean): void {
+    this.showingDrawn = on;
+    this.drawn?.setVisible(on);
+    this.horse.object.setVisible(!on);
+    this.rider.object.setVisible(!on);
   }
 
   /** Coloca a la persona: sentada encima (recortada) o de pie al lado. */
@@ -141,6 +208,10 @@ export class Mount implements Walker {
     this.rider.face(this.facing);
     person.setPosition(this.horse.x, this.horse.y - SEAT);
     person.setDepth(this.horse.object.depth + 0.5);
+    if (this.drawn) {
+      this.syncDrawn();
+      return;
+    }
     if (person instanceof Phaser.GameObjects.Sprite && getArt()) person.setCrop(0, 0, person.frame.width, SEAT_ROWS);
   }
 

@@ -217,3 +217,55 @@ test('ningún visitante monta el caballo que lleva la cuidadora', async ({ page 
   await expect.poll(() => page.evaluate(() => window.__ZOO__!.visitorRideHorses()), { timeout: 60_000 }).toContain('lucero');
   expect(await page.evaluate(() => window.__ZOO__!.visitorRideHorses())).not.toContain('canela');
 });
+
+// Revisión de David (fase B): la cuidadora montada es el dibujo de David de cada caballo, no la mitad de arriba de ella.
+test('la cuidadora montada: el dibujo de su caballo, en el sitio del caballo y al paso de él', async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(() => window.__ZOO__!.addCoins(3000));
+  // Los 4 caballos (con las gallinas y el gallo de por medio: 7 compras tras Canela).
+  await buyStable(page, 7);
+  // (Un caballo que lleva un visitante no está suelto: se espera a que vuelva.)
+  await expect.poll(() => stable(page), { timeout: 60_000 }).toEqual(expect.arrayContaining(['canela', 'lucero', 'tizon', 'mancha']));
+  const look = () => page.evaluate(() => window.__ZOO__!.riderLook());
+  const pieces: Record<string, string> = {
+    canela: 'caballos-montada',
+    lucero: 'caballos-montada-lucero',
+    tizon: 'caballos-montada-tizon',
+    mancha: 'caballos-montada-mancha',
+  };
+  for (const [horse, piece] of Object.entries(pieces)) {
+    await expect.poll(() => stable(page), { timeout: 60_000 }).toContain(horse);
+    expect(await page.evaluate((h) => window.__ZOO__!.mount(h, 'comida'), horse)).toBe(true);
+    await expect.poll(() => seated(page)).toBe(true);
+    await expect.poll(async () => (await look())?.piece).toBe(piece);
+    const l = (await look())!;
+    // Se ve solo el dibujo: ni el caballo suelto ni ella por separado.
+    expect(l.horseVisible).toBe(false);
+    expect(l.riderVisible).toBe(false);
+    // El caballo del dibujo pisa donde pisaría el caballo solo: sin saltos al subirse ni al bajarse.
+    expect(l.drawnX).toBe(l.x);
+    expect(l.drawnBottom).toBeCloseTo(l.horseBottom, 5);
+  }
+  // Andando, cada paso del dibujo es el del caballo y cambia (no va quieto).
+  const start = (await page.evaluate(() => window.__ZOO__!.keeperPosition()))!;
+  const tile = { x: Math.floor(start.x / 16), y: Math.floor(start.y / 16) };
+  let going = false;
+  for (const [dx, dy] of [[0, 6], [6, 0], [-6, 0], [0, -6], [0, 3], [3, 0]]) {
+    going = await page.evaluate(([x, y]) => window.__ZOO__!.goToTile(x, y), [tile.x + dx, tile.y + dy] as const);
+    if (going) break;
+  }
+  expect(going).toBe(true);
+  const frames = new Set<string>();
+  for (let i = 0; i < 12; i++) {
+    const l = (await look())!;
+    expect(l.drawnFrame).toBe(l.horseFrame);
+    frames.add(l.drawnFrame!);
+    await page.waitForTimeout(90);
+  }
+  expect(frames.size).toBeGreaterThan(1);
+  // Al bajarse con el botón, ella vuelve a verse entera y el caballo también.
+  await tap(page, await page.evaluate(() => window.__ZOO__!.dismountButtonPos()));
+  await expect.poll(() => ride(page), { timeout: 90_000 }).toBeNull();
+  expect(await look()).toBeNull();
+  expect(await page.evaluate(() => window.__ZOO__!.keeperVisible())).toBe(true);
+});
