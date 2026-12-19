@@ -233,8 +233,9 @@ export class ParkLife {
     const dx = from.x - p.walker.x;
     const dy = from.y - p.walker.y;
     p.walker.face(Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
-    const len = Math.max(1, Math.hypot(dx, dy));
-    this.dropGrain({ x: p.walker.x + (dx / len) * 7, y: p.walker.y + (dy / len) * 4 + 1 });
+    // A un lado de las patas, para que la cuidadora (que llega de frente) no lo tape.
+    const side = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) || 1 : 1;
+    this.dropGrain({ x: p.walker.x + side * 10, y: p.walker.y + 1 });
     // Picotea: se agacha y se levanta.
     this.scene.tweens.add({ targets: p.walker.object, y: p.walker.y + 2, duration: 150, yoyo: true, repeat: 3 });
   }
@@ -357,11 +358,11 @@ export class ParkLife {
     if (!this.grain) {
       const tex = toyTexture(this.scene, 'grano');
       this.grain = tex
-        ? this.scene.add.image(0, 0, tex.key, tex.frame).setScale(0.6)
+        ? this.scene.add.image(0, 0, tex.key, tex.frame).setScale(0.75)
         : this.scene.add.text(0, 0, '🌽', { fontSize: '9px' }).setOrigin(0.5).setResolution(4);
     }
     this.grain.setPosition(at.x, at.y).setDepth(depthForY(at.y) - 2).setAlpha(1).setVisible(true);
-    this.scene.tweens.add({ targets: this.grain, alpha: 0.2, duration: PECK_MS });
+    this.scene.tweens.add({ targets: this.grain, alpha: 0.3, delay: PECK_MS - 400, duration: 400 });
   }
 
   private floatCoin(p: Peacock): void {
