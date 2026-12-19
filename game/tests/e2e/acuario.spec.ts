@@ -129,6 +129,29 @@ test('pescado: en el agua un delfín lo atrapa y da 12; fuera del agua vuelve a 
   await expect.poll(() => coins(page), { timeout: 10_000 }).toBe(start + 12);
 });
 
+test('pescado soltado justo encima de un delfín: se lo come y el pescado vuelve a la bandeja para dar otro', async ({ page }) => {
+  await startGame(page);
+  await buyAquarium(page);
+  await walkIn(page);
+  await openTank(page);
+  const start = await coins(page);
+  const box = (await page.locator('canvas').first().boundingBox())!;
+  const fish = (await page.evaluate(() => window.__ZOO__!.tankToyPos('pescado')))!;
+  const water = (await page.evaluate(() => window.__ZOO__!.tankWaterPos()))!;
+  // Se arrastra hacia el agua y se suelta justo encima del delfín (donde está en ese momento).
+  await page.mouse.move(box.x + fish.x, box.y + fish.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 6; i++) await page.mouse.move(box.x + fish.x + ((water.x - fish.x) * i) / 6, box.y + fish.y + ((water.y - fish.y) * i) / 6);
+  const d = (await page.evaluate(() => window.__ZOO__!.tankDolphinPos('burbuja')))!;
+  await page.mouse.move(box.x + d.x, box.y + d.y);
+  await page.mouse.up();
+  await expect.poll(() => coins(page), { timeout: 10_000 }).toBe(start + 12);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.tankToyOnTray('pescado')), { timeout: 5000 }).toBe(true);
+  // Y se puede dar otro.
+  await drag(page, fish, water);
+  await expect.poll(() => coins(page), { timeout: 20_000 }).toBe(start + 24);
+});
+
 test('pelota y aro: un delfín juega con cada uno (sin monedas) y vuelven a la bandeja', async ({ page }) => {
   await startGame(page);
   await buyAquarium(page);

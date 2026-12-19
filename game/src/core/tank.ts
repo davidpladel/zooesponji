@@ -154,6 +154,16 @@ function assignToys(s: TankState): void {
   }
 }
 
+/**
+ * Los juguetes que salieron de la bandeja (`out`) y ya no están en el agua: vuelven a la bandeja. No depende de que
+ * la escena llegara a pintarlos en el agua (revisión de David: soltado justo encima de un delfín, se lo comía en el
+ * primer paso y el pescado no volvía nunca).
+ */
+export function toysBackToTray(out: ReadonlySet<Toy>, state: TankState): Toy[] {
+  const inWater = new Set(state.toys.map((t) => t.toy));
+  return TOYS.filter((t) => out.has(t) && !inWater.has(t));
+}
+
 /** Tocar el agua: el delfín libre más cercano se acerca al dedo. */
 export function callDolphin(state: TankState, x: number, y: number): TankState {
   const s = clone(state);

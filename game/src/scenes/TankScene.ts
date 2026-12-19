@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { foodKey, getArt } from '../art/art';
 import type { Vec } from '../core/movement';
 import { eatSound } from '../core/sounds';
-import { TOYS, callDolphin, createTank, dropToy, stepTank, type TankEvent, type TankState, type Toy } from '../core/tank';
+import { TOYS, callDolphin, createTank, dropToy, stepTank, toysBackToTray, type TankEvent, type TankState, type Toy } from '../core/tank';
 import { FOODS } from '../data/foods';
 import { AQUARIUM_PEN, residentsIn } from '../data/pens';
 import { sfx } from '../systems/audio';
@@ -32,6 +32,8 @@ export class TankScene extends Phaser.Scene {
   private trayToys = new Map<Toy, Sprite>();
   private homes = new Map<Toy, Vec>();
   private waterToys = new Map<Toy, Sprite>();
+  /** Los juguetes que no están en la bandeja (soltados en el agua). */
+  private outOfTray = new Set<Toy>();
   private openedAt = 0;
   private closing = false;
   private closeBadge!: Phaser.GameObjects.Container;
@@ -45,6 +47,7 @@ export class TankScene extends Phaser.Scene {
     this.trayToys = new Map();
     this.homes = new Map();
     this.waterToys = new Map();
+    this.outOfTray = new Set();
     this.closing = false;
   }
 
@@ -157,7 +160,10 @@ export class TankScene extends Phaser.Scene {
       if (inWater.has(toy)) continue;
       sprite.destroy();
       this.waterToys.delete(toy);
-      // Vuelve a la bandeja.
+    }
+    // Vuelve a la bandeja (también el que se usó antes de llegar a pintarse en el agua).
+    for (const toy of toysBackToTray(this.outOfTray, this.state)) {
+      this.outOfTray.delete(toy);
       const home = this.homes.get(toy);
       const tray = this.trayToys.get(toy);
       if (home && tray) {
@@ -191,6 +197,7 @@ export class TankScene extends Phaser.Scene {
       return;
     }
     this.state = result.state;
+    this.outOfTray.add(toy);
     obj.setVisible(false).setDepth(10).setPosition(home.x, home.y);
     this.splash({ x: pointer.x, y: Math.max(this.state.surfaceY, pointer.y) }, 0.5);
   }
@@ -322,6 +329,15 @@ export class TankScene extends Phaser.Scene {
 
   toyTrayPos(toy: Toy): Vec | null {
     return this.homes.get(toy) ?? null;
+  }
+
+  toyOnTray(toy: Toy): boolean {
+    return this.trayToys.get(toy)?.visible ?? false;
+  }
+
+  dolphinPos(id: string): Vec | null {
+    const d = this.state.dolphins.find((x) => x.id === id);
+    return d ? { x: d.x, y: d.y } : null;
   }
 
   toysInWater(): Toy[] {

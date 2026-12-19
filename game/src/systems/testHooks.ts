@@ -187,6 +187,10 @@ export interface ZooTestApi {
   tankDolphins(): string[] | null;
   tankToysInWater(): Toy[] | null;
   tankToyPos(toy: Toy): Vec | null;
+  /** El juguete se ve en la bandeja (se puede volver a arrastrar). */
+  tankToyOnTray(toy: Toy): boolean | null;
+  /** Dónde está ahora un delfín de la pecera. */
+  tankDolphinPos(id: string): Vec | null;
   tankAirPos(): Vec | null;
   tankWaterPos(): Vec | null;
   tankClosePos(): Vec | null;
@@ -485,6 +489,8 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     tankDolphins: () => activeScene<TankScene>('Tank')?.dolphinIds() ?? null,
     tankToysInWater: () => activeScene<TankScene>('Tank')?.toysInWater() ?? null,
     tankToyPos: (toy) => activeScene<TankScene>('Tank')?.toyTrayPos(toy) ?? null,
+    tankToyOnTray: (toy) => activeScene<TankScene>('Tank')?.toyOnTray(toy) ?? null,
+    tankDolphinPos: (id) => activeScene<TankScene>('Tank')?.dolphinPos(id) ?? null,
     tankAirPos: () => activeScene<TankScene>('Tank')?.airPos() ?? null,
     tankWaterPos: () => activeScene<TankScene>('Tank')?.waterPos() ?? null,
     tankClosePos: () => activeScene<TankScene>('Tank')?.closePos() ?? null,

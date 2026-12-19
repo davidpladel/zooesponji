@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { callDolphin, createTank, dropToy, nearestDolphin, stepTank, type TankEvent, type TankState } from '../../src/core/tank';
+import { callDolphin, createTank, dropToy, nearestDolphin, stepTank, toysBackToTray, type TankEvent, type TankState } from '../../src/core/tank';
 
 /** Azar fijo: siempre lo mismo, para que las pruebas no cambien. */
 const fixed = (v = 0.5) => () => v;
@@ -148,5 +148,31 @@ describe('callDolphin', () => {
     const r = run(callDolphin(s, target.x, target.y), 600);
     const after = Math.hypot(r.state.dolphins[0]!.x - target.x, r.state.dolphins[0]!.y - target.y);
     expect(after).toBeLessThan(before);
+  });
+});
+
+describe('pescado encima de un delfín (revisión de David, 2026-12-19)', () => {
+  for (const toy of ['pescado', 'pelota'] as const) {
+    it(`${toy}: soltado justo encima, se usa en el primer paso y se puede dar otro`, () => {
+      const s0 = createTank(['burbuja'], W, H, fixed());
+      const d = s0.dolphins[0]!;
+      let s = dropToy(s0, toy, d.x, d.y).state;
+      // En el primer paso ya lo alcanza: la escena nunca llega a pintarlo en el agua.
+      const first = stepTank(s, 16, fixed());
+      expect(first.events.length).toBe(1);
+      s = run(first.state, 4000).state;
+      expect(s.toys.map((t) => t.toy)).not.toContain(toy);
+      expect(dropToy(s, toy, 400, 300).accepted).toBe(true);
+    });
+  }
+
+  it('toysBackToTray: lo que salió de la bandeja y ya no está en el agua vuelve, aunque nunca se pintara en el agua', () => {
+    const s0 = createTank(['burbuja'], W, H, fixed());
+    const d = s0.dolphins[0]!;
+    const dropped = dropToy(s0, 'pescado', d.x, d.y).state;
+    expect(toysBackToTray(new Set(['pescado']), dropped)).toEqual([]);
+    const eaten = stepTank(dropped, 16, fixed()).state;
+    expect(toysBackToTray(new Set(['pescado']), eaten)).toEqual(['pescado']);
+    expect(toysBackToTray(new Set(), eaten)).toEqual([]);
   });
 });
