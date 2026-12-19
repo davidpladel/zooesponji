@@ -84,6 +84,8 @@ export class PlanScene extends Phaser.Scene {
     const layout = planLayout(map.width, map.height, width, height);
     const tile = map.tilewidth;
 
+    // Por encima del contador de monedas: nada tapa el mapa.
+    this.scene.bringToTop();
     // Fuera del zoo: tocar cierra.
     addVeil(this, () => this.close());
 

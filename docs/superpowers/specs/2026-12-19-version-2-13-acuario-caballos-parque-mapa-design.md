@@ -1,6 +1,6 @@
 # Versión 2.13.0: acuario, montar a caballo, ardillas y pavos reales, y mapa del zoo — diseño
 
-Fecha: 2026-12-19 · Estado: **aprobado por David el 2026-12-19**. Bloques 1 (acuario) y 2 (caballos) hechos el 2026-12-20 y 3 (ardillas y pavos) el 2026-12-19, pendientes de la validación de David (ver «Cómo quedó» al final); bloque 4 por hacer.
+Fecha: 2026-12-19 · Estado: **aprobado por David el 2026-12-19**. Bloques 1 (acuario) y 2 (caballos) hechos el 2026-12-20, y 3 (ardillas y pavos) y 4 (mapa) el 2026-12-19, pendientes de la validación de David (ver «Cómo quedó» al final).
 
 Lo marcado como **[decisión mía]** no lo ha dicho David: es una propuesta de Claude para que la cambie si no le
 gusta. Todo lo demás lo decidió David en la conversación del 2026-12-19.
@@ -489,7 +489,7 @@ acuario, aviso de cerrado, interior y pecera, en los 18 idiomas).
   solas: `actualizacion.spec.ts:194` (568×320, el bloqueo no salió en 15 s) y `lecciones.spec.ts:87` (la limpieza
   del elefante asiático no se abrió en 60 s). Ninguno toca el acuario, pero hay que lanzarlos solos para saber si
   son lentitud del equipo o un fallo de verdad. Faltaron las 16 últimas (`valoracion` y `zoo-grande`).
-- **Foto del zoo entero** al histórico del mapa (`foto-mapa.mjs` del repo privado): sin hacer.
+- **Foto del zoo entero** al histórico del mapa: hecha en el bloque 4 (`mapa-historico/2026-12-19-v2.12.0.png` del repo privado, con el acuario).
 - **Carteles de zona** del mundo con letra de 7 px (14 en pantalla baja): fuera del bloque.
 
 
@@ -557,6 +557,8 @@ tienda abierta; cerrar el juego montada; visitantes montando y nunca en el cabal
   sillas, la mano y los visitantes.
 - Ver a ojo en pantalla baja apaisada (568×320) el botón de la silla junto al de la tienda (hay captura).
 - La tanda entera de pruebas de juego y `textos-caben`, al final de la versión (no hay textos nuevos).
+- Foto del zoo entero al histórico: hecha (`mapa-historico/2026-12-19-v2.12.0.png`; el juego aún lleva el número
+  2.12.0). El mapa del zoo es una pantalla: el mundo no cambia en este bloque.
 
 ## Cómo quedó: ardillas y pavos (bloque 3, 2026-12-19)
 
@@ -614,4 +616,60 @@ apaisada (568×320). La primera se colgó una vez esperando a que cargara el tí
   grano y cola abierta. El grano tapado por la cuidadora se vio en las capturas y se movió a un lado (sin prueba
   automática: es de dibujo).
 - La ardilla roja no sale en las capturas si no toca en el sorteo (una de cada cuatro).
+- La tanda entera de pruebas de juego y `textos-caben`, al final de la versión (no hay textos nuevos).
+
+## Cómo quedó: mapa del zoo (bloque 4, 2026-12-19)
+
+Hecho en la rama `feat/plaza-recintos-recorrido` con el plan `docs/superpowers/plans/2026-12-19-mapa.md`.
+**Falta la validación de David** con las capturas (en `Documentos\zooesponji-capturas\mapa\`, fuera del repo): no
+se da por cerrado hasta su visto bueno.
+
+**Lógica** (`core/zooPlan.ts`, sin dibujo): el color de cada casilla sale del propio `zoo.tmj` al abrirlo (edificio >
+agua > recinto > camino > hierba), y los sitios son los recintos de `PEN_IDS` (el acuario con su edificio), la tienda
+y la clínica: un recinto nuevo en el mapa sale solo. El zoo entero cabe centrado dejando 12 px de aire y una franja de
+56 px a la derecha para la X. Los iconos miden lo que dé el mapa (8 casillas) pero **nunca menos de 36 px** ni más
+de 64; si dos se pisarían (en pantalla baja, la clínica y las cabras), se apartan lo justo. Una prueba con el mapa
+real lo comprueba en 568×320, 800×360 y 1280×800.
+
+**En pantalla** (`scenes/PlanScene.ts`, iconos en `ui/planIcons.ts`): velo oscuro, el zoo a una casilla por píxel
+ampliado (hierba, caminos, agua, recintos con su valla marrón, edificios) con los árboles como puntos y un marco. Cada
+recinto lleva **la cara del animal del cartel de su entrada**, la misma que sale del medallón pero sin el medallón,
+con un contorno oscuro; la tienda y la clínica, su tiendita y su cruz de los botones; el acuario, el delfín de su
+letrero. Lo que no se tiene, en gris y con un candado pequeño. La cuidadora sale de frente, botando un poco, con un
+aro amarillo que late; montada, encima de su caballo puesto de lado (de frente casi no se veía en las capturas). Sin
+arte cargado, emojis. El mapa va por encima del contador de monedas.
+
+**El viaje** (`WorldScene.walkToPlace`): tocar un sitio cierra el mapa y la cuidadora va andando (o montada: el mapa
+no la baja del caballo) por el camino de siempre: a la puerta de la tienda (aunque no se haya entrado nunca: sin
+huellas), a la de la clínica y a la del acuario (con `walkToAquarium` del bloque 1), o a la casilla de delante de la
+puerta de un recinto. Cerrado, al llegar sale el aviso de siempre («se compra en la tienda»; el del acuario y el de
+la clínica, los suyos). Al volver del mapa no salen anuncios ni avisos en esa vuelta.
+
+**Cerrar:** la X, tocar fuera del zoo (en el velo) o el botón atrás. Tocar dentro del zoo donde no hay icono no hace
+nada.
+
+**[decisión mía]**, además de las de arriba de la spec:
+- El botón (mapa doblado de 14×11 a píxeles, en un bocadillo como el de la tienda) va **a la derecha del de la
+  tienda**; el de bajarse del caballo pasa a su derecha. Late (crece y encoge) hasta que se abre por primera vez
+  (`plan.opened` en el guardado, `false` en partidas de antes). No sale mientras el tutorial enseña a jugar.
+- Los iconos de los animales, sin medallón y con contorno oscuro (la spec decía «sin el marco»).
+- La X en una franja a la derecha, no arriba: en pantalla baja, arriba se comía alto del mapa.
+- Un recinto (abierto o cerrado) lleva a la casilla de delante de su puerta, no dentro.
+- Los colores planos: hierba `#8cc56a`, camino `#e8d6a0`, agua `#5fa8e0`, recinto `#b7dc8f`, edificio `#c9a27a`.
+
+**Estadísticas** (categoría `plano`): `plano-abre`, `plano-va` (el sitio, con `/cerrado` si no se tiene) y
+`plano-cierra` (segundos abierto), con su prueba en `analyticsEvents.test.ts` y apartado «Mapa del zoo» en
+`tools/matomo/resumen.mjs`. Sin textos nuevos.
+
+**Pruebas.** Unitarias: `zooPlan.test.ts` (colores, sitios de inicio y con todo comprado, cabe en tres medidas sin
+pisarse, nombres), `plan` en `save.test.ts`, el botón en `hud.test.ts` y las tres estadísticas en
+`analyticsEvents.test.ts`. De juego, `mapa.spec.ts` (7, en verde a la primera): abrir y cerrar con la X (late hasta la
+primera vez, también tras volver a entrar), cerrar fuera y con atrás (y dentro sin icono no cierra), icono de la
+cuidadora en su sitio, recinto abierto y cerrado con aviso, tienda, clínica y acuario cerrados y comprados (el
+acuario se abre al llegar), montada a caballo, y pantalla baja apaisada con todo comprado. Además `caballos.spec.ts`
+(el botón de bajarse se movió).
+
+**Pendiente:**
+- **Validación de David** con las capturas: el botón, el mapa de inicio y con todo comprado y montada, en grande,
+  alargada y baja.
 - La tanda entera de pruebas de juego y `textos-caben`, al final de la versión (no hay textos nuevos).

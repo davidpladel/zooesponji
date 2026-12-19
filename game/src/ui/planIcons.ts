@@ -109,11 +109,11 @@ export function placeIcon(scene: Phaser.Scene, place: PlanPlace, locked: boolean
   return { texture: outlined(scene, `plano-${place}-${suffix}`, medallionAnimal(frame, MEDALLION.inner), locked) };
 }
 
-/** La cuidadora de frente (y debajo el caballo, si va montada, con su aspecto). */
+/** La cuidadora de frente (y debajo el caballo de lado, que de frente casi no se ve, si va montada). */
 export function keeperIcon(scene: Phaser.Scene, horseLook: string | null): { keeper: string; keeperFrame?: number; horse?: string; horseFrame?: number } {
   const art = scene.textures.exists(ART_KEYS.keeper);
   const keeper = art ? { keeper: ART_KEYS.keeper, keeperFrame: idleFrame('down') } : { keeper: TEXTURES.keeper };
   if (!horseLook) return keeper;
   const horse = animalKey(lookOr(horseLook, 'caballo'));
-  return scene.textures.exists(horse) ? { ...keeper, horse, horseFrame: idleFrame('down') } : keeper;
+  return scene.textures.exists(horse) ? { ...keeper, horse, horseFrame: idleFrame('right') } : keeper;
 }
