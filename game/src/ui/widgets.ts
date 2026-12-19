@@ -42,6 +42,8 @@ export interface PillOptions {
   coin?: string;
   /** Radio de las esquinas; por defecto, píldora. */
   radius?: number;
+  /** Inclinado (grados), como el sello AGOTADO: lo usa el medidor de textos (el ángulo se pone con setAngle). */
+  tilt?: number;
   onTap?: Tap;
 }
 
@@ -105,7 +107,10 @@ export function addPillButton(scene: Phaser.Scene, x: number, y: number, w: numb
       label.setX(-label.width / 2);
     }
   }
-  for (const item of texts) markBox(item, room);
+  // Inclinado, el texto gira con la píldora y no se sale, pero su caja en pantalla es la girada: el sitio que se
+  // apunta para el medidor de textos es el de la píldora girada (2026-12-20, «UITVERKOCHT» en el sello).
+  const rad = ((o.tilt ?? 0) * Math.PI) / 180;
+  for (const item of texts) markBox(item, o.tilt ? room * Math.cos(rad) + item.height * Math.abs(Math.sin(rad)) : room);
   button.add(row);
   button.setSize(w, h);
   if (o.onTap) makePressable(button, o.onTap);
