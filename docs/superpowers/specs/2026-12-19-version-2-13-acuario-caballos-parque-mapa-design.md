@@ -738,3 +738,64 @@ El mapa «funciona como quería». Pavos y ardillas «muy graciosas».
 ChatGPT). Meter **un pavo más** (3).
 
 **Ardillas:** meter algunas más.
+
+### Qué se hizo: fase A, lógica (2026-12-19)
+
+Con el plan `docs/superpowers/plans/2026-12-19-revision-2-13.md`, tareas 1 a 6. **Falta la validación de David**
+jugando o con las capturas (`Documentos\zooesponji-capturas\revision\`). El dibujo (fase B) va aparte.
+
+- **El pez encima de un delfín.** La lógica de la pecera estaba bien: el fallo era de la pantalla. Soltado justo
+  encima, el delfín se lo comía antes de que se llegara a pintar en el agua, y el pez de la bandeja solo volvía si se
+  había pintado. Ahora la pantalla apunta lo que sale de la bandeja y lo devuelve en cuanto deja de estar en el agua
+  (`toysBackToTray` en `core/tank.ts`). Lo mismo con la pelota y el aro.
+- **Los delfines no se tapan.** Entre dos que se cruzan (a menos de 0,8 de su ancho) queda siempre al menos 0,6 de
+  su alto. Se apartan poco a poco cuando se acercan (como mucho 110 px/s, sin tirones) y, si aun así se pisan, lo
+  justo. El que va a caer de un salto aparta antes a los del sitio donde cae: sin eso, el de abajo daba un tirón.
+  Nadar a la par sigue pasando. **[decisión mía]** las cifras (0,6 del alto y 0,8 del ancho, las de la propuesta) y
+  que el que empuja la pelota no se aparte (los demás se apartan de él).
+- **El mapa, el recinto entero.** Tocar en cualquier parte de un recinto o edificio del mapa lleva allí, como su
+  icono (el icono queda encima). El césped y los caminos siguen sin hacer nada.
+- **Más ardillas y un pavo más.** 3 pavos reales; hasta 3 ardillas a la vez, una nueva cada 20–40 s (antes, una
+  sola cada 45–75 s).
+- **Tutorial de montar** (lección `montar`, sin palabras, como la limpieza y la clínica). El aviso es un caballo
+  con la silla y la mano, sin frase. En la lección, la mano señala la silla de la valla del establo (si no se ve, el
+  bocadillo del borde); al subirse, el botón de la silla; al bajarse, se acaba. Si al empezar ya va montada, directa al
+  botón. Cambiar de caballo no cuenta como bajarse. Sale al salir de la tienda con el establo comprado, la última de
+  las lecciones; a quien ya lo tenía, a los 20 s de empezar a jugar; y en el botón Aprender del menú, la última.
+  Guardado: `tutorial.rideOffered` (`false` en partidas de antes: a quien ya tiene el establo le sale el aviso).
+  **[decisión mía]**:
+  - Nunca justo después de otro aviso o lección: si lo siguiente es el de montar, espera 20 s de juego (los otros
+    salen seguidos, como antes).
+  - Sin aplausos propios al acabar: las otras lecciones tampoco los tienen, se acaban al hacer el último gesto.
+  - Sin huellas de Luna hasta la silla: basta la mano y el bocadillo del borde.
+- **Estadísticas.** Repaso en la tabla de abajo. Faltaban dos cosas: el resumen de Matomo solo conocía tres
+  lecciones y habría sumado las de montar a las de inicio (arreglado, `lessonEvents` en `tools/matomo/lib.mjs`, con
+  su prueba, y una columna «montar» en la tabla del tutorial), y no había prueba de los delfines extra ni del `tiene`
+  del acuario (añadida; ya salían bien).
+
+| Lo que el niño toca o le pasa | Evento (categoría \| acción \| nombre) | Prueba |
+|---|---|---|
+| Pisa la puerta del acuario sin tenerlo (el candado) | `mapa \| acuario-cerrado` | `analyticsEvents.test.ts` |
+| Entra en el acuario | `acuario \| acuario-entra` (valor: delfines) | `analyticsEvents.test.ts` |
+| Toca o llega al cristal | `acuario \| cristal-abre \| delfines` | `analyticsEvents.test.ts` |
+| Pescado | `acuario \| delfin-come \| acuario/<delfín>` y el `comer \| come` de siempre | `analyticsEvents.test.ts` |
+| Pelota y aro | `acuario \| delfin-juega \| acuario/<delfín>/pelota` o `/aro` | `analyticsEvents.test.ts` |
+| Cierra la pecera | `acuario \| cristal-fin \| delfines` (segundos) | `analyticsEvents.test.ts` |
+| Compra el acuario y los delfines extra | `tienda \| compra \| acuario/<delfín>` | `analyticsEvents.test.ts` (nueva) |
+| Tiene el acuario | `tiene \| tiene-recinto \| acuario`, `tiene-animal \| acuario/<delfín>` | `analyticsEvents.test.ts` (nueva) |
+| La mano enseña la silla de la comida | `caballos \| silla-pista` | `analyticsEvents.test.ts` |
+| Se sube por la silla de la comida o de la valla | `caballos \| monta \| establo/<caballo>/comida` o `/valla` | `analyticsEvents.test.ts` |
+| Botón de bajarse, vuelta sola, cambio de caballo | `caballos \| desmonta \| boton`, `tiempo`, `cambio` (minutos) | `analyticsEvents.test.ts` |
+| Tutorial de montar | `tutorial \| tutorial-ofrece`, `-aprende`, `-salta`, `-menu`, `-fin \| montar`; `tutorial-paso` y `tutorial-deja \| montar/silla` o `montar/bajar` | `analyticsEvents.test.ts` (nueva) |
+| Toca una ardilla | `parque \| ardilla-toca` | `analyticsEvents.test.ts` |
+| Toca un pavo | `parque \| pavo-toca \| grano` o `cola` (monedas) | `analyticsEvents.test.ts` |
+| Abre el mapa, va a un sitio (icono o recinto), lo cierra | `plano \| plano-abre`, `plano-va \| <sitio>[/cerrado]`, `plano-cierra` (segundos) | `analyticsEvents.test.ts` |
+
+Sin acción nueva en el catálogo: el tutorial de montar usa las acciones del tutorial con su lección.
+
+**Pendiente** (fuera de la fase A):
+- **`plano-cierra` al cerrar la app con el mapa abierto** (del bloque 4): no sale, igual que `tienda-fin` y
+  `libro-fin` si se cierra la app con la tienda o el libro abiertos. Se deja así para no tratar el mapa distinto; si
+  se quiere, se arreglan los tres juntos.
+- Tocar el agua de la pecera (un delfín se acerca) no lleva evento: no estaba en la tabla y es un gesto suelto.
+- Validación de David con las capturas; el dibujo (fase B); la tanda entera de pruebas de juego al final de la versión.
