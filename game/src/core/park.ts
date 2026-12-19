@@ -9,15 +9,17 @@ import type { Rng } from './wander';
  * Lógica sin dibujo; el mundo la usa en `world/ParkLife.ts`. Nada de esto se guarda.
  */
 
-/** Cada cuánto sale una ardilla (ms de juego): entre 45 y 75 s, una por minuto de media. [decisión mía] */
-export const SQUIRREL_MIN_MS = 45_000;
-export const SQUIRREL_MAX_MS = 75_000;
-export const MAX_SQUIRRELS = 1;
+/** Cada cuánto sale una ardilla (ms de juego): entre 20 y 40 s (revisión de David: más ardillas). */
+export const SQUIRREL_MIN_MS = 20_000;
+export const SQUIRREL_MAX_MS = 40_000;
+/** Como mucho, a la vez. */
+export const MAX_SQUIRRELS = 3;
 /** Una de cada cuatro ardillas es roja; las demás, la del bosque templado. [decisión mía] */
 export const RED_SQUIRREL_CHANCE = 0.25;
 /** px/s: corre mucho más que la cuidadora (64). */
 export const SQUIRREL_SPEED = 90;
-export const PEACOCK_COUNT = 2;
+/** Revisión de David: un pavo más. */
+export const PEACOCK_COUNT = 3;
 /** px/s: más despacio que los visitantes (28). [decisión mía] */
 export const PEACOCK_SPEED = 18;
 /** A cada pavo se le puede dar grano una vez cada 2 minutos; antes, solo abre la cola. */

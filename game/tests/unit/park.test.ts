@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
+  MAX_SQUIRRELS,
+  PEACOCK_COUNT,
   PEACOCK_GRAIN_MS,
   SQUIRREL_MAX_MS,
   SQUIRREL_MIN_MS,
@@ -26,8 +28,17 @@ const seq = (...values: number[]) => {
   return () => values[i++ % values.length]!;
 };
 
+describe('cuántos (revisión de David: más ardillas y un pavo más)', () => {
+  it('tres pavos reales y hasta tres ardillas a la vez', () => {
+    expect(PEACOCK_COUNT).toBe(3);
+    expect(MAX_SQUIRRELS).toBe(3);
+  });
+});
+
 describe('ardillas: cada cuánto', () => {
-  it('sale entre 45 y 75 s', () => {
+  it('sale entre 20 y 40 s', () => {
+    expect(SQUIRREL_MIN_MS).toBe(20_000);
+    expect(SQUIRREL_MAX_MS).toBe(40_000);
     expect(nextSquirrelMs(() => 0)).toBe(SQUIRREL_MIN_MS);
     expect(nextSquirrelMs(() => 0.999)).toBeLessThan(SQUIRREL_MAX_MS);
     expect(nextSquirrelMs(() => 0.999)).toBeGreaterThan(SQUIRREL_MIN_MS);

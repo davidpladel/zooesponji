@@ -59,7 +59,7 @@ interface Peacock {
   lastFed: number | null;
 }
 
-interface Squirrel {
+export interface Squirrel {
   walker: Walker;
   state: SquirrelState;
   route: Vec[];
@@ -68,7 +68,7 @@ interface Squirrel {
 }
 
 /**
- * Ardillas y pavos reales sueltos por el parque (2.13.0, bloque 3). Una ardilla como mucho a la vez y dos pavos,
+ * Ardillas y pavos reales sueltos por el parque (2.13.0, bloque 3). Hasta `MAX_SQUIRRELS` ardillas a la vez y `PEACOCK_COUNT` pavos,
  * siempre los mismos objetos (nada de crear y destruir). Lleva su propio reloj (suma de `delta`), que las pruebas
  * pueden adelantar. Nada se guarda.
  */
@@ -76,7 +76,7 @@ export class ParkLife {
   private clock = 0;
   private nextSquirrel: number;
   private readonly peacocks: Peacock[] = [];
-  private squirrel: Squirrel | null = null;
+  private squirrels: Squirrel[] = [];
   private readonly pathTiles: Point[];
   private grain: Phaser.GameObjects.Image | Phaser.GameObjects.Text | null = null;
 
@@ -101,7 +101,7 @@ export class ParkLife {
   update(delta: number, view: Rect): void {
     this.clock += delta;
     for (const p of this.peacocks) this.updatePeacock(p, delta, view);
-    this.updateSquirrel(delta, view);
+    for (const s of [...this.squirrels]) this.updateSquirrel(s, delta, view);
     if (this.clock >= this.nextSquirrel) {
       this.nextSquirrel = this.clock + nextSquirrelMs(this.rng);
       this.spawnSquirrel(view);
@@ -116,27 +116,35 @@ export class ParkLife {
 
   // --- Ardilla ---
 
-  /** Sale una ardilla de un árbol a la vista hacia otro. False si ya hay una o no hay árbol a la vista. */
+  /** Sale una ardilla de un árbol a la vista hacia otro. False si ya hay las que caben o no hay árbol a la vista. */
   spawnSquirrel(view: Rect): boolean {
-    if (this.squirrel !== null || MAX_SQUIRRELS < 1) return false;
+    if (this.squirrels.length >= MAX_SQUIRRELS) return false;
     const run = squirrelRun(this.park, this.trees, view, this.rng, TILE_SIZE);
     if (!run) return false;
     const red = this.rng() < RED_SQUIRREL_CHANCE;
     const walker = this.makeSquirrel(run.from, red);
-    this.squirrel = { walker, state: 'corre', route: run.path.slice(1).map((t) => tileCenter(t, TILE_SIZE)).concat([run.to]), tree: run.to, climbed: 0 };
+    this.squirrels.push({ walker, state: 'corre', route: run.path.slice(1).map((t) => tileCenter(t, TILE_SIZE)).concat([run.to]), tree: run.to, climbed: 0 });
     return true;
   }
 
-  squirrelAt(world: Vec, reach: number): boolean {
-    const s = this.squirrel;
-    if (!s || s.state === 'trepa') return false;
-    return Math.hypot(s.walker.x - world.x, s.walker.y - world.y) <= reach;
+  /** La ardilla (que no trepa) más cercana a `world`, a menos de `reach`. */
+  squirrelAt(world: Vec, reach: number): Squirrel | null {
+    let best: Squirrel | null = null;
+    let bestD = reach;
+    for (const s of this.squirrels) {
+      if (s.state === 'trepa') continue;
+      const d = Math.hypot(s.walker.x - world.x, s.walker.y - world.y);
+      if (d <= bestD) {
+        best = s;
+        bestD = d;
+      }
+    }
+    return best;
   }
 
   /** Tocada: se asusta y corre al árbol más cercano. */
-  scareSquirrel(): void {
-    const s = this.squirrel;
-    if (!s || s.state === 'trepa') return;
+  scareSquirrel(s: Squirrel): void {
+    if (s.state === 'trepa') return;
     const tree = nearestTree(this.trees, s.walker) ?? s.tree;
     const path = findPath(this.park, worldToTile(s.walker, TILE_SIZE), worldToTile(tree, TILE_SIZE));
     s.route = (path ?? []).slice(1).map((t) => tileCenter(t, TILE_SIZE)).concat([tree]);
@@ -145,13 +153,13 @@ export class ParkLife {
     bus.emit('squirrel-tapped', {});
   }
 
+  /** Dónde está la primera ardilla que no trepa (para las pruebas). */
   squirrelPos(): Vec | null {
-    return this.squirrel && this.squirrel.state !== 'trepa' ? { x: this.squirrel.walker.x, y: this.squirrel.walker.y } : null;
+    const s = this.squirrels.find((x) => x.state !== 'trepa');
+    return s ? { x: s.walker.x, y: s.walker.y } : null;
   }
 
-  private updateSquirrel(delta: number, view: Rect): void {
-    const s = this.squirrel;
-    if (!s) return;
+  private updateSquirrel(s: Squirrel, delta: number, view: Rect): void {
     this.animateIfSeen(s.walker, view);
     if (s.state === 'trepa') {
       s.climbed += delta;
@@ -159,7 +167,7 @@ export class ParkLife {
       s.walker.object.setPosition(s.tree.x, s.tree.y - CLIMB_PX * k).setAlpha(1 - k);
       if (k >= 1) {
         s.walker.object.destroy();
-        this.squirrel = null;
+        this.squirrels = this.squirrels.filter((x) => x !== s);
       }
       return;
     }
@@ -272,7 +280,7 @@ export class ParkLife {
 
   snapshot(): { squirrels: { x: number; y: number; state: string }[]; peacocks: { x: number; y: number; state: string; canFeed: boolean }[] } {
     return {
-      squirrels: this.squirrel ? [{ x: this.squirrel.walker.x, y: this.squirrel.walker.y, state: this.squirrel.state }] : [],
+      squirrels: this.squirrels.map((s) => ({ x: s.walker.x, y: s.walker.y, state: s.state })),
       peacocks: this.peacocks.map((p, i) => ({ x: p.walker.x, y: p.walker.y, state: p.state, canFeed: this.canFeed(i) })),
     };
   }

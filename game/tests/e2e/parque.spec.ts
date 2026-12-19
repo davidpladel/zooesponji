@@ -45,20 +45,23 @@ async function peacockFree(page: Page, i: number): Promise<void> {
   await expect.poll(async () => (await park(page)).peacocks[i]!.state, { timeout: 30_000 }).toMatch(/anda|quieto/);
 }
 
-test('ardillas: sale una, corre de un árbol a otro, trepa y desaparece; nunca dos a la vez; siempre dos pavos', async ({ page }) => {
+test('ardillas: salen, corren de un árbol a otro, trepan y desaparecen; como mucho tres a la vez; siempre tres pavos', async ({ page }) => {
   await startGame(page);
-  expect((await park(page)).peacocks).toHaveLength(2);
+  expect((await park(page)).peacocks).toHaveLength(3);
   // Desde la entrada no se ve ningún árbol: no sale.
   expect(await page.evaluate(() => window.__ZOO__!.spawnSquirrel())).toBe(false);
   await walkToTrees(page);
   expect(await page.evaluate(() => window.__ZOO__!.spawnSquirrel())).toBe(true);
   expect((await park(page)).squirrels).toHaveLength(1);
-  // Mientras corre no sale otra.
+  // Mientras corre puede salir otra, hasta tres; la cuarta no.
+  expect(await page.evaluate(() => window.__ZOO__!.spawnSquirrel())).toBe(true);
+  expect(await page.evaluate(() => window.__ZOO__!.spawnSquirrel())).toBe(true);
+  expect((await park(page)).squirrels).toHaveLength(3);
   expect(await page.evaluate(() => window.__ZOO__!.spawnSquirrel())).toBe(false);
-  expect((await park(page)).squirrels).toHaveLength(1);
-  await expect.poll(async () => (await park(page)).squirrels.map((s) => s.state), { timeout: 30_000 }).toContain('trepa');
-  await expect.poll(async () => (await park(page)).squirrels, { timeout: 15_000 }).toHaveLength(0);
-  expect((await park(page)).peacocks).toHaveLength(2);
+  expect((await park(page)).squirrels).toHaveLength(3);
+  await expect.poll(async () => (await park(page)).squirrels.map((s) => s.state), { timeout: 30_000, intervals: [100] }).toContain('trepa');
+  await expect.poll(async () => (await park(page)).squirrels, { timeout: 30_000 }).toHaveLength(0);
+  expect((await park(page)).peacocks).toHaveLength(3);
   expect(await log(page)).not.toContain('squirrel-tapped');
 });
 

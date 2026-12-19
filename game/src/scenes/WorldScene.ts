@@ -713,9 +713,10 @@ export class WorldScene extends Phaser.Scene {
       this.feedResident(hit.residentId);
       return;
     }
-    if (this.parkLife.squirrelAt(world, SQUIRREL_REACH)) {
+    const squirrel = this.parkLife.squirrelAt(world, SQUIRREL_REACH);
+    if (squirrel) {
       this.cancelFeedTarget();
-      this.parkLife.scareSquirrel();
+      this.parkLife.scareSquirrel(squirrel);
       return;
     }
     const peacock = this.parkLife.peacockAt(world, PEACOCK_REACH);
