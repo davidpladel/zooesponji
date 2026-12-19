@@ -18,6 +18,13 @@ function valid() {
 }
 
 describe('parseManifest', () => {
+  it('parque (2.13.0): opcional (manifiestos de antes) y, si está, bien formado', () => {
+    expect(parseManifest(valid())?.parque).toEqual({});
+    const pavo = { file: 'parque-pavo.png', width: 96, height: 160 };
+    expect(parseManifest({ ...valid(), parque: { pavo } })?.parque.pavo).toEqual(pavo);
+    expect(parseManifest({ ...valid(), parque: { pavo: { file: 'x.png' } } })).toBeNull();
+  });
+
   it('acepta un manifiesto completo', () => {
     expect(parseManifest(valid())?.animals.panda.frameWidth).toBe(32);
   });

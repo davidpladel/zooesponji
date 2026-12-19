@@ -42,6 +42,9 @@ export const horseArtKey = (piece: string): string => `caballos-${piece}`;
 /** Textura de una pieza del acuario (`delfin-ola`, `juguetes`, `fachada`, `pecera`). */
 export const aquariumKey = (piece: string): string => `acuario-${piece}`;
 
+/** Textura de una pieza del parque (`pavo`, `ardilla`, `ardilla-roja`). */
+export const parkKey = (piece: string): string => `parque-${piece}`;
+
 export function animalSheet(m: ArtManifest, look: string): SheetInfo {
   const sheet = m.animals[look];
   if (!sheet) throw new Error(`Falta la hoja del aspecto "${look}"`);
@@ -88,6 +91,11 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
   for (const [piece, img] of Object.entries(m.caballos ?? {})) {
     scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
   }
+  // Parque (2.13.0): el pavo en 3×5 fotogramas (4 filas de andar y la de la cola); las ardillas, 3×4 como un animal.
+  for (const [piece, img] of Object.entries(m.parque ?? {})) {
+    const rows = piece === 'pavo' ? 5 : 4;
+    scene.load.spritesheet(parkKey(piece), url(img.file), { frameWidth: img.width / 3, frameHeight: img.height / rows });
+  }
 }
 
 export function createWalkAnims(scene: Phaser.Scene, textureKey: string): void {
@@ -111,6 +119,7 @@ export function registerArtAnims(scene: Phaser.Scene, m: ArtManifest): void {
   for (const look of Object.keys(m.animals)) createWalkAnims(scene, animalKey(look));
   for (const id of ANIMAL_IDS) if (m.companions[id]) createWalkAnims(scene, companionKey(id));
   for (const id of Object.keys(m.pets)) createWalkAnims(scene, petKey(id));
+  for (const piece of Object.keys(m.parque ?? {})) createWalkAnims(scene, parkKey(piece));
   for (const [name, p] of Object.entries(m.props)) {
     if (!p.frames || p.frames < 2 || scene.anims.exists(propAnimKey(name))) continue;
     scene.anims.create({

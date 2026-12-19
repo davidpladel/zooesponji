@@ -9,6 +9,7 @@ Todo el audio es **CC0 (dominio público)**: se puede usar y redistribuir sin at
 | `music.ogg`, `music.mp3` | [Happy Adventure (Loop)](https://opengameart.org/content/happy-adventure-loop) | TinyWorlds (OpenGameArt) | CC0 1.0 |
 | `campanita.wav` | Sintetizado con `scripts/make-campanita.mjs` | Zoo Esponji | CC0 1.0 |
 | `paso.wav` | Sintetizado con `scripts/make-paso.mjs` | Zoo Esponji | CC0 1.0 |
+| `pavo.wav` | Sintetizado con `scripts/make-pavo.mjs` (2.13.0) | Zoo Esponji | CC0 1.0 |
 | `comer-crujiente.wav` (`crunch_1`) | [Crunch sounds (cucumber)](https://opengameart.org/content/crunch-sounds-cucumber) | cogitollc (OpenGameArt) | CC0 1.0 |
 | `comer-blanda.wav` (`swallow-01`), `curar-jarabe.wav` (`bottle-shake-03`) | [Liquid Bottle Drink Set](https://opengameart.org/content/liquid-bottle-drink-set) | qubodup (OpenGameArt) | CC0 1.0 |
 | `limpiar-cacahuete.wav` (`slime_01`) | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | rubberduck (OpenGameArt) | CC0 1.0 |

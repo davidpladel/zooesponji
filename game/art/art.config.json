@@ -290,6 +290,11 @@
   "caballos": {
     "silla": { "file": "silla.png", "w": 32, "h": 16, "override": "silla.png" }
   },
+  "parque": {
+    "pavo": { "file": "pavo.png", "w": 96, "h": 160, "override": "pavo-real.png" },
+    "ardilla": { "zip": "biomeA", "file": "Original/16x16/temperate_forest/sprites/fauna/$squirrel.png" },
+    "ardilla-roja": { "zip": "biomeA", "file": "Original/16x16/boreal_forest/sprites/fauna/$squirrel_red.png" }
+  },
   "pets": {
     "luna": { "file": "luna.png" }
   },

@@ -107,3 +107,20 @@ describe('configuración de arte: caballos (2.13.0)', () => {
     expect({ width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }).toEqual({ width: 32, height: 16 });
   });
 });
+
+describe('configuración de arte: parque (2.13.0)', () => {
+  const parque = (JSON.parse(readFileSync(new URL('../../art/art.config.json', import.meta.url), 'utf8')) as {
+    parque?: Record<string, { file?: string; zip?: string; w?: number; h?: number; override?: string }>;
+  }).parque;
+
+  it('el pavo real provisional (3×5 fotogramas de 32×32), con el dibujo de David que lo sustituye', () => {
+    expect(parque!.pavo).toMatchObject({ file: 'pavo.png', w: 96, h: 160, override: 'pavo-real.png' });
+    const buf = readFileSync(new URL('../../art/parque/pavo.png', import.meta.url));
+    expect({ width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }).toEqual({ width: 96, height: 160 });
+  });
+
+  it('las ardillas salen del pack (solo en local, nunca al repo)', () => {
+    expect(parque!.ardilla).toMatchObject({ zip: 'biomeA', file: 'Original/16x16/temperate_forest/sprites/fauna/$squirrel.png' });
+    expect(parque!['ardilla-roja']).toMatchObject({ zip: 'biomeA', file: 'Original/16x16/boreal_forest/sprites/fauna/$squirrel_red.png' });
+  });
+});
