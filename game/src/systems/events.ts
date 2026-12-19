@@ -6,6 +6,7 @@ import type { UpdateKind } from '../core/updatePolicy';
 import type { Reaction } from '../data/animals';
 import type { FoodId } from '../data/foods';
 import type { PenId } from '../data/pens';
+import type { PlanPlace } from '../core/zooPlan';
 
 type Handler<T> = (payload: T) => void;
 
@@ -105,6 +106,10 @@ export interface GameEvents {
   /** Parque (2.13.0): se toca una ardilla; se toca un pavo real (grano y moneda, o solo la cola). */
   'squirrel-tapped': Record<string, never>;
   'peacock-tapped': { kind: 'grano' | 'cola'; coins: number };
+  /** Mapa del zoo (2.13.0): se abre, se toca un sitio (la cuidadora va) o se cierra sin elegir (segundos abierto). */
+  'plan-opened': Record<string, never>;
+  'plan-go': { place: PlanPlace; locked: boolean };
+  'plan-closed': { seconds: number };
   /** Una comida tocada sin arrastrar: la mano enseña a arrastrarla. */
   'drag-hint': { residentId: string; foodId: FoodId };
   /** Se ha pisado la puerta de la tienda sin monedas suficientes para abrirla. */

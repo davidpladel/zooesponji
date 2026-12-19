@@ -80,6 +80,16 @@ function parseHorses(raw: unknown): HorseProgress {
   return { saddleHinted: isObject(raw) && raw.saddleHinted === true };
 }
 
+/** Mapa del zoo (2.13.0): ya se abrió alguna vez (el botón deja de latir). */
+export interface PlanProgress {
+  opened: boolean;
+}
+
+/** Sin dato (partidas de antes) o roto: sin abrir. */
+function parsePlan(raw: unknown): PlanProgress {
+  return { opened: isObject(raw) && raw.opened === true };
+}
+
 export interface SaveData {
   version: typeof SAVE_VERSION;
   state: GameState;
@@ -91,6 +101,7 @@ export interface SaveData {
   /** Animales sucios o malitos y charcos de barro. Sin dato (partidas de antes), todo limpio y sano. */
   care: CareState;
   horses: HorseProgress;
+  plan: PlanProgress;
 }
 
 export const SAVE_KEY = 'zooesponji_v3_save';
@@ -168,6 +179,7 @@ export function defaultSave(): SaveData {
     clinic: { visits: 0 },
     care: emptyCare(),
     horses: { saddleHinted: false },
+    plan: { opened: false },
   };
 }
 
@@ -216,6 +228,7 @@ export function parseSave(value: unknown): SaveData | null {
     clinic: parseClinic(value.clinic),
     care: sanitizeCare(value.care, counts),
     horses: parseHorses(value.horses),
+    plan: parsePlan(value.plan),
   };
 }
 
@@ -250,6 +263,7 @@ export function migrateLegacy(coinsRaw: string | null, purchasesRaw: string | nu
     clinic: { visits: 0 },
     care: emptyCare(),
     horses: { saddleHinted: false },
+    plan: { opened: false },
   };
 }
 

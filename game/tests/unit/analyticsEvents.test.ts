@@ -826,3 +826,30 @@ describe('parque (2.13.0)', () => {
     expect(t.values.get('parque | pavo-toca | cola')).toBe(0);
   });
 });
+
+describe('mapa del zoo (2.13.0)', () => {
+  it('se abre el mapa', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('plan-opened', {});
+    expect(t.sent).toContain('plano | plano-abre');
+  });
+
+  it('se toca un sitio y la cuidadora va: con /cerrado si no se tiene', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('plan-go', { place: 'cabra', locked: false });
+    t.events.emit('plan-go', { place: 'acuario', locked: true });
+    t.events.emit('plan-go', { place: 'tienda', locked: false });
+    t.events.emit('plan-go', { place: 'clinica', locked: true });
+    expect(t.sent).toEqual(expect.arrayContaining(['plano | plano-va | cabra', 'plano | plano-va | acuario/cerrado', 'plano | plano-va | tienda', 'plano | plano-va | clinica/cerrado']));
+  });
+
+  it('se cierra sin elegir sitio, con los segundos', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('plan-closed', { seconds: 7 });
+    expect(t.sent).toContain('plano | plano-cierra');
+    expect(t.values.get('plano | plano-cierra')).toBe(7);
+  });
+});

@@ -8,6 +8,7 @@ import {
 } from '../core/eventCatalog';
 import { REACH_KEY, addPlay, emptyReach, markEver, markReach, markStep, parseReach, seedSteps, type ReachState } from '../core/reach';
 import { lessonStepName } from '../core/tutorial';
+import { planPlaceName } from '../core/zooPlan';
 import type { BookProgress, KeyValueStore, Settings } from '../core/save';
 import { BOOK_BACK_ID } from '../data/book';
 import { PEN_IDS, PENS, findResident, penCapacity } from '../data/pens';
@@ -140,6 +141,9 @@ export class GameTracker implements AnalyticsHooks {
     on('ride-ended', ({ reason, minutes }) => this.send('caballos', 'desmonta', reason, minutes));
     on('squirrel-tapped', () => this.send('parque', 'ardilla-toca'));
     on('peacock-tapped', ({ kind, coins }) => this.send('parque', 'pavo-toca', kind, coins));
+    on('plan-opened', () => this.send('plano', 'plano-abre'));
+    on('plan-go', ({ place, locked }) => this.send('plano', 'plano-va', planPlaceName(place, locked)));
+    on('plan-closed', ({ seconds }) => this.send('plano', 'plano-cierra', undefined, seconds));
     on('drag-hint', ({ residentId, foodId }) => this.send('comer', 'pista-arrastrar', part(residentName(residentId), foodId)));
     on('control-used', ({ mode }) => {
       if (this.controls.has(mode)) return;

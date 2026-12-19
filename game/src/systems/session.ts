@@ -2,7 +2,7 @@ import { careReward, clean, cure, isDirty, isMudPen, isSick, type CareState } fr
 import { addCoins, purchase, type GameState, type PurchaseResult } from '../core/economy';
 import { resolveFeeding, type FeedResult } from '../core/reactions';
 import type { LessonId } from '../core/tutorial';
-import { loadSave, parseSave, writeSave, type BookProgress, type ClinicProgress, type HorseProgress, type KeyValueStore, type SaveData, type Settings, type ShopProgress, type TutorialProgress } from '../core/save';
+import { loadSave, parseSave, writeSave, type BookProgress, type ClinicProgress, type HorseProgress, type KeyValueStore, type PlanProgress, type SaveData, type Settings, type ShopProgress, type TutorialProgress } from '../core/save';
 import type { FoodId } from '../data/foods';
 import { CLINIC_ITEM_ID, LUNA_ITEM_ID, parseExtraItemId } from '../data/shop';
 import { PEN_IDS, PENS, findResident, type PenId } from '../data/pens';
@@ -190,6 +190,17 @@ export class Session {
     if (this.data.horses.saddleHinted) return;
     this.data = { ...this.data, horses: { saddleHinted: true } };
     await writeSave(this.store, this.data);
+  }
+
+  /** El mapa del zoo se ha abierto: el botón deja de latir. */
+  async markPlanOpened(): Promise<void> {
+    if (this.data.plan.opened) return;
+    this.data = { ...this.data, plan: { opened: true } };
+    await writeSave(this.store, this.data);
+  }
+
+  get plan(): PlanProgress {
+    return this.data.plan;
   }
 
   get horses(): HorseProgress {

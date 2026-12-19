@@ -202,6 +202,12 @@ out.push('## Ardillas y pavos reales', '', 'Desde la 2.13.0. Salen en todas las 
   ['Monedas de los pavos', coinsOf('grano')],
 ]), '');
 
+out.push('## Mapa del zoo', '', 'Desde la 2.13.0. El botón del mapa sale desde el principio. «Va a» cuenta los toques en un sitio del mapa (la cuidadora va andando).', '', table(['Dato', 'Valor'], [
+  ['Abre el mapa', n('plano-abre')],
+  ['Lo cierra sin elegir sitio', n('plano-cierra')],
+  ['Toca un sitio y va', n('plano-va')],
+]), '', table(['Va a', 'Veces'], [...(index.get('plano-va')?.keys() ?? [])].sort().map((name) => [name, n('plano-va', name)])), '');
+
 const AD_SLOTS = ['tienda', 'pausa'];
 // Los tramos de `coinsBucket` del juego (src/core/eventCatalog.ts).
 const AD_BALANCES = ['0-19', '20-49', '50-149', '150-399', '400-899', '900-1599', '1600+'];
