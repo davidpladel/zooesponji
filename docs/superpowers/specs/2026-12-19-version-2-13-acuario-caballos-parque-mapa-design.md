@@ -379,6 +379,30 @@ Con ella, Claude saca los otros tres caballos (Lucero, Tizón, Mancha) cambiando
 cuidadora deja de ser la mitad de arriba del dibujo de andar puesta encima del caballo. Los visitantes siguen
 montando como ahora (a David le gustó). Va en `zooesponji-private/art-work/terminados/cuidadora-montada.png`.
 
+**Prompt 8: un visitante montado a caballo** (añadido el 2026-12-20; repetir 8 veces, una por conversación, una
+por visitante). Adjuntar dos referencias de `zooesponji-private/art-work/plantillas/`: `visitante-N_x8_para_ver.png`
+(el visitante, de 1 a 8, en el orden de `art.config.json` › `visitors`) y `caballo_x8_para_ver.png`. Es el prompt 7
+cambiando a la persona: así el caballo sale idéntico y Claude saca solo el jinete para ponerlo en los 4 caballos.
+
+> Hoja de sprites en pixel art de la persona de la primera imagen adjunta montada en el caballo de la segunda imagen,
+> para un juego visto desde arriba en 3/4, con el mismo estilo exacto de las dos imágenes. Rejilla de 3 columnas × 4
+> filas de fotogramas de 32×48 píxeles lógicos (96×192 en total). Cada píxel lógico es un cuadrado de 6×6 en la
+> imagen, que mide 576×1152. En cada fotograma, el caballo es idéntico al de la segunda imagen, píxel a píxel (mismos
+> colores, mismo tamaño, mismas patas en cada paso), y ocupa los 32 píxeles de abajo del fotograma, con los cascos
+> tocando el borde de abajo; la persona va sentada encima, en los 16 píxeles de arriba y sobre el lomo. Filas, en el
+> mismo orden que el caballo de la segunda imagen: 1, de frente; 2, mirando a la izquierda; 3, mirando a la derecha;
+> 4, de espaldas. Columnas: los 3 pasos del caballo, como en la segunda imagen. La persona es igual que en la primera
+> imagen (mismo pelo, misma ropa y colores, la cabeza del mismo tamaño; si en la imagen es pequeña, como un niño,
+> sigue siendo pequeña): sentada a horcajadas, con una pierna a cada lado del caballo colgando por el costado (de
+> lado se ve una pierna; de frente y de espaldas, las dos), la espalda recta y las manos delante sujetando las
+> riendas. Sube y baja un píxel con el paso del caballo. Contorno de 1 píxel lógico #414040, colores planos, sin
+> degradados, sin antialiasing, sin píxeles semitransparentes (salvo los que ya tenga el caballo) y fondo
+> transparente. Sin sombra nueva, sin silla de montar a la vista, sin texto y sin marco.
+
+Cada imagen va a `zooesponji-private/art-work/terminados/visitante-N-montado.png` (N = el número de la referencia).
+Claude comprueba que el caballo es idéntico al del juego, separa el jinete y lo pone sobre Canela, Lucero, Tizón y
+Mancha; los visitantes dejan de ser la mitad de arriba puesta encima del caballo.
+
 Al recibir cada imagen, Claude la revisa con el protocolo de `game/README.md` › Arte (tamaño, transparencia, filas,
 patas tocando el borde, columna del medio distinta, cada delfín distinto) antes de engancharla.
 
