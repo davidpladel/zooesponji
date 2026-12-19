@@ -262,6 +262,7 @@ export class ParkLife {
     p.walker.moveTo(pos.x, pos.y);
     this.rest(p);
     p.wait = 60_000;
+    p.showOff = 60_000;
   }
 
   peacockPos(i: number): Vec | null {
@@ -306,7 +307,8 @@ export class ParkLife {
         p.showOff -= delta;
         if (p.showOff <= 0) {
           p.showOff = this.showOffDelay();
-          this.openFan(p);
+          // Sola, solo suena si se ve (lejos no se sabría qué es).
+          this.openFan(p, p.walker.object.visible);
           return;
         }
         if (p.wait <= 0) this.stroll(p);
@@ -332,12 +334,12 @@ export class ParkLife {
     p.wait = 2500 + this.rng() * 4000;
   }
 
-  private openFan(p: Peacock): void {
+  private openFan(p: Peacock, sound = true): void {
     p.route = [];
     p.walker.stop();
     p.state = 'cola';
     p.until = this.clock + FAN_MS;
-    sfx.play('pavo');
+    if (sound) sfx.play('pavo');
     const sprite = p.sprite;
     if (!sprite) {
       this.scene.tweens.add({ targets: p.walker.object, scale: 1.4, duration: 200, yoyo: true, hold: FAN_MS - 500 });

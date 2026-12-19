@@ -1,6 +1,6 @@
 # Versión 2.13.0: acuario, montar a caballo, ardillas y pavos reales, y mapa del zoo — diseño
 
-Fecha: 2026-12-19 · Estado: **aprobado por David el 2026-12-19**. Bloque 1 (acuario) y bloque 2 (caballos) hechos el 2026-12-20, pendientes de la validación de David (ver «Cómo quedó» al final); bloques 3 y 4 por hacer.
+Fecha: 2026-12-19 · Estado: **aprobado por David el 2026-12-19**. Bloques 1 (acuario) y 2 (caballos) hechos el 2026-12-20 y 3 (ardillas y pavos) el 2026-12-19, pendientes de la validación de David (ver «Cómo quedó» al final); bloque 4 por hacer.
 
 Lo marcado como **[decisión mía]** no lo ha dicho David: es una propuesta de Claude para que la cambie si no le
 gusta. Todo lo demás lo decidió David en la conversación del 2026-12-19.
@@ -556,4 +556,62 @@ tienda abierta; cerrar el juego montada; visitantes montando y nunca en el cabal
 - **Validación de David** con las capturas: cómo se ve la cuidadora montada en los 4 caballos y de cada lado, las
   sillas, la mano y los visitantes.
 - Ver a ojo en pantalla baja apaisada (568×320) el botón de la silla junto al de la tienda (hay captura).
+- La tanda entera de pruebas de juego y `textos-caben`, al final de la versión (no hay textos nuevos).
+
+## Cómo quedó: ardillas y pavos (bloque 3, 2026-12-19)
+
+Hecho en la rama `feat/plaza-recintos-recorrido` con el plan `docs/superpowers/plans/2026-12-19-parque.md`.
+**Falta la validación de David** con las capturas (en `Documentos\zooesponji-capturas\parque\`, fuera del repo): no
+se da por cerrado hasta su visto bueno.
+
+**Lógica** (`core/park.ts`, sin dibujo): las ardillas usan los árboles del parque (props `tree` y `cherry-tree` que no
+caen en un recinto, edificio, tablón o agua: hay de sobra) y corren por una rejilla «de parque», todo el mapa menos
+recintos, edificios, tablón y agua. Una prueba con el `zoo.tmj` real recorre todas las carreras posibles y comprueba
+que ninguna pisa nada de eso. Una ardilla cada 45–75 s (1 por minuto de media), de un árbol a la vista a otro a 3–12
+casillas, a 90 px/s. Pavos: 2, a 18 px/s (más despacio que los visitantes), por los caminos y la plaza, como mucho a 8
+casillas de donde están. Grano una vez cada 2 minutos por pavo (`peacockTap`).
+
+**En el mundo** (`world/ParkLife.ts`): la ardilla corre, al llegar se pone de espaldas delante del tronco, sube 14 px y
+se desvanece en la copa (0,4 s). Tocada, huye al árbol más cercano (1,5 × más deprisa) y trepa. El pavo tocado se
+queda quieto esperando; la cuidadora va andando (o montada) y al llegar le echa grano a un lado de las patas, el pavo
+mira hacia ella y picotea (1,2 s), abre la cola en abanico con su sonido y suelta 1 🪙 (sube flotando). Tocado antes de
+los 2 minutos, solo abre la cola, con el sonido, sin grano ni moneda. Lleva su propio reloj (las pruebas lo adelantan).
+Fuera de la cámara (con 32 px de margen) no se dibujan ni se animan.
+
+**[decisión mía]**, además de las de arriba de la spec:
+- Las ardillas solo salen si hay un árbol a la vista. Desde la entrada no se ve ninguno: salen en cuanto se sube por
+  la avenida.
+- Gris (la del bosque templado del pack, que es gris parduzca) y roja una de cada cuatro. La spec decía «marrón»: el
+  pack no tiene ardilla marrón.
+- Tocar una ardilla o un pavo no mueve a la cuidadora, salvo para echar el grano. Antes de los 2 minutos ella no va.
+- Si la cuidadora no llega al pavo en 15 s, o se toca otra cosa, o se usa el joystick, el pavo sigue a lo suyo.
+- Los pavos abren la cola solos cada 20–40 s si están parados; solos, solo suenan si se ven.
+- Al tocar, primero cuentan la silla de la valla y los animales de los recintos; después la ardilla y el pavo.
+- `pavo-toca | grano` se cuenta cuando cae la moneda (si se cancela la ida, no se cuenta); `cola`, al tocar.
+- La ardilla se crea al salir y se borra al subir (una por minuto: no pesa); los pavos son siempre los mismos.
+
+**Estadísticas** (categoría `parque`): `ardilla-toca` y `pavo-toca` (`grano` o `cola`, con las monedas de valor), con
+su prueba en `analyticsEvents.test.ts` y apartado «Ardillas y pavos reales» en `tools/matomo/resumen.mjs`. Lo que
+hacen solas no se cuenta. Sin textos nuevos ni nada guardado.
+
+**Arte y sonido.** Las ardillas, hojas enteras del pack (`Biome Tileset Pack A`, sección `parque` de
+`art.config.json` con `zip` y `file`) que `art:import` deja en `public/art/` (ignorado por git): nada del pack en el
+repo. El pavo provisional (96×160, 3×5 de 32×32 como el prompt 5: 4 filas de andar y la de la cola) lo dibuja
+`npm run make:park-art` en `game/art/parque/pavo.png`; el dibujo de David va en
+`zooesponji-private/art-work/terminados/pavo-real.png`, ya reducido a 96×160. El grano es el del acuario
+(`juguetes.png`, fotograma 3). Sin arte: 🐿️ 🦚 🌽. El sonido de la cola, `public/audio/pavo.wav`, sintetizado con
+`npm run make:pavo` (plumas y tres notas, obra propia, CC0).
+
+**Pruebas.** Unitarias: `park.test.ts` (tiempos, grano o cola, árbol más cercano, árboles del parque y todas las
+carreras del mapa real sin pisar recintos, edificios ni agua), filas nuevas en `analyticsEvents.test.ts`,
+`artConfig.test.ts`, `manifest.test.ts` y `audio.test.ts`. De juego, `parque.spec.ts` (5): sale una ardilla (no desde
+la entrada), corre, trepa y desaparece, nunca dos a la vez y siempre dos pavos; tocar la ardilla; pavo con grano,
+sonido y moneda, otra vez enseguida solo cola y a los 2 minutos otra moneda; montada a caballo; pantalla baja
+apaisada (568×320). La primera se colgó una vez esperando a que cargara el título (servidor frío) y pasó sola.
+
+**Pendiente:**
+- **Validación de David** con las capturas: ardillas corriendo y trepando, pavos (tamaño al lado de la cuidadora),
+  grano y cola abierta. El grano tapado por la cuidadora se vio en las capturas y se movió a un lado (sin prueba
+  automática: es de dibujo).
+- La ardilla roja no sale en las capturas si no toca en el sorteo (una de cada cuatro).
 - La tanda entera de pruebas de juego y `textos-caben`, al final de la versión (no hay textos nuevos).
