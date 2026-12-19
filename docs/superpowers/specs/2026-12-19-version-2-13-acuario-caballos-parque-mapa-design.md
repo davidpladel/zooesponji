@@ -356,6 +356,29 @@ sin firma y sin marco.
 > de 1 píxel lógico #414040, colores planos, sin degradados, sin antialiasing, sin píxeles semitransparentes y fondo
 > transparente. Sin texto.
 
+**Prompt 7: la cuidadora montada a caballo** (añadido el 2026-12-19, tras la revisión de David; es el que más
+falta hace). Adjuntar las dos referencias de `zooesponji-private/art-work/plantillas/`: `cuidadora_x8_para_ver.png`
+(la cuidadora del juego) y `caballo_x8_para_ver.png` (el caballo del juego, con el mismo orden de filas).
+
+> Hoja de sprites en pixel art de la chica de la primera imagen adjunta montada en el caballo de la segunda imagen,
+> para un juego visto desde arriba en 3/4, con el mismo estilo exacto de las dos imágenes. Rejilla de 3 columnas × 4
+> filas de fotogramas de 32×48 píxeles lógicos (96×192 en total). Cada píxel lógico es un cuadrado de 6×6 en la
+> imagen, que mide 576×1152. En cada fotograma, el caballo es idéntico al de la segunda imagen (mismos colores, mismo
+> tamaño, mismas patas en cada paso) y ocupa los 32 píxeles de abajo del fotograma, con los cascos tocando el borde
+> de abajo; la chica va sentada encima, en los 16 píxeles de arriba y sobre el lomo. Filas, en el mismo orden que el
+> caballo de la segunda imagen: 1, de frente; 2, mirando a la izquierda; 3, mirando a la derecha; 4, de espaldas.
+> Columnas: los 3 pasos del caballo, como en la segunda imagen. La chica es igual que en la primera imagen (pelo
+> castaño, camiseta blanca con pañuelo naranja y pantalón azul, la cabeza del mismo tamaño): sentada a horcajadas,
+> con una pierna a cada lado del caballo colgando por el costado (de lado se ve una pierna con el pie a media
+> altura de la barriga; de frente y de espaldas se ven las dos), la espalda recta y las manos delante sujetando las
+> riendas. Sube y baja un píxel con el paso del caballo. Contorno de 1 píxel lógico #414040, colores planos, sin
+> degradados, sin antialiasing, sin píxeles semitransparentes y fondo transparente. Sin sombra, sin silla de montar
+> a la vista, sin texto y sin marco.
+
+Con ella, Claude saca los otros tres caballos (Lucero, Tizón, Mancha) cambiando los colores del caballo, y la
+cuidadora deja de ser la mitad de arriba del dibujo de andar puesta encima del caballo. Los visitantes siguen
+montando como ahora (a David le gustó). Va en `zooesponji-private/art-work/terminados/cuidadora-montada.png`.
+
 Al recibir cada imagen, Claude la revisa con el protocolo de `game/README.md` › Arte (tamaño, transparencia, filas,
 patas tocando el borde, columna del medio distinta, cada delfín distinto) antes de engancharla.
 
