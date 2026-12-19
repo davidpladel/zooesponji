@@ -157,6 +157,17 @@ pfill(CLINIC_DOOR_X, CLINIC.y + 5, CLINIC_DOOR_X + 1, CY - 2, PATH);
 objects.push({ id: nextId++, name: 'clinica', type: 'clinica', x: (CLINIC.x + OX) * T, y: (CLINIC.y + OY) * T, width: 5 * T, height: 4 * T, rotation: 0, visible: true });
 objects.push({ id: nextId++, name: 'puerta-clinica', type: 'puertaClinica', x: (CLINIC_DOOR_X + OX) * T, y: (CLINIC.y + 4 + OY) * T, width: 2 * T, height: T, rotation: 0, visible: true });
 
+// Acuario (2.13.0): edificio grande de 10x8 en el césped de abajo a la izquierda, entre la avenida del polo y el
+// atajo de abajo, que estaba vacío. La puerta (2) va abajo en el centro, donde el dibujo tiene la puerta de cristal,
+// y su camino propio baja recto hasta el atajo de abajo a la izquierda. Antes de comprarlo se ve igual, con candado.
+const AQUARIUM = { x: 10, y: 49, w: 10, h: 8 };
+const AQUARIUM_DOOR_X = AQUARIUM.x + 4;
+fill(AQUARIUM.x, AQUARIUM.y, AQUARIUM.x + AQUARIUM.w - 1, AQUARIUM.y + AQUARIUM.h - 1, BUILDING);
+fill(AQUARIUM_DOOR_X, AQUARIUM.y + AQUARIUM.h, AQUARIUM_DOOR_X + 1, AQUARIUM.y + AQUARIUM.h, GATE);
+fill(AQUARIUM_DOOR_X, AQUARIUM.y + AQUARIUM.h + 1, AQUARIUM_DOOR_X + 1, RING_B - 1, PATH);
+objects.push({ id: nextId++, name: 'acuario', type: 'acuario', x: AQUARIUM.x * T, y: AQUARIUM.y * T, width: AQUARIUM.w * T, height: AQUARIUM.h * T, rotation: 0, visible: true });
+objects.push({ id: nextId++, name: 'puerta-acuario', type: 'puertaAcuario', x: AQUARIUM_DOOR_X * T, y: (AQUARIUM.y + AQUARIUM.h) * T, width: 2 * T, height: T, rotation: 0, visible: true });
+
 // Tablón de la comunidad: en la esquina de arriba a la izquierda de la plaza, junto al recorte. El objeto marca
 // la casilla del camino que se pisa para abrirlo; el tablón se dibuja en el césped de encima.
 objects.push({ id: nextId++, name: 'tablon', type: 'tablon', x: (PLAZA.x0 + 2 + OX) * T, y: (PLAZA.y0 + OY) * T, width: T, height: T, rotation: 0, visible: true });
@@ -426,7 +437,8 @@ at('sign-zone', RING_L - 2, MID - 1, { zone: 'polo' });
 at('sign-zone', RING_R + 2, MID - 1, { zone: 'granja' });
 for (const [x, y] of [
   [10, 6], [10, 12], [36, 6], [36, 12], [51, 9], [88, 6], [88, 12], [32, 20], [64, 20], [8, 20], [95, 20],
-  [7, 24], [23, 33], [8, 47], [16, 50], [22, 55], [7, 57], [14, 62],
+  // (el de 16,50 pasó a 23,49 y el de 14,62 a 19,62 al llegar el acuario, 2.13.0: caían en el edificio y en su camino)
+  [7, 24], [23, 33], [8, 47], [23, 49], [22, 55], [7, 57], [19, 62],
   // (el de 99,50 bajó a 101,59 al llegar los cerdos)
   [78, 50], [101, 59], [86, 60], [97, 60], [82, 25],
 ]) {

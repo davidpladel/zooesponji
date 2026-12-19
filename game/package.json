@@ -20,6 +20,7 @@
     "make:zoo-map": "node scripts/make-zoo-map.mjs",
     "make:shop-map": "node scripts/make-shop-map.mjs",
     "make:clinic-map": "node scripts/make-clinic-map.mjs",
+    "make:aquarium-map": "node scripts/make-aquarium-map.mjs",
     "make:campanita": "node scripts/make-campanita.mjs",
     "make:paso": "node scripts/make-paso.mjs",
     "make:calcetin": "node scripts/make-calcetin.ts",
