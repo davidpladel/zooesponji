@@ -76,8 +76,10 @@ dominio y correo.
    él. Las pesadas van de una en una (`--workers=1`), nunca varios navegadores o jugadores con IA a la vez.
    **Para no atascarse:** solo se arregla lo del bloque. Un fallo que no es del bloque (textos de otra pantalla,
    pruebas viejas que se cuelgan) se apunta en la spec como pendiente y se sigue. Un mismo arreglo, como mucho dos
-   intentos; al tercero se para, se apunta y se avisa. La tanda entera de pruebas de juego, una vez al final del
-   bloque; mientras tanto solo las del bloque. Si un bloque pasa de 3 horas, se para y se resume lo que queda.
+   intentos; al tercero se para, se apunta y se avisa. En cada bloque, solo las pruebas de juego (Playwright) de lo que se
+   ha tocado: las nuevas y las de las pantallas que el cambio toca directamente. Las unitarias (`npm test`, rápidas)
+   y `typecheck`, enteras. La tanda entera de pruebas de juego (`textos-caben` incluida), una sola vez, cuando estén
+   todos los bloques de la versión y antes de sacarla. Si un bloque pasa de 3 horas, se para y se resume lo que queda.
 6. **Lo visual lo valida David** jugando o con capturas: no se da por terminado sin su prueba.
 7. **Documentación al día al cerrar cada bloque:** README raíz (estado y hoja de ruta), `game/README.md`, el apartado
    «Cómo quedó» o «Estado» de la spec y las casillas del plan.
