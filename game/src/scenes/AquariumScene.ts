@@ -1,10 +1,11 @@
 import * as Phaser from 'phaser';
-import { getArt, idleFrame, propKey as propTexture, visitorKey } from '../art/art';
+import { getArt, idleFrame, propKey as propTexture, visitorKey, walkAnimKey } from '../art/art';
 import { MAPS } from '../config';
-import { VISITOR_ROTATE_MS, glassDolphins, initialRoomVisitors, rotateRoomVisitors, type RoomVisitor } from '../core/aquariumRoom';
+import { VISITOR_ROTATE_MS, glassDolphins, initialRoomVisitors, roomArrived, roomChange, roomLeft, type RoomVisitor } from '../core/aquariumRoom';
+import { facingFromDelta, type Facing } from '../core/facing';
 import { inJoystickZone } from '../core/joystick';
 import { tileCenter, type Vec } from '../core/movement';
-import type { Point, WalkGrid } from '../core/pathfinding';
+import { findPath, type Point, type WalkGrid } from '../core/pathfinding';
 import { ENTRY_TARGET, onDoorMat, openInteriorGrid, pickShopSpot, shopWalkGrid } from '../core/shopWalk';
 import { buildWalkGrid, getProperty, readAquariumInterior, type AquariumInterior, type InteriorSpots, type TiledMap } from '../core/tiledmap';
 import { AQUARIUM_PEN, PENS } from '../data/pens';
@@ -33,6 +34,8 @@ const GLASS_JUMP_MS = { min: 5000, max: 10000 } as const;
 const GLASS_JUMP_DURATION = 1100;
 /** Lo que les sale a los visitantes cuando salta un delfín. */
 const REACTIONS = ['😮', '🤩', '😄', '👏'] as const;
+/** Los visitantes de la sala andan a esta velocidad (px de la sala por segundo), como los del zoo. */
+const PERSON_SPEED = 30;
 
 /** Un delfín del cristal, de lado, que va y viene; a veces salta hasta la superficie. */
 interface GlassDolphin {
@@ -105,7 +108,11 @@ export class AquariumScene extends Phaser.Scene {
   private jumpClock = 0;
   /** Visitantes delante del cristal (revisión de David): de 1 a 3, rotando. */
   private roomPeople: RoomVisitor[] = [];
-  private peopleObjects = new Map<string, Phaser.GameObjects.Sprite | Phaser.GameObjects.Container>();
+  /** El dibujo de cada visitante, por su número. */
+  private peopleObjects = new Map<number, Phaser.GameObjects.Sprite | Phaser.GameObjects.Container>();
+  /** Los que ya van andando hacia la puerta (para no mandarlos dos veces). */
+  private peopleLeaving = new Set<number>();
+  private nextPersonId = 100;
   private peopleClock = 0;
   /** Cuánto sobresale la cabeza de cada visitante por encima de sus pies (px de pantalla), para su carita. */
   private headHeight = new Map<Phaser.GameObjects.GameObject, number>();
@@ -126,6 +133,8 @@ export class AquariumScene extends Phaser.Scene {
     this.dolphins = [];
     this.roomPeople = [];
     this.peopleObjects = new Map();
+    this.peopleLeaving = new Set();
+    this.nextPersonId = 100;
     this.headHeight = new Map();
     this.reactions = 0;
   }
@@ -391,35 +400,91 @@ export class AquariumScene extends Phaser.Scene {
 
   private rotatePeople(): void {
     this.peopleClock = this.nextPeopleChange();
-    this.roomPeople = rotateRoomVisitors(this.roomPeople, Math.random, this.inside.visitors.length, this.visitorLooks());
+    this.roomPeople = roomChange(this.roomPeople, Math.random, this.inside.visitors.length, this.visitorLooks(), this.nextPersonId++);
     this.syncPeople();
   }
 
-  /** Quien se va se desvanece; quien llega aparece poco a poco. */
+  /**
+   * Segunda prueba de David (2026-12-20): quien llega entra por la puerta y anda hasta su sitio delante del cristal;
+   * quien se va anda hasta la puerta y sale. Los del principio ya están mirando.
+   */
   private syncPeople(): void {
-    const want = new Set(this.roomPeople.map((v) => `${v.spot}:${v.look}`));
-    for (const [k, obj] of this.peopleObjects) {
-      if (want.has(k)) continue;
-      this.peopleObjects.delete(k);
-      this.headHeight.delete(obj);
-      this.tweens.killTweensOf(obj);
-      this.tweens.add({ targets: obj, alpha: 0, duration: 500, onComplete: () => obj.destroy() });
-    }
+    const door = tileCenter(this.interior.spots.doorTile, 16);
     for (const v of this.roomPeople) {
-      const k = `${v.spot}:${v.look}`;
-      if (this.peopleObjects.has(k)) continue;
-      const obj = this.drawPerson(v);
-      if (!obj) continue;
-      obj.setAlpha(0);
-      this.tweens.add({ targets: obj, alpha: 1, duration: 600 });
-      this.peopleObjects.set(k, obj);
+      const spot = this.inside.visitors[v.spot];
+      if (!spot) continue;
+      let obj = this.peopleObjects.get(v.id);
+      if (!obj) {
+        obj = this.drawPerson(v, v.phase === 'entra' ? door : spot) ?? undefined;
+        if (!obj) continue;
+        this.peopleObjects.set(v.id, obj);
+        obj.setAlpha(0);
+        this.tweens.add({ targets: obj, alpha: 1, duration: v.phase === 'entra' ? 300 : 600 });
+        if (v.phase === 'entra') {
+          const id = v.id;
+          this.walkPerson(obj, v.look, door, spot, () => {
+            this.roomPeople = roomArrived(this.roomPeople, id);
+          });
+        }
+      }
+      if (v.phase === 'sale' && !this.peopleLeaving.has(v.id)) {
+        this.peopleLeaving.add(v.id);
+        const id = v.id;
+        const leaving = obj;
+        this.walkPerson(leaving, v.look, spot, door, () => {
+          this.tweens.add({
+            targets: leaving,
+            alpha: 0,
+            duration: 300,
+            onComplete: () => {
+              this.peopleObjects.delete(id);
+              this.peopleLeaving.delete(id);
+              this.headHeight.delete(leaving);
+              leaving.destroy();
+              this.roomPeople = roomLeft(this.roomPeople, id);
+            },
+          });
+        });
+      }
     }
   }
 
+  /** Anda por la sala (por donde se puede andar) de un punto a otro, con sus pasos; al llegar mira el cristal. */
+  private walkPerson(obj: Phaser.GameObjects.Sprite | Phaser.GameObjects.Container, look: number, from: Vec, to: Vec, done: () => void): void {
+    const tileOf = (p: Vec): Point => ({ x: Math.floor(p.x / 16), y: Math.floor(p.y / 16) });
+    const path = findPath(this.grid, tileOf(from), tileOf(to));
+    const points: Vec[] = path && path.length > 1 ? [...path.slice(1, -1).map((t) => tileCenter(t, 16)), to] : [to];
+    const art = getArt();
+    const key = art && art.visitors.length > 0 ? visitorKey(look % art.visitors.length) : null;
+    let at = { ...from };
+    let facing: Facing = 'up';
+    const step = (i: number): void => {
+      if (!obj.active) return;
+      if (i >= points.length) {
+        if (obj instanceof Phaser.GameObjects.Sprite && key) obj.stop().setFrame(idleFrame('up'));
+        done();
+        return;
+      }
+      const next = points[i]!;
+      facing = facingFromDelta(next.x - at.x, next.y - at.y, facing);
+      if (obj instanceof Phaser.GameObjects.Sprite && key && this.anims.exists(walkAnimKey(key, facing))) obj.play(walkAnimKey(key, facing), true);
+      const screen = this.interior.screen(next);
+      const ms = (Math.hypot(next.x - at.x, next.y - at.y) / PERSON_SPEED) * 1000;
+      at = next;
+      this.tweens.add({
+        targets: obj,
+        x: screen.x,
+        y: screen.y,
+        duration: Math.max(1, ms),
+        onUpdate: () => void obj.setDepth(next.y),
+        onComplete: () => step(i + 1),
+      });
+    };
+    step(0);
+  }
+
   /** Un visitante del juego de espaldas, mirando el cristal (o una silueta sin arte), del tamaño de la cuidadora. */
-  private drawPerson(v: RoomVisitor): Phaser.GameObjects.Sprite | Phaser.GameObjects.Container | null {
-    const feet = this.inside.visitors[v.spot];
-    if (!feet) return null;
+  private drawPerson(v: RoomVisitor, feet: Vec): Phaser.GameObjects.Sprite | Phaser.GameObjects.Container | null {
     const s = this.interior.layout.scale;
     const c = this.interior.screen(feet);
     const art = getArt();
@@ -447,7 +512,8 @@ export class AquariumScene extends Phaser.Scene {
   /** Ha saltado un delfín: cada visitante da un saltito y le sale una carita. */
   private cheer(): void {
     const s = this.interior.layout.scale;
-    for (const obj of this.peopleObjects.values()) {
+    const watching = this.roomPeople.filter((v) => v.phase === 'mira').map((v) => this.peopleObjects.get(v.id)).filter((o) => o !== undefined);
+    for (const obj of watching) {
       const baseY = obj.y;
       this.tweens.add({ targets: obj, y: baseY - 5 * s, duration: 140, yoyo: true, repeat: 1, ease: 'Sine.Out', onComplete: () => void obj.setY(baseY) });
       // Encima de la cabeza, con sitio para el saltito.
@@ -457,7 +523,7 @@ export class AquariumScene extends Phaser.Scene {
         .setDepth(3500);
       this.tweens.add({ targets: face, y: face.y - 10 * s, alpha: 0, delay: 500, duration: 900, onComplete: () => face.destroy() });
     }
-    if (this.peopleObjects.size > 0) this.reactions++;
+    if (watching.length > 0) this.reactions++;
   }
 
   // --- Luna ---

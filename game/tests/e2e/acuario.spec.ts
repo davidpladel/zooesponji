@@ -275,12 +275,42 @@ test('la sala: de 1 a 3 visitantes que cambian con el tiempo y saltan con carita
     seen.add(JSON.stringify(now));
   }
   expect(seen.size).toBeGreaterThan(1);
-  // Salta un delfín del cristal: los visitantes saltan con su carita.
+  // Salta un delfín del cristal: los que están mirando saltan con su carita (los que andan, no).
+  await expect.poll(async () => (await visitors())!.some((v) => v.phase === 'mira'), { timeout: 30_000 }).toBe(true);
   const before = await page.evaluate(() => window.__ZOO__!.aquariumReactions());
   expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassJump())).toBe(true);
   expect(await page.evaluate(() => window.__ZOO__!.aquariumReactions())).toBe(before + 1);
   // Y el cristal sigue abriendo la pecera.
   await openTank(page);
+});
+
+// Segunda prueba de David (2026-12-20): los visitantes entran por la puerta, pasean hasta el cristal, miran y salen.
+test('la sala: los visitantes entran por la puerta, se paran a mirar y salen; siempre hay alguno dentro', async ({ page }) => {
+  test.setTimeout(240_000);
+  await startGame(page);
+  await buyAquarium(page);
+  await walkIn(page);
+  const visitors = async () => (await page.evaluate(() => window.__ZOO__!.aquariumVisitors()))! as { id: number; phase: string }[];
+  const phases = new Map<number, string[]>();
+  for (let i = 0; i < 40; i++) {
+    if (i % 4 === 0) await page.evaluate(() => window.__ZOO__!.aquariumAdvanceRoom(20_000));
+    await page.waitForTimeout(700);
+    const now = await visitors();
+    expect(now.filter((v) => v.phase !== 'sale').length).toBeGreaterThanOrEqual(1);
+    expect(now.length).toBeLessThanOrEqual(3);
+    for (const v of now) {
+      const seen = phases.get(v.id) ?? [];
+      if (seen[seen.length - 1] !== v.phase) seen.push(v.phase);
+      phases.set(v.id, seen);
+    }
+  }
+  const all = [...phases.values()];
+  // Alguno ha entrado andando y se ha parado a mirar, y alguno se ha ido.
+  expect(all.some((p) => p[0] === 'entra' && p.includes('mira'))).toBe(true);
+  expect(all.some((p) => p.includes('sale'))).toBe(true);
+  const gone = [...phases.keys()].filter((id) => phases.get(id)!.includes('sale'));
+  const last = (await visitors()).map((v) => v.id);
+  expect(gone.some((id) => !last.includes(id))).toBe(true);
 });
 
 test('el cristal: con los 4 delfines comprados se ven los 4, de lado con su dibujo, también en pantalla baja', async ({ page }) => {

@@ -210,7 +210,7 @@ export interface ZooTestApi {
   aquariumGlassPos(): Vec | null;
   aquariumDoorPos(): Vec | null;
   /** Sala del acuario (revisión de David): visitantes ahora (sitio y aspecto), o null fuera de la sala. */
-  aquariumVisitors(): { spot: number; look: number }[] | null;
+  aquariumVisitors(): { id: number; spot: number; look: number; phase: string }[] | null;
   /** Adelanta el reloj de la gente de la sala (ms). */
   aquariumAdvanceRoom(ms: number): void;
   /** Delfines del cristal: la hoja de cada uno (null = emoji). */

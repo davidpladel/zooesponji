@@ -6,7 +6,9 @@ import {
   VISITOR_ROTATE_MS,
   glassDolphins,
   initialRoomVisitors,
-  rotateRoomVisitors,
+  roomArrived,
+  roomChange,
+  roomLeft,
   type RoomVisitor,
 } from '../../src/core/aquariumRoom';
 
@@ -25,7 +27,6 @@ function seeded(seed: number): () => number {
   };
 }
 
-const key = (vs: RoomVisitor[]) => vs.map((v) => `${v.spot}:${v.look}`).sort().join(',');
 
 describe('visitantes de la sala del acuario', () => {
   it('empiezan de 1 a 3, en sitios distintos y con aspectos del juego', () => {
@@ -46,29 +47,9 @@ describe('visitantes de la sala del acuario', () => {
     expect([...counts].sort()).toEqual([1, 2, 3]);
   });
 
-  it('rotan: cada cambio deja de 1 a 3, distintos de antes, y con el tiempo cambia cuántos hay', () => {
-    const rng = seeded(7);
-    let vs = initialRoomVisitors(rng, 4, 6);
-    const sizes = new Set<number>();
-    for (let i = 0; i < 100; i++) {
-      const next = rotateRoomVisitors(vs, rng, 4, 6);
-      expect(next.length).toBeGreaterThanOrEqual(1);
-      expect(next.length).toBeLessThanOrEqual(3);
-      expect(new Set(next.map((v) => v.spot)).size).toBe(next.length);
-      expect(key(next)).not.toBe(key(vs));
-      sizes.add(next.length);
-      vs = next;
-    }
-    expect([...sizes].sort()).toEqual([1, 2, 3]);
-  });
-
-  it('con un solo sitio, siempre uno (cambia de aspecto); sin sitios, nadie', () => {
+  it('con un solo sitio, siempre uno; sin sitios, nadie', () => {
     const rng = seeded(3);
-    const one = initialRoomVisitors(rng, 1, 6);
-    expect(one).toHaveLength(1);
-    const next = rotateRoomVisitors(one, rng, 1, 6);
-    expect(next).toHaveLength(1);
-    expect(next[0]!.look).not.toBe(one[0]!.look);
+    expect(initialRoomVisitors(rng, 1, 6)).toHaveLength(1);
     expect(initialRoomVisitors(rng, 0, 6)).toEqual([]);
   });
 
@@ -87,5 +68,52 @@ describe('delfines del cristal', () => {
     expect(glassDolphins(3)).toBe(3);
     expect(glassDolphins(4)).toBe(4);
     expect(glassDolphins(9)).toBe(4);
+  });
+});
+
+// Segunda prueba de David (2026-12-20): entran por la puerta, pasean hasta el cristal, miran y salen; siempre 1 al menos.
+describe('visitantes de la sala: entran, miran y salen', () => {
+  it('los del principio ya están mirando, cada uno con su número', () => {
+    const vs = initialRoomVisitors(seeded(5), 4, 6);
+    expect(vs.every((v) => v.phase === 'mira')).toBe(true);
+    expect(new Set(vs.map((v) => v.id)).size).toBe(vs.length);
+  });
+
+  it('nunca menos de 1 dentro (sin contar los que se van) ni más de 3 en la sala; cada uno entra, mira y sale', () => {
+    const rng = seeded(11);
+    let vs: RoomVisitor[] = initialRoomVisitors(rng, 4, 6);
+    let nextId = 100;
+    const trail = new Map<number, string[]>();
+    const note = (list: RoomVisitor[]) => list.forEach((v) => { const t = trail.get(v.id) ?? []; if (t[t.length - 1] !== v.phase) t.push(v.phase); trail.set(v.id, t); });
+    note(vs);
+    const sizes = new Set<number>();
+    for (let i = 0; i < 400; i++) {
+      const r = rng();
+      if (r < 0.4) vs = roomChange(vs, rng, 4, 6, nextId++);
+      else if (r < 0.7) { const e = vs.find((v) => v.phase === 'entra'); if (e) vs = roomArrived(vs, e.id); }
+      else { const l = vs.find((v) => v.phase === 'sale'); if (l) vs = roomLeft(vs, l.id); }
+      note(vs);
+      expect(vs.filter((v) => v.phase !== 'sale').length).toBeGreaterThanOrEqual(ROOM_VISITORS_MIN);
+      expect(vs.length).toBeLessThanOrEqual(ROOM_VISITORS_MAX);
+      expect(new Set(vs.map((v) => v.spot)).size).toBe(vs.length);
+      sizes.add(vs.filter((v) => v.phase !== 'sale').length);
+    }
+    expect([...sizes].sort()).toEqual([1, 2, 3]);
+    for (const [id, phases] of trail) {
+      const order = id >= 100 ? ['entra', 'mira', 'sale'] : ['mira', 'sale'];
+      expect(order.slice(0, phases.length)).toEqual(phases);
+    }
+  });
+
+  it('cuando uno sale, puede entrar otro; con uno solo mirando, no se va', () => {
+    const one: RoomVisitor[] = [{ id: 1, spot: 0, look: 0, phase: 'mira' }];
+    for (let seed = 1; seed < 50; seed++) expect(roomChange(one, seeded(seed), 4, 6, 2).some((v) => v.id === 1 && v.phase === 'sale')).toBe(false);
+    const full: RoomVisitor[] = [
+      { id: 1, spot: 0, look: 0, phase: 'mira' },
+      { id: 2, spot: 1, look: 1, phase: 'mira' },
+      { id: 3, spot: 2, look: 2, phase: 'sale' },
+    ];
+    const after = roomChange(roomLeft(full, 3), () => 0.99, 4, 6, 4);
+    expect(after.length).toBeLessThanOrEqual(3);
   });
 });
