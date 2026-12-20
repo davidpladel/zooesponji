@@ -2,6 +2,12 @@ import * as Phaser from 'phaser';
 import { getArt, parkKey } from '../art/art';
 import { TILE_SIZE } from '../config';
 import { depthForY } from '../core/depth';
+
+/**
+ * Por capas, como Luna. El pavo, la cuidadora y los visitantes andan por el centro de las casillas: en la misma fila
+ * empatarían y ganaría el último creado (el pavo, por encima de todos). Medio punto menos: a igual altura, detrás.
+ */
+const peacockDepth = (y: number): number => depthForY(y) - 0.5;
 import type { Rect } from '../core/interaction';
 import { stepAlongPath, tileCenter, worldToTile, type Vec } from '../core/movement';
 import {
@@ -400,10 +406,10 @@ export class ParkLife {
     const key = parkKey('pavo');
     if (getArt()?.parque?.pavo && this.scene.textures.exists(key)) {
       const sprite = this.scene.add.sprite(pos.x, pos.y, key).setOrigin(0.5, 0.97);
-      return { walker: new SpriteWalker(sprite, key), sprite };
+      return { walker: new SpriteWalker(sprite, key, peacockDepth), sprite };
     }
     const text = this.scene.add.text(pos.x, pos.y, '🦚', { fontSize: '14px' }).setOrigin(0.5, 0.9).setResolution(4);
-    return { walker: new PlainWalker(text), sprite: null };
+    return { walker: new PlainWalker(text, peacockDepth), sprite: null };
   }
 
   private makeSquirrel(pos: Vec, red: boolean): Walker {

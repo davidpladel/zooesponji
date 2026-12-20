@@ -126,3 +126,40 @@ test('pantalla baja apaisada (568×320): tocar un pavo da la moneda', async ({ p
   await tapPeacock(page, 0);
   await expect.poll(() => coins(page), { timeout: 30_000 }).toBe(before + 1);
 });
+
+// Segunda prueba de David (2026-12-20): «el pavo va por encima de la cuidadora y de las cosas». Por capas, como Luna:
+// lo que está más arriba en pantalla, detrás; lo de más abajo, delante. Andando, quieto y con la cola abierta.
+test('pavo real: va por capas según su altura (detrás o delante de la cuidadora y de un árbol)', async ({ page }) => {
+  await startGame(page);
+  const order = (dy: number, target: 'keeper' | 'tree', fan = false) =>
+    page.evaluate(
+      ([dy, target, fan]) => {
+        type Obj = { x: number; y: number; depth: number; visible: boolean; texture?: { key: string } };
+        const game = (window as unknown as { __GAME__: { scene: { getScene(k: string): unknown } } }).__GAME__;
+        const world = game.scene.getScene('World') as {
+          parkLife: { peacocks: { walker: { moveTo(x: number, y: number): void; object: Obj } }[]; trees: { x: number; y: number }[]; fanPeacock(i: number): void };
+          keeperPosition(): { x: number; y: number };
+          children: { list: Obj[] };
+        };
+        const life = world.parkLife;
+        const at = target === 'keeper' ? world.keeperPosition() : life.trees[0]!;
+        const other = world.children.list.find(
+          (o) => o.visible && o.texture && (target === 'keeper' ? /keeper|montada/ : /tree/).test(o.texture.key) && Math.abs(o.x - at.x) < 2 && Math.abs(o.y - at.y) < 3,
+        );
+        const p = life.peacocks[0]!;
+        p.walker.moveTo(at.x + 3, at.y + (dy as number));
+        if (fan) life.fanPeacock(0);
+        p.walker.moveTo(at.x + 2, at.y + (dy as number));
+        return other ? Math.sign(p.walker.object.depth - other.depth) : null;
+      },
+      [dy, target, fan] as const,
+    );
+  expect(await order(-6, 'keeper')).toBe(-1);
+  expect(await order(6, 'keeper')).toBe(1);
+  // En la misma fila (los dos andan por el centro de las casillas), la persona delante: el pavo se dibuja detrás.
+  expect(await order(0, 'keeper')).toBe(-1);
+  expect(await order(-6, 'keeper', true)).toBe(-1);
+  await walkToTrees(page);
+  expect(await order(-4, 'tree')).toBe(-1);
+  expect(await order(4, 'tree')).toBe(1);
+});
