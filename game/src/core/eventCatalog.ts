@@ -23,7 +23,7 @@ export const CATALOG = {
     'barro', 'mancha', 'charco-limpio', 'limpia-abre', 'limpia', 'limpia-deja', 'limpia-tiempo',
     'enferma', 'puaj', 'cruz', 'clinica-abre', 'cura-abre', 'cura', 'cura-deja', 'cura-tiempo',
   ],
-  acuario: ['acuario-entra', 'cristal-abre', 'delfin-come', 'delfin-juega', 'cristal-fin'],
+  acuario: ['acuario-entra', 'cristal-abre', 'delfin-come', 'delfin-juega', 'agua-toca', 'cristal-fin'],
   caballos: ['silla-pista', 'monta', 'desmonta'],
   parque: ['ardilla-toca', 'pavo-toca'],
   plano: ['plano-abre', 'plano-va', 'plano-cierra'],

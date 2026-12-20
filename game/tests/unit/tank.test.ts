@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { callDolphin, createTank, dropToy, nearestDolphin, stepTank, toysBackToTray, type TankEvent, type TankState } from '../../src/core/tank';
+import { callDolphin, createTank, dolphinToCall, dropToy, nearestDolphin, stepTank, toysBackToTray, type TankEvent, type TankState } from '../../src/core/tank';
 
 /** Azar fijo: siempre lo mismo, para que las pruebas no cambien. */
 const fixed = (v = 0.5) => () => v;
@@ -148,6 +148,16 @@ describe('callDolphin', () => {
     const r = run(callDolphin(s, target.x, target.y), 600);
     const after = Math.hypot(r.state.dolphins[0]!.x - target.x, r.state.dolphins[0]!.y - target.y);
     expect(after).toBeLessThan(before);
+  });
+
+  it('qué delfín viene (para la estadística): el libre más cercano, o ninguno si todos van a por algo', () => {
+    const s = createTank(['burbuja', 'ola'], W, H, fixed());
+    const [a, b] = s.dolphins;
+    const near = Math.hypot(a!.x - 100, a!.y - 350) < Math.hypot(b!.x - 100, b!.y - 350) ? a! : b!;
+    expect(dolphinToCall(s, 100, 350)).toBe(near.id);
+    const busy = dropToy(dropToy(s, 'pescado', a!.x, a!.y).state, 'pelota', b!.x, b!.y).state;
+    expect(busy.dolphins.every((d) => d.state !== 'nada')).toBe(true);
+    expect(dolphinToCall(busy, 100, 350)).toBeNull();
   });
 });
 

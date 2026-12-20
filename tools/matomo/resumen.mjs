@@ -174,6 +174,7 @@ out.push('## Acuario', '', 'Desde la 2.13.0. La compra y lo que se tiene salen c
   ['Puerta del acuario pisada sin tenerlo', n('acuario-cerrado')],
   ['Entradas en el acuario', n('acuario-entra')],
   ['Cristal abierto (de las entradas)', share(n('cristal-abre'), n('acuario-entra'))],
+  ['Toques en el agua (un delfín se acerca)', n('agua-toca')],
   ['Pescados atrapados', n('delfin-come')],
   ['Juegos con la pelota', playsWith('pelota')],
   ['Saltos por el aro', playsWith('aro')],

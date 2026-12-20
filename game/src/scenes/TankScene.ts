@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { foodKey, getArt } from '../art/art';
 import type { Vec } from '../core/movement';
 import { eatSound } from '../core/sounds';
-import { TOYS, callDolphin, createTank, dropToy, stepTank, toysBackToTray, type TankEvent, type TankState, type Toy } from '../core/tank';
+import { TOYS, callDolphin, createTank, dolphinToCall, dropToy, stepTank, toysBackToTray, type TankEvent, type TankState, type Toy } from '../core/tank';
 import { FOODS } from '../data/foods';
 import { AQUARIUM_PEN, residentsIn } from '../data/pens';
 import { sfx } from '../systems/audio';
@@ -65,6 +65,7 @@ export class TankScene extends Phaser.Scene {
     const water = this.add.zone(0, 0, width, tankH).setOrigin(0).setInteractive().setDepth(-1);
     water.on('pointerup', (p: Phaser.Input.Pointer) => {
       if (p.getDistance() > TAP_MAX_DISTANCE || this.closing) return;
+      bus.emit('tank-water-tapped', { residentId: dolphinToCall(this.state, p.x, p.y) });
       this.state = callDolphin(this.state, p.x, p.y);
     });
     this.closeBadge = addCloseBadge(this, width - 16 - 32, 16 + 32, () => this.close(), 56).setDepth(4000);

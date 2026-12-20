@@ -135,6 +135,7 @@ export class GameTracker implements AnalyticsHooks {
     on('tank-opened', () => this.send('acuario', 'cristal-abre', 'delfines'));
     on('dolphin-ate', ({ residentId, coins }) => this.send('acuario', 'delfin-come', residentName(residentId), coins));
     on('dolphin-played', ({ residentId, toy }) => this.send('acuario', 'delfin-juega', `${residentName(residentId)}/${toy}`));
+    on('tank-water-tapped', ({ residentId }) => this.send('acuario', 'agua-toca', residentId ? residentName(residentId) : undefined));
     on('tank-closed', ({ seconds }) => this.send('acuario', 'cristal-fin', 'delfines', seconds));
     on('saddle-hint', ({ residentId }) => this.send('caballos', 'silla-pista', residentName(residentId)));
     on('ride-started', ({ residentId, via }) => this.send('caballos', 'monta', `${residentName(residentId)}/${via}`));

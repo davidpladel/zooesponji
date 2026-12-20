@@ -398,7 +398,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     'tutorial-offered', 'tutorial-answered', 'tutorial-started', 'tutorial-step', 'tutorial-ended', 'tutorial-prepared',
     'plan-opened', 'plan-go', 'plan-closed',
     'saddle-hint', 'ride-started', 'ride-ended', 'squirrel-tapped', 'peacock-tapped',
-    'aquarium-locked', 'aquarium-opened', 'aquarium-closed', 'tank-opened', 'tank-closed', 'dolphin-ate', 'dolphin-played',
+    'aquarium-locked', 'aquarium-opened', 'aquarium-closed', 'tank-opened', 'tank-closed', 'dolphin-ate', 'dolphin-played', 'tank-water-tapped',
   ];
   const busLog: string[] = [];
   let reviewCalls = 0;

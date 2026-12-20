@@ -99,6 +99,8 @@ export interface GameEvents {
   'tank-closed': { seconds: number };
   'dolphin-ate': { residentId: string; coins: number };
   'dolphin-played': { residentId: string; toy: 'pelota' | 'aro' };
+  /** Se toca el agua de la pecera: el delfín que se acerca (null si todos están ocupados con un juguete). */
+  'tank-water-tapped': { residentId: string | null };
   /** Montar a caballo (2.13.0): la mano señala la silla la primera vez, la cuidadora se sube y se baja. */
   'saddle-hint': { residentId: string };
   'ride-started': { residentId: string; via: RideVia };

@@ -225,6 +225,7 @@ es una cerca.
 | `acuario` | `cristal-abre` | `delfines` | — | se abre la vista del cristal |
 | `acuario` | `delfin-come` | `acuario/<delfín>` | monedas | un delfín atrapa el pescado |
 | `acuario` | `delfin-juega` | `acuario/<delfín>/pelota` o `/aro` | — | un delfín juega con la pelota o salta el aro |
+| `acuario` | `agua-toca` | `acuario/<delfín>` que se acerca (sin nombre si están todos ocupados) | — | se toca el agua de la pecera (revisión de David) |
 | `acuario` | `cristal-fin` | `delfines` | segundos | se cierra la vista del cristal |
 
 **Caballos** (categoría `caballos`):
@@ -872,10 +873,57 @@ con ella montada (sin prueba propia: no se ha visto pasar, es por precaución).
 - La tanda entera de pruebas de juego y `textos-caben`, con David, antes de sacar la 2.13.0. En GitHub las pruebas
   ya fallaban antes de esta fase (sin arte); no se ha mirado por qué.
 
+### Qué se hizo: visitantes montados y el agua de la pecera (2026-12-20)
+
+**Falta la validación de David** con `Documentos\zooesponji-capturas\visitantes\` (`prueba-canela.png`: los 8 sobre
+Canela en las 4 direcciones, ampliados, con el visitante a pie al lado; y capturas del establo).
+
+- **Los 8 visitantes montan con el dibujo de David** (prompt 8). Los dibujos de ChatGPT venían sin rejilla exacta,
+  con los bordes suavizados y el caballo redibujado (algo más grande que el del juego), así que no se usan tal cual:
+  `game/scripts/make-visitantes-montados.py` alinea el caballo de cada fotograma con el del juego (por las patas y la
+  barriga), separa al jinete y lo pega sobre los 4 caballos de verdad, píxel a píxel. Sale una hoja por visitante y
+  caballo, `visitante-N-montado-<canela|lucero|tizon|mancha>.png` (3×4 de 32×48, como la cuidadora), en el repo
+  privado; en el juego, `caballos.visitante-N[-<caballo>]` de `art.config.json`, y `world/Mount.ts` la usa igual que
+  la de la cuidadora (en lugar del caballo y la persona mientras va sentado, al sitio y paso del caballo). Sin el
+  dibujo, o sin arte, por capas como antes.
+  - Para no confundir la chaqueta marrón (1) y la ropa marrón (5) con el caballo, dentro del caballo solo cuenta
+    como jinete lo que está donde la cuidadora montada lleva las piernas y tiene otro color que el caballo del juego
+    en ese píxel; por encima del lomo, todo. Se queda el trozo más grande (fuera orejas o cola sueltas de ChatGPT).
+  - **[decisión mía]** el tamaño: ChatGPT dibujó a cada jinete a su escala; se reduce para que la cabeza mida lo
+    mismo que la del visitante a pie (de 7,5 a 9 px del dibujo por píxel del juego), así el niño (2) sigue pequeño.
+    Los colores, los del dibujo de andar de cada visitante.
+  - **Salieron bien los 8** (revisados en la hoja de prueba): enteros, sin restos del caballo de ChatGPT y de su
+    tamaño. En dos se corrigió algo al segundo intento: el jinete que se hundía de frente y de espaldas en el 8 (la
+    escala de cada fotograma variaba mucho; ahora se usa la mediana del dibujo) y que todos subían y bajaban de más.
+    Quedan detalles para que David los mire: de espaldas, en el 1 y el 8 se ven las manos y las riendas a los lados
+    del caballo, y en el 8 la ropa naranja tapa algo del lomo.
+- **Tocar el agua de la pecera lleva su estadística**: `acuario | agua-toca`, con el delfín que se acerca
+  (`acuario/<delfín>`) o sin nombre si están todos ocupados con un juguete (`dolphinToCall` en `core/tank.ts`).
+  Apartado en `tools/matomo/resumen.mjs` («Toques en el agua»).
+
+| Lo que el niño toca o le pasa | Evento (categoría \| acción \| nombre) | Prueba |
+|---|---|---|
+| Toca el agua de la pecera | `acuario \| agua-toca \| acuario/<delfín>` (o sin nombre) | `analyticsEvents.test.ts`, `tank.test.ts` |
+
+**Pruebas.** Unitarias: la hoja de cada visitante y caballo en `artConfig.test.ts` y `visitorMountedPiece` en
+`riding.test.ts`; el delfín que viene al tocar el agua en `tank.test.ts` y el evento en `analyticsEvents.test.ts`. De
+juego: `caballos.spec.ts` (nueva: el visitante montado es su dibujo sobre su caballo, al sitio y paso del caballo, y al
+bajarse vuelve el caballo; se salta sin arte) y `acuario.spec.ts` (nueva: tocar el agua da su aviso). Resultados del
+2026-12-20: `npm test` 9004 de 9004 y `typecheck` limpio; de una en una, `caballos.spec.ts` 12/12, `acuario.spec.ts`
+12/13 (la del agua falló porque el registro de avisos de las pruebas no apuntaba el nuevo; arreglado, 1/1 al
+relanzarla sola) y `zoo-grande.spec.ts` 4/5: falló «sin comprar las ovejas, ningún visitante entra en su recinto»
+(había 1 visitante dentro); relanzada sola 3 veces, 3/3. No es de este bloque: se apunta abajo.
+
+**Pendiente** (visitantes montados):
+- **Validación de David** con `Documentos\zooesponji-capturas\visitantes\`: `prueba-canela.png` (los 8, ampliados) y
+  las capturas del establo en pantalla alargada y baja (`alargada-…` y `baja-…`, con el visitante y caballo en el
+  nombre).
+- `zoo-grande.spec.ts` › «sin comprar las ovejas…» falla a veces (un visitante que pasa por dentro del rectángulo del
+  recinto, o que aparece ahí al empezar). Mirarlo en la tanda entera.
 
 **Pendiente** (fuera de la fase A):
 - **`plano-cierra` al cerrar la app con el mapa abierto** (del bloque 4): no sale, igual que `tienda-fin` y
   `libro-fin` si se cierra la app con la tienda o el libro abiertos. Se deja así para no tratar el mapa distinto; si
   se quiere, se arreglan los tres juntos.
-- Tocar el agua de la pecera (un delfín se acerca) no lleva evento: no estaba en la tabla y es un gesto suelto.
+- ~~Tocar el agua de la pecera (un delfín se acerca) no lleva evento~~: hecho el 2026-12-20 (`acuario | agua-toca`).
 - Validación de David con las capturas; el dibujo (fase B); la tanda entera de pruebas de juego al final de la versión.

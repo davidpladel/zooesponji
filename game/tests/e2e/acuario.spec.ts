@@ -129,6 +129,17 @@ test('pescado: en el agua un delfín lo atrapa y da 12; fuera del agua vuelve a 
   await expect.poll(() => coins(page), { timeout: 10_000 }).toBe(start + 12);
 });
 
+// Revisión de la 2.13.0: tocar el agua (un delfín se acerca) lleva su estadística, `acuario | agua-toca`.
+test('tocar el agua de la pecera: un delfín se acerca y sale su aviso para las estadísticas', async ({ page }) => {
+  await startGame(page);
+  await buyAquarium(page);
+  await walkIn(page);
+  await openTank(page);
+  expect(await log(page)).not.toContain('tank-water-tapped');
+  await tap(page, await page.evaluate(() => window.__ZOO__!.tankWaterPos()));
+  await expect.poll(() => log(page)).toContain('tank-water-tapped');
+});
+
 test('pescado soltado justo encima de un delfín: se lo come y el pescado vuelve a la bandeja para dar otro', async ({ page }) => {
   await startGame(page);
   await buyAquarium(page);

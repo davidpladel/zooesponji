@@ -174,6 +174,11 @@ export function toysBackToTray(out: ReadonlySet<Toy>, state: TankState): Toy[] {
   return TOYS.filter((t) => out.has(t) && !inWater.has(t));
 }
 
+/** Qué delfín se acercaría al tocar el agua ahí: el libre más cercano, o null si todos van a por un juguete. */
+export function dolphinToCall(state: TankState, x: number, y: number): string | null {
+  return nearestFree(state, x, y)?.id ?? null;
+}
+
 /** Tocar el agua: el delfín libre más cercano se acerca al dedo. */
 export function callDolphin(state: TankState, x: number, y: number): TankState {
   const s = clone(state);

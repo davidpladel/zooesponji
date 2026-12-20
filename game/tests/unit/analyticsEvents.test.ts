@@ -788,6 +788,15 @@ describe('acuario (2.13.0)', () => {
     expect(t.sent).toEqual(expect.arrayContaining(['acuario | delfin-juega | acuario/burbuja/pelota', 'acuario | delfin-juega | acuario/perla/aro']));
   });
 
+  it('se toca el agua de la pecera: el delfín que se acerca, con su recinto (o sin nombre si no viene ninguno)', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('tank-water-tapped', { residentId: 'perla' });
+    expect(t.sent).toContain('acuario | agua-toca | acuario/perla');
+    t.events.emit('tank-water-tapped', { residentId: null });
+    expect(t.sent).toContain('acuario | agua-toca');
+  });
+
   it('se cierra el cristal, con los segundos', async () => {
     const t = setup();
     await t.tracker.start();
