@@ -6,7 +6,7 @@ import { findPath, type Point, type WalkGrid } from '../core/pathfinding';
 import { roomInside } from '../core/petting';
 import { pickRandom, planWander, walkableTiles, type Rng } from '../core/wander';
 import type { PenId } from '../data/pens';
-import { createVisitor, type Walker } from './Actors';
+import { createVisitor, visitorLook, type Walker } from './Actors';
 
 const VISITOR_EMOJIS = ['🧒', '👧', '👦', '👩', '👨', '🧓', '👵', '👴'];
 /** El mapa grande es cuatro veces el de antes: con 8 visitantes se veía vacío. */
@@ -27,6 +27,8 @@ export interface Petting {
 
 interface Visitor {
   walker: Walker;
+  /** Su dibujo (0–7, el orden de `visitors` del arte): el mismo montado (2.13.0). */
+  look: number;
   route: Vec[];
   /** A dónde va (el final de su ruta); null si está parado. */
   goal: Vec | null;
@@ -40,6 +42,8 @@ interface Visitor {
 /** Un visitante sentado en un caballo: quién es y cómo se baja (en `at`). */
 export interface Seated {
   walker: Walker;
+  /** Su dibujo (0–7): con él se elige su hoja montada. */
+  look: number;
   release(at: Vec): void;
 }
 
@@ -65,7 +69,7 @@ export class VisitorCrowd {
       if (!start) return;
       const pos = tileCenter(start, TILE_SIZE);
       const emoji = VISITOR_EMOJIS[index % VISITOR_EMOJIS.length]!;
-      this.visitors.push({ walker: createVisitor(scene, index, pos.x, pos.y, emoji), route: [], goal: null, wait: rng() * 1500, seated: false, rested: 0 });
+      this.visitors.push({ walker: createVisitor(scene, index, pos.x, pos.y, emoji), look: visitorLook(index), route: [], goal: null, wait: rng() * 1500, seated: false, rested: 0 });
     }
   }
 
@@ -90,6 +94,7 @@ export class VisitorCrowd {
     visitor.walker.stop();
     return {
       walker: visitor.walker,
+      look: visitor.look,
       release: (pos) => {
         visitor.walker.moveTo(pos.x, pos.y);
         visitor.walker.stop();

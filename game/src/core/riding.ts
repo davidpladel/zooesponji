@@ -21,6 +21,16 @@ export function mountedPiece(look: string): string {
 }
 
 /**
+ * Un visitante montado (dibujos de David, prompt 8): una hoja por visitante y caballo, `caballos.<pieza>` del arte.
+ * `visitor` es el número de su dibujo de andar (0–7, el orden de `visitors` en `art.config.json`); la pieza lleva el
+ * número de su dibujo montado (1–8). Canela, sin nombre; los demás, con él.
+ */
+export function visitorMountedPiece(visitor: number, look: string): string {
+  const horse = look === 'caballo' ? '' : `-${look.replace(/^caballo-/, '')}`;
+  return `visitante-${visitor + 1}${horse}`;
+}
+
+/**
  * Punto de la hoja montada (fotogramas de 32×48, el caballo en los 32 px de abajo): el mismo sitio del caballo que el
  * del caballo suelto (0,75 de 32 px), para que no salte al subirse ni al bajarse.
  */

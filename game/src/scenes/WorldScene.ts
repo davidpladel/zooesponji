@@ -14,7 +14,7 @@ import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
 import type { PlanPlace } from '../core/zooPlan';
 import { PET_SPEED, followTrail, recordTrail } from '../core/petFollow';
-import { HORSE_PEN, RIDE_SPEED, canRide, isHorse, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
+import { HORSE_PEN, RIDE_SPEED, canRide, isHorse, mountedPiece, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
 import { noPen, stepNear, type NearState } from '../core/penNear';
 import { buildWalkGrid, isShopDoor, readAquarium, readBoard, readClinic, readEnclosures, readGates, readProps, readWater, readShop, readSpawn, withSolidProps, type TiledMap } from '../core/tiledmap';
 import { AQUARIUM_PEN, PEN_IDS, findResident, residentsIn, type PenId } from '../data/pens';
@@ -632,6 +632,10 @@ export class WorldScene extends Phaser.Scene {
   /** Para pruebas: caballos que han montado los visitantes, y paseos en marcha. */
   visitorRideHorses(): string[] {
     return [...this.pens.visitorRideHorses];
+  }
+
+  visitorRideLooks(): ReturnType<Mount['debugLook']>[] {
+    return this.pens.visitorRideLooks();
   }
 
   visitorRidesNow(): number {
@@ -1287,7 +1291,7 @@ export class WorldScene extends Phaser.Scene {
     this.cancelFeedTarget();
     this.ride = startRide(residentId, via);
     bus.emit('ride-started', { residentId, via });
-    const mount = new Mount(this, this.onFoot, look, from.x, from.y, false, true);
+    const mount = new Mount(this, this.onFoot, look, from.x, from.y, false, mountedPiece(look));
     this.mounted = mount;
     this.mounting = true;
     // El caballo llega justo donde está ella (por donde se anda) y se sube de un salto.

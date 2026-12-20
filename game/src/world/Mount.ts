@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { getArt, horseArtKey } from '../art/art';
-import { MOUNTED_ORIGIN_Y, mountedPiece } from '../core/riding';
+import { MOUNTED_ORIGIN_Y } from '../core/riding';
 import { facingFromDelta, type Facing } from '../core/facing';
 import { createAnimal, type Walker } from './Actors';
 
@@ -15,10 +15,10 @@ const HOP_MS = 320;
 
 /**
  * Un caballo con alguien encima (2.13.0): la cuidadora o un visitante. Cumple `Walker`: quien lo mueve no sabe que va
- * a caballo. Los visitantes van por capas: el caballo del pack y, encima, la mitad de arriba de la persona sentada. La
- * cuidadora, con el dibujo de David (`caballos.montada*`, revisión de la 2.13.0) si está: una hoja con el caballo y
- * ella juntos, que copia sitio, profundidad y fotograma del caballo en cada vuelta (los pasos van con los del caballo).
- * Sin ese dibujo, por capas como los visitantes.
+ * a caballo. Con el dibujo de David de esa persona en ese caballo (revisión de la 2.13.0: `caballos.montada*` la
+ * cuidadora, `caballos.visitante-N*` cada visitante), una hoja con el caballo y la persona juntos, que copia sitio,
+ * profundidad y fotograma del caballo en cada vuelta (los pasos van con los del caballo). Sin ese dibujo, por capas: el
+ * caballo del pack y, encima, la mitad de arriba de la persona sentada.
  */
 export class Mount implements Walker {
   private readonly horse: Walker;
@@ -26,7 +26,7 @@ export class Mount implements Walker {
   /** La persona está de pie a un lado (el caballo la espera). */
   private parked = false;
   private hopping = false;
-  /** El dibujo de ella montada en este caballo (solo la cuidadora y con el arte de David). */
+  /** El dibujo de la persona montada en este caballo (con el arte de David). */
   private readonly drawn: Phaser.GameObjects.Sprite | null = null;
   /** Se ve el dibujo (y no el caballo y la persona por separado). */
   private showingDrawn = false;
@@ -40,12 +40,11 @@ export class Mount implements Walker {
     y: number,
     /** false: el caballo llega sin nadie encima y la persona se sube después con `hop`. */
     seated = true,
-    /** Es la cuidadora: usa su dibujo montada si lo hay. */
-    keeper = false,
+    /** Su dibujo montada en este caballo (`caballos.<pieza>` del arte); sin él, o sin arte, por capas. */
+    piece: string | null = null,
   ) {
     this.horse = createAnimal(scene, 'caballo', x, y, look);
-    const piece = mountedPiece(look);
-    if (keeper && getArt()?.caballos?.[piece] && this.horse.object instanceof Phaser.GameObjects.Sprite) {
+    if (piece && getArt()?.caballos?.[piece] && this.horse.object instanceof Phaser.GameObjects.Sprite) {
       this.drawn = scene.add.sprite(x, y, horseArtKey(piece)).setOrigin(0.5, MOUNTED_ORIGIN_Y).setVisible(false);
       scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.sync);
       // Si la escena se cierra con ella montada, deja de copiar (el aviso es de la escena, que sobrevive al cierre).

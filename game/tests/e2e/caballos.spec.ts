@@ -284,3 +284,32 @@ test('la cuidadora montada: el dibujo de su caballo, en el sitio del caballo y a
   expect(await look()).toBeNull();
   expect(await page.evaluate(() => window.__ZOO__!.keeperVisible())).toBe(true);
 });
+
+// Revisión de David (prompt 8): cada visitante montado es su dibujo sobre el caballo que lleva, no la mitad de arriba.
+test('los visitantes montados: su dibujo sobre su caballo, en el sitio del caballo y al paso de él; al bajarse, enteros', async ({ page }) => {
+  await startGame(page);
+  test.skip(!(await artHas(page, 'caballos', 'visitante-8-mancha')), 'Solo con los dibujos de David importados');
+  await buyStable(page);
+  expect(await page.evaluate(() => window.__ZOO__!.sendVisitorInside('establo'))).toBe(true);
+  const looks = () => page.evaluate(() => window.__ZOO__!.visitorRideLooks());
+  await expect.poll(async () => (await looks()).length, { timeout: 60_000 }).toBe(1);
+  // El dibujo es el de un visitante (1 a 8) en Canela, el único caballo del establo.
+  await expect.poll(async () => (await looks())[0]?.piece ?? null).toMatch(/^caballos-visitante-[1-8]$/);
+  const seen = new Set<string>();
+  for (let i = 0; i < 10; i++) {
+    const [l] = await looks();
+    if (!l || !l.piece) break;
+    // Se ve solo el dibujo: ni el caballo suelto ni el visitante por separado; en el sitio del caballo y a su paso.
+    expect(l.horseVisible).toBe(false);
+    expect(l.riderVisible).toBe(false);
+    expect(l.drawnX).toBe(l.x);
+    expect(l.drawnBottom).toBeCloseTo(l.horseBottom, 5);
+    expect(l.drawnFrame).toBe(l.horseFrame);
+    seen.add(l.drawnFrame!);
+    await page.waitForTimeout(150);
+  }
+  expect(seen.size).toBeGreaterThan(0);
+  // Al acabar el paseo se baja: ya no hay dibujo montado y Canela vuelve al establo.
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.visitorRidesNow()), { timeout: 30_000 }).toBe(0);
+  await expect.poll(() => stable(page)).toContain('canela');
+});

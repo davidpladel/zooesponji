@@ -196,6 +196,8 @@ export interface ZooTestApi {
   /** Visitantes a caballo en el establo: los caballos que han montado y los paseos en marcha. */
   visitorRideHorses(): string[];
   visitorRidesNow(): number;
+  /** Cómo se ve cada visitante montado ahora (como `riderLook`): su dibujo (`caballos-visitante-…`) o por capas. */
+  visitorRideLooks(): NonNullable<ReturnType<ZooTestApi['riderLook']>>[];
   aquariumLocked(): boolean;
   openAquarium(): void;
   /** Dentro del acuario: dónde tocar el cristal y la puerta. */
@@ -493,6 +495,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     fenceSaddlePos: () => game.scene.getScene<WorldScene>('World').fenceSaddleScreenPos(),
     visitorRideHorses: () => game.scene.getScene<WorldScene>('World').visitorRideHorses(),
     visitorRidesNow: () => game.scene.getScene<WorldScene>('World').visitorRidesNow(),
+    visitorRideLooks: () => game.scene.getScene<WorldScene>('World').visitorRideLooks(),
     riderSeated: () => game.scene.getScene<WorldScene>('World').riderSeated(),
     keeperVisible: () => game.scene.getScene<WorldScene>('World').keeperVisible(),
     riderLook: () => game.scene.getScene<WorldScene>('World').riderLook(),

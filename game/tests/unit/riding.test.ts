@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialState } from '../../src/core/economy';
-import { MOUNTED_ORIGIN_Y, mountedPiece, MAX_RIDE_TICK_MS, RIDE_MS, RIDE_SPEED, canRide, isHorse, nearestHorse, rideExpired, rideMinutes, saddleHintDue, startRide, tickRide } from '../../src/core/riding';
+import { MOUNTED_ORIGIN_Y, mountedPiece, visitorMountedPiece, MAX_RIDE_TICK_MS, RIDE_MS, RIDE_SPEED, canRide, isHorse, nearestHorse, rideExpired, rideMinutes, saddleHintDue, startRide, tickRide } from '../../src/core/riding';
 
 describe('montar a caballo (2.13.0)', () => {
   it('valores de la spec: 10 minutos y 1,6 veces más deprisa', () => {
@@ -80,5 +80,14 @@ describe('la cuidadora montada, con su dibujo (revisión de David)', () => {
     // Caballo suelto: fotograma de 32 px con el punto a 0,75 → 24 px desde arriba.
     const horseAnchorFromBottom = 32 - 32 * 0.75;
     expect(48 - 48 * MOUNTED_ORIGIN_Y).toBeCloseTo(horseAnchorFromBottom);
+  });
+});
+
+describe('los visitantes montados, con su dibujo (revisión de David, prompt 8)', () => {
+  it('cada visitante (1 a 8, el número de su dibujo) tiene una hoja por caballo: Canela sin nombre y los demás con él', () => {
+    expect(visitorMountedPiece(0, 'caballo')).toBe('visitante-1');
+    expect(visitorMountedPiece(0, 'caballo-lucero')).toBe('visitante-1-lucero');
+    expect(visitorMountedPiece(4, 'caballo-tizon')).toBe('visitante-5-tizon');
+    expect(visitorMountedPiece(7, 'caballo-mancha')).toBe('visitante-8-mancha');
   });
 });

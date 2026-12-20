@@ -101,7 +101,7 @@ describe('configuración de arte: caballos (2.13.0)', () => {
   }).caballos;
 
   it('la silla (sola y en la valla, 32×16), con el dibujo de David que la sustituye', () => {
-    expect(Object.keys(caballos ?? {})).toEqual(['silla', 'montada', 'montada-lucero', 'montada-tizon', 'montada-mancha']);
+    expect(Object.keys(caballos ?? {}).filter((k) => !k.startsWith('visitante-'))).toEqual(['silla', 'montada', 'montada-lucero', 'montada-tizon', 'montada-mancha']);
     expect(caballos!.silla).toMatchObject({ file: 'silla.png', w: 32, h: 16, override: 'silla.png' });
     const buf = readFileSync(new URL('../../art/caballos/silla.png', import.meta.url));
     expect({ width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }).toEqual({ width: 32, height: 16 });
@@ -112,6 +112,18 @@ describe('configuración de arte: caballos (2.13.0)', () => {
     for (const h of ['lucero', 'tizon', 'mancha']) {
       expect(caballos![`montada-${h}`]).toEqual({ w: 96, h: 192, override: `cuidadora-montada-${h}.png` });
     }
+  });
+
+  it('los 8 visitantes montados: una hoja por visitante y caballo (3×4 de 32×48), sin provisional (sin ella, por capas)', () => {
+    const horses = { canela: '', lucero: '-lucero', tizon: '-tizon', mancha: '-mancha' };
+    const expected: string[] = [];
+    for (let n = 1; n <= 8; n++) {
+      for (const [name, suffix] of Object.entries(horses)) {
+        expected.push(`visitante-${n}${suffix}`);
+        expect(caballos![`visitante-${n}${suffix}`]).toEqual({ w: 96, h: 192, override: `visitante-${n}-montado-${name}.png` });
+      }
+    }
+    expect(Object.keys(caballos ?? {}).filter((k) => k.startsWith('visitante-'))).toEqual(expected);
   });
 });
 

@@ -17,6 +17,7 @@ import { addPillButton } from '../ui/widgets';
 import { createAnimal, createCompanion, type Walker } from './Actors';
 import type { Petting, Seated } from './VisitorCrowd';
 import { Mount } from './Mount';
+import { visitorMountedPiece } from '../core/riding';
 
 /** Algo que pasea dentro de un recinto: un animal o su acompañante (la leona). */
 interface Wanderer {
@@ -313,7 +314,8 @@ export class Pens {
       if (!seated) continue;
       const look = PENS[pen.id].residents.find((r) => r.id === horse.residentId)?.look ?? 'caballo';
       this.lend(horse.residentId!);
-      const mount = new Mount(this.scene, seated.walker, look, horse.walker.x, horse.walker.y);
+      // Con el dibujo de David de ese visitante en ese caballo si lo hay; si no, por capas.
+      const mount = new Mount(this.scene, seated.walker, look, horse.walker.x, horse.walker.y, true, visitorMountedPiece(seated.look, look));
       const stops = spreadPositions(pen.space, 3, Math.random, 8, 16);
       this.rides.push({ pen, horse, mount, seated, stops, leftMs: VISITOR_RIDE_MS, smileMs: 300 });
       this.visitorRideHorses.push(horse.residentId!);
@@ -324,6 +326,11 @@ export class Pens {
   /** Paseos de visitantes en marcha (para pruebas). */
   visitorRidesNow(): number {
     return this.rides.length;
+  }
+
+  /** Cómo se ve cada visitante montado ahora: su dibujo o por capas (para pruebas). */
+  visitorRideLooks(): ReturnType<Mount['debugLook']>[] {
+    return this.rides.map((r) => r.mount.debugLook());
   }
 
   /** Charco del recinto, en el hueco libre más céntrico. */

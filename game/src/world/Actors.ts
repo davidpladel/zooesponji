@@ -99,10 +99,16 @@ export function createKeeper(scene: Phaser.Scene, x: number, y: number, depthOf:
   return new PlainWalker(scene.add.sprite(x, y, TEXTURES.keeper), depthOf);
 }
 
+/** El dibujo de andar de un visitante (su orden en `visitors` del arte): se repiten si hay más visitantes que dibujos. */
+export function visitorLook(index: number): number {
+  const count = getArt()?.visitors.length ?? 0;
+  return count > 0 ? index % count : index;
+}
+
 export function createVisitor(scene: Phaser.Scene, index: number, x: number, y: number, emoji: string): Walker {
   const art = getArt();
   if (art && art.visitors.length > 0) {
-    const key = visitorKey(index % art.visitors.length);
+    const key = visitorKey(visitorLook(index));
     const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.85).setDepth(4);
     return new SpriteWalker(sprite, key);
   }
