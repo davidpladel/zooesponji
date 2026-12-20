@@ -313,6 +313,8 @@ export interface ZooTestApi {
   goToTile(x: number, y: number): boolean;
   artMode(): boolean;
   gateApproachTile(penId: string): { x: number; y: number } | null;
+  /** ¿Cae esa casilla dentro del recinto? */
+  tileInPen(penId: string, x: number, y: number): boolean;
   shopDoorTile(): { x: number; y: number } | null;
   /** Centra la cámara en una casilla (deja de seguir a la cuidadora). */
   lookAtTile(x: number, y: number): void;
@@ -625,6 +627,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     goToTile: (x, y) => activeScene<WorldScene>('World')?.goToTile(x, y) ?? false,
     artMode: () => getArt() !== null,
     gateApproachTile: (penId) => activeScene<WorldScene>('World')?.gateApproachTile(penId) ?? null,
+    tileInPen: (penId, x, y) => game.scene.getScene<WorldScene>('World').tileInPen(penId, x, y),
     lookAtTile: (x, y) => activeScene<WorldScene>('World')?.lookAtTile({ x, y }),
     shopDoorTile: () => activeScene<WorldScene>('World')?.shopDoorTile() ?? null,
     spawnTile: () => activeScene<WorldScene>('World')?.spawnTile() ?? null,

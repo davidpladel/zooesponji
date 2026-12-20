@@ -30,6 +30,63 @@ function drawnSaddle(scene: Phaser.Scene, onFence: boolean): string {
   return key;
 }
 
+/** Madera del tronco provisional (mientras no llega el dibujo de David, prompt 13): gris envejecida, para que la silla marrón se distinga. */
+const STAND_PALETTE = { o: '414040', l: 'cdbb98', m: 'a39274', d: '766a55', r: 'e6d8b4' } as const;
+/** Tronco horizontal de 32×24 sobre dos caballetes; la silla se pone encima. */
+const STAND_ROWS = [
+  '................................',
+  '................................',
+  '................................',
+  '................................',
+  '................................',
+  '................................',
+  '................................',
+  '................................',
+  '................................',
+  '..oooooooooooooooooooooooooooo..',
+  '.orrollllllllllllllllllllllllo..',
+  '.orrommmmmmmmmmmmmmmmmmmmmmmmmo.',
+  '.orrommmmmdmmmmmmmmmmmmdmmmmmmo.',
+  '.orrommmmmmmmmmmmmmmmmmmmmmmmmo.',
+  '..oooddddddddddddddddddddddddo..',
+  '...oooooooooooooooooooooooooo...',
+  '....omo.omo..........omo.omo....',
+  '....omo.omo..........omo.omo....',
+  '...omo...omo........omo...omo...',
+  '...omo...omo........omo...omo...',
+  '..omo.....omo......omo.....omo..',
+  '..omo.....omo......omo.....omo..',
+  '.omo.......omo....omo.......omo.',
+  '.ooo.......ooo....ooo.......ooo.',
+];
+
+/**
+ * La silla sobre su tronco, dentro del establo (segunda prueba de David, 2026-12-20). Con el dibujo de David
+ * (`caballos.silla-tronco`, prompt 13), ese; si no, el tronco por código con la silla sola encima.
+ */
+export function saddleStandImage(scene: Phaser.Scene, x: number, y: number): Phaser.GameObjects.Image {
+  const drawn = horseArtKey('silla-tronco');
+  if (scene.textures.exists(drawn)) return scene.add.image(x, y, drawn);
+  const key = 'saddle-stand';
+  if (!scene.textures.exists(key)) {
+    const canvas = scene.textures.createCanvas(key, 32, 24)!;
+    const ctx = canvas.getContext();
+    STAND_ROWS.forEach((row, py) =>
+      [...row].forEach((ch, px) => {
+        const hex = STAND_PALETTE[ch as keyof typeof STAND_PALETTE];
+        if (!hex) return;
+        ctx.fillStyle = `#${hex}`;
+        ctx.fillRect(px, py, 1, 1);
+      }),
+    );
+    // La silla sola (16×16) apoyada en el tronco, con el estribo colgando por delante.
+    const saddle = scene.textures.get(saddleIconTexture(scene)).getSourceImage() as CanvasImageSource;
+    ctx.drawImage(saddle, 0, 0, 16, 16, 8, 1, 16, 16);
+    canvas.refresh();
+  }
+  return scene.add.image(x, y, key);
+}
+
 /** Textura de la silla sola, entera (para el botón de bajarse): la del arte cargado o la pintada aquí. */
 export function saddleIconTexture(scene: Phaser.Scene): string {
   const loaded = horseArtKey('silla');

@@ -289,6 +289,7 @@
   },
   "caballos": {
     "silla": { "file": "silla.png", "w": 32, "h": 16, "override": "silla.png" },
+    "silla-tronco": { "w": 32, "h": 24, "override": "silla-tronco.png" },
     "montada": { "w": 96, "h": 192, "override": "cuidadora-montada.png" },
     "montada-lucero": { "w": 96, "h": 192, "override": "cuidadora-montada-lucero.png" },
     "montada-tizon": { "w": 96, "h": 192, "override": "cuidadora-montada-tizon.png" },

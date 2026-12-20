@@ -101,7 +101,9 @@ describe('configuración de arte: caballos (2.13.0)', () => {
   }).caballos;
 
   it('la silla (sola y en la valla, 32×16), con el dibujo de David que la sustituye', () => {
-    expect(Object.keys(caballos ?? {}).filter((k) => !k.startsWith('visitante-'))).toEqual(['silla', 'montada', 'montada-lucero', 'montada-tizon', 'montada-mancha']);
+    expect(Object.keys(caballos ?? {}).filter((k) => !k.startsWith('visitante-'))).toEqual(['silla', 'silla-tronco', 'montada', 'montada-lucero', 'montada-tizon', 'montada-mancha']);
+    // La silla sobre su tronco dentro del establo (prompt 13): sin provisional, el juego la compone por código.
+    expect(caballos!['silla-tronco']).toEqual({ w: 32, h: 24, override: 'silla-tronco.png' });
     expect(caballos!.silla).toMatchObject({ file: 'silla.png', w: 32, h: 16, override: 'silla.png' });
     const buf = readFileSync(new URL('../../art/caballos/silla.png', import.meta.url));
     expect({ width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }).toEqual({ width: 32, height: 16 });

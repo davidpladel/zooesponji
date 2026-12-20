@@ -34,7 +34,7 @@ import { createKeeper, createPet, type Walker } from '../world/Actors';
 import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
 import { Mount } from '../world/Mount';
-import { saddleImage } from '../ui/saddle';
+import { saddleStandImage } from '../ui/saddle';
 import { depthForY } from '../core/depth';
 import { ShopBuilding } from '../world/ShopBuilding';
 import { ClinicBuilding } from '../world/ClinicBuilding';
@@ -461,6 +461,10 @@ export class WorldScene extends Phaser.Scene {
   residentScreenPos(residentId: string): Vec | null {
     const at = this.pens.positionOf(residentId);
     return at ? this.worldToScreen(at) : null;
+  }
+
+  tileInPen(penId: string, x: number, y: number): boolean {
+    return this.pens.contains(penId as PenId, tileCenter({ x, y }, TILE_SIZE));
   }
 
   keeperInPen(penId: PenId): boolean {
@@ -1234,38 +1238,42 @@ export class WorldScene extends Phaser.Scene {
     return this.pet ? { x: this.pet.x, y: this.pet.y } : null;
   }
 
-  /** Casilla delante de la puerta del establo (donde se baja del caballo) y la de la valla con la silla. */
-  private stableSpots(): { approach: Point; saddle: Point } | null {
+  /**
+   * La silla del establo (segunda prueba de David, 2026-12-20): sobre un tronco, dentro, cerca de la entrada. Va en la
+   * primera fila de dentro, pegada a la valla y dos casillas al lado de la puerta (de 2 casillas), para no tapar el
+   * paso de los visitantes; `stand` es la casilla de al lado, entre la silla y la puerta, donde la cuidadora la coge.
+   */
+  private stableSpots(): { approach: Point; saddle: Point; stand: Point } | null {
     const gate = readGates(this.mapData).find((g) => g.penId === HORSE_PEN);
     const approach = this.gateApproachTile(HORSE_PEN);
     if (!gate || !approach) return null;
-    // La valla corre de lado a lado de la puerta (de 2 casillas): la silla, justo después.
-    const across = approach.y !== gate.tile.y ? { x: 1, y: 0 } : { x: 0, y: 1 };
-    return { approach, saddle: { x: gate.tile.x + across.x * 2, y: gate.tile.y + across.y * 2 } };
+    const inward = { x: gate.tile.x - approach.x, y: gate.tile.y - approach.y };
+    const across = inward.y !== 0 ? { x: 1, y: 0 } : { x: 0, y: 1 };
+    const row = { x: gate.tile.x + inward.x, y: gate.tile.y + inward.y };
+    return {
+      approach,
+      saddle: { x: row.x - across.x * 2, y: row.y - across.y * 2 },
+      stand: { x: row.x - across.x, y: row.y - across.y },
+    };
   }
 
-  /** La silla de la valla del establo, apoyada en la valla por fuera. */
+  /** La silla sobre su tronco, dentro del establo. */
   private buildFenceSaddle(): Phaser.GameObjects.Image | null {
     const spots = this.stableSpots();
     if (!spots) return null;
-    const out = { x: spots.approach.x - this.gateOf(HORSE_PEN)!.x, y: spots.approach.y - this.gateOf(HORSE_PEN)!.y };
     const at = tileCenter(spots.saddle, TILE_SIZE);
-    const x = at.x + out.x * TILE_SIZE * 0.3;
-    const y = at.y + out.y * TILE_SIZE * 0.3;
-    return saddleImage(this, x, y, true).setDepth(depthForY(y + 6)).setVisible(canRide(getSession().state));
+    // El tronco apoya las patas en el borde de abajo de su casilla.
+    const image = saddleStandImage(this, at.x, at.y + TILE_SIZE / 2).setOrigin(0.5, 1);
+    return image.setDepth(depthForY(at.y + TILE_SIZE / 2)).setVisible(canRide(getSession().state));
   }
 
-  private gateOf(penId: PenId): Point | null {
-    return readGates(this.mapData).find((g) => g.penId === penId)?.tile ?? null;
-  }
-
-  /** Tocar la silla de la valla: la cuidadora va hasta ella y se sube al caballo más cercano. */
+  /** Tocar la silla del establo: la cuidadora entra hasta ella y se sube al caballo más cercano. */
   private walkToSaddle(): void {
     const spots = this.stableSpots();
     if (!spots) return;
     this.cancelFeedTarget();
     this.toSaddle = true;
-    this.goToTile(spots.approach.x, spots.approach.y);
+    this.goToTile(spots.stand.x, spots.stand.y);
   }
 
   /** Ha llegado a la silla de la valla (o no hay camino): se sube al caballo más cercano a la silla. */
@@ -1275,19 +1283,21 @@ export class WorldScene extends Phaser.Scene {
     const spots = this.stableSpots();
     if (!spots || !this.fenceSaddle) return;
     const here = this.keeperPosition();
-    const door = tileCenter(spots.approach, TILE_SIZE);
-    if (Math.hypot(here.x - door.x, here.y - door.y) > TILE_SIZE * 1.5) return;
+    const stand = tileCenter(spots.stand, TILE_SIZE);
+    if (Math.hypot(here.x - stand.x, here.y - stand.y) > TILE_SIZE * 1.5) return;
     const horse = nearestHorse(this.pens.horsesIn(HORSE_PEN), { x: this.fenceSaddle.x, y: this.fenceSaddle.y });
     if (horse) this.mount(horse, 'valla');
   }
 
   /** Para pruebas: la silla de la valla, en el mapa y en pantalla (null sin el establo). */
   fenceSaddleTile(): Point | null {
-    return this.fenceSaddle?.visible ? worldToTile(this.fenceSaddle, TILE_SIZE) : null;
+    return this.fenceSaddle?.visible ? (this.stableSpots()?.saddle ?? null) : null;
   }
 
   fenceSaddleScreenPos(): Vec | null {
-    return this.fenceSaddle?.visible ? this.worldToScreen({ x: this.fenceSaddle.x, y: this.fenceSaddle.y }) : null;
+    if (!this.fenceSaddle?.visible) return null;
+    const c = this.fenceSaddle.getCenter();
+    return this.worldToScreen({ x: c.x ?? this.fenceSaddle.x, y: c.y ?? this.fenceSaddle.y });
   }
 
   /** Velocidad de la cuidadora: andando, montada (1,6 ×) o de vuelta al establo al galope. */

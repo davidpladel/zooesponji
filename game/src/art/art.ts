@@ -90,7 +90,8 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
   // Caballos (2.13.0): la silla, en 2 fotogramas cuadrados (sola y en la valla); la cuidadora y los visitantes
   // montados, 3×4 como el caballo.
   for (const [piece, img] of Object.entries(m.caballos ?? {})) {
-    if (piece.startsWith('montada') || piece.startsWith('visitante-')) scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.width / 3, frameHeight: img.height / 4 });
+    if (piece === 'silla-tronco') scene.load.image(horseArtKey(piece), url(img.file));
+    else if (piece.startsWith('montada') || piece.startsWith('visitante-')) scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.width / 3, frameHeight: img.height / 4 });
     else scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
   }
   // Parque (2.13.0): el pavo en 3×5 fotogramas (4 filas de andar y la de la cola); las ardillas, 3×4 como un animal.
