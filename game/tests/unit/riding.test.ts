@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialState } from '../../src/core/economy';
-import { MOUNTED_ORIGIN_Y, mountedPiece, visitorMountedPiece, MAX_RIDE_TICK_MS, RIDE_MS, RIDE_SPEED, canRide, isHorse, nearestHorse, rideExpired, rideMinutes, saddleHintDue, startRide, tickRide } from '../../src/core/riding';
+import { HORSE_REACH, horseMayStep, shouldRemount, MOUNTED_ORIGIN_Y, mountedPiece, visitorMountedPiece, MAX_RIDE_TICK_MS, RIDE_MS, RIDE_SPEED, canRide, isHorse, nearestHorse, rideExpired, rideMinutes, saddleHintDue, startRide, tickRide } from '../../src/core/riding';
 
 describe('montar a caballo (2.13.0)', () => {
   it('valores de la spec: 10 minutos y 1,6 veces más deprisa', () => {
@@ -89,5 +89,26 @@ describe('los visitantes montados, con su dibujo (revisión de David, prompt 8)'
     expect(visitorMountedPiece(0, 'caballo-lucero')).toBe('visitante-1-lucero');
     expect(visitorMountedPiece(4, 'caballo-tizon')).toBe('visitante-5-tizon');
     expect(visitorMountedPiece(7, 'caballo-mancha')).toBe('visitante-8-mancha');
+  });
+});
+
+// Segunda prueba de David (2026-12-20): el caballo, como Luna, no entra en recintos ni edificios.
+
+describe('el caballo espera en la puerta, como Luna', () => {
+  it('pisa los caminos y su establo; nunca otro recinto ni la puerta de un edificio', () => {
+    expect(horseMayStep({ onPath: true, inStable: false, onDoor: false })).toBe(true);
+    expect(horseMayStep({ onPath: false, inStable: true, onDoor: false })).toBe(true);
+    expect(horseMayStep({ onPath: false, inStable: false, onDoor: false })).toBe(false);
+    expect(horseMayStep({ onPath: true, inStable: false, onDoor: true })).toBe(false);
+  });
+
+  it('vuelve a subir solo al volver a un camino junto al caballo, después de haber entrado', () => {
+    const near = HORSE_REACH - 1;
+    expect(shouldRemount({ wentIn: true, mayStep: true, distance: near })).toBe(true);
+    // Justo al bajarse sigue a su lado: no se vuelve a subir sin haber entrado.
+    expect(shouldRemount({ wentIn: false, mayStep: true, distance: near })).toBe(false);
+    // Dentro todavía, o lejos del caballo, no.
+    expect(shouldRemount({ wentIn: true, mayStep: false, distance: near })).toBe(false);
+    expect(shouldRemount({ wentIn: true, mayStep: true, distance: HORSE_REACH + 1 })).toBe(false);
   });
 });

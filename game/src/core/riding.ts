@@ -97,3 +97,19 @@ export function nearestHorse(horses: readonly { id: string; pos: Vec }[], from: 
 export function saddleHintDue(horses: HorseProgress, residentId: string): boolean {
   return !horses.saddleHinted && isHorse(residentId);
 }
+
+/**
+ * Segunda prueba de David (2026-12-20): el caballo, como Luna, no entra en los recintos (salvo su establo) ni en la
+ * puerta de la tienda, la clínica o el acuario. Ella se baja ahí y sigue a pie; el caballo la espera.
+ */
+export function horseMayStep(at: { onPath: boolean; inStable: boolean; onDoor: boolean }): boolean {
+  return (at.onPath || at.inStable) && !at.onDoor;
+}
+
+/** A esta distancia (px) del caballo que la espera, al volver a un camino, se sube. */
+export const HORSE_REACH = 24;
+
+/** Se vuelve a subir si ya entró (no justo al bajarse), está donde el caballo puede ir y cerca de él. */
+export function shouldRemount(at: { wentIn: boolean; mayStep: boolean; distance: number }): boolean {
+  return at.wentIn && at.mayStep && at.distance <= HORSE_REACH;
+}

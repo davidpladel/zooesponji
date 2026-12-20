@@ -620,6 +620,11 @@ export class Pens {
     return rectContains(this.pen(penId).rect, point);
   }
 
+  /** El recinto en el que cae el punto (null si en ninguno). */
+  penAt(point: Vec): PenId | null {
+    return this.pens.find((pen) => rectContains(pen.rect, point))?.id ?? null;
+  }
+
   /** Interior de los recintos abiertos donde entran visitantes. */
   visitorSpaces(state: GameState): PenSpace[] {
     return this.pens.filter((pen) => pen.petting && isPenOpen(state, pen.id)).map((pen) => pen.space);

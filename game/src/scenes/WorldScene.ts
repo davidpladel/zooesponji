@@ -14,7 +14,7 @@ import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
 import type { PlanPlace } from '../core/zooPlan';
 import { PET_SPEED, followTrail, recordTrail } from '../core/petFollow';
-import { HORSE_PEN, RIDE_SPEED, canRide, isHorse, mountedPiece, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
+import { HORSE_PEN, RIDE_SPEED, canRide, horseMayStep, shouldRemount, isHorse, mountedPiece, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
 import { noPen, stepNear, type NearState } from '../core/penNear';
 import { buildWalkGrid, isShopDoor, readAquarium, readBoard, readClinic, readEnclosures, readGates, readProps, readWater, readShop, readSpawn, withSolidProps, type TiledMap } from '../core/tiledmap';
 import { AQUARIUM_PEN, PEN_IDS, findResident, residentsIn, type PenId } from '../data/pens';
@@ -111,6 +111,10 @@ export class WorldScene extends Phaser.Scene {
   private rideEnd: RideEnd = 'tiempo';
   /** El caballo está llegando o ella se está subiendo: no se mueve. */
   private mounting = false;
+  /** Montada, se ha bajado en la puerta de un recinto o edificio y va a pie: el caballo la espera (como Luna). */
+  private horseWaiting = false;
+  /** Desde que se bajó ha pisado ya dentro (el recinto o la puerta): al volver junto al caballo, se sube. */
+  private wentIn = false;
   /** La silla apoyada en la valla del establo (se ve con el establo comprado), y si la cuidadora va hacia ella. */
   private fenceSaddle: Phaser.GameObjects.Image | null = null;
   private toSaddle = false;
@@ -666,17 +670,54 @@ export class WorldScene extends Phaser.Scene {
         (direction.y / length) * distance,
       );
       if (next.x === this.keeper.x && next.y === this.keeper.y) this.keeper.stop();
-      else this.keeper.moveTo(next.x, next.y);
+      else this.stepKeeper(next.x, next.y);
       return;
     }
     if (this.route.length > 0) {
       const step = stepAlongPath(this.keeper, this.route, speed, delta);
-      this.keeper.moveTo(step.pos.x, step.pos.y);
+      this.stepKeeper(step.pos.x, step.pos.y);
       this.route = step.remaining;
       if (this.route.length === 0) this.marker.setVisible(false);
       return;
     }
     this.keeper.stop();
+  }
+
+  /**
+   * Un paso de quien se mueve. Montada, donde el caballo no entra (otro recinto, la puerta de un edificio) se baja y
+   * sigue a pie; el caballo la espera, como Luna. Al volver a un camino junto a él, se sube.
+   */
+  private stepKeeper(x: number, y: number): void {
+    const m = this.mounted;
+    if (m && this.keeper === m && m.seated && this.ride && !this.ride.returning && !this.horseMayStand({ x, y })) this.leaveHorseAtDoor(m);
+    this.keeper.moveTo(x, y);
+    if (!this.horseWaiting || !m) return;
+    const mayStep = this.horseMayStand(this.onFoot);
+    if (!mayStep) this.wentIn = true;
+    else if (shouldRemount({ wentIn: this.wentIn, mayStep, distance: Math.hypot(this.onFoot.x - m.x, this.onFoot.y - m.y) })) this.hopOn(m);
+  }
+
+  /** Se baja en la puerta: el caballo se queda quieto y ella sigue andando desde donde estaba. */
+  private leaveHorseAtDoor(m: Mount): void {
+    const at = { x: m.x, y: m.y };
+    m.park();
+    this.onFoot.moveTo(at.x, at.y);
+    this.keeper = this.onFoot;
+    this.horseWaiting = true;
+    this.wentIn = false;
+    this.cameras.main.startFollow(this.onFoot.object, true);
+  }
+
+  /** Vuelve a subir al caballo que la esperaba, de un saltito (sin perder el camino que llevaba). */
+  private hopOn(m: Mount): void {
+    this.horseWaiting = false;
+    this.wentIn = false;
+    this.keeper = m;
+    this.mounting = true;
+    this.cameras.main.startFollow(m.object, true);
+    m.hop(() => {
+      this.mounting = false;
+    });
   }
 
   /** Teclado si se está usando; si no, el joystick virtual. */
@@ -1251,7 +1292,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** Velocidad de la cuidadora: andando, montada (1,6 ×) o de vuelta al establo al galope. */
   keeperSpeed(): number {
-    if (!this.ride) return KEEPER_SPEED;
+    if (!this.ride || this.horseWaiting) return KEEPER_SPEED;
     return KEEPER_SPEED * (this.ride.returning ? RETURN_SPEED : RIDE_SPEED);
   }
 
@@ -1268,7 +1309,8 @@ export class WorldScene extends Phaser.Scene {
   private watchRide(): void {
     const ride = this.ride;
     if (!ride || this.mounting) return;
-    if (!ride.returning && rideExpired(ride)) this.dismount('tiempo');
+    if (!ride.returning && rideExpired(ride) && this.horseWaiting) this.sendHorseHome('tiempo');
+    else if (!ride.returning && rideExpired(ride)) this.dismount('tiempo');
     else if (ride.returning && this.route.length === 0) this.finishRide();
   }
 
@@ -1318,6 +1360,10 @@ export class WorldScene extends Phaser.Scene {
   /** El caballo vuelve al establo con ella encima (se acabó el tiempo o el botón de la silla). */
   dismount(reason: Exclude<RideEnd, 'cambio'>): void {
     if (!this.ride || this.ride.returning || this.mounting) return;
+    if (this.horseWaiting) {
+      this.sendHorseHome(reason);
+      return;
+    }
     this.rideEnd = reason;
     this.ride = { ...this.ride, returning: true };
     this.cancelFeedTarget();
@@ -1333,23 +1379,39 @@ export class WorldScene extends Phaser.Scene {
     this.leaveHorse();
   }
 
-  /** Se baja donde está: ella de pie y el caballo de vuelta a su recinto. */
+  /** Ella está a pie lejos del caballo (dentro de un recinto o edificio): el caballo vuelve solo al establo. */
+  private sendHorseHome(reason: Exclude<RideEnd, 'cambio'>): void {
+    if (!this.ride) return;
+    bus.emit('ride-ended', { reason, minutes: rideMinutes(this.ride) });
+    this.leaveHorse();
+  }
+
+  /** Se baja donde está: ella de pie y el caballo de vuelta a su recinto. Si ya iba a pie, sigue donde esté. */
   private leaveHorse(): void {
     const mount = this.mounted;
     const ride = this.ride;
+    const onFootAlready = this.horseWaiting || (mount !== null && this.keeper !== mount);
     this.ride = null;
     this.mounted = null;
     this.mounting = false;
+    this.horseWaiting = false;
+    this.wentIn = false;
     if (!mount || !ride) return;
     const at = { x: mount.x, y: mount.y };
+    const person = { x: this.onFoot.x, y: this.onFoot.y };
     mount.release();
     mount.destroy();
     this.keeper = this.onFoot;
-    this.onFoot.moveTo(at.x, at.y - 1);
-    this.onFoot.moveTo(at.x, at.y);
+    if (onFootAlready) {
+      this.onFoot.moveTo(person.x, person.y + 1);
+      this.onFoot.moveTo(person.x, person.y);
+    } else {
+      this.onFoot.moveTo(at.x, at.y - 1);
+      this.onFoot.moveTo(at.x, at.y);
+      this.stopWalking();
+    }
     this.onFoot.stop();
     this.cameras.main.startFollow(this.onFoot.object, true);
-    this.stopWalking();
     this.pens.giveBack(ride.residentId, at);
   }
 
@@ -1363,6 +1425,34 @@ export class WorldScene extends Phaser.Scene {
     return this.mounted?.debugLook() ?? null;
   }
 
+  /** ¿Puede pisar el caballo este punto? Caminos y su establo, nunca otro recinto ni la puerta de un edificio. */
+  private horseMayStand(pos: Vec): boolean {
+    const tile = worldToTile(pos, TILE_SIZE);
+    const doors = [readShop(this.mapData), readClinic(this.mapData), readAquarium(this.mapData)];
+    return horseMayStep({
+      // La puerta de un recinto es camino, pero está en la cerca: el caballo se queda fuera.
+      onPath: isWalkable(this.pathGrid, tile.x, tile.y) && this.pens.penAt(pos) === null,
+      inStable: this.pens.contains(HORSE_PEN, pos),
+      onDoor: doors.some((d) => d !== null && isShopDoor(d, tile)),
+    });
+  }
+
+  /** Para pruebas: el caballo de la montura. */
+  rideHorse(): { x: number; y: number; waiting: boolean; inPen: boolean; pen: string | null; onDoor: boolean } | null {
+    const m = this.mounted;
+    if (!m) return null;
+    const tile = worldToTile(m, TILE_SIZE);
+    const doors = [readShop(this.mapData), readClinic(this.mapData), readAquarium(this.mapData)];
+    return {
+      x: m.x,
+      y: m.y,
+      waiting: this.horseWaiting,
+      inPen: this.pens.penAt(m) !== null && !this.pens.contains(HORSE_PEN, m),
+      pen: this.pens.penAt(m),
+      onDoor: doors.some((d) => d !== null && isShopDoor(d, tile)),
+    };
+  }
+
   /** Para pruebas: ¿va sentada en el caballo? */
   riderSeated(): boolean {
     return (this.mounted?.seated ?? false) && !this.mounting;
@@ -1370,12 +1460,29 @@ export class WorldScene extends Phaser.Scene {
 
   /** Montada, al entrar en un sitio (tienda, clínica, acuario, comida, limpieza) se baja y el caballo la espera. */
   private parkHorse(): void {
-    if (this.mounted && !this.mounting) this.mounted.park();
+    if (this.mounted && !this.mounting && this.keeper === this.mounted) this.mounted.park();
   }
 
   /** Al salir, vuelve a subir de un salto. */
   private remount(): void {
-    if (this.mounted && !this.mounting && !this.mounted.seated) this.mounted.hop();
+    const m = this.mounted;
+    if (!m || this.mounting || m.seated || !this.ride) return;
+    // Se acabó el tiempo mientras estaba dentro: el caballo vuelve solo y ella sigue a pie.
+    if (!this.ride.returning && rideExpired(this.ride)) {
+      if (this.horseWaiting) this.sendHorseHome('tiempo');
+      else {
+        // Aparcado a su lado (dando de comer en el establo): ella se queda de pie donde está.
+        this.keeper = this.onFoot;
+        this.sendHorseHome('tiempo');
+      }
+      return;
+    }
+    // Sale de un edificio junto al caballo: se sube. Dentro de un recinto (de la comida), sigue a pie.
+    if (this.horseWaiting) {
+      if (this.horseMayStand(this.onFoot)) this.hopOn(m);
+      return;
+    }
+    m.hop();
   }
 
   /** Para pruebas: la montura en curso. */

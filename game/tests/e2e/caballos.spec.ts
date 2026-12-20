@@ -22,6 +22,8 @@ const log = (page: Page) => page.evaluate(() => window.__ZOO__!.busLog());
 const ride = (page: Page) => page.evaluate(() => window.__ZOO__!.ride());
 const stable = (page: Page) => page.evaluate(() => window.__ZOO__!.horsesInStable());
 const seated = (page: Page) => page.evaluate(() => window.__ZOO__!.riderSeated());
+/** El caballo de la montura: dónde está, si la espera y si pisa un recinto o la puerta de un edificio. */
+const horse = (page: Page) => page.evaluate(() => window.__ZOO__!.rideHorse());
 
 async function tap(page: Page, pos: { x: number; y: number } | null): Promise<void> {
   expect(pos).not.toBeNull();
@@ -131,6 +133,8 @@ async function visitMounted(page: Page, door: { x: number; y: number }, scene: s
   // Dentro, el caballo la espera fuera y ella está de pie; el tiempo sigue contando.
   expect(await ride(page)).not.toBeNull();
   expect(await seated(page)).toBe(false);
+  // El caballo se queda fuera, no en la puerta del edificio.
+  expect((await horse(page))?.onDoor).toBe(false);
   await page.waitForTimeout(600);
   await page.evaluate(() => window.__ZOO__!.back());
   await page.waitForFunction((s) => !window.__ZOO__!.activeScenes().includes(s) && window.__ZOO__!.activeScenes().includes('World'), scene);
@@ -154,16 +158,42 @@ test('montada entra en la tienda, la clínica y el acuario, y al salir vuelve a 
   await visitMounted(page, (await page.evaluate(() => window.__ZOO__!.aquariumDoorTile()))!, 'Aquarium');
 });
 
-test('montada da de comer a otro animal: se baja, y al cerrar vuelve a subir', async ({ page }) => {
+/** Segunda prueba de David (2026-12-20): el caballo, como Luna, no entra en los recintos; la espera en la puerta. */
+test('montada entra en un recinto: se baja en la puerta, el caballo espera fuera y al salir vuelve a subir', async ({ page }) => {
   await startGame(page);
   await buyStable(page);
   expect(await page.evaluate(() => window.__ZOO__!.mount('canela', 'comida'))).toBe(true);
   await expect.poll(() => seated(page)).toBe(true);
   await openFeed(page, 'bills');
+  expect(await page.evaluate(() => window.__ZOO__!.keeperInPen('leon'))).toBe(true);
   expect(await seated(page)).toBe(false);
+  expect((await horse(page))?.waiting).toBe(true);
+  expect((await horse(page))?.inPen).toBe(false);
   await closeFeed(page);
-  await expect.poll(() => seated(page)).toBe(true);
+  // Dentro sigue a pie: el caballo no entra a buscarla.
+  await page.waitForTimeout(800);
+  expect(await seated(page)).toBe(false);
+  expect((await horse(page))?.inPen).toBe(false);
+  // Sale por la puerta: vuelve a subir.
+  const out = (await page.evaluate(() => window.__ZOO__!.gateApproachTile('leon')))!;
+  await page.evaluate(([x, y]) => window.__ZOO__!.goToTile(x, y), [out.x, out.y] as const);
+  await expect.poll(() => seated(page), { timeout: 30_000 }).toBe(true);
   expect((await ride(page))?.residentId).toBe('canela');
+});
+
+test('se acaba el tiempo con ella dentro de un recinto: el caballo vuelve solo al establo y ella sigue a pie', async ({ page }) => {
+  await startGame(page);
+  await buyStable(page);
+  expect(await page.evaluate(() => window.__ZOO__!.mount('canela', 'comida'))).toBe(true);
+  await expect.poll(() => seated(page)).toBe(true);
+  await openFeed(page, 'bills');
+  await closeFeed(page);
+  await page.evaluate(() => window.__ZOO__!.advanceRide(600_000));
+  await expect.poll(() => ride(page), { timeout: 30_000 }).toBeNull();
+  expect(await log(page)).toContain('ride-ended');
+  expect(await page.evaluate(() => window.__ZOO__!.keeperInPen('leon'))).toBe(true);
+  expect(await page.evaluate(() => window.__ZOO__!.keeperVisible())).toBe(true);
+  await expect.poll(() => stable(page), { timeout: 60_000 }).toContain('canela');
 });
 
 test('el reloj sigue con la tienda abierta: al salir, el caballo la lleva al establo', async ({ page }) => {

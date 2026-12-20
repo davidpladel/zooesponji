@@ -179,6 +179,8 @@ export interface ZooTestApi {
   coins(): number;
   /** ¿Va sentada en el caballo? (no aparcada dentro de un sitio ni subiéndose) */
   riderSeated(): boolean;
+  /** El caballo de la montura: dónde está, si la espera (ella a pie) y si pisa un recinto o la puerta de un edificio. */
+  rideHorse(): { x: number; y: number; waiting: boolean; inPen: boolean; pen: string | null; onDoor: boolean } | null;
   /** ¿Se ve la cuidadora a pie? */
   keeperVisible(): boolean;
   /** Cómo se ve la cuidadora montada: el dibujo (`caballos-montada…`) o por capas, y dónde, frente al caballo. */
@@ -497,6 +499,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     visitorRidesNow: () => game.scene.getScene<WorldScene>('World').visitorRidesNow(),
     visitorRideLooks: () => game.scene.getScene<WorldScene>('World').visitorRideLooks(),
     riderSeated: () => game.scene.getScene<WorldScene>('World').riderSeated(),
+    rideHorse: () => game.scene.getScene<WorldScene>('World').rideHorse(),
     keeperVisible: () => game.scene.getScene<WorldScene>('World').keeperVisible(),
     riderLook: () => game.scene.getScene<WorldScene>('World').riderLook(),
     park: () => game.scene.getScene<WorldScene>('World').parkSnapshot(),
