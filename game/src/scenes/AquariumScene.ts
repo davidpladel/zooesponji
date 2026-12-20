@@ -113,6 +113,8 @@ export class AquariumScene extends Phaser.Scene {
   /** Los que ya van andando hacia la puerta (para no mandarlos dos veces). */
   private peopleLeaving = new Set<number>();
   private nextPersonId = 100;
+  /** Luz y burbujas del cristal. */
+  private glassLife: Phaser.GameObjects.GameObject[] = [];
   private peopleClock = 0;
   /** Cuánto sobresale la cabeza de cada visitante por encima de sus pies (px de pantalla), para su carita. */
   private headHeight = new Map<Phaser.GameObjects.GameObject, number>();
@@ -135,6 +137,7 @@ export class AquariumScene extends Phaser.Scene {
     this.peopleObjects = new Map();
     this.peopleLeaving = new Set();
     this.nextPersonId = 100;
+    this.glassLife = [];
     this.headHeight = new Map();
     this.reactions = 0;
   }
@@ -291,6 +294,13 @@ export class AquariumScene extends Phaser.Scene {
     for (let i = 0; i < 3; i++) {
       const ray = this.add.rectangle(tl.x + (20 + i * 40) * s, tl.y, 8 * s, h, 0xffffff, 0.1).setOrigin(0.5, 0).setAngle(12).setDepth(-920);
       this.tweens.add({ targets: ray, x: ray.x + 14 * s, alpha: 0.03, duration: 2600 + i * 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      this.glassLife.push(ray);
+    }
+    // Segunda prueba de David: también, más suave, burbujas que suben por el cristal.
+    for (let i = 0; i < 5; i++) {
+      const b = this.add.circle(tl.x + w * (0.12 + i * 0.19), tl.y + h - 2 * s, Math.max(1, s), 0xe3f6ff, 0.45).setDepth(-919);
+      this.tweens.add({ targets: b, y: tl.y + 3 * s, alpha: 0.1, duration: 4200 + (i % 3) * 800, delay: i * 700, repeat: -1 });
+      this.glassLife.push(b);
     }
     // Los delfines que se tienen (como mucho 4), cada uno con su dibujo y a su altura.
     const residents = PENS[AQUARIUM_PEN].residents;
@@ -540,6 +550,11 @@ export class AquariumScene extends Phaser.Scene {
   }
 
   // --- Pruebas ---
+
+  /** Animaciones del agua en marcha en el cristal. */
+  glassAnimations(): number {
+    return this.glassLife.filter((o) => o.active && this.tweens.isTweening(o)).length;
+  }
 
   /** Visitantes delante del cristal ahora (sitio y aspecto). */
   roomVisitors(): RoomVisitor[] {

@@ -230,6 +230,9 @@ export interface ZooTestApi {
   tankAirPos(): Vec | null;
   tankWaterPos(): Vec | null;
   tankClosePos(): Vec | null;
+  /** Animaciones del agua en marcha (luz, brillos, burbujas y algas) en la pecera y en el cristal de la sala. */
+  tankWaterAnimations(): number;
+  aquariumGlassAnimations(): number;
   /** Pone cuántos animales hay en cada recinto (sin pagar) y refresca el zoo. */
   setCounts(counts: Partial<Record<PenId, number>>): Promise<void>;
   /** El aviso de acuario cerrado, sin andar hasta su puerta (medidor de textos). */
@@ -545,6 +548,8 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     tankAirPos: () => activeScene<TankScene>('Tank')?.airPos() ?? null,
     tankWaterPos: () => activeScene<TankScene>('Tank')?.waterPos() ?? null,
     tankClosePos: () => activeScene<TankScene>('Tank')?.closePos() ?? null,
+    tankWaterAnimations: () => activeScene<TankScene>('Tank')?.waterAnimations() ?? 0,
+    aquariumGlassAnimations: () => activeScene<AquariumScene>('Aquarium')?.glassAnimations() ?? 0,
     setCounts: async (counts) => {
       await getSession().update((s) => ({ ...s, counts: { ...s.counts, ...counts } }));
       game.scene.getScene<WorldScene>('World').refresh();

@@ -34,6 +34,8 @@ export class TankScene extends Phaser.Scene {
   private waterToys = new Map<Toy, Sprite>();
   /** Los juguetes que no están en la bandeja (soltados en el agua). */
   private outOfTray = new Set<Toy>();
+  /** Luz, brillos, burbujas y algas del agua (segunda prueba de David: también encima del dibujo). */
+  private waterLife: Phaser.GameObjects.GameObject[] = [];
   private openedAt = 0;
   private closing = false;
   private closeBadge!: Phaser.GameObjects.Container;
@@ -48,6 +50,7 @@ export class TankScene extends Phaser.Scene {
     this.homes = new Map();
     this.waterToys = new Map();
     this.outOfTray = new Set();
+    this.waterLife = [];
     this.closing = false;
   }
 
@@ -213,6 +216,7 @@ export class TankScene extends Phaser.Scene {
     if (bg) {
       const img = this.add.image(width / 2, tankH, bg).setOrigin(0.5, 1).setDepth(-10);
       img.setScale(Math.max(width / img.width, tankH / img.height));
+      this.drawWaterLife(width, tankH, surface);
       return;
     }
     const g = this.add.graphics().setDepth(-10);
@@ -230,19 +234,35 @@ export class TankScene extends Phaser.Scene {
     g.fillStyle(0x414040).fillRect(0, floor - 34, width * 0.16 + 2, 36).fillRect(width * 0.82 - 2, floor - 44, width * 0.18 + 2, 46);
     g.fillStyle(0x5d6d7e).fillRect(0, floor - 32, width * 0.16, 32).fillRect(width * 0.82, floor - 42, width * 0.18, 42);
     g.fillStyle(0x7f8c9b).fillRect(8, floor - 32, width * 0.08, 6).fillRect(width * 0.84, floor - 42, width * 0.09, 6);
-    for (const [x, h] of [[width * 0.18, 60], [width * 0.21, 42], [width * 0.78, 70], [width * 0.75, 48]] as const) {
-      const weed = this.add.rectangle(x, floor, 6, h, 0x2e8b57).setOrigin(0.5, 1).setDepth(-5);
-      this.tweens.add({ targets: weed, angle: { from: -6, to: 6 }, duration: 1800 + h * 10, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    }
-    // Rayos de luz que bajan desde la superficie y se mueven.
+    this.drawWaterLife(width, tankH, surface);
+  }
+
+  /**
+   * El agua viva, encima del fondo (el de David o el pintado): rayos de luz que se mueven despacio, brillos en la
+   * superficie, burbujas que suben y algas que se mecen en las esquinas de abajo. Detrás de los delfines y los juguetes,
+   * y solo con tweens (nada por fotograma): no resta soltura en pantalla baja.
+   */
+  private drawWaterLife(width: number, tankH: number, surface: number): void {
+    const life = (o: Phaser.GameObjects.GameObject): void => void this.waterLife.push(o);
     for (let i = 0; i < 4; i++) {
-      const ray = this.add.rectangle(width * (0.15 + i * 0.23), surface, width * 0.05, tankH - surface, 0xffffff, 0.1).setOrigin(0.5, 0).setAngle(10).setDepth(-8);
-      this.tweens.add({ targets: ray, x: ray.x + width * 0.04, alpha: 0.03, duration: 3000 + i * 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      const ray = this.add.rectangle(width * (0.15 + i * 0.23), surface, width * 0.05, tankH - surface, 0xffffff, 0.08).setOrigin(0.5, 0).setAngle(10).setDepth(-8);
+      this.tweens.add({ targets: ray, x: ray.x + width * 0.04, alpha: 0.02, duration: 3000 + i * 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      life(ray);
     }
-    // Burbujas subiendo.
+    for (let i = 0; i < 7; i++) {
+      const glint = this.add.rectangle(width * (0.08 + i * 0.13), surface + 2, 10, 2, 0xffffff, 0.7).setDepth(-7);
+      this.tweens.add({ targets: glint, alpha: 0.1, x: glint.x + 6, duration: 900 + (i % 3) * 300, delay: i * 170, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      life(glint);
+    }
     for (let i = 0; i < 10; i++) {
-      const b = this.add.circle(width * (0.05 + i * 0.1), tankH, 3, 0xe3f6ff, 0.7).setDepth(-4);
+      const b = this.add.circle(width * (0.05 + i * 0.1), tankH, 2 + (i % 2), 0xe3f6ff, 0.6).setStrokeStyle(1, 0xffffff, 0.8).setDepth(-4);
       this.tweens.add({ targets: b, y: surface + 4, duration: 3500 + (i % 4) * 700, delay: i * 400, repeat: -1 });
+      life(b);
+    }
+    for (const [x, h] of [[width * 0.05, 60], [width * 0.1, 42], [width * 0.92, 70], [width * 0.96, 48]] as const) {
+      const weed = this.add.rectangle(x, tankH, 6, h, 0x2e8b57).setStrokeStyle(1, 0x1d5e3a).setOrigin(0.5, 1).setDepth(-5);
+      this.tweens.add({ targets: weed, angle: { from: -6, to: 6 }, duration: 1800 + h * 10, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      life(weed);
     }
   }
 
@@ -330,6 +350,11 @@ export class TankScene extends Phaser.Scene {
   }
 
   // --- Pruebas ---
+
+  /** Animaciones del agua en marcha. */
+  waterAnimations(): number {
+    return this.waterLife.filter((o) => o.active && this.tweens.isTweening(o)).length;
+  }
 
   dolphinIds(): string[] {
     return this.state.dolphins.map((d) => d.id);

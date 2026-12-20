@@ -313,6 +313,16 @@ test('la sala: los visitantes entran por la puerta, se paran a mirar y salen; si
   expect(gone.some((id) => !last.includes(id))).toBe(true);
 });
 
+// Segunda prueba de David (2026-12-20): con el fondo de David volvió a faltar el agua animada.
+test('el agua se mueve: luz, brillos, burbujas y algas en la pecera y, más suave, en el cristal de la sala', async ({ page }) => {
+  await startGame(page);
+  await buyAquarium(page);
+  await walkIn(page);
+  expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassAnimations())).toBeGreaterThanOrEqual(5);
+  await openTank(page);
+  expect(await page.evaluate(() => window.__ZOO__!.tankWaterAnimations())).toBeGreaterThanOrEqual(15);
+});
+
 test('el cristal: con los 4 delfines comprados se ven los 4, de lado con su dibujo, también en pantalla baja', async ({ page }) => {
   await page.setViewportSize({ width: 568, height: 320 });
   await startGame(page);

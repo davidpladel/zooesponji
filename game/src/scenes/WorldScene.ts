@@ -903,7 +903,8 @@ export class WorldScene extends Phaser.Scene {
 
   /** Dónde está la cuidadora (px del mundo) y, si va montada, el aspecto del caballo: para el mapa del zoo. */
   planKeeper(): { world: Vec; horseLook: string | null } {
-    const horse = this.ride ? findResident(this.ride.residentId)?.resident.look ?? null : null;
+    // A pie con el caballo esperando en la puerta, sale a pie.
+    const horse = this.ride && !this.horseWaiting ? findResident(this.ride.residentId)?.resident.look ?? null : null;
     return { world: this.keeperPosition(), horseLook: horse };
   }
 

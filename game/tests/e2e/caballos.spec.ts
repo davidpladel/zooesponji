@@ -180,6 +180,12 @@ test('montada entra en un recinto: se baja en la puerta, el caballo espera fuera
   await page.waitForTimeout(800);
   expect(await seated(page)).toBe(false);
   expect((await horse(page))?.inPen).toBe(false);
+  // En el mapa sale a pie (el caballo se queda en la puerta).
+  await page.evaluate(() => window.__ZOO__!.openPlan());
+  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Plan'));
+  expect((await page.evaluate(() => window.__ZOO__!.plan()))!.keeper.riding).toBe(false);
+  await page.evaluate(() => window.__ZOO__!.back());
+  await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Plan'));
   // Sale por la puerta: vuelve a subir.
   const out = (await page.evaluate(() => window.__ZOO__!.gateApproachTile('leon')))!;
   await page.evaluate(([x, y]) => window.__ZOO__!.goToTile(x, y), [out.x, out.y] as const);
