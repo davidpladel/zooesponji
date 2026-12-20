@@ -1021,3 +1021,77 @@ los dos. Y **va por encima de las cosas y de la cuidadora**: tiene que ir por ca
 ardilla está bien: al trepar va detrás del árbol, y eso se queda.
 
 **Pantera:** la cara siempre se ve rara, con los ojos muy arriba: prompt 12.
+
+### Qué se hizo: segunda prueba (2026-12-20)
+
+Plan `docs/superpowers/plans/2026-12-20-revision-2-2-13.md`, en la rama `feat/plaza-recintos-recorrido`. **Falta la
+validación de David** jugando o con las capturas (en `Documentos\zooesponji-capturas\revision-2\`, fuera del repo).
+Los dibujos de los prompts 9 a 13 llegaron al repo privado durante el trabajo (commit `cb4b753` de
+`zooesponji-private`); se revisaron con el protocolo de Arte (tamaño exacto, sin semitransparencias, filas de la
+pantera en el orden de antes con los ojos verdes a media cara, patas tocando el borde, paso del medio distinto, los
+juguetes con el grano de antes) y están enganchados.
+
+- **Pavo.** El orden por altura ya estaba bien; lo que fallaba era el empate: el pavo, la cuidadora y los visitantes
+  andan por el centro de las mismas casillas y, a la misma altura, ganaba el último creado (el pavo, encima de todos).
+  Ahora el pavo cede medio punto (`peacockDepth` en `world/ParkLife.ts`): a igual altura, detrás. Prueba en
+  `parque.spec.ts` (detrás y delante de la cuidadora y de un árbol, andando y con la cola abierta). Los ojos: en
+  `pavo-real.png` los 4 fotogramas de frente llevan dos ojos negros con la mancha verde, como el de lado (commit
+  `d3fb6f3` del repo privado; el original queda en su historial). **[ojo]** Después apareció en el repo privado otro
+  `pavo-real.png` distinto, sin guardar (09:44): no es de esta sesión y no se ha tocado ni subido; David dirá cuál
+  vale. `art:import` coge el que haya en la carpeta.
+- **El caballo espera en la puerta, como Luna.** Montada, el caballo no pisa ninguna casilla de otro recinto (la
+  puerta de un recinto es camino, pero está en la cerca) ni la puerta de la tienda, la clínica o el acuario
+  (`horseMayStep` en `core/riding.ts`); su establo, sí. Ahí ella se baja y sigue a pie; el caballo se queda quieto.
+  Al volver a un camino a menos de 24 px del caballo (`HORSE_REACH`), después de haber entrado, se sube de un
+  saltito sin perder el camino que llevaba; al salir de un edificio, siempre. El reloj de los 10 minutos sigue; si se
+  acaba (o se toca el botón de bajarse) con ella dentro, el caballo vuelve solo al establo y ella sigue a pie donde
+  está. **[decisión mía]** Si ella se va a pie por otro lado, el caballo la espera hasta que se acaba el tiempo.
+- **La silla, sobre un tronco dentro del establo**, en la primera fila de dentro, pegada a la valla y dos casillas al
+  lado de la puerta, sin tapar el paso; ella la coge desde la casilla de al lado. Con el dibujo de David
+  (`caballos.silla-tronco`, 32×24) o, sin él, un tronco gris con la silla encima pintado por código
+  (`saddleStandImage` en `ui/saddle.ts`). **[decisión mía]** El evento sigue siendo `caballos | monta |
+  establo/<caballo>/valla`, para no partir las estadísticas.
+- **Iconos.** El aviso de aprender a montar enseña `caballos.aviso-montar` (32×32) o, sin él, el caballo del juego de
+  lado con la silla en el lomo, compuesto por código (`rideOfferTexture`); el botón del mapa, `parque.icono-mapa`
+  (24×24) o el de píxeles de siempre (`mapIconTexture`).
+- **Mapa.** Tocar una casilla de camino cierra el mapa y la cuidadora va andando (o montada) a esa casilla; el
+  césped y el agua no hacen nada (`planDestination`, `planTileAt`). El tablón sale con su icono (el tablón en
+  pequeño) y tocarlo lleva delante (y se abre, como al pisarlo). **[decisión mía]** Solo sale si está en el zoo, es
+  decir, con la comunidad en marcha: sin ella no hay a dónde llevar. Estadísticas: `plano | plano-va | camino` y
+  `plano | plano-va | tablon` (el resumen de Matomo las saca solas en la tabla de «Va a»).
+- **Visitantes del acuario.** Entran por la puerta, andan por la sala con sus pasos hasta su sitio delante del cristal,
+  miran (y saltan con carita si salta un delfín), y se van andando por la puerta. Siempre al menos 1 dentro sin
+  contar los que salen, como mucho 3 en la sala; cuando uno sale puede entrar otro (`roomChange`, `roomArrived`,
+  `roomLeft` en `core/aquariumRoom.ts`). Los del principio ya están mirando.
+- **El agua de la pecera, otra vez viva.** Con el fondo de David, `TankScene` dejaba de pintar la animación. Ahora
+  `drawWaterLife` va siempre, encima del dibujo y detrás de los delfines y juguetes: 4 rayos de luz que se mueven
+  despacio, brillos en la superficie, 10 burbujas que suben y 4 algas que se mecen en las esquinas de abajo; solo
+  tweens, nada por fotograma. En el cristal de la sala, más suave: los rayos de antes y 5 burbujas.
+- **Visto en las capturas:** con ella a pie dentro de un recinto y el caballo esperando, el mapa la pintaba montada.
+  Ahora sale a pie (`planKeeper`), con su prueba.
+- **Juguetes y pantera nuevos** (prompts 11 y 12): llegaron ya reducidos y con el grano en su sitio (64×16), así que
+  no hizo falta tocar el importador.
+
+**Estadísticas (Matomo), nuevas en esta revisión:**
+
+| Acción | Nombre | Valor | Cuándo |
+|---|---|---|---|
+| `plano-va` | `camino` | — | se toca una casilla de camino en el mapa |
+| `plano-va` | `tablon` | — | se toca el tablón en el mapa |
+
+Lo demás (el caballo que espera, la silla nueva, los visitantes que andan) no lleva eventos nuevos: no es algo que el
+niño toque distinto de antes (la silla y montar ya los cuentan `caballos | monta` y `desmonta`).
+
+**Pruebas.** Unitarias: `riding.test.ts` (dónde pisa el caballo y cuándo se vuelve a subir), `zooPlan.test.ts`
+(tablón, caminos), `aquariumRoom.test.ts` (entran, miran y salen; nunca menos de 1 ni más de 3),
+`analyticsEvents.test.ts` y `artConfig.test.ts`. De juego (de una en una): `parque.spec.ts`, `caballos.spec.ts`
+(recinto, tienda, clínica y acuario con el caballo fuera; el tiempo acabado dentro; la silla dentro del establo),
+`tutorial-montar.spec.ts` (el dibujo del aviso), `mapa.spec.ts` (camino a pie y montada, tablón) y `acuario.spec.ts`
+(la sala que entra, mira y sale; el agua animada en la pecera y el cristal).
+
+**Pendiente:**
+- **Validación de David** con las capturas y jugando.
+- Qué `pavo-real.png` vale (el de los dos ojos de esta sesión o el que apareció después sin guardar).
+- La captura del aviso de montar con su dibujo: la prueba de capturas no consiguió abrir el aviso; el dibujo está en
+  `revision-2\dibujos-9-10-11-13.png` y la prueba de `tutorial-montar` comprueba que el aviso lo usa.
+- La tanda entera de pruebas de juego y `textos-caben`, al sacar la versión (no hay textos nuevos).
