@@ -290,6 +290,7 @@
   "caballos": {
     "silla": { "file": "silla.png", "w": 32, "h": 16, "override": "silla.png" },
     "silla-tronco": { "w": 32, "h": 24, "override": "silla-tronco.png" },
+    "aviso-montar": { "w": 32, "h": 32, "override": "aviso-montar.png" },
     "montada": { "w": 96, "h": 192, "override": "cuidadora-montada.png" },
     "montada-lucero": { "w": 96, "h": 192, "override": "cuidadora-montada-lucero.png" },
     "montada-tizon": { "w": 96, "h": 192, "override": "cuidadora-montada-tizon.png" },
@@ -328,6 +329,7 @@
     "visitante-8-mancha": { "w": 96, "h": 192, "override": "visitante-8-montado-mancha.png" }
   },
   "parque": {
+    "icono-mapa": { "w": 24, "h": 24, "override": "icono-mapa.png" },
     "pavo": { "file": "pavo.png", "w": 96, "h": 160, "override": "pavo-real.png" },
     "ardilla": { "zip": "biomeA", "file": "Original/16x16/temperate_forest/sprites/fauna/$squirrel.png" },
     "ardilla-roja": { "zip": "biomeA", "file": "Original/16x16/boreal_forest/sprites/fauna/$squirrel_red.png" }

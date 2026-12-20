@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { parkKey } from '../art/art';
 import { CLINIC_ICON, MAP_ICON, PAW, SHOP_ICON, bubbleRows, pixelsOf, type BubbleSide } from '../core/guideArt';
 
 /** Textura hecha con un dibujo en filas (un píxel por letra). Se crea una sola vez por clave. */
@@ -18,7 +19,9 @@ export function pixelTexture(scene: Phaser.Scene, key: string, rows: readonly st
 
 export const shopIconTexture = (scene: Phaser.Scene): string => pixelTexture(scene, 'guide-shop-icon', SHOP_ICON);
 export const clinicIconTexture = (scene: Phaser.Scene): string => pixelTexture(scene, 'guide-clinic-icon', CLINIC_ICON);
-export const mapIconTexture = (scene: Phaser.Scene): string => pixelTexture(scene, 'guide-map-icon', MAP_ICON);
+/** El botón del mapa: el dibujo de David (prompt 10, `parque.icono-mapa`) o, sin él, el de píxeles de siempre. */
+export const mapIconTexture = (scene: Phaser.Scene): string =>
+  scene.textures.exists(parkKey('icono-mapa')) ? parkKey('icono-mapa') : pixelTexture(scene, 'guide-map-icon', MAP_ICON);
 export const pawTexture = (scene: Phaser.Scene): string => pixelTexture(scene, 'guide-paw', PAW);
 export const bubbleTexture = (scene: Phaser.Scene, tail: BubbleSide | null): string =>
   pixelTexture(scene, `guide-bubble-${tail ?? 'none'}`, bubbleRows(tail));

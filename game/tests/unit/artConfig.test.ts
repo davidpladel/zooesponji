@@ -101,9 +101,11 @@ describe('configuración de arte: caballos (2.13.0)', () => {
   }).caballos;
 
   it('la silla (sola y en la valla, 32×16), con el dibujo de David que la sustituye', () => {
-    expect(Object.keys(caballos ?? {}).filter((k) => !k.startsWith('visitante-'))).toEqual(['silla', 'silla-tronco', 'montada', 'montada-lucero', 'montada-tizon', 'montada-mancha']);
+    expect(Object.keys(caballos ?? {}).filter((k) => !k.startsWith('visitante-'))).toEqual(['silla', 'silla-tronco', 'aviso-montar', 'montada', 'montada-lucero', 'montada-tizon', 'montada-mancha']);
     // La silla sobre su tronco dentro del establo (prompt 13): sin provisional, el juego la compone por código.
     expect(caballos!['silla-tronco']).toEqual({ w: 32, h: 24, override: 'silla-tronco.png' });
+    // El icono del aviso de aprender a montar (prompt 9): sin provisional, el caballo del juego con la silla en el lomo.
+    expect(caballos!['aviso-montar']).toEqual({ w: 32, h: 32, override: 'aviso-montar.png' });
     expect(caballos!.silla).toMatchObject({ file: 'silla.png', w: 32, h: 16, override: 'silla.png' });
     const buf = readFileSync(new URL('../../art/caballos/silla.png', import.meta.url));
     expect({ width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }).toEqual({ width: 32, height: 16 });
@@ -138,6 +140,10 @@ describe('configuración de arte: parque (2.13.0)', () => {
     expect(parque!.pavo).toMatchObject({ file: 'pavo.png', w: 96, h: 160, override: 'pavo-real.png' });
     const buf = readFileSync(new URL('../../art/parque/pavo.png', import.meta.url));
     expect({ width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }).toEqual({ width: 96, height: 160 });
+  });
+
+  it('el icono del botón del mapa (prompt 10), sin provisional: sin él, el de píxeles de siempre', () => {
+    expect(parque!['icono-mapa']).toEqual({ w: 24, h: 24, override: 'icono-mapa.png' });
   });
 
   it('las ardillas salen del pack (solo en local, nunca al repo)', () => {

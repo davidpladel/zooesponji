@@ -81,6 +81,9 @@ test('el caso normal: al salir de la tienda con el establo, el aviso sin palabra
   await buy(page, 'establo');
   await visitShop(page);
   await page.waitForFunction(() => window.__ZOO__!.tutorialOfferLesson() === 'montar', null, { timeout: 10_000 });
+  // Segunda prueba de David (2026-12-20): el dibujo es el caballo con la silla en el lomo (el de David o, mientras
+  // no llega, compuesto con el caballo del juego), no un emoji con la silla en la cabeza.
+  expect(await page.evaluate(() => window.__ZOO__!.tutorialOfferPicture())).toMatch(/^(caballos-aviso-montar|ride-offer-icon)$/);
   await tapOffer(page, 'learn');
   await doLesson(page);
   const events = await log(page);

@@ -75,6 +75,8 @@ export interface ZooTestApi {
   tutorialOfferPos(which: 'learn' | 'skip'): Vec | null;
   /** Qué lección ofrece el aviso abierto (null si no hay aviso). */
   tutorialOfferLesson(): LessonId | null;
+  /** La textura del dibujo del aviso (null si es un emoji). */
+  tutorialOfferPicture(): string | null;
   /** Abre el tutorial como el botón Aprender del menú (por defecto, solo la lección de inicio). */
   openTutorial(lessons?: LessonId[]): void;
   /** Paso del tutorial en marcha (null si no lo está). */
@@ -432,6 +434,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       return (which === 'learn' ? offer?.learnPos() : offer?.skipPos()) ?? null;
     },
     tutorialOfferLesson: () => activeScene<TutorialOfferScene>('TutorialOffer')?.currentLesson() ?? null,
+    tutorialOfferPicture: () => activeScene<TutorialOfferScene>('TutorialOffer')?.pictureTexture() ?? null,
     openTutorial: (lessons) => {
       if (game.scene.isActive('Tutorial')) game.scene.stop('Tutorial');
       game.scene.start('Tutorial', { from: 'menu', lessons });

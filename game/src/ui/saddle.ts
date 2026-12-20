@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import { horseArtKey } from '../art/art';
+import { animalKey, horseArtKey } from '../art/art';
 import { SADDLE_ALONE, SADDLE_ON_FENCE, SADDLE_PALETTE } from '../art/saddlePixels';
 
 /**
@@ -85,6 +85,30 @@ export function saddleStandImage(scene: Phaser.Scene, x: number, y: number): Pha
     canvas.refresh();
   }
   return scene.add.image(x, y, key);
+}
+
+/**
+ * El dibujo del aviso de aprender a montar (segunda prueba de David, 2026-12-20): el de David (prompt 9,
+ * `caballos.aviso-montar`) o, mientras no llega, el caballo del juego de lado con la silla bien puesta en el lomo.
+ * Null sin arte (el aviso usa el emoji).
+ */
+export function rideOfferTexture(scene: Phaser.Scene): string | null {
+  const drawn = horseArtKey('aviso-montar');
+  if (scene.textures.exists(drawn)) return drawn;
+  const horse = animalKey('caballo');
+  if (!scene.textures.exists(horse)) return null;
+  const key = 'ride-offer-icon';
+  if (scene.textures.exists(key)) return key;
+  const canvas = scene.textures.createCanvas(key, 32, 32)!;
+  const ctx = canvas.getContext();
+  // Fila 3 de la hoja (mirando a la derecha), el fotograma quieto del medio.
+  const frame = scene.textures.getFrame(horse, 7);
+  ctx.drawImage(frame.source.image as CanvasImageSource, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight, 0, 0, 32, 32);
+  // La silla en el centro del lomo, con el estribo colgando por el costado.
+  const saddle = scene.textures.get(saddleIconTexture(scene)).getSourceImage() as CanvasImageSource;
+  ctx.drawImage(saddle, 0, 0, 16, 16, 5, 13, 16, 16);
+  canvas.refresh();
+  return key;
 }
 
 /** Textura de la silla sola, entera (para el botón de bajarse): la del arte cargado o la pintada aquí. */

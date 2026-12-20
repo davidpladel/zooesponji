@@ -90,12 +90,16 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
   // Caballos (2.13.0): la silla, en 2 fotogramas cuadrados (sola y en la valla); la cuidadora y los visitantes
   // montados, 3×4 como el caballo.
   for (const [piece, img] of Object.entries(m.caballos ?? {})) {
-    if (piece === 'silla-tronco') scene.load.image(horseArtKey(piece), url(img.file));
+    if (piece === 'silla-tronco' || piece === 'aviso-montar') scene.load.image(horseArtKey(piece), url(img.file));
     else if (piece.startsWith('montada') || piece.startsWith('visitante-')) scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.width / 3, frameHeight: img.height / 4 });
     else scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
   }
   // Parque (2.13.0): el pavo en 3×5 fotogramas (4 filas de andar y la de la cola); las ardillas, 3×4 como un animal.
   for (const [piece, img] of Object.entries(m.parque ?? {})) {
+    if (piece === 'icono-mapa') {
+      scene.load.image(parkKey(piece), url(img.file));
+      continue;
+    }
     const rows = piece === 'pavo' ? 5 : 4;
     scene.load.spritesheet(parkKey(piece), url(img.file), { frameWidth: img.width / 3, frameHeight: img.height / rows });
   }

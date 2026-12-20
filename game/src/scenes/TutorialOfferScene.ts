@@ -6,7 +6,7 @@ import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import type { LessonId } from '../core/tutorial';
 import { addRedCross } from '../ui/redCross';
-import { saddleImage } from '../ui/saddle';
+import { rideOfferTexture, saddleImage } from '../ui/saddle';
 import { addEmoji, addUiText } from '../ui/text';
 import { textStyle } from '../ui/theme';
 import { wrapStyle } from '../ui/wrap';
@@ -26,6 +26,7 @@ const OFFER_TEXT = { limpieza: 'lesson.clean.offer', clinica: 'lesson.clinic.off
  * ▶ Aprender y ✕ Saltar, que se entienden sin leer. Sale una vez; luego queda el botón del menú.
  */
 export class TutorialOfferScene extends Phaser.Scene {
+  private picture: string | null = null;
   /** Ya se ha contado en Matomo: al volver a montarse por un giro no se cuenta otra vez. */
   private counted = false;
   private learn: Phaser.GameObjects.Container | null = null;
@@ -39,6 +40,7 @@ export class TutorialOfferScene extends Phaser.Scene {
 
   init(data: TutorialOfferSceneData = {}): void {
     this.lesson = data.lesson ?? 'inicio';
+    this.picture = null;
     this.learn = null;
     this.skipButton = null;
     this.done = false;
@@ -77,6 +79,11 @@ export class TutorialOfferScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize, this));
   }
 
+  /** Para pruebas: la textura del dibujo (null si es un emoji). */
+  pictureTexture(): string | null {
+    return this.picture;
+  }
+
   /** El dibujo de cada lección: una mano que toca a un animalito, a un cerdito manchado de barro o la cruz de la clínica. */
   private drawPicture(cx: number, cy: number, _panelW: number, panelH: number): void {
     // Con frase, el dibujo sube y encoge un poco para dejarle sitio.
@@ -86,10 +93,16 @@ export class TutorialOfferScene extends Phaser.Scene {
     const ax = cx - panelH * 0.08;
     const ay = cy - panelH * 0.14 - lift;
     if (this.lesson === 'montar') {
-      // Un caballo con la silla encima: la mano la toca (sin palabras).
-      addEmoji(this, ax, ay, '🐴', panelH * 0.26);
-      const saddle = saddleImage(this, ax + panelH * 0.02, ay - panelH * 0.06, false);
-      saddle.setScale(Math.max(1, Math.round((panelH * 0.14) / saddle.height)));
+      // Un caballo con la silla en el lomo: la mano lo toca (sin palabras). Sin arte, el emoji con la silla.
+      this.picture = rideOfferTexture(this);
+      if (this.picture) {
+        const image = this.add.image(ax, ay, this.picture);
+        image.setScale(Math.max(1, Math.round((panelH * 0.3) / image.height)));
+      } else {
+        addEmoji(this, ax, ay, '🐴', panelH * 0.26);
+        const saddle = saddleImage(this, ax + panelH * 0.02, ay - panelH * 0.06, false);
+        saddle.setScale(Math.max(1, Math.round((panelH * 0.14) / saddle.height)));
+      }
     } else if (this.lesson === 'clinica') {
       addRedCross(this, ax, ay, panelH * 0.2 * size);
     } else {
