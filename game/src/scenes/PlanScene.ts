@@ -6,6 +6,8 @@ import {
   PLAN_MARGIN,
   PLAN_SIDE,
   planCells,
+  planDestination,
+  planTileAt,
   planIconCenters,
   planIconSize,
   planLayout,
@@ -66,6 +68,7 @@ export class PlanScene extends Phaser.Scene {
   private zones: { place: PlanPlace; rect: PlanRect }[] = [];
   /** Un punto de césped lejos de los sitios (para las pruebas). */
   private grassAt: Vec | null = null;
+  private pathAt: { pos: Vec; tile: Vec } | null = null;
   private keeperAt: Vec = { x: 0, y: 0 };
   private riding = false;
   private closeAt: Vec = { x: 0, y: 0 };
@@ -82,6 +85,7 @@ export class PlanScene extends Phaser.Scene {
     this.icons = [];
     this.zones = [];
     this.grassAt = null;
+    this.pathAt = null;
     this.leaving = false;
   }
 
@@ -112,8 +116,13 @@ export class PlanScene extends Phaser.Scene {
     const zooW = map.width * layout.scale;
     const zooH = map.height * layout.scale;
     this.mapBox.setTo(layout.x, layout.y, zooW, zooH);
-    // Dentro del zoo, tocar donde no hay icono no hace nada (ni cierra).
-    this.add.image(layout.x, layout.y, key).setOrigin(0).setDisplaySize(zooW, zooH).setInteractive();
+    // Dentro del zoo, tocar un camino lleva allí (segunda prueba de David); el césped o el agua no hacen nada (ni cierran).
+    const cellsOfMap = planCells(map);
+    const zooImage = this.add.image(layout.x, layout.y, key).setOrigin(0).setDisplaySize(zooW, zooH).setInteractive();
+    zooImage.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      const dest = planDestination(cellsOfMap, map.width, planTileAt(layout, { x: pointer.x, y: pointer.y }));
+      if (dest) this.go('camino', false, dest.tile);
+    });
     const g = this.add.graphics();
     g.lineStyle(Math.max(1, layout.scale * 0.35), FENCE, 1);
     for (const pen of readEnclosures(map)) {
@@ -129,7 +138,8 @@ export class PlanScene extends Phaser.Scene {
     g.lineStyle(3, FRAME, 1).strokeRect(layout.x - 1.5, layout.y - 1.5, zooW + 3, zooH + 3);
 
     // Un icono por sitio, sin pisarse.
-    const places = planPlaces(map, getSession().state);
+    // El tablón, solo si está en el zoo (con la comunidad en marcha).
+    const places = planPlaces(map, getSession().state).filter((p) => p.place !== 'tablon' || world.boardTile() !== null);
     const size = planIconSize(layout.scale);
     const centers = planIconCenters(places.map((p) => p.tile), layout, size, width, height);
     // El recinto o el edificio entero también lleva allí (revisión de David); el icono queda encima.
@@ -164,6 +174,18 @@ export class PlanScene extends Phaser.Scene {
       if (this.zones.some((z) => inRect(z.rect, at, size * 0.2))) continue;
       if (this.icons.some((c) => Math.abs(c.x - at.x) < size && Math.abs(c.y - at.y) < size)) continue;
       this.grassAt = at;
+    }
+
+    // Para las pruebas: una casilla de camino lejos de los sitios, de los iconos y de la cuidadora.
+    const meTile = world.planKeeper().world;
+    for (let i = 0; i < cells.length && !this.pathAt; i++) {
+      if (cells[i] !== 'camino') continue;
+      const tileAt = { x: i % map.width, y: Math.floor(i / map.width) };
+      if (Math.abs(tileAt.x - meTile.x / tile) + Math.abs(tileAt.y - meTile.y / tile) < 12) continue;
+      const at = planToScreen(layout, { x: tileAt.x + 0.5, y: tileAt.y + 0.5 });
+      if (this.zones.some((z) => inRect(z.rect, at, size * 0.2))) continue;
+      if (this.icons.some((c) => Math.abs(c.x - at.x) < size && Math.abs(c.y - at.y) < size)) continue;
+      this.pathAt = { pos: at, tile: tileAt };
     }
 
     // La cuidadora, con un aro que late (y el caballo debajo si va montada).
@@ -203,17 +225,22 @@ export class PlanScene extends Phaser.Scene {
   }
 
   /** Se toca un sitio: se cierra el mapa y la cuidadora va. */
-  go(place: PlanPlace, locked: boolean): void {
+  go(place: PlanPlace, locked: boolean, tile: Vec | null = null): void {
     if (this.leaving || !this.scene.isActive()) return;
     sfx.play('tap');
     bus.emit('plan-go', { place, locked });
-    this.finish(place);
+    this.finish(place, tile);
   }
 
-  private finish(place: PlanPlace | null): void {
+  private finish(place: PlanPlace | null, tile: Vec | null = null): void {
     this.leaving = true;
     this.scene.stop();
-    if (this.scene.isPaused('World')) this.scene.resume('World', { from: 'plan', go: place });
+    if (this.scene.isPaused('World')) this.scene.resume('World', { from: 'plan', go: place, tile });
+  }
+
+  /** Para pruebas: un punto de camino lejos de los sitios, de los iconos y de la cuidadora, y su casilla. */
+  pathScreenPos(): { pos: Vec; tile: Vec } | null {
+    return this.pathAt;
   }
 
   // --- Para las pruebas ---

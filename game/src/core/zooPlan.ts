@@ -4,11 +4,12 @@
  */
 import { isPenOpen, type GameState } from './economy';
 import type { Vec } from './movement';
-import { buildWalkGrid, readAquarium, readClinic, readEnclosures, readShop, readWater, type TiledMap } from './tiledmap';
+import { buildWalkGrid, readAquarium, readBoard, readClinic, readEnclosures, readShop, readWater, type TiledMap } from './tiledmap';
 import { PEN_IDS, isBuildingPen, type PenId } from '../data/pens';
 
 /** A dónde se puede ir desde el mapa (el acuario es el recinto `acuario`). */
-export type PlanPlace = PenId | 'tienda' | 'clinica';
+/** Los sitios del mapa; `camino` es tocar cualquier casilla de camino (segunda prueba de David, 2026-12-20). */
+export type PlanPlace = PenId | 'tienda' | 'clinica' | 'tablon' | 'camino';
 
 export type PlanCell = 'hierba' | 'camino' | 'agua' | 'recinto' | 'edificio';
 
@@ -84,7 +85,21 @@ export function planPlaces(map: TiledMap, state: GameState): PlanPlaceInfo[] {
   if (shop) add('tienda', shop, false);
   const clinic = readClinic(map);
   if (clinic) add('clinica', clinic, !state.clinic);
+  // El tablón de la comunidad (segunda prueba de David): su casilla.
+  const board = readBoard(map);
+  if (board) add('tablon', { x: board.tile.x * tile, y: board.tile.y * tile, width: tile, height: tile }, false);
   return result;
+}
+
+/** Tocar el mapa fuera de los sitios: una casilla de camino lleva allí; el césped, el agua o fuera, a ninguna parte. */
+export function planDestination(cells: readonly PlanCell[], mapW: number, tile: Vec): { place: 'camino'; tile: Vec } | null {
+  if (tile.x < 0 || tile.y < 0 || tile.x >= mapW) return null;
+  return cells[tile.y * mapW + tile.x] === 'camino' ? { place: 'camino', tile: { x: tile.x, y: tile.y } } : null;
+}
+
+/** La casilla bajo un punto de la pantalla del mapa. */
+export function planTileAt(layout: { scale: number; x: number; y: number }, at: Vec): Vec {
+  return { x: Math.floor((at.x - layout.x) / layout.scale), y: Math.floor((at.y - layout.y) / layout.scale) };
 }
 
 /** El recinto o edificio entero de un sitio, en la pantalla del mapa. */

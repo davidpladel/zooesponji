@@ -890,6 +890,14 @@ describe('mapa del zoo (2.13.0)', () => {
     expect(t.sent).toEqual(expect.arrayContaining(['plano | plano-va | cabra', 'plano | plano-va | acuario/cerrado', 'plano | plano-va | tienda', 'plano | plano-va | clinica/cerrado']));
   });
 
+  it('se toca un camino o el tablón y la cuidadora va (segunda prueba de David)', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('plan-go', { place: 'camino', locked: false });
+    t.events.emit('plan-go', { place: 'tablon', locked: false });
+    expect(t.sent).toEqual(expect.arrayContaining(['plano | plano-va | camino', 'plano | plano-va | tablon']));
+  });
+
   it('se cierra sin elegir sitio, con los segundos', async () => {
     const t = setup();
     await t.tracker.start();

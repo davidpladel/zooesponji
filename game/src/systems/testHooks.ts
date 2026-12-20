@@ -176,6 +176,8 @@ export interface ZooTestApi {
   planPlaceCornerPos(place: string): Vec | null;
   /** Un punto de césped del mapa, fuera de los sitios. */
   planGrassPos(): Vec | null;
+  /** Un punto de camino del mapa, lejos de los sitios y de la cuidadora, con su casilla. */
+  planPathPos(): { pos: Vec; tile: { x: number; y: number } } | null;
   planOpened(): boolean;
   /** Monedas de la partida. */
   coins(): number;
@@ -522,6 +524,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     planOutsidePos: () => activeScene<PlanScene>('Plan')?.outsidePos() ?? null,
     planPlaceCornerPos: (place) => activeScene<PlanScene>('Plan')?.placeCornerPos(place as PlanPlace) ?? null,
     planGrassPos: () => activeScene<PlanScene>('Plan')?.grassScreenPos() ?? null,
+    planPathPos: () => activeScene<PlanScene>('Plan')?.pathScreenPos() ?? null,
     planOpened: () => getSession().plan.opened,
     coins: () => getSession().state.coins,
     dismountButtonPos: () => activeScene<HudScene>('Hud')?.dismountButtonPos() ?? null,

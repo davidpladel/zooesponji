@@ -911,11 +911,22 @@ export class WorldScene extends Phaser.Scene {
    * Desde el mapa del zoo: la cuidadora va andando (o montada) a la puerta del sitio. Si está cerrado, al llegar sale
    * el aviso de siempre. False si no puede ir (el caballo vuelve al establo) o ya está allí.
    */
-  walkToPlace(place: PlanPlace): boolean {
+  walkToPlace(place: PlanPlace, tile?: Point | null): boolean {
     if (place === 'tienda') return this.walkToShop();
     if (place === 'clinica') return this.walkToClinic();
     if (place === AQUARIUM_PEN) return this.walkToAquarium();
+    // Segunda prueba de David (2026-12-20): el tablón y cualquier casilla de camino (andando o montada).
+    if (place === 'tablon') return this.walkToTile(this.board?.info.standTile ?? null);
+    if (place === 'camino') return this.walkToTile(tile ?? null);
     return this.walkToPen(place);
+  }
+
+  /** A una casilla, como al tocar el suelo (también montada). */
+  private walkToTile(tile: Point | null): boolean {
+    if (!tile || this.busyRiding()) return false;
+    this.cancelFeedTarget();
+    this.trail.hide();
+    return this.goToTile(tile.x, tile.y);
   }
 
   /** A la puerta de la tienda andando, aunque aún no se haya entrado nunca (sin huellas). */
@@ -977,7 +988,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncPet();
   }
 
-  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean; ride?: string; go?: PlanPlace | null }): void {
+  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean; ride?: string; go?: PlanPlace | null; tile?: Point | null }): void {
     if (data?.from === 'shop') this.leaveShop();
     if (data?.from === 'clinic') this.leaveClinic();
     if (data?.from === 'aquarium') this.leaveAquarium();
@@ -992,7 +1003,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if (data?.from === 'plan') {
       // Desde el mapa del zoo: a donde se tocó, sin anuncios ni avisos por medio.
-      if (data.go) this.walkToPlace(data.go);
+      if (data.go) this.walkToPlace(data.go, data.tile);
       return;
     }
     if (data?.clinic) {

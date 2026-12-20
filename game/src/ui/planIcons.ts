@@ -89,6 +89,23 @@ function outlined(scene: Phaser.Scene, key: string, src: Pixels, gray: boolean):
   return key;
 }
 
+/** El tablón en pequeño, como en el zoo: dos postes y el tablero de madera con dos papeles clavados. */
+function boardIconTexture(scene: Phaser.Scene): string {
+  const key = 'plano-tablon';
+  if (scene.textures.exists(key)) return key;
+  const g = scene.make.graphics({ x: 0, y: 0 }, false);
+  g.fillStyle(0x414040).fillRect(4, 16, 5, 8).fillRect(19, 16, 5, 8);
+  g.fillStyle(0x6b4423).fillRect(5, 16, 3, 7).fillRect(20, 16, 3, 7);
+  g.fillStyle(0x414040).fillRoundedRect(0, 0, 28, 19, 3);
+  g.fillStyle(0x8b5a2b).fillRoundedRect(1, 1, 26, 17, 2);
+  g.fillStyle(0xfff6d8).fillRect(4, 4, 9, 11);
+  g.fillStyle(0xd8f0ff).fillRect(15, 5, 9, 10);
+  g.fillStyle(0xe03c31).fillCircle(8, 4, 1.5).fillCircle(19, 5, 1.5);
+  g.generateTexture(key, 28, 24);
+  g.destroy();
+  return key;
+}
+
 /** Textura del icono de un sitio, o el emoji que lo representa si no hay dibujo cargado. */
 export function placeIcon(scene: Phaser.Scene, place: PlanPlace, locked: boolean): { texture: string } | { emoji: string } {
   const suffix = locked ? 'gris' : 'color';
@@ -97,6 +114,7 @@ export function placeIcon(scene: Phaser.Scene, place: PlanPlace, locked: boolean
     const src = framePixels(scene, base);
     return src ? { texture: outlined(scene, `plano-${place}-${suffix}`, src, locked) } : { emoji: place === 'tienda' ? '🏪' : '🏥' };
   }
+  if (place === 'tablon' || place === 'camino') return { texture: boardIconTexture(scene) };
   if (isBuildingPen(place)) {
     // El delfín del letrero: el del dibujo si está cargado (fotograma 5, saltando), o el de píxeles.
     const art = framePixels(scene, aquariumKey('delfin'), 5);

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { initialState, type GameState } from '../../src/core/economy';
-import { readEnclosures, readShop, readSpawn, readWater, type TiledMap } from '../../src/core/tiledmap';
+import { readBoard, readEnclosures, readShop, readSpawn, readWater, type TiledMap } from '../../src/core/tiledmap';
 import {
   PLAN_MIN_ICON,
   planCells,
@@ -14,6 +14,8 @@ import {
   planIconCenters,
   planPlaceRect,
   planPlaceAt,
+  planDestination,
+  planTileAt,
 } from '../../src/core/zooPlan';
 import { PEN_IDS, type PenId } from '../../src/data/pens';
 
@@ -46,10 +48,10 @@ describe('mapa del zoo: colores de las casillas', () => {
 });
 
 describe('mapa del zoo: sitios', () => {
-  it('partida de inicio: los 13 recintos, la tienda y la clínica; clínica y acuario cerrados', () => {
+  it('partida de inicio: los 13 recintos, la tienda, la clínica y el tablón; clínica y acuario cerrados', () => {
     const places = planPlaces(map, initialState());
-    expect(places).toHaveLength(PEN_IDS.length + 2);
-    expect(places.map((p) => p.place)).toEqual(expect.arrayContaining([...PEN_IDS, 'tienda', 'clinica']));
+    expect(places).toHaveLength(PEN_IDS.length + 3);
+    expect(places.map((p) => p.place)).toEqual(expect.arrayContaining([...PEN_IDS, 'tienda', 'clinica', 'tablon']));
     const of = (id: string) => places.find((p) => p.place === id)!;
     expect(of('clinica').locked).toBe(true);
     expect(of('acuario').locked).toBe(true);
@@ -158,5 +160,34 @@ describe('mapa del zoo: se toca el sitio entero, no solo el icono (revisión de 
       const c = planToScreen(layout, p.tile);
       expect(planPlaceAt([p], layout, c)?.place).toBe(p.place);
     }
+  });
+});
+
+// Segunda prueba de David (2026-12-20): el tablón sale en el mapa y tocar un camino lleva allí.
+describe('mapa del zoo: el tablón y los caminos', () => {
+  it('el tablón es un sitio del mapa (abierto), en su casilla', () => {
+    const board = readBoard(map)!;
+    const p = planPlaces(map, initialState()).find((x) => x.place === 'tablon');
+    expect(p).toBeDefined();
+    expect(p!.locked).toBe(false);
+    expect(Math.floor(p!.tile.x)).toBe(board.tile.x);
+    expect(Math.abs(p!.tile.y - board.tile.y)).toBeLessThanOrEqual(1);
+  });
+
+  it('una casilla de camino lleva a esa casilla; el césped y el agua, a ninguna parte', () => {
+    const cells = planCells(map);
+    const spawn = readSpawn(map);
+    expect(planDestination(cells, map.width, spawn)).toEqual({ place: 'camino', tile: spawn });
+    const grass = cells.findIndex((c) => c === 'hierba');
+    expect(planDestination(cells, map.width, { x: grass % map.width, y: Math.floor(grass / map.width) })).toBeNull();
+    const water = cells.findIndex((c) => c === 'agua');
+    expect(planDestination(cells, map.width, { x: water % map.width, y: Math.floor(water / map.width) })).toBeNull();
+    expect(planDestination(cells, map.width, { x: -1, y: 3 })).toBeNull();
+  });
+
+  it('de un punto de la pantalla del mapa a su casilla', () => {
+    const layout = planLayout(map.width, map.height, 800, 360);
+    const at = planToScreen(layout, { x: 10.5, y: 7.5 });
+    expect(planTileAt(layout, at)).toEqual({ x: 10, y: 7 });
   });
 });

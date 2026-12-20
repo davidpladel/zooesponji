@@ -167,7 +167,7 @@ test('tienda, clínica y acuario: cerrados sale el aviso; comprados, se entra al
   await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Aquarium'), undefined, { timeout: 60_000 });
 });
 
-test('montada a caballo: el mapa enseña el caballo y llega montada', async ({ page }) => {
+test('montada a caballo: el mapa enseña el caballo, llega montada y en la puerta el caballo espera fuera', async ({ page }) => {
   await startGame(page);
   await page.evaluate(async () => {
     await window.__ZOO__!.addCoins(400);
@@ -180,7 +180,9 @@ test('montada a caballo: el mapa enseña el caballo y llega montada', async ({ p
   await tapPlace(page, 'clinica');
   await arrives(page, await page.evaluate(() => window.__ZOO__!.clinicDoorTile()));
   expect((await page.evaluate(() => window.__ZOO__!.ride()))?.residentId).toBe('canela');
-  expect(await page.evaluate(() => window.__ZOO__!.riderSeated())).toBe(true);
+  // Segunda prueba de David: el caballo no pisa la puerta; ella se baja y él la espera fuera.
+  expect(await page.evaluate(() => window.__ZOO__!.riderSeated())).toBe(false);
+  expect(await page.evaluate(() => window.__ZOO__!.rideHorse())).toMatchObject({ waiting: true, onDoor: false });
 });
 
 test('pantalla baja apaisada (568×320): todo dentro, iconos del tamaño del dedo, y tocar uno funciona', async ({ page }) => {
@@ -199,4 +201,56 @@ test('pantalla baja apaisada (568×320): todo dentro, iconos del tamaño del ded
   await tapPlace(page, 'pinguinos');
   expect(await log(page)).toContain('plan-go');
   await arrives(page, await page.evaluate(() => window.__ZOO__!.gateApproachTile('pinguinos')));
+});
+
+// Segunda prueba de David (2026-12-20): tocar un camino lleva allí (andando o a caballo) y el tablón sale en el mapa.
+test('tocar un camino en el mapa lleva a esa casilla, con su estadística; el césped no hace nada', async ({ page }) => {
+  await startGame(page);
+  await openPlan(page);
+  const path = (await page.evaluate(() => window.__ZOO__!.planPathPos()))!;
+  expect(path).not.toBeNull();
+  await tap(page, path.pos);
+  await closedPlan(page);
+  expect(await log(page)).toContain('plan-go');
+  await arrives(page, path.tile);
+});
+
+test('montada a caballo: tocar un camino también lleva allí, montada', async ({ page }) => {
+  await startGame(page);
+  await page.evaluate(async () => {
+    await window.__ZOO__!.addCoins(400);
+    await window.__ZOO__!.buy('establo');
+  });
+  expect(await page.evaluate(() => window.__ZOO__!.mount('canela', 'comida'))).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.riderSeated()), { timeout: 10_000 }).toBe(true);
+  await openPlan(page);
+  const path = (await page.evaluate(() => window.__ZOO__!.planPathPos()))!;
+  await tap(page, path.pos);
+  await closedPlan(page);
+  await arrives(page, path.tile);
+  expect(await page.evaluate(() => window.__ZOO__!.riderSeated())).toBe(true);
+});
+
+test('el tablón sale en el mapa con su icono y tocarlo lleva delante del tablón', async ({ page }) => {
+  // Sin la comunidad el tablón no está en el zoo, ni en el mapa.
+  await startGame(page);
+  await openPlan(page);
+  expect((await plan(page))!.places.map((p) => p.place)).not.toContain('tablon');
+  await page.evaluate(() => window.__ZOO__!.back());
+  await closedPlan(page);
+  // Con la comunidad (servidor de mentira, sin votación abierta para que no salte el aviso), sí.
+  const base = 'https://comunidad.test';
+  const status = { hoy: '2026-11-03', ideas: 3, votacion: null, muro: [] };
+  await page.route(`${base}/**`, (route) =>
+    route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, json: status }),
+  );
+  await page.evaluate((b) => window.__ZOO__!.communityStart(b), base);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.boardTile()), { timeout: 15_000 }).not.toBeNull();
+  await openPlan(page);
+  expect((await plan(page))!.places.map((p) => p.place)).toContain('tablon');
+  await tap(page, await page.evaluate(() => window.__ZOO__!.planPlacePos('tablon')));
+  await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Plan'));
+  expect(await log(page)).toContain('plan-go');
+  // Al llegar se abre el tablón (como al pisar su casilla andando).
+  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Board'), undefined, { timeout: 60_000 });
 });
