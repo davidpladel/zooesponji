@@ -404,6 +404,69 @@ Cada imagen va a `zooesponji-private/art-work/terminados/visitante-N-montado.png
 Claude comprueba que el caballo es idéntico al del juego, separa el jinete y lo pone sobre Canela, Lucero, Tizón y
 Mancha; los visitantes dejan de ser la mitad de arriba puesta encima del caballo.
 
+**Prompts 9 a 13** (añadidos el 2026-12-20, tras la segunda prueba de David). Mismas reglas que los demás; una
+imagen por conversación. Referencias en `zooesponji-private/art-work/plantillas/`.
+
+**Prompt 9: icono del aviso de aprender a montar** (adjuntar `caballo_x8_para_ver.png` y `silla_x8_para_ver.png`)
+
+> Dibuja en pixel art un icono para un videojuego infantil, con el mismo estilo exacto de las imágenes adjuntas:
+> el caballo marrón de la primera imagen visto de lado, mirando a la derecha, entero (cabeza, cuerpo, las cuatro patas
+> y la cola), con la silla de montar de la segunda imagen bien puesta sobre el lomo, en el centro de la espalda, con
+> el estribo colgando por el costado. 32×32 píxeles lógicos; cada píxel lógico es un cuadrado de 16×16 en la imagen,
+> que mide 512×512. El caballo ocupa casi todo el ancho y toca el borde de abajo con los cascos. Contorno de 1 píxel
+> lógico #414040, colores planos, sin degradados, sin antialiasing, sin píxeles semitransparentes y fondo
+> transparente. Sin personas, sin manos, sin sombra y sin texto.
+
+**Prompt 10: icono del botón del mapa** (adjuntar `piezas_para_ver.png`)
+
+> Dibuja en pixel art el icono de un mapa del tesoro para un botón de un videojuego infantil, con el estilo de la
+> imagen adjunta: un mapa de papel color crema doblado en tres paneles en zigzag, un poco inclinado, con un camino
+> de puntos rojos, una mancha verde de hierba, una mancha azul de agua y una chincheta roja de las de marcar sitio
+> encima. 24×24 píxeles lógicos; cada píxel lógico es un cuadrado de 16×16 en la imagen, que mide 384×384. El mapa
+> ocupa casi todo el dibujo. Contorno de 1 píxel lógico #414040, colores planos (como mucho 10), sin degradados, sin
+> antialiasing, sin píxeles semitransparentes y fondo transparente. Sin letras, sin números, sin brújula con letras y
+> sin marco.
+
+**Prompt 11: pez, pelota y aro, nuevos** (adjuntar `carne_referencia_x8_para_ver.png` y
+`juguetes_actuales_x8_para_ver.png`; esta última es lo que hay ahora, para no repetirlo)
+
+> Tres objetos en pixel art para un videojuego infantil, con el estilo de la comida de la primera imagen adjunta
+> (contorno oscuro, dos o tres tonos por color y un brillo blanco), y mejor dibujados que los de la segunda imagen,
+> en una fila de 3 fotogramas de 16×16 píxeles lógicos (48×16 en total). Cada píxel lógico es un cuadrado de 16×16
+> en la imagen, que mide 768×256. De izquierda a derecha: un pez entero visto de lado, plateado con el lomo azul,
+> ojo grande, aletas y cola en abanico; una pelota de playa redonda de gajos rojo, amarillo, azul y blanco, con un
+> brillo; un aro flotador de acuario redondo, gordito, con franjas naranja y blanca alternas y un brillo. Cada objeto
+> ocupa casi todo su fotograma. Contorno de 1 píxel lógico #414040, colores planos, sin degradados, sin antialiasing,
+> sin píxeles semitransparentes y fondo transparente. Sin texto. (El grano se queda como está.)
+
+**Prompt 12: pantera negra** (adjuntar `pantera_actual_x8_para_ver.png`, la de ahora, y
+`leopardo_original_x8_para_ver.png`, el felino del pack en que se basa)
+
+> Hoja de sprites en pixel art de una pantera negra para un juego visto desde arriba en 3/4, con el estilo y el
+> tamaño exactos de las imágenes adjuntas. Rejilla de 3 columnas × 4 filas de fotogramas de 24×24 píxeles lógicos
+> (72×96 en total), en el mismo orden que la primera imagen: fila 1, de espaldas; fila 2, mirando a la izquierda;
+> fila 3, mirando a la derecha; fila 4, de frente. En cada fila, 3 fotogramas de andar (el del centro, quieto).
+> Cada píxel lógico es un cuadrado de 8×8 en la imagen, que mide 576×768. Mismo cuerpo, postura y tamaño que la
+> primera imagen, pero con la cara bien hecha: de frente, la cabeza redonda con las orejas arriba, los ojos verdes
+> en el centro de la cara (a media altura de la cabeza, no pegados a las orejas), separados, y debajo un hocico
+> gris oscuro con la nariz; de lado, un ojo verde a media altura de la cabeza, delante de la oreja. Pelo negro con
+> dos tonos de gris muy oscuro para dar volumen y unas rosetas apenas visibles. Contorno de 1 píxel lógico #414040,
+> colores planos (como mucho 7), sin degradados, sin antialiasing, sin píxeles semitransparentes y fondo
+> transparente. Sin sombra y sin texto.
+
+**Prompt 13: silla de montar sobre un tronco** (adjuntar `silla_x8_para_ver.png` y `establo_juntos_para_ver.png`)
+
+> Dibuja en pixel art, con el estilo de las imágenes adjuntas, un soporte de silla de montar de establo visto desde
+> arriba en 3/4: un tronco de madera horizontal sobre dos patas de madera en forma de caballete y, encima, la silla
+> de montar marrón de la primera imagen apoyada sobre el tronco, con el estribo colgando por un lado. 32×24 píxeles
+> lógicos; cada píxel lógico es un cuadrado de 16×16 en la imagen, que mide 512×384. Las patas tocan el borde de
+> abajo. Contorno de 1 píxel lógico #414040, colores planos, sin degradados, sin antialiasing, sin píxeles
+> semitransparentes y fondo transparente. Sin sombra, sin hierba y sin texto.
+
+Nombres al guardarlos en `zooesponji-private/art-work/terminados/`: `aviso-montar.png`, `icono-mapa.png`,
+`juguetes.png` (sustituye al de ahora; el grano se conserva del anterior), `pantera.png` (sustituye; el original
+queda en el historial del repo privado) y `silla-tronco.png`.
+
 Al recibir cada imagen, Claude la revisa con el protocolo de `game/README.md` › Arte (tamaño, transparencia, filas,
 patas tocando el borde, columna del medio distinta, cada delfín distinto) antes de engancharla.
 
@@ -927,3 +990,34 @@ relanzarla sola) y `zoo-grande.spec.ts` 4/5: falló «sin comprar las ovejas, ni
   se quiere, se arreglan los tres juntos.
 - ~~Tocar el agua de la pecera (un delfín se acerca) no lleva evento~~: hecho el 2026-12-20 (`acuario | agua-toca`).
 - Validación de David con las capturas; el dibujo (fase B); la tanda entera de pruebas de juego al final de la versión.
+
+## Segunda prueba de David (2026-12-20)
+
+Lo que David vio jugando tras la fase B y los visitantes montados. Plan: `docs/superpowers/plans/2026-12-20-revision-2-2-13.md`.
+
+**Acuario:**
+- Los visitantes de la sala salen en sitios fijos: que se les vea **entrar por la puerta, pasear, pararse a mirar el
+  cristal y salir**, como en las cabras, las ovejas y el establo. Siempre hay **al menos 1** dentro.
+- Con el fondo nuevo de la pecera se perdió la animación de antes (algas que se mecen, luces de reflejo, burbujas):
+  recuperarla por encima del dibujo **[propuesta: rayos de luz que se mueven, brillos y burbujas por código, y algas
+  que se mecen delante, en las esquinas de abajo]**.
+- Pez, pelota y aro nuevos: prompt 11.
+
+**Caballos:**
+- El icono del aviso de aprender a montar sale con la silla encima de la cabeza: prompt 9.
+- El caballo, como Luna: **no entra** en los recintos, ni en la clínica, ni en la tienda, ni en el acuario; espera en
+  la puerta y ella vuelve a subir al salir.
+- La silla de la valla, mejor **sobre un tronco (caballete de madera), dentro del establo, cerca de la entrada**:
+  prompt 13.
+
+**Mapa:**
+- Tocar un punto de un **camino** también lleva allí (andando o a caballo).
+- El **tablón** no sale en el mapa (no es por estar en local: el mapa no lo dibuja). Tiene que salir, con su icono,
+  y tocarlo lleva al tablón.
+- El icono del botón del mapa es feo: prompt 10.
+
+**Pavo real:** de frente parece que le falta un ojo (en los fotogramas de frente solo tiene uno o ninguno): ponerle
+los dos. Y **va por encima de las cosas y de la cuidadora**: tiene que ir por capas según su altura, como Luna. La
+ardilla está bien: al trepar va detrás del árbol, y eso se queda.
+
+**Pantera:** la cara siempre se ve rara, con los ojos muy arriba: prompt 12.
