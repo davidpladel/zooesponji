@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MUD_PENS, emptyCare, sickCandidates } from '../../src/core/care';
 import { buyExtra, initialState, purchase, type GameState } from '../../src/core/economy';
@@ -73,6 +74,7 @@ describe('acuario: libro', () => {
     expect(BOOK_CHAPTERS[BOOK_CHAPTERS.length - 1]).toBe('acuario');
     expect(CHAPTER_PENS.acuario).toEqual(['acuario']);
     const pages = BOOK_PAGES.filter((p) => p.chapter === 'acuario' && !p.role);
+    // El id guardado no cambia (partidas de antes); el nombre que se lee, sí: Sam (David, 2026-12-21).
     expect(pages.map((p) => p.id)).toEqual(['burbuja', 'ola', 'perla', 'salpicon']);
     expect(pages.map((p) => p.unlock)).toEqual([1, 2, 3, 4].map((count) => ({ penId: 'acuario', count })));
   });
@@ -147,5 +149,19 @@ describe('acuario: arte en el manifiesto', () => {
     const m = parseManifest({ ...base, acuario: { delfin: { file: 'acuario-delfin.png', width: 192, height: 128 } } });
     expect(m?.acuario.delfin).toEqual({ file: 'acuario-delfin.png', width: 192, height: 128 });
     expect(parseManifest({ ...base, acuario: { delfin: { file: 3 } } })).toBeNull();
+  });
+});
+
+describe('el cuarto delfín se llama Sam (David, 2026-12-21)', () => {
+  it('en los 18 idiomas, en el título y en el texto de su página; el nombre de antes no queda en ninguno', () => {
+    const files = readdirSync(new URL('../../src/data/strings/', import.meta.url)).filter((f) => f !== 'index.ts');
+    expect(files).toHaveLength(18);
+    for (const f of files) {
+      const text = readFileSync(new URL(`../../src/data/strings/${f}`, import.meta.url), 'utf8');
+      expect(text, f).not.toContain('Salpicón');
+      const lines = text.split('\n').filter((l) => l.includes("'book.page.salpicon."));
+      expect(lines, f).toHaveLength(2);
+      for (const l of lines) expect(l, f).toContain('Sam');
+    }
   });
 });

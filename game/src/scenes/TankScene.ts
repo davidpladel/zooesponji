@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { foodKey, getArt } from '../art/art';
+import { aquariumKey, foodKey, getArt } from '../art/art';
 import type { Vec } from '../core/movement';
 import { eatSound } from '../core/sounds';
 import { TOYS, callDolphin, createTank, dolphinToCall, dropToy, stepTank, toysBackToTray, type TankEvent, type TankState, type Toy } from '../core/tank';
@@ -9,7 +9,7 @@ import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import { HUD_COIN, addCloseBadge, addTile } from '../ui/widgets';
-import { DOLPHIN_ROWS, dolphinTextureKey, tankBackgroundKey, toyTexture } from '../world/tankArt';
+import { DOLPHIN_ROWS, dolphinTextureKey, addTankBackground, toyTexture } from '../world/tankArt';
 
 export interface TankSceneData {
   tank: 'delfines';
@@ -212,9 +212,9 @@ export class TankScene extends Phaser.Scene {
   private drawWater(width: number, tankH: number): void {
     const surface = this.state.surfaceY;
     // El dibujo final de la pecera (si lo hay) cubre todo el agua; si no, se pinta aquí.
-    const bg = tankBackgroundKey(this);
-    if (bg) {
-      const img = this.add.image(width / 2, tankH, bg).setOrigin(0.5, 1).setDepth(-10);
+    const img = addTankBackground(this);
+    if (img) {
+      img.setPosition(width / 2, tankH).setOrigin(0.5, 1).setDepth(-10);
       img.setScale(Math.max(width / img.width, tankH / img.height));
       this.drawWaterLife(width, tankH, surface);
       return;
@@ -259,6 +259,8 @@ export class TankScene extends Phaser.Scene {
       this.tweens.add({ targets: b, y: surface + 4, duration: 3500 + (i % 4) * 700, delay: i * 400, repeat: -1 });
       life(b);
     }
+    // En el fondo vivo ya se mecen las algas del dibujo.
+    if (this.textures.exists(aquariumKey('pecera-viva'))) return;
     for (const [x, h] of [[width * 0.05, 60], [width * 0.1, 42], [width * 0.92, 70], [width * 0.96, 48]] as const) {
       const weed = this.add.rectangle(x, tankH, 6, h, 0x2e8b57).setStrokeStyle(1, 0x1d5e3a).setOrigin(0.5, 1).setDepth(-5);
       this.tweens.add({ targets: weed, angle: { from: -6, to: 6 }, duration: 1800 + h * 10, yoyo: true, repeat: -1, ease: 'Sine.InOut' });

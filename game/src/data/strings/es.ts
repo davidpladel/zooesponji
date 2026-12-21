@@ -304,8 +304,8 @@ export const STRINGS_ES = {
   'book.page.ola.text': 'Ola es gris oscura y tiene una muesca en la aleta. ¡Salta más alto que nadie!',
   'book.page.perla.title': 'Perla, el delfín',
   'book.page.perla.text': 'Perla es casi blanca y tiene las mejillas rosadas. Le encanta empujar la pelota.',
-  'book.page.salpicon.title': 'Salpicón, el delfín',
-  'book.page.salpicon.text': 'Salpicón tiene manchitas en el lomo y una cola enorme. ¡Al saltar, lo moja todo!',
+  'book.page.salpicon.title': 'Sam, el delfín',
+  'book.page.salpicon.text': 'Sam tiene manchitas en el lomo y una cola enorme. ¡Al saltar, lo moja todo!',
   'book.page.back.title': '¡Zoo completo!',
   'book.page.back.text': '¡Ayuda a hacer crecer el Zoo! Gracias por cuidar de todos, Mary.',
 } as const;

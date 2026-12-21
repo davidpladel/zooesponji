@@ -311,6 +311,6 @@ export const STRINGS_ID: Record<StringKey, string> = {
   'book.page.ola.text': 'Ola abu-abu gelap dan ada lekukan kecil di siripnya. Lompatannya paling tinggi!',
   'book.page.perla.title': 'Perla, lumba-lumba',
   'book.page.perla.text': 'Perla hampir putih dan pipinya merah muda. Dia suka sekali mendorong bola.',
-  'book.page.salpicon.title': 'Salpicón, lumba-lumba',
-  'book.page.salpicon.text': 'Salpicón punya bintik-bintik di punggung dan ekor yang besar sekali. Kalau melompat, semua kena cipratan!',
+  'book.page.salpicon.title': 'Sam, lumba-lumba',
+  'book.page.salpicon.text': 'Sam punya bintik-bintik di punggung dan ekor yang besar sekali. Kalau melompat, semua kena cipratan!',
 };

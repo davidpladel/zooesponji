@@ -311,6 +311,6 @@ export const STRINGS_EN: Record<StringKey, string> = {
   'book.page.ola.text': 'Ola is dark grey with a little notch in her fin. She jumps higher than anyone!',
   'book.page.perla.title': 'Perla, the dolphin',
   'book.page.perla.text': 'Perla is almost white with pink cheeks. She loves pushing the ball.',
-  'book.page.salpicon.title': 'Salpicón, the dolphin',
-  'book.page.salpicon.text': 'Salpicón has little spots on his back and a huge tail. He splashes everyone when he jumps!',
+  'book.page.salpicon.title': 'Sam, the dolphin',
+  'book.page.salpicon.text': 'Sam has little spots on his back and a huge tail. He splashes everyone when he jumps!',
 };

@@ -50,6 +50,8 @@ async function tapOffer(page: Page, which: 'learn' | 'skip'): Promise<void> {
 async function doLesson(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__ZOO__!.tutorialLesson() === 'montar');
   expect(await step(page)).toBe('saddle');
+  // Las huellas marcan el camino hasta la silla, como hasta un animal o la tienda (David, 2026-12-21).
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.tutorialTrailTiles().length), { timeout: 10_000 }).toBeGreaterThan(3);
   // Se mira la valla de cerca: la mano está en la silla.
   const tile = (await page.evaluate(() => window.__ZOO__!.fenceSaddleTile()))!;
   await page.evaluate(([x, y]) => window.__ZOO__!.lookAtTile(x, y), [tile.x, tile.y] as const);
@@ -61,6 +63,8 @@ async function doLesson(page: Page): Promise<void> {
   }).toBe(true);
   await tap(page, saddle);
   await expect.poll(() => ride(page), { timeout: 90_000 }).toMatchObject({ via: 'valla' });
+  // Ya montada, sin huellas.
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.tutorialTrailTiles().length)).toBe(0);
   // Ya montada: la mano en el botón de bajarse.
   await expect.poll(() => step(page)).toBe('dismount');
   await expect.poll(() => page.evaluate(() => window.__ZOO__!.dismountButtonPos())).not.toBeNull();

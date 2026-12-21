@@ -312,6 +312,6 @@ export const STRINGS_AR: Record<StringKey, string> = {
   'book.page.ola.text': 'Ola رمادية داكنة وفي زعنفتها شق صغير. تقفز أعلى من الجميع!',
   'book.page.perla.title': 'Perla، الدلفين',
   'book.page.perla.text': 'Perla بيضاء تقريبًا وخدّاها ورديّان. تحب أن تدفع الكرة.',
-  'book.page.salpicon.title': 'Salpicón، الدلفين',
-  'book.page.salpicon.text': 'Salpicón على ظهره بقع صغيرة وذيله كبير جدًا. عندما يقفز يبلّل الجميع!',
+  'book.page.salpicon.title': 'Sam، الدلفين',
+  'book.page.salpicon.text': 'Sam على ظهره بقع صغيرة وذيله كبير جدًا. عندما يقفز يبلّل الجميع!',
 };

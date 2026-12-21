@@ -311,6 +311,6 @@ export const STRINGS_NL: Record<StringKey, string> = {
   'book.page.ola.text': 'Ola is donkergrijs en heeft een kleine inkeping in haar vin. Ze springt hoger dan iedereen!',
   'book.page.perla.title': 'Perla, de dolfijn',
   'book.page.perla.text': 'Perla is bijna wit en heeft roze wangetjes. Ze duwt het liefst de bal.',
-  'book.page.salpicon.title': 'Salpicón, de dolfijn',
-  'book.page.salpicon.text': 'Salpicón heeft vlekjes op zijn rug en een enorme staart. Als hij springt, wordt iedereen nat!',
+  'book.page.salpicon.title': 'Sam, de dolfijn',
+  'book.page.salpicon.text': 'Sam heeft vlekjes op zijn rug en een enorme staart. Als hij springt, wordt iedereen nat!',
 };

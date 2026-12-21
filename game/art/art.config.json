@@ -281,6 +281,7 @@
   "acuario": {
     "fachada": { "w": 160, "h": 128, "override": "acuario-fuera.png" },
     "pecera": { "w": 320, "h": 180, "override": "pecera-delfines.png" },
+    "pecera-viva": { "w": 320, "h": 1440, "override": "pecera-viva.png" },
     "delfin": { "file": "delfin.png", "w": 192, "h": 128, "override": "delfin-burbuja.png" },
     "delfin-ola": { "file": "delfin-ola.png", "w": 192, "h": 128, "override": "delfin-ola.png" },
     "delfin-perla": { "file": "delfin-perla.png", "w": 192, "h": 128, "override": "delfin-perla.png" },

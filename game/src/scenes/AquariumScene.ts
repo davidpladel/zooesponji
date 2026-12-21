@@ -17,7 +17,7 @@ import { addCloseBadge, restartOnResize } from '../ui/widgets';
 import { ShopInterior } from '../world/ShopInterior';
 import { ShopKeeperWalker } from '../world/ShopKeeperWalker';
 import { ShopPet } from '../world/ShopPet';
-import { DOLPHIN_ROWS, dolphinLookKey, tankBackgroundKey } from '../world/tankArt';
+import { DOLPHIN_ROWS, dolphinLookKey, addTankBackground } from '../world/tankArt';
 import type { TankSceneData } from './TankScene';
 
 /** Si el dedo se desplaza más que esto entre pulsar y soltar, no es un toque. */
@@ -272,13 +272,13 @@ export class AquariumScene extends Phaser.Scene {
     this.glassBox = { x: tl.x, y: tl.y, w, h };
     const g = this.add.graphics().setDepth(-950);
     g.fillStyle(0x2b3a52).fillRect(tl.x - 3 * s, tl.y - 3 * s, w + 6 * s, h + 6 * s);
-    const bg = tankBackgroundKey(this);
+    const bg = addTankBackground(this);
     if (bg) {
       // El dibujo de la pecera, a lo ancho del cristal y con el fondo (arena, rocas y coral) abajo.
-      const src = this.textures.get(bg).getSourceImage();
+      const src = { width: bg.width, height: bg.height };
       const k = w / src.width;
       const cropTop = Math.max(0, src.height - h / k);
-      this.add.image(tl.x, tl.y - cropTop * k, bg).setOrigin(0).setScale(k).setCrop(0, cropTop, src.width, src.height - cropTop).setDepth(-949);
+      bg.setPosition(tl.x, tl.y - cropTop * k).setScale(k).setCrop(0, cropTop, src.width, src.height - cropTop).setDepth(-949);
     } else {
       const bands = [0x58b7e8, 0x3c97d2, 0x2a78b8, 0x1d5b96];
       bands.forEach((c, i) => g.fillStyle(c).fillRect(tl.x, tl.y + (h * i) / bands.length, w, h / bands.length + 1));

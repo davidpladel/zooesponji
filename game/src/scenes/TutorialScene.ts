@@ -37,6 +37,8 @@ import type { HudScene } from './HudScene';
 import type { WorldScene } from './WorldScene';
 
 /** Margen (px) del borde de la pantalla: un sitio del mapa fuera de ella se señala desde aquí, con un bocadillo. */
+/** Destino de las huellas en la lección de montar: la silla del establo (no es un animal). */
+const SADDLE = 'silla';
 const EDGE = 56;
 /** Escala del bocadillo del borde (32 px de dibujo). */
 const BUBBLE_SCALE = 2;
@@ -293,11 +295,12 @@ export class TutorialScene extends Phaser.Scene {
       this.trailAt = -Infinity;
     }
     if (!target || world.residentTrailActive() || this.time.now - this.trailAt < TRAIL_AGAIN_MS) return;
-    if (world.guideToResident(target)) this.trailAt = this.time.now;
+    if (target === SADDLE ? world.guideToSaddle() : world.guideToResident(target)) this.trailAt = this.time.now;
   }
 
   private trailTarget(world: WorldScene): string | null {
     const step = this.step;
+    if (step === 'saddle') return world.riding() ? null : SADDLE;
     if (step === 'tap-animal') return world.tutorialAnimal()?.residentId ?? null;
     return step === 'tap-dirty' || step === 'tap-sick' ? this.practiceId : null;
   }

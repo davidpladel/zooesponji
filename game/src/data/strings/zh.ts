@@ -311,6 +311,6 @@ export const STRINGS_ZH: Record<StringKey, string> = {
   'book.page.ola.text': 'Ola 是深灰色的，背鳍上有一个小缺口。她跳得比谁都高！',
   'book.page.perla.title': 'Perla，海豚',
   'book.page.perla.text': 'Perla 几乎是白色的，脸颊粉粉的。她最喜欢推球了。',
-  'book.page.salpicon.title': 'Salpicón，海豚',
-  'book.page.salpicon.text': 'Salpicón 背上有小斑点，尾巴特别大。他一跳，大家都被溅湿了！',
+  'book.page.salpicon.title': 'Sam，海豚',
+  'book.page.salpicon.text': 'Sam 背上有小斑点，尾巴特别大。他一跳，大家都被溅湿了！',
 };

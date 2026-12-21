@@ -1094,3 +1094,29 @@ niño toque distinto de antes (la silla y montar ya los cuentan `caballos | mont
 - **Validación de David** con las capturas y jugando.
 - Qué `pavo-real.png` vale (el de los dos ojos de esta sesión o el que apareció después sin guardar).
 - La tanda entera de pruebas de juego y `textos-caben`, al sacar la versión (no hay textos nuevos).
+
+## Tercera prueba de David (2026-12-21)
+
+Capturas en `Documentos\zooesponji-capturas\revision-3\`. **Falta la validación de David.**
+
+- **Pantera:** al andar de frente le bailaba el ojo derecho (en el paso del medio estaba un píxel más adentro).
+  Corregido en `pantera.png` del repo privado.
+- **Corales y algas:** se mecen, sin dibujos nuevos: `scripts/make-pecera-viva.py` los recorta del fondo de David y hace
+  8 fotogramas (`pecera-viva.png`, 320×1440, `acuario.pecera-viva`). Los usa `addTankBackground` en la pecera y en el
+  cristal; sin ese archivo, el fondo quieto y las algas por código.
+- **La cuidadora montada, de frente:** su cabeza tapaba las orejas del caballo y las piernas quedaban a los lados de la
+  cara. `scripts/make-cuidadora-de-frente.py` rehace solo esa fila en los 4 caballos: más alta, el cuerpo detrás de las
+  orejas y las piernas a los costados.
+- **Tronco con la silla:** el dibujo llegó mal reducido, con manchas de la silla en la madera. Rehecho a píxeles con la
+  silla de `silla.png` encima.
+- **Lección de montar:** las huellas llevan hasta la silla, como a un animal o a la tienda (`guideToSaddle`). Sin
+  eventos nuevos: los pasos `montar/silla` y `montar/bajar` ya se cuentan.
+- **Salpicón se llama Sam**, en los 18 idiomas. El id `salpicon` no cambia: está en las partidas guardadas y en las
+  estadísticas.
+
+**Revisión de los dibujos reducidos** (a petición de David). Mal: Burbuja (borrosa: colores mezclados, sin brillo en los
+ojos ni lengua) y la silla (contorno roto, sin estribo). Con fallos pequeños: Ola (contorno cortado en la aleta de
+arriba), Sam (contorno a escalones y el ojo cambia de un fotograma a otro) y algunos visitantes montados (motas).
+Bien: Perla, edificio, pecera, juguetes, icono del mapa, aviso de montar, pantera y pavo. **Pendiente:** rehacer los
+malos desde los originales grandes de ChatGPT, que no están en el repo privado, cogiendo en cada casilla el color que
+más se repite (y no la media, que es lo que emborrona) y con la rejilla ajustada al dibujo.

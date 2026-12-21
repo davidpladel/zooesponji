@@ -319,7 +319,23 @@ test('el agua se mueve: luz, brillos, burbujas y algas en la pecera y, más suav
   await buyAquarium(page);
   await walkIn(page);
   expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassAnimations())).toBeGreaterThanOrEqual(5);
+  // Con el dibujo de David, los corales y las algas se mecen (el fotograma cambia), en la sala y en la pecera.
+  const withPlants = await artHas(page, 'acuario', 'pecera-viva');
+  const plants = (scene: string) =>
+    page.evaluate((k) => {
+      type Obj = { texture?: { key: string }; frame?: { name: string | number } };
+      const game = (window as unknown as { __GAME__: { scene: { getScene(s: string): { children: { list: Obj[] } } } } }).__GAME__;
+      const o = game.scene.getScene(k).children.list.find((c) => c.texture?.key === 'acuario-pecera-viva');
+      return o ? String(o.frame!.name) : null;
+    }, scene);
+  const sways = async (scene: string) => {
+    const first = await plants(scene);
+    expect(first).not.toBeNull();
+    await expect.poll(() => plants(scene), { timeout: 5_000 }).not.toBe(first);
+  };
+  if (withPlants) await sways('Aquarium');
   await openTank(page);
+  if (withPlants) await sways('Tank');
   expect(await page.evaluate(() => window.__ZOO__!.tankWaterAnimations())).toBeGreaterThanOrEqual(15);
 });
 

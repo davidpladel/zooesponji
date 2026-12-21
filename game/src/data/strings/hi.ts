@@ -311,6 +311,6 @@ export const STRINGS_HI: Record<StringKey, string> = {
   'book.page.ola.text': 'Ola गहरी सलेटी है और उसके पंख में एक छोटा-सा कटाव है। वह सबसे ऊँचा कूदती है!',
   'book.page.perla.title': 'Perla, डॉल्फ़िन',
   'book.page.perla.text': 'Perla लगभग सफ़ेद है और उसके गाल गुलाबी हैं। उसे गेंद धकेलना बहुत पसंद है।',
-  'book.page.salpicon.title': 'Salpicón, डॉल्फ़िन',
-  'book.page.salpicon.text': 'Salpicón की पीठ पर छोटे-छोटे धब्बे हैं और उसकी पूँछ बहुत बड़ी है। कूदते ही वह सबको भिगो देता है!',
+  'book.page.salpicon.title': 'Sam, डॉल्फ़िन',
+  'book.page.salpicon.text': 'Sam की पीठ पर छोटे-छोटे धब्बे हैं और उसकी पूँछ बहुत बड़ी है। कूदते ही वह सबको भिगो देता है!',
 };

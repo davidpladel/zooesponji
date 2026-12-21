@@ -311,6 +311,6 @@ export const STRINGS_PT_BR: Record<StringKey, string> = {
   'book.page.ola.text': 'Ola é cinza-escura e tem um cortezinho na nadadeira. Ela pula mais alto que todo mundo!',
   'book.page.perla.title': 'Perla, o golfinho',
   'book.page.perla.text': 'Perla é quase branca e tem as bochechas rosadas. Ela adora empurrar a bola.',
-  'book.page.salpicon.title': 'Salpicón, o golfinho',
-  'book.page.salpicon.text': 'Salpicón tem pintinhas nas costas e uma cauda enorme. Quando pula, molha todo mundo!',
+  'book.page.salpicon.title': 'Sam, o golfinho',
+  'book.page.salpicon.text': 'Sam tem pintinhas nas costas e uma cauda enorme. Quando pula, molha todo mundo!',
 };

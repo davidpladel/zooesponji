@@ -312,6 +312,6 @@ export const STRINGS_DE: Record<StringKey, string> = {
   'book.page.ola.text': 'Ola ist dunkelgrau und hat eine kleine Kerbe in der Flosse. Sie springt höher als alle anderen!',
   'book.page.perla.title': 'Perla, der Delfin',
   'book.page.perla.text': 'Perla ist fast weiß und hat rosa Wangen. Am liebsten schubst sie den Ball.',
-  'book.page.salpicon.title': 'Salpicón, der Delfin',
-  'book.page.salpicon.text': 'Salpicón hat kleine Flecken auf dem Rücken und eine riesige Schwanzflosse. Beim Springen macht er alle nass!',
+  'book.page.salpicon.title': 'Sam, der Delfin',
+  'book.page.salpicon.text': 'Sam hat kleine Flecken auf dem Rücken und eine riesige Schwanzflosse. Beim Springen macht er alle nass!',
 };

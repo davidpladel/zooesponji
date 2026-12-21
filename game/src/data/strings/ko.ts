@@ -312,6 +312,6 @@ export const STRINGS_KO: Record<StringKey, string> = {
   'book.page.ola.text': 'Ola는 진한 회색이고 지느러미에 작은 홈이 있어요. 누구보다 높이 뛰어올라요!',
   'book.page.perla.title': 'Perla, 돌고래',
   'book.page.perla.text': 'Perla는 거의 하얗고 볼이 분홍색이에요. 공 밀기를 정말 좋아해요.',
-  'book.page.salpicon.title': 'Salpicón, 돌고래',
-  'book.page.salpicon.text': 'Salpicón은 등에 작은 점무늬가 있고 꼬리가 아주 커요. 뛰어오르면 모두 물에 젖어요!',
+  'book.page.salpicon.title': 'Sam, 돌고래',
+  'book.page.salpicon.text': 'Sam은 등에 작은 점무늬가 있고 꼬리가 아주 커요. 뛰어오르면 모두 물에 젖어요!',
 };

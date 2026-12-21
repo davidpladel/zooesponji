@@ -313,6 +313,6 @@ export const STRINGS_TR: Record<StringKey, string> = {
   'book.page.ola.text': 'Ola koyu gri, yüzgecinde küçük bir çentik var. Herkesten yükseğe zıplar!',
   'book.page.perla.title': 'Perla, yunus',
   'book.page.perla.text': 'Perla neredeyse bembeyaz, yanakları pembe. Topu itmeye bayılır.',
-  'book.page.salpicon.title': 'Salpicón, yunus',
-  'book.page.salpicon.text': 'Salpicón\'un sırtında benekler ve kocaman bir kuyruğu var. Zıpladığında herkesi ıslatır!',
+  'book.page.salpicon.title': 'Sam, yunus',
+  'book.page.salpicon.text': 'Sam\'in sırtında benekler ve kocaman bir kuyruğu var. Zıpladığında herkesi ıslatır!',
 };

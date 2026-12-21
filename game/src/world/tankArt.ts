@@ -30,6 +30,20 @@ export function toyTexture(scene: Phaser.Scene, toy: Toy | 'grano'): { key: stri
   return { key, frame: toy === 'grano' ? 3 : TOYS.indexOf(toy) };
 }
 
+/**
+ * El fondo de la pecera (origen, arriba a la izquierda): con los corales y las algas meciéndose si está
+ * `acuario.pecera-viva` (la saca `scripts/make-pecera-viva.py` del dibujo de David); si no, el dibujo quieto. Null sin él.
+ */
+export function addTankBackground(scene: Phaser.Scene): Phaser.GameObjects.Image | Phaser.GameObjects.Sprite | null {
+  const still = tankBackgroundKey(scene);
+  if (!still) return null;
+  const key = aquariumKey('pecera-viva');
+  if (!scene.textures.exists(key)) return scene.add.image(0, 0, still).setOrigin(0);
+  const anim = `${key}-mece`;
+  if (!scene.anims.exists(anim)) scene.anims.create({ key: anim, frames: scene.anims.generateFrameNumbers(key), frameRate: 4, repeat: -1 });
+  return scene.add.sprite(0, 0, key, 0).setOrigin(0).play(anim);
+}
+
 export function tankBackgroundKey(scene: Phaser.Scene): string | null {
   const key = aquariumKey('pecera');
   return scene.textures.exists(key) ? key : null;

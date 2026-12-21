@@ -311,6 +311,6 @@ export const STRINGS_JA: Record<StringKey, string> = {
   'book.page.ola.text': 'Ola は こい はいいろで、せびれに ちいさな きれめが あるよ。だれよりも たかく ジャンプする！',
   'book.page.perla.title': 'Perla、イルカ',
   'book.page.perla.text': 'Perla は ほとんど まっしろで、ほっぺが ピンク。ボールを おすのが だいすき。',
-  'book.page.salpicon.title': 'Salpicón、イルカ',
-  'book.page.salpicon.text': 'Salpicón は せなかに ちいさな もようが あって、しっぽが とても おおきいよ。ジャンプすると みんな びしょぬれ！',
+  'book.page.salpicon.title': 'Sam、イルカ',
+  'book.page.salpicon.text': 'Sam は せなかに ちいさな もようが あって、しっぽが とても おおきいよ。ジャンプすると みんな びしょぬれ！',
 };

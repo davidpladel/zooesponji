@@ -556,8 +556,17 @@ export class WorldScene extends Phaser.Scene {
    */
   guideToResident(residentId: string): boolean {
     const at = this.pens.positionOf(residentId);
-    if (!at) return false;
-    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), worldToTile(at, TILE_SIZE));
+    return at ? this.guideTo(worldToTile(at, TILE_SIZE)) : false;
+  }
+
+  /** Huellas hasta la silla del establo (lección de montar; David, 2026-12-21). */
+  guideToSaddle(): boolean {
+    const spots = this.fenceSaddle?.visible ? this.stableSpots() : null;
+    return spots ? this.guideTo(spots.stand) : false;
+  }
+
+  private guideTo(tile: Point): boolean {
+    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), tile);
     if (!path || path.length < 2) return false;
     this.trail.show(path, TRAIL_MS);
     if (!this.trail.active) return false;

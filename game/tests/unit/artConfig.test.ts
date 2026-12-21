@@ -74,10 +74,12 @@ describe('configuración de arte: acuario (2.13.0)', () => {
 
   it('declara la fachada, la pecera, los 4 delfines y los juguetes, cada uno con el dibujo final que lo sustituye', () => {
     expect(Object.keys(acuario ?? {}).sort()).toEqual(
-      ['delfin', 'delfin-ola', 'delfin-perla', 'delfin-salpicon', 'fachada', 'juguetes', 'pecera'].sort(),
+      ['delfin', 'delfin-ola', 'delfin-perla', 'delfin-salpicon', 'fachada', 'juguetes', 'pecera', 'pecera-viva'].sort(),
     );
     expect(acuario!.fachada).toMatchObject({ w: 160, h: 128, override: 'acuario-fuera.png' });
     expect(acuario!.pecera).toMatchObject({ w: 320, h: 180, override: 'pecera-delfines.png' });
+    // Corales y algas que se mecen: 8 fotogramas del fondo, uno debajo de otro; sin ellos, el fondo quieto.
+    expect(acuario!['pecera-viva']).toEqual({ w: 320, h: 1440, override: 'pecera-viva.png' });
     expect(acuario!.juguetes).toMatchObject({ w: 64, h: 16, override: 'juguetes.png' });
     for (const [look, name] of [['delfin', 'burbuja'], ['delfin-ola', 'ola'], ['delfin-perla', 'perla'], ['delfin-salpicon', 'salpicon']]) {
       expect(acuario![look]).toMatchObject({ w: 192, h: 128, override: `delfin-${name}.png` });
