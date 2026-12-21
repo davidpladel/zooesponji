@@ -101,7 +101,9 @@ test('sin el establo no hay silla en la valla; con él, tocarla sube al caballo 
   // tapar la puerta (por donde entran los visitantes).
   expect(await page.evaluate(([x, y]) => window.__ZOO__!.tileInPen('establo', x, y), [tile.x, tile.y] as const)).toBe(true);
   const door = (await page.evaluate(() => window.__ZOO__!.gateApproachTile('establo')))!;
-  expect(Math.abs(tile.x - door.x) + Math.abs(tile.y - door.y)).toBeLessThanOrEqual(4);
+  expect(Math.abs(tile.x - door.x) + Math.abs(tile.y - door.y)).toBeLessThanOrEqual(6);
+  // Dos casillas más adentro que la primera fila (David, 2026-12-21): pegada a la valla, la silla la pisaba.
+  expect(Math.max(Math.abs(tile.x - door.x), Math.abs(tile.y - door.y))).toBe(4);
   expect(tile.x === door.x || tile.x === door.x + 1 || tile.y === door.y || tile.y === door.y + 1).toBe(false);
   // Se mira la silla de cerca y se toca.
   await page.evaluate(([x, y]) => window.__ZOO__!.lookAtTile(x, y), [tile.x, tile.y] as const);

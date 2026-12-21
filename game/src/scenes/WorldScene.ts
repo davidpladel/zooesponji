@@ -1270,7 +1270,8 @@ export class WorldScene extends Phaser.Scene {
     if (!gate || !approach) return null;
     const inward = { x: gate.tile.x - approach.x, y: gate.tile.y - approach.y };
     const across = inward.y !== 0 ? { x: 1, y: 0 } : { x: 0, y: 1 };
-    const row = { x: gate.tile.x + inward.x, y: gate.tile.y + inward.y };
+    // Dos filas más adentro que la primera: pegada a la valla, la silla la pisaba (David, 2026-12-21).
+    const row = { x: gate.tile.x + inward.x * 3, y: gate.tile.y + inward.y * 3 };
     return {
       approach,
       saddle: { x: row.x - across.x * 2, y: row.y - across.y * 2 },

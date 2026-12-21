@@ -151,3 +151,18 @@ export function edgeHint(
   const side: BubbleSide = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
   return { side, x, y };
 }
+
+/** Lado del círculo de los botones de arriba (tienda, clínica, mapa y silla): al doble, 56 px, como el engranaje. */
+export const BUTTON_SIZE = 28;
+/** Círculo crema de esos botones, sin margen alrededor: lo que mide la imagen es lo que se ve. */
+export function buttonRows(): string[] {
+  const c = BUTTON_SIZE / 2;
+  const inside = (x: number, y: number): boolean => Math.hypot(x + 0.5 - c, y + 0.5 - c) <= c;
+  return Array.from({ length: BUTTON_SIZE }, (_, y) =>
+    Array.from({ length: BUTTON_SIZE }, (_, x) => {
+      if (!inside(x, y)) return '.';
+      if (!inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1)) return 'b';
+      return y >= c && Math.hypot(x + 0.5 - c, y + 0.5 - c) >= c - 2.2 ? 'j' : 'c';
+    }).join(''),
+  );
+}

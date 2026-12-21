@@ -15,7 +15,7 @@ import { getLanguage, isRtl } from '../systems/language';
 import { getSession } from '../systems/session';
 import { textStyle } from '../ui/theme';
 import { addUiText } from '../ui/text';
-import { addShopBubble, clinicIconTexture, mapIconTexture, setBubbleTail, shopIconTexture } from '../ui/pixelArt';
+import { addHudButton, addShopBubble, clinicIconTexture, mapIconTexture, setBubbleTail, shopIconTexture } from '../ui/pixelArt';
 import { makePressable } from '../ui/press';
 import { HUD_CLINIC, HUD_COIN, HUD_PLAN, HUD_SHOP, addCoinCounter, addPillButton, type CoinCounter } from '../ui/widgets';
 import type { TutorialScene } from './TutorialScene';
@@ -73,16 +73,17 @@ export class HudScene extends Phaser.Scene {
     // Menú de ajustes: abajo a la izquierda (a la derecha están los botones de Android).
     this.gear = addPillButton(this, 0, 0, 56, 56, { color: 'blue', icon: 'gear', onTap: () => this.openSettings() });
     // La tienda está abierta desde el principio: el botón lleva a ella (huellas la primera vez, andando después).
-    this.shopButton = addShopBubble(this, GUIDE_SCALE, null).setPosition(HUD_SHOP.x, HUD_SHOP.y).setSize(64, 64);
+    this.shopButton = addHudButton(this, GUIDE_SCALE, shopIconTexture(this)).setPosition(HUD_SHOP.x, HUD_SHOP.y);
     makePressable(this.shopButton, () => this.tapShop());
-    this.clinicButton = addShopBubble(this, GUIDE_SCALE, null, clinicIconTexture(this)).setPosition(HUD_CLINIC.x, HUD_CLINIC.y).setSize(64, 64);
+    this.clinicButton = addHudButton(this, GUIDE_SCALE, clinicIconTexture(this)).setPosition(HUD_CLINIC.x, HUD_CLINIC.y);
     makePressable(this.clinicButton, () => this.tapClinic());
-    this.planButton = addShopBubble(this, GUIDE_SCALE, null, mapIconTexture(this)).setPosition(HUD_PLAN.x, HUD_PLAN.y).setSize(64, 64);
+    this.planButton = addHudButton(this, GUIDE_SCALE, mapIconTexture(this)).setPosition(HUD_PLAN.x, HUD_PLAN.y);
     makePressable(this.planButton, () => this.tapPlan());
+    // Hasta que se abre una vez, da saltitos (sin crecer: todos los botones miden siempre lo mismo).
     this.planPulse = getSession().plan.opened
       ? null
-      : this.tweens.add({ targets: this.planButton, scale: 1.15, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.dismountButton = addShopBubble(this, GUIDE_SCALE, null, saddleIconTexture(this)).setSize(64, 64).setVisible(false);
+      : this.tweens.add({ targets: this.planButton, y: HUD_PLAN.y - 7, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.dismountButton = addHudButton(this, GUIDE_SCALE, saddleIconTexture(this)).setVisible(false);
     makePressable(this.dismountButton, () => this.tapDismount());
     this.shopEdge = addShopBubble(this, GUIDE_SCALE, 'up').setVisible(false);
     this.layout();
@@ -148,7 +149,7 @@ export class HudScene extends Phaser.Scene {
     if (this.planPulse && getSession().plan.opened) {
       this.planPulse.remove();
       this.planPulse = null;
-      this.planButton.setScale(1);
+      this.planButton.setY(HUD_PLAN.y);
     }
     const ride = this.scene.get<WorldScene>('World').riding();
     this.dismountButton.setVisible(dismountButtonVisible(active, ride !== null && !ride.returning));

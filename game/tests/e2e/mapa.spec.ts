@@ -255,14 +255,26 @@ test('el tablón sale en el mapa con su icono y tocarlo lleva delante del tabló
   await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Board'), undefined, { timeout: 60_000 });
 });
 
-// El icono de David mide 24×24 (el de píxeles, 14×11): al doble tapaba entero el círculo blanco del botón.
-test('el icono del botón del mapa cabe dentro de su círculo', async ({ page }) => {
+// Prueba de David (2026-12-21): el del mapa se veía más grande que el de la tienda (latía creciendo hasta abrirlo) y cada
+// dibujo iba a su tamaño.
+test('los botones de arriba (tienda, clínica, mapa y silla) miden lo mismo, y su dibujo también, dentro del círculo', async ({ page }) => {
   await startGame(page);
-  const [bubble, icon] = await page.evaluate(() => {
-    type Box = { displayWidth: number; displayHeight: number };
-    const game = (window as unknown as { __GAME__: { scene: { getScene(k: string): unknown } } }).__GAME__;
-    const hud = game.scene.getScene('Hud') as { planButton: { list: Box[] } };
-    return hud.planButton.list.map((o) => Math.max(o.displayWidth, o.displayHeight));
-  });
-  expect(icon!).toBeLessThanOrEqual(bubble! * 0.51); // el círculo visible ocupa unos 2/3 de su imagen
+  const read = () =>
+    page.evaluate(() => {
+      type Box = { displayWidth: number; displayHeight: number };
+      type Button = { list: Box[]; scale: number };
+      const game = (window as unknown as { __GAME__: { scene: { getScene(k: string): unknown } } }).__GAME__;
+      const hud = game.scene.getScene('Hud') as Record<'shopButton' | 'clinicButton' | 'planButton' | 'dismountButton', Button>;
+      return [hud.shopButton, hud.clinicButton, hud.planButton, hud.dismountButton].map((b) => b.list.map((o) => Math.max(o.displayWidth, o.displayHeight) * b.scale));
+    });
+  // Varias veces: el del mapa, sin abrir todavía, se mueve para llamar la atención.
+  expect(await page.evaluate(() => window.__ZOO__!.planButtonPulsing())).toBe(true);
+  for (let i = 0; i < 5; i++) {
+    const sizes = await read();
+    expect(new Set(sizes.map(([circle]) => circle)).size, JSON.stringify(sizes)).toBe(1);
+    expect(new Set(sizes.map(([, icon]) => icon)).size, JSON.stringify(sizes)).toBe(1);
+    // Un cuadrado cabe en un círculo si no pasa de 0,7 veces su diámetro.
+    expect(sizes[0]![1]!).toBeLessThanOrEqual(sizes[0]![0]! * 0.7);
+    await page.waitForTimeout(130);
+  }
 });

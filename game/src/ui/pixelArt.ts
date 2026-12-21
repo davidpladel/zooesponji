@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import { parkKey } from '../art/art';
-import { CLINIC_ICON, MAP_ICON, PAW, SHOP_ICON, bubbleRows, pixelsOf, type BubbleSide } from '../core/guideArt';
+import { BUTTON_SIZE, CLINIC_ICON, MAP_ICON, PAW, SHOP_ICON, bubbleRows, buttonRows, pixelsOf, type BubbleSide } from '../core/guideArt';
 
 /** Textura hecha con un dibujo en filas (un píxel por letra). Se crea una sola vez por clave. */
 export function pixelTexture(scene: Phaser.Scene, key: string, rows: readonly string[]): string {
@@ -36,6 +36,42 @@ export function addShopBubble(scene: Phaser.Scene, scale: number, tail: BubbleSi
   // Un dibujo más grande que los de píxeles (el mapa de David, 24×24) se ajusta para no tapar el círculo (que ocupa unos 2/3 de su imagen).
   icon.setScale(Math.min(scale, (bubble.displayWidth * 0.5) / Math.max(icon.width, icon.height)));
   return scene.add.container(0, 0, [bubble, icon]);
+}
+
+/** Lado (px) del dibujo dentro de un botón de arriba, el mismo para todos. */
+const BUTTON_ICON = 36;
+
+/**
+ * Botón redondo de arriba (tienda, clínica, mapa y bajarse del caballo): el mismo círculo para todos y el dibujo ajustado
+ * al mismo hueco, sean 11 u 24 los píxeles con que está hecho.
+ */
+export function addHudButton(scene: Phaser.Scene, scale: number, content: string): Phaser.GameObjects.Container {
+  const circle = scene.add.image(0, 0, pixelTexture(scene, 'guide-button', buttonRows())).setScale(scale);
+  return scene.add.container(0, 0, [circle, scene.add.image(0, 0, buttonIcon(scene, content))]).setSize(BUTTON_SIZE * scale + 8, BUTTON_SIZE * scale + 8);
+}
+
+/**
+ * El dibujo llevado a `BUTTON_ICON` px de lado mayor. Como casi nunca es un número entero de veces, se amplía primero
+ * mucho sin suavizar y se reduce suavizando: así todos los puntos salen igual de gordos.
+ */
+function buttonIcon(scene: Phaser.Scene, content: string): string {
+  const key = `${content}-boton`;
+  if (scene.textures.exists(key)) return key;
+  const source = scene.textures.get(content).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+  const fit = BUTTON_ICON / Math.max(source.width, source.height);
+  const big = document.createElement('canvas');
+  big.width = source.width * 8;
+  big.height = source.height * 8;
+  const bigCtx = big.getContext('2d')!;
+  bigCtx.imageSmoothingEnabled = false;
+  bigCtx.drawImage(source, 0, 0, big.width, big.height);
+  const canvas = scene.textures.createCanvas(key, Math.round(source.width * fit), Math.round(source.height * fit))!;
+  const ctx = canvas.getContext();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(big, 0, 0, canvas.width, canvas.height);
+  canvas.refresh();
+  return key;
 }
 
 /** Cambia el lado de la colita de un bocadillo hecho con `addShopBubble`. */

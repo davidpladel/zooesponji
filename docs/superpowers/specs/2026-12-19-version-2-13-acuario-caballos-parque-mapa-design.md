@@ -1092,7 +1092,7 @@ niño toque distinto de antes (la silla y montar ya los cuentan `caballos | mont
 
 **Pendiente:**
 - **Validación de David** con las capturas y jugando.
-- Qué `pavo-real.png` vale (el de los dos ojos de esta sesión o el que apareció después sin guardar).
+- Qué `pavo-real.png` vale (el de los dos ojos de esta sesión o el que apareció después sin guardar). **Decidido el 2026-12-21: el segundo (B).**
 - La tanda entera de pruebas de juego y `textos-caben`, al sacar la versión (no hay textos nuevos).
 
 ## Tercera prueba de David (2026-12-21)
@@ -1132,3 +1132,11 @@ media, que es lo que emborronaba:
 - El original entero (384×256 por fotograma) no se vería mejor: el juego pinta a los píxeles «lógicos» de la pantalla
   (360 de alto en un móvil) y ahí un delfín ocupa 64. TinyPNG reduce lo que pesa el archivo, no ese límite ni la memoria.
 - Sin eventos nuevos de estadísticas: solo cambian dibujos.
+
+**Cuarta revisión de David (2026-12-21).** Capturas en `Documentos\zooesponji-capturas\revision-4\`; falta que lo vea jugando.
+- **La silla del establo**, dos casillas más adentro: pegada a la valla, la pisaba.
+- **Los botones de arriba** (tienda, clínica, mapa y bajarse) miden todos 56, como el engranaje, y su dibujo, 36
+  (`addHudButton`). El del mapa se veía más grande porque latía creciendo hasta abrirlo la primera vez: ahora da saltitos.
+- **Pavo real:** se queda el B. Los ojos de frente se habían ido a los lados y se juntaban con el contorno;
+  `scripts/make-pavo-ojos.py` rehace la cara en los 6 fotogramas de frente. El B sin retocar está en el historial privado.
+- Sin eventos nuevos de estadísticas.
