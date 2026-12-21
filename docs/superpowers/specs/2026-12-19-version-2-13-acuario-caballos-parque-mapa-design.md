@@ -1203,6 +1203,9 @@ retocó David.
   Los corales que se mecen (`make-pecera-viva.py`) salen de ella y conservan sus tonos.
 - **Perla:** rehecha a 48×32, con los ojos iguales en todos los fotogramas, y con versión `-grande` (96×64) para la
   pecera y el libro, como los otros tres (`make-delfines-y-silla.py`).
+- **Los cinco cerdos** (ya publicados; pedido y aprobado por David el 2026-12-22): ojos iguales y separados del hocico, y
+  hocico distinto de la barriga. Misma silueta, tamaño y colores. Vistos en el recinto, el cartel y el libro. El script y
+  las hojas grandes de ChatGPT están en `art-work/originales/cerdos/` del repo privado. Luna y el panda no son de ChatGPT.
 - **Edificio del acuario:** probado; las líneas de las ventanas salían más rotas. Se queda el que había.
 - **Cuidadora montada y pavo real:** sin cambios. El caballo de ese original no es el del juego, y el pavo del juego ya
   lleva los ojos y colores corregidos.
