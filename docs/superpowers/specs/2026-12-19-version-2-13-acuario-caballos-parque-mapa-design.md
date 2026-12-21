@@ -1037,8 +1037,8 @@ juguetes con el grano de antes) y están enganchados.
   `parque.spec.ts` (detrás y delante de la cuidadora y de un árbol, andando y con la cola abierta). Los ojos: en
   `pavo-real.png` los 4 fotogramas de frente llevan dos ojos negros con la mancha verde, como el de lado (commit
   `d3fb6f3` del repo privado; el original queda en su historial). **[ojo]** Después apareció en el repo privado otro
-  `pavo-real.png` distinto, sin guardar (09:44): no es de esta sesión y no se ha tocado ni subido; David dirá cuál
-  vale. `art:import` coge el que haya en la carpeta.
+  `pavo-real.png` distinto, sin guardar (09:44): no es de esta sesión y no se ha tocado ni guardado; también
+  tiene los dos ojos y es el que se ve en las capturas. David dirá cuál vale. `art:import` coge el que haya en la carpeta.
 - **El caballo espera en la puerta, como Luna.** Montada, el caballo no pisa ninguna casilla de otro recinto (la
   puerta de un recinto es camino, pero está en la cerca) ni la puerta de la tienda, la clínica o el acuario
   (`horseMayStep` en `core/riding.ts`); su establo, sí. Ahí ella se baja y sigue a pie; el caballo se queda quieto.
@@ -1053,7 +1053,8 @@ juguetes con el grano de antes) y están enganchados.
   establo/<caballo>/valla`, para no partir las estadísticas.
 - **Iconos.** El aviso de aprender a montar enseña `caballos.aviso-montar` (32×32) o, sin él, el caballo del juego de
   lado con la silla en el lomo, compuesto por código (`rideOfferTexture`); el botón del mapa, `parque.icono-mapa`
-  (24×24) o el de píxeles de siempre (`mapIconTexture`).
+  (24×24) o el de píxeles de siempre (`mapIconTexture`). Al doble tapaba el círculo blanco del botón: `addShopBubble` lo
+  ajusta para que quepa, con su prueba en `mapa.spec.ts`.
 - **Mapa.** Tocar una casilla de camino cierra el mapa y la cuidadora va andando (o montada) a esa casilla; el
   césped y el agua no hacen nada (`planDestination`, `planTileAt`). El tablón sale con su icono (el tablón en
   pequeño) y tocarlo lleva delante (y se abre, como al pisarlo). **[decisión mía]** Solo sale si está en el zoo, es
@@ -1092,6 +1093,4 @@ niño toque distinto de antes (la silla y montar ya los cuentan `caballos | mont
 **Pendiente:**
 - **Validación de David** con las capturas y jugando.
 - Qué `pavo-real.png` vale (el de los dos ojos de esta sesión o el que apareció después sin guardar).
-- La captura del aviso de montar con su dibujo: la prueba de capturas no consiguió abrir el aviso; el dibujo está en
-  `revision-2\dibujos-9-10-11-13.png` y la prueba de `tutorial-montar` comprueba que el aviso lo usa.
 - La tanda entera de pruebas de juego y `textos-caben`, al sacar la versión (no hay textos nuevos).

@@ -254,3 +254,15 @@ test('el tablón sale en el mapa con su icono y tocarlo lleva delante del tabló
   // Al llegar se abre el tablón (como al pisar su casilla andando).
   await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Board'), undefined, { timeout: 60_000 });
 });
+
+// El icono de David mide 24×24 (el de píxeles, 14×11): al doble tapaba entero el círculo blanco del botón.
+test('el icono del botón del mapa cabe dentro de su círculo', async ({ page }) => {
+  await startGame(page);
+  const [bubble, icon] = await page.evaluate(() => {
+    type Box = { displayWidth: number; displayHeight: number };
+    const game = (window as unknown as { __GAME__: { scene: { getScene(k: string): unknown } } }).__GAME__;
+    const hud = game.scene.getScene('Hud') as { planButton: { list: Box[] } };
+    return hud.planButton.list.map((o) => Math.max(o.displayWidth, o.displayHeight));
+  });
+  expect(icon!).toBeLessThanOrEqual(bubble! * 0.51); // el círculo visible ocupa unos 2/3 de su imagen
+});

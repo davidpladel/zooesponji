@@ -32,7 +32,9 @@ export const bubbleTexture = (scene: Phaser.Scene, tail: BubbleSide | null): str
  */
 export function addShopBubble(scene: Phaser.Scene, scale: number, tail: BubbleSide | null, content?: string): Phaser.GameObjects.Container {
   const bubble = scene.add.image(0, 0, bubbleTexture(scene, tail)).setScale(scale);
-  const icon = scene.add.image(0, 0, content ?? shopIconTexture(scene)).setScale(scale);
+  const icon = scene.add.image(0, 0, content ?? shopIconTexture(scene));
+  // Un dibujo más grande que los de píxeles (el mapa de David, 24×24) se ajusta para no tapar el círculo (que ocupa unos 2/3 de su imagen).
+  icon.setScale(Math.min(scale, (bubble.displayWidth * 0.5) / Math.max(icon.width, icon.height)));
   return scene.add.container(0, 0, [bubble, icon]);
 }
 
