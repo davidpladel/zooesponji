@@ -1154,3 +1154,56 @@ media, que es lo que emborronaba:
 - **Pruebas:** `npm run pruebas:todas` lanza todo y lo deja en `game/informe-pruebas/<fecha_hora>/` (`game/README.md`).
   Playwright guarda captura, vídeo y traza de cada fallo.
 - Sin eventos nuevos de estadísticas.
+
+## Repaso antes de publicar (2026-12-21)
+
+Repaso del código nuevo entre `main` y la rama, y jugando a 568×320 y 915×412. Capturas en
+`Documentos\zooesponji-capturas\repaso\`. Pruebas de lo arreglado: `tests/e2e/repaso-213.spec.ts` (cada una falla con
+el código anterior) y `tests/unit/updatePolicy.test.ts`. Sin eventos nuevos de estadísticas: solo son arreglos.
+
+**Vistos fallar y arreglados**
+
+| Gravedad | Qué pasaba | Cómo se reproduce | Arreglo |
+|---|---|---|---|
+| Grave | La cuidadora se quedaba atascada al tocar para andar | Montada, dando de comer junto a la valla derecha de un recinto, se acaban los 10 minutos: al cerrar la comida quedaba de pie dentro de la valla | Se baja donde estaba el caballo (`WorldScene.remount`) |
+| Media | Saltaba de golpe hasta el caballo, por lejos que estuviera | El caballo espera fuera, ella está lejos a pie y se cierra Ajustes o el mapa, o se vuelve a la aplicación | Solo se sube sola a menos de 48 px (`HORSE_REACH_AT_DOOR`) |
+| Media | Tocar la silla del establo no hacía nada | Con un solo caballo, mientras lo pasea un visitante (8 s) o vuelve solo al establo (hasta medio minuto) | Se llama a ese caballo; el visitante se baja (`Pens.callHorse`) |
+| Media | La pecera se rehacía sola: soltaba el juguete y contaba `cristal-abre` otra vez | Un aviso de tamaño de pantalla con el mismo tamaño | `restartOnResize`, como las demás ventanas; si cambia de verdad, sigue siendo la misma visita |
+| Media | El aviso para actualizar podía salir con el mapa abierto | Volver a la aplicación con el mapa abierto (visto en la regla, `isSafeMoment`, no en un móvil) | `Plan` cuenta como ventana abierta |
+| Leve | La montura siguiente iba al paso y sin responder bien | El caballo espera fuera y se cambia de idioma | El mundo empieza con esas marcas a cero |
+| Leve | Se acumulaba un aviso en memoria por cada paseo a caballo, también los de visitantes | Montar y bajarse varias veces | `Mount.destroy` lo quita |
+| Leve | Se movía sola medio segundo después de bajarse | Bajarse a mitad del saltito | El saltito se para |
+| Leve | El acuario despertaba debajo de la pecera | Cambiar el tamaño de la ventana con la pecera abierta | Sigue en pausa |
+| Leve | Al arrancar se pedían fotogramas que no existen y la consola se llenaba de avisos | Abrir el juego con el dibujo del icono del mapa | El icono no se trata como un personaje que anda (`art.ts`) |
+| Leve | Un juguete se quedaba medio transparente | Cogerlo justo cuando reaparece en la bandeja | Se ve entero al cogerlo |
+
+El icono de enfermo de un caballo prestado flotaba en el establo: se esconde mientras lo montan (cambio por lectura, sin
+prueba propia).
+
+**Comprobado y bien:** una partida de la 2.12.0 conserva monedas, animales y ajustes, y compra el acuario al precio
+justo; entrar y salir 23 veces del acuario, la pecera y el mapa no suma memoria, dibujos ni avisos; el árabe y las
+pantallas baja y alargada, en el mapa, el acuario, la pecera y el aviso de montar.
+
+**Sospechados, sin arreglar** (no impiden publicar)
+- El delfín que salta desde el fondo aparece de golpe arriba al empezar el salto (`core/tank.ts`; visto en el código).
+  Suavizarlo puede hacer que se crucen, y David pidió que nunca se tapen.
+- El joystick no funciona dentro del acuario, igual que en la clínica ya publicada; tocar para andar, sí (por lectura).
+- La clínica podría despertar debajo de la cura al cambiar el tamaño de la ventana (ya publicado, por lectura).
+- La silla del establo deja montar un caballo malito; la de la comida, no.
+- En la puerta del acuario, la farola tapa en parte a la cuidadora montada (visto en las capturas).
+
+**Dibujos.** Rehechos con `scripts/make-iconos-mapa-montar.py` (el color más repetido de cada casilla): el icono del mapa,
+de 24×24 a 36×36, que es justo como lo enseña su botón, y el aviso de montar, de 32×32 a 48×48, que recupera el estribo.
+Falta que David los vea jugando. Los visitantes montados se probaron con el mismo método y salen casi iguales: se quedan
+como estaban. Juguetes, silla, tronco, delfines, pantera y pavo, también: ya llevan los puntos de su original o los
+retocó David. Originales que faltan, por lo que más se notaría: Perla (`delfin-perla`, la única sin versión grande),
+el edificio (`acuario-fuera`) y el fondo de la pecera (`pecera-delfines`).
+
+**Pruebas.** Unitarias 9.017 de 9.017 y `typecheck` limpio. De juego: `repaso-213`, `caballos`, `acuario` y
+`tutorial-montar` enteras, y las dos de `mapa` que tocan el caballo y los botones, todas bien. La tanda entera no se ha
+lanzado: toca ahora. Las que fallaban sueltas (`actualizacion` a 568×320, `lecciones` de los elefantes, las dos de
+ardillas y «sin comprar las ovejas») pasan solas; en 75 segundos mirando, ningún visitante pisó un recinto cerrado.
+Todo apunta a lentitud y no a fallos del juego: durante el repaso el servidor de desarrollo (Vite) dejó de responder una
+vez a mitad de una tanda y otra se apagó, y una prueba de 45 segundos llegó a tardar 4 minutos con el PC al 100 %. No se
+ha encontrado por qué Vite gasta procesador en reposo. Antes de la tanda entera: cerrar programas pesados y abrir
+`npm run dev` de nuevo; si fallan muchas seguidas, mirar primero si http://localhost:5173 responde.
