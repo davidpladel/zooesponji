@@ -288,6 +288,7 @@
     "delfin-salpicon": { "file": "delfin-salpicon.png", "w": 192, "h": 128, "override": "delfin-salpicon.png" },
     "delfin-grande": { "w": 384, "h": 256, "override": "delfin-burbuja-grande.png" },
     "delfin-ola-grande": { "w": 384, "h": 256, "override": "delfin-ola-grande.png" },
+    "delfin-perla-grande": { "w": 384, "h": 256, "override": "delfin-perla-grande.png" },
     "delfin-salpicon-grande": { "w": 384, "h": 256, "override": "delfin-salpicon-grande.png" },
     "juguetes": { "file": "juguetes.png", "w": 64, "h": 16, "override": "juguetes.png" }
   },

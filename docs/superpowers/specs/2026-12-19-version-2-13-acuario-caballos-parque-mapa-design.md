@@ -1124,7 +1124,7 @@ silla se rehicieron el mismo día (abajo); los visitantes con motas siguen pendi
 falta que los vea jugando). `scripts/make-delfines-y-silla.py` coge en cada casilla el color que más se repite, y no la
 media, que es lo que emborronaba:
 - Burbuja, Ola y Sam, en dos hojas: 48×32 por fotograma (cristal de la sala y tienda) y 96×64 (`acuario.delfin*-grande`,
-  la pecera y el libro). Perla sigue solo con la de 48×32: no hay original grande.
+  la pecera y el libro). Perla, desde el 2026-12-22, también.
 - En la pecera miden múltiplos de 64 (`tankDolphinHeight`): en los móviles, lo mismo que antes (64); en pantallas de más
   de unos 600 de alto pasan de 96 a 128, para no ampliar el dibujo una vez y media.
 - La silla sola, 24×24 (`caballos.silla-grande`, los 22×24 cuadraditos del original): comida y botón de bajarse. El
@@ -1196,8 +1196,17 @@ pantallas baja y alargada, en el mapa, el acuario, la pecera y el aviso de monta
 de 24×24 a 36×36, que es justo como lo enseña su botón, y el aviso de montar, de 32×32 a 48×48, que recupera el estribo.
 Falta que David los vea jugando. Los visitantes montados se probaron con el mismo método y salen casi iguales: se quedan
 como estaban. Juguetes, silla, tronco, delfines, pantera y pavo, también: ya llevan los puntos de su original o los
-retocó David. Originales que faltan, por lo que más se notaría: Perla (`delfin-perla`, la única sin versión grande),
-el edificio (`acuario-fuera`) y el fondo de la pecera (`pecera-delfines`).
+retocó David.
+
+**Segunda tanda de dibujos (2026-12-22)**, al llegar los cuatro originales que faltaban. Falta que David los vea jugando.
+- **Pecera** (`make-pecera.py`): vuelven los corales morados, el amarillo, las sombras de las rocas y la espuma blanca.
+  Los corales que se mecen (`make-pecera-viva.py`) salen de ella y conservan sus tonos.
+- **Perla:** rehecha a 48×32, con los ojos iguales en todos los fotogramas, y con versión `-grande` (96×64) para la
+  pecera y el libro, como los otros tres (`make-delfines-y-silla.py`).
+- **Edificio del acuario:** probado; las líneas de las ventanas salían más rotas. Se queda el que había.
+- **Cuidadora montada y pavo real:** sin cambios. El caballo de ese original no es el del juego, y el pavo del juego ya
+  lleva los ojos y colores corregidos.
+- Sin eventos nuevos de estadísticas.
 
 **Pruebas.** Unitarias 9.017 de 9.017 y `typecheck` limpio. De juego: `repaso-213`, `caballos`, `acuario` y
 `tutorial-montar` enteras, y las dos de `mapa` que tocan el caballo y los botones, todas bien. La tanda entera no se ha

@@ -74,7 +74,7 @@ describe('configuración de arte: acuario (2.13.0)', () => {
 
   it('declara la fachada, la pecera, los 4 delfines y los juguetes, cada uno con el dibujo final que lo sustituye', () => {
     expect(Object.keys(acuario ?? {}).sort()).toEqual(
-      ['delfin', 'delfin-ola', 'delfin-perla', 'delfin-salpicon', 'delfin-grande', 'delfin-ola-grande', 'delfin-salpicon-grande', 'fachada', 'juguetes', 'pecera', 'pecera-viva'].sort(),
+      ['delfin', 'delfin-ola', 'delfin-perla', 'delfin-salpicon', 'delfin-grande', 'delfin-ola-grande', 'delfin-perla-grande', 'delfin-salpicon-grande', 'fachada', 'juguetes', 'pecera', 'pecera-viva'].sort(),
     );
     expect(acuario!.fachada).toMatchObject({ w: 160, h: 128, override: 'acuario-fuera.png' });
     expect(acuario!.pecera).toMatchObject({ w: 320, h: 180, override: 'pecera-delfines.png' });
@@ -84,8 +84,8 @@ describe('configuración de arte: acuario (2.13.0)', () => {
     for (const [look, name] of [['delfin', 'burbuja'], ['delfin-ola', 'ola'], ['delfin-perla', 'perla'], ['delfin-salpicon', 'salpicon']]) {
       expect(acuario![look]).toMatchObject({ w: 192, h: 128, override: `delfin-${name}.png` });
     }
-    // La pecera y el libro, con el doble de detalle (Perla no: no hay original grande suyo). Sin provisional.
-    for (const [look, name] of [['delfin', 'burbuja'], ['delfin-ola', 'ola'], ['delfin-salpicon', 'salpicon']]) {
+    // La pecera y el libro, con el doble de detalle. Sin provisional.
+    for (const [look, name] of [['delfin', 'burbuja'], ['delfin-ola', 'ola'], ['delfin-perla', 'perla'], ['delfin-salpicon', 'salpicon']]) {
       expect(acuario![`${look}-grande`]).toEqual({ w: 384, h: 256, override: `delfin-${name}-grande.png` });
     }
   });

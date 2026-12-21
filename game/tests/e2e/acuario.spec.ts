@@ -188,10 +188,10 @@ test('con los 3 extra comprados se ven los 4 delfines en la pecera', async ({ pa
   await walkIn(page);
   await openTank(page);
   expect(await page.evaluate(() => window.__ZOO__!.tankDolphins())).toEqual(['burbuja', 'ola', 'perla', 'salpicon']);
-  // Con el dibujo de más detalle (Perla no tiene), todos igual de altos y ampliados un número entero de veces.
+  // Con el dibujo de más detalle, todos igual de altos y ampliados un número entero de veces.
   const art = (await page.evaluate(() => window.__ZOO__!.tankDolphinArt()))!;
   if (await artHas(page, 'acuario', 'delfin-grande')) {
-    expect(art.map((a) => a.key)).toEqual(['acuario-delfin-grande', 'acuario-delfin-ola-grande', 'acuario-delfin-perla', 'acuario-delfin-salpicon-grande']);
+    expect(art.map((a) => a.key)).toEqual(['acuario-delfin-grande', 'acuario-delfin-ola-grande', 'acuario-delfin-perla-grande', 'acuario-delfin-salpicon-grande']);
   }
   expect(new Set(art.map((a) => a.height)).size).toBe(1);
   for (const a of art) expect(Number.isInteger(a.scale)).toBe(true);

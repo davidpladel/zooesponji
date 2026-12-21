@@ -1,26 +1,48 @@
 """Corales y algas que se mecen (prueba de David del 2026-12-21), sacados del propio fondo de la pecera, sin dibujos
 nuevos: recorta cada planta por su color, rellena lo de detrás y la inclina por filas (la base, quieta).
 
-Uso, desde game/: python scripts/make-pecera-viva.py <salida.png>   (320x1440: 8 fotogramas de 320x180, uno debajo de otro)
+Uso, desde game/: python scripts/make-pecera-viva.py <salida.png> [fondo.png]   (320x1440: 8 fotogramas de 320x180, uno debajo de otro)
 """
+import colorsys
 import math
 import sys
 from pathlib import Path
 from PIL import Image
 
-SRC = Path('../../zooesponji-private/art-work/terminados/pecera-delfines.png')
+SRC = Path(sys.argv[2] if len(sys.argv) > 2 else '../../zooesponji-private/art-work/terminados/pecera-delfines.png')
 FRAMES = 8
-GREEN, ORANGE, PINK, PALE = (0x32, 0xB8, 0x3D), (0xF9, 0x9B, 0x32), (0xED, 0x61, 0xA3), (0x8A, 0xB3, 0xCE)
+
+
+def kind(c):
+    """Qué planta es un color, por su matiz: el dibujo lleva varios tonos de cada una. None: roca, agua o arena."""
+    h, sat, _ = colorsys.rgb_to_hsv(*(v / 255 for v in c))
+    h *= 360
+    if sat < 0.35:
+        return None
+    if 85 <= h <= 160:
+        return 'alga'
+    if 245 <= h <= 295:
+        return 'morado'
+    if h >= 320 or h <= 8:
+        return 'rosa'
+    if 8 < h <= 34 and sat > 0.6:
+        return 'naranja'
+    if 34 < h <= 60 and sat > 0.55:
+        return 'amarillo'
+    return None
+
+
 # Lo que se mueve la punta (px): las algas, más que los corales.
-SWAY = {GREEN: 3.0, ORANGE: 1.6, PINK: 1.6, PALE: 1.4}
+SWAY = {'alga': 3.0, 'naranja': 1.6, 'amarillo': 1.6, 'rosa': 1.6, 'morado': 1.4}
 im = Image.open(SRC).convert('RGB')
 W, H = im.size
 px = im.load()
+kinds = {(x, y): kind(px[x, y]) for y in range(H) for x in range(W)}
 seen, plants = set(), []
 for y in range(H // 2, H):
     for x in range(W):
-        c = px[x, y]
-        if c not in SWAY or (x, y) in seen:
+        c = kinds[x, y]
+        if c is None or (x, y) in seen:
             continue
         stack, comp = [(x, y)], []
         seen.add((x, y))
@@ -29,12 +51,12 @@ for y in range(H // 2, H):
             comp.append((cx, cy))
             for nx in range(cx - 1, cx + 2):
                 for ny in range(cy - 1, cy + 2):
-                    if 0 <= nx < W and H // 2 <= ny < H and (nx, ny) not in seen and px[nx, ny] == c:
+                    if 0 <= nx < W and H // 2 <= ny < H and (nx, ny) not in seen and kinds[nx, ny] == c:
                         seen.add((nx, ny))
                         stack.append((nx, ny))
         top, base = min(p[1] for p in comp), max(p[1] for p in comp)
-        # Los brillos de las rocas llevan el mismo azul claro que un coral: son bajitos y no se mueven.
-        if base - top >= (12 if c == PALE else 7):
+        # Una mota suelta no es una planta.
+        if base - top >= 7:
             plants.append((c, top, base, comp))
 moving = {p for plant in plants for p in plant[3]}
 # Motas sueltas pegadas a una planta (restos del dibujo): se quitan del fondo para que no se queden flotando.
@@ -65,13 +87,13 @@ sheet = Image.new('RGB', (W, H * FRAMES))
 for f in range(FRAMES):
     frame = back.copy()
     fp = frame.load()
-    for i, (c, top, base, comp) in enumerate(sorted(plants, key=lambda p: p[0] != GREEN)):
+    for i, (c, top, base, comp) in enumerate(sorted(plants, key=lambda p: p[0] != 'alga')):
         phase = 2 * math.pi * f / FRAMES + i * 0.9
         for x, y in comp:
             lift = (base - y) / max(1, base - top)
             nx = x + round(SWAY[c] * lift ** 1.2 * math.sin(phase - lift * 1.1))
             if 0 <= nx < W:
-                fp[nx, y] = c
+                fp[nx, y] = px[x, y]
     sheet.paste(frame, (0, f * H))
 sheet.save(sys.argv[1])
 print(len(plants), 'plantas', sheet.size)

@@ -89,7 +89,7 @@ def load(name):
     return np.asarray(Image.open(ART / f'originales/{name}.png').convert('RGBA'))
 
 
-for name in ['delfin-burbuja', 'delfin-ola', 'delfin-salpicon']:
+for name in ['delfin-burbuja', 'delfin-ola', 'delfin-perla', 'delfin-salpicon']:
     a = load(name)
     for w, h, suffix in ((192, 128, ''), (384, 256, '-grande')):
         o = merge_tones(reduce(a, np.linspace(0, a.shape[1], w + 1).astype(int), np.linspace(0, a.shape[0], h + 1).astype(int)), 30)
