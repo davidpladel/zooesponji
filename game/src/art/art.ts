@@ -127,7 +127,7 @@ export function registerArtAnims(scene: Phaser.Scene, m: ArtManifest): void {
   for (const look of Object.keys(m.animals)) createWalkAnims(scene, animalKey(look));
   for (const id of ANIMAL_IDS) if (m.companions[id]) createWalkAnims(scene, companionKey(id));
   for (const id of Object.keys(m.pets)) createWalkAnims(scene, petKey(id));
-  for (const piece of Object.keys(m.parque ?? {})) createWalkAnims(scene, parkKey(piece));
+  for (const piece of Object.keys(m.parque ?? {})) if (piece !== 'icono-mapa') createWalkAnims(scene, parkKey(piece));
   for (const [name, p] of Object.entries(m.props)) {
     if (!p.frames || p.frames < 2 || scene.anims.exists(propAnimKey(name))) continue;
     scene.anims.create({

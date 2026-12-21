@@ -5,12 +5,17 @@ import { expect, test, type Page } from '@playwright/test';
 test.setTimeout(120_000);
 
 let page: Page;
+/** Avisos de Phaser por fotogramas que no existen. */
+const missing: string[] = [];
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const run = <T>(f: () => Promise<T>): Promise<T> => page.evaluate(f);
 
 test.beforeAll(async ({ browser }) => {
   page = await browser.newPage({ viewport: { width: 915, height: 412 } });
   page.on('pageerror', (e) => console.log('ERROR DEL JUEGO:', e.message, e.stack));
+  page.on('console', (m) => {
+    if (m.text().includes('not found in texture')) missing.push(m.text());
+  });
   await page.goto('/?sin-tutorial');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   await run(async () => {
@@ -40,6 +45,10 @@ test.beforeEach(async () => {
     const { approach } = W.stableSpots();
     W.onFoot.moveTo(approach.x * 16 + 8, approach.y * 16 + 8);
   });
+});
+
+test('al arrancar no se piden fotogramas que no existen (el icono del mapa no es un personaje que anda)', () => {
+  expect(missing).toEqual([]);
 });
 
 test('con el caballo esperando lejos, cerrar una ventana no la lleva de golpe hasta él', async () => {
@@ -103,7 +112,17 @@ test('la silla del establo responde aunque el único caballo vuelva solo, y aunq
     W.leaveHorse();
     await until(() => Z.horsesInStable().includes('canela'));
     // 2. Lo lleva un visitante.
-    await until(() => { Z.sendVisitorInside('establo'); return Z.visitorRidesNow() > 0; }, 60_000);
+    // Un visitante parado junto a ella (sin esperar a que pase uno por allí).
+    await until(() => W.visitors.visitors.length > 0);
+    await until(() => {
+      const horse = W.pens.positionOf('canela');
+      const v = W.visitors.visitors[0];
+      if (horse && v && !v.seated) {
+        Object.assign(v, { route: [], goal: null, wait: 5000, rested: 0 });
+        v.walker.moveTo(horse.x + 4, horse.y);
+      }
+      return Z.visitorRidesNow() > 0;
+    });
     const riding = Z.visitorRidesNow();
     const taken = await toSaddle();
     await until(() => Z.riderSeated());
