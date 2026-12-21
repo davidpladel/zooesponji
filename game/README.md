@@ -35,6 +35,13 @@ Icono y ficha de Play (desde `game/store/`, Python + Pillow + numpy): `python ma
 
 ### Pruebas de juego
 
+- **La tanda entera, con todo en archivos:** con `npm run dev` abierto en otra ventana, `npm run pruebas:todas`
+  lanza tipos, unitarias y todas las pruebas de juego de una en una (unas 2–3 horas) y deja
+  `informe-pruebas/<fecha_hora>/` (ignorada por git): `resumen.txt` (qué pasa, qué falla y su primer error),
+  `tipos.txt`, `unitarias.json/.txt`, `juego.json/.txt`, `juego-html/index.html` y `juego-fallos/` con la captura, el
+  vídeo y la traza de cada prueba que falla. Con nombres de archivo detrás (`npm run pruebas:todas --
+  tests/e2e/smoke.spec.ts`), solo esas pruebas de juego. **Mientras corre no se tocan los archivos del juego:** cada
+  cambio recarga la página y la prueba en marcha falla («Execution context was destroyed»; pasó el 2026-12-21).
 - **Usan el servidor del 5173.** Si ya hay un `npm run dev` abierto, las pruebas lo reutilizan; si no, arrancan uno
   propio y lo cierran al acabar. **No pares ni reinicies el `npm run dev` mientras corren:** las páginas que estén
   cargando fallan con `ERR_CONNECTION_REFUSED`. Eso no es un fallo del juego: se vuelven a lanzar (pasó el

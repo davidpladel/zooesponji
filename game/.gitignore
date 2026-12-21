@@ -1,6 +1,7 @@
 node_modules/
 dist/
 test-results/
+informe-pruebas/
 playwright-report/
 zoo-web.tgz
 .env*.local

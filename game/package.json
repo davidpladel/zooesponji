@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "pruebas:todas": "node scripts/pruebas-todas.mjs",
     "make:test-map": "node scripts/make-test-map.mjs",
     "art:import": "node scripts/import-art.ts",
     "make:zoo-map": "node scripts/make-zoo-map.mjs",

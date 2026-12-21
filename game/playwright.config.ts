@@ -15,6 +15,10 @@ export default defineConfig({
     viewport: { width: 1280, height: 720 },
     // Las pruebas de siempre leen textos en español; el inglés tiene su propio archivo (english.spec.ts).
     locale: 'es-ES',
+    // De cada prueba que falla queda en test-results/ la captura, el vídeo y la traza, para revisarla después.
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+    trace: 'retain-on-failure',
   },
   webServer: {
     command: 'npm run dev',

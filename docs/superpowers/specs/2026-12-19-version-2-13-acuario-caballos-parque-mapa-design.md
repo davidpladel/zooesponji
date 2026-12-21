@@ -1140,3 +1140,17 @@ media, que es lo que emborronaba:
 - **Pavo real:** se queda el B. Los ojos de frente se habían ido a los lados y se juntaban con el contorno;
   `scripts/make-pavo-ojos.py` rehace la cara en los 6 fotogramas de frente. El B sin retocar está en el historial privado.
 - Sin eventos nuevos de estadísticas.
+
+**Quinta revisión de David (2026-12-21).** Capturas en `Documentos\zooesponji-capturas\revision-5\`; falta que lo vea jugando.
+- **La puerta del acuario cae sobre su camino:** el edificio está una casilla más a la derecha (`make-zoo-map.mjs`) y la
+  puerta, a 3 casillas de su borde, donde la tiene el dibujo. El camino no se mueve. El candado va delante de la puerta.
+- **La bola blanca encima de Ola** era un destello suelto de su original, en un solo fotograma de nadar. El guion se queda
+  ahora solo con el delfín de cada fotograma; los demás delfines no tenían restos.
+- **Espalda de la pantera:** la fila de andar hacia arriba era la cara de frente del leopardo del pack, en negro y sin
+  ojos (la espalda del pack se usó como cara al pintarle los ojos, `overrideRows`). `scripts/make-pantera-espalda.py`
+  dibuja una espalda de verdad, con la cola que se mueve. Las otras tres filas no cambian.
+- **Ojo de la pantera de frente:** el verde de su ojo derecho estaba un punto más afuera que el izquierdo; el mismo
+  guion lo pone simétrico.
+- **Pruebas:** `npm run pruebas:todas` lanza todo y lo deja en `game/informe-pruebas/<fecha_hora>/` (`game/README.md`).
+  Playwright guarda captura, vídeo y traza de cada fallo.
+- Sin eventos nuevos de estadísticas.

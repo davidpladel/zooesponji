@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 ART = Path('../../zooesponji-private/art-work')
 OUT = Path(sys.argv[1])
@@ -56,6 +57,17 @@ def drop_loose(o):
     return o
 
 
+def only_dolphin(o):
+    """Deja en cada fotograma solo el delfín: el original de Ola trae un destello blanco suelto encima de uno."""
+    h, w = o.shape[0] // 4, o.shape[1] // 4
+    for y in range(0, h * 4, h):
+        for x in range(0, w * 4, w):
+            f = o[y:y + h, x:x + w]
+            parts, _ = ndimage.label(f[..., 3] > 0, np.ones((3, 3)))
+            f[parts != np.bincount(parts.ravel())[1:].argmax() + 1] = 0
+    return o
+
+
 def cuts(p, a, b, lo=24, hi=35):
     """Cortes de la rejilla del dibujo: los que caen en sus bordes, separados entre `lo` y `hi`."""
     s = np.convolve(p, [.5, 1, .5], 'same')
@@ -81,7 +93,7 @@ for name in ['delfin-burbuja', 'delfin-ola', 'delfin-salpicon']:
     a = load(name)
     for w, h, suffix in ((192, 128, ''), (384, 256, '-grande')):
         o = merge_tones(reduce(a, np.linspace(0, a.shape[1], w + 1).astype(int), np.linspace(0, a.shape[0], h + 1).astype(int)), 30)
-        Image.fromarray(drop_loose(o) if suffix else o).save(OUT / f'{name}{suffix}.png')
+        Image.fromarray(only_dolphin(drop_loose(o) if suffix else o)).save(OUT / f'{name}{suffix}.png')
 
 # La silla sola: la mitad izquierda del original.
 a = load('silla')[:, :840]

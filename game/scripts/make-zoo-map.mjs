@@ -158,10 +158,10 @@ objects.push({ id: nextId++, name: 'clinica', type: 'clinica', x: (CLINIC.x + OX
 objects.push({ id: nextId++, name: 'puerta-clinica', type: 'puertaClinica', x: (CLINIC_DOOR_X + OX) * T, y: (CLINIC.y + 4 + OY) * T, width: 2 * T, height: T, rotation: 0, visible: true });
 
 // Acuario (2.13.0): edificio grande de 10x8 en el césped de abajo a la izquierda, entre la avenida del polo y el
-// atajo de abajo, que estaba vacío. La puerta (2) va abajo en el centro, donde el dibujo tiene la puerta de cristal,
-// y su camino propio baja recto hasta el atajo de abajo a la izquierda. Antes de comprarlo se ve igual, con candado.
-const AQUARIUM = { x: 10, y: 49, w: 10, h: 8 };
-const AQUARIUM_DOOR_X = AQUARIUM.x + 4;
+// atajo de abajo, que estaba vacío. La puerta (2) va abajo, donde el dibujo tiene la puerta de cristal (a 3 casillas de
+// su borde izquierdo: la fachada no está en el centro del dibujo, que también enseña el lado derecho), y su camino propio baja recto hasta el atajo de abajo a la izquierda. Antes de comprarlo se ve igual, con candado.
+const AQUARIUM = { x: 11, y: 49, w: 10, h: 8 };
+const AQUARIUM_DOOR_X = AQUARIUM.x + 3;
 fill(AQUARIUM.x, AQUARIUM.y, AQUARIUM.x + AQUARIUM.w - 1, AQUARIUM.y + AQUARIUM.h - 1, BUILDING);
 fill(AQUARIUM_DOOR_X, AQUARIUM.y + AQUARIUM.h, AQUARIUM_DOOR_X + 1, AQUARIUM.y + AQUARIUM.h, GATE);
 fill(AQUARIUM_DOOR_X, AQUARIUM.y + AQUARIUM.h + 1, AQUARIUM_DOOR_X + 1, RING_B - 1, PATH);

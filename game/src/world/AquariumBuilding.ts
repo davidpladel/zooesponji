@@ -53,7 +53,8 @@ export class AquariumBuilding {
       this.paint(scene, info);
     }
     const cost = PENS[AQUARIUM_PEN].cost ?? 0;
-    this.lock = addPillButton(scene, x + w / 2, y + h + 6, 48 * zoom, 15 * zoom, { color: 'gray', icon: 'lock', coin: String(cost) })
+    // El candado, delante de la puerta.
+    this.lock = addPillButton(scene, (info.door.x + info.doorWidth / 2) * 16, y + h + 6, 48 * zoom, 15 * zoom, { color: 'gray', icon: 'lock', coin: String(cost) })
       .setScale(1 / zoom)
       .setDepth(10000)
       .setVisible(state.counts[AQUARIUM_PEN] === 0);

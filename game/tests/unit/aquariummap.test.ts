@@ -51,11 +51,13 @@ describe('el acuario en zoo.tmj', () => {
   const overlaps = (r: { x: number; y: number; width: number; height: number }) =>
     r.x / T <= box.x1 && box.x0 <= (r.x + r.width) / T - 1 && r.y / T <= box.y1 && box.y0 <= (r.y + r.height) / T - 1;
 
-  it('es un edificio de 10x8 con la puerta de 2 casillas abajo, en el centro', () => {
+  it('es un edificio de 10x8 con la puerta de 2 casillas abajo, donde el dibujo tiene la suya', () => {
     expect(aq).not.toBeNull();
     expect([aq.width / T, aq.height / T]).toEqual([10, 8]);
     expect(aq.doorWidth).toBe(2);
-    expect(aq.door).toEqual({ x: box.x0 + 4, y: box.y1 + 1 });
+    // El dibujo de David tiene la puerta centrada a 64 px de su borde izquierdo: el camino llega justo a ella (2026-12-21).
+    expect(aq.door).toEqual({ x: box.x0 + 3, y: box.y1 + 1 });
+    expect((aq.door.x + aq.doorWidth / 2) * T - aq.x).toBe(64);
   });
 
   it('no se pisa y no se mete en recintos, agua, la tienda ni la clínica', () => {
