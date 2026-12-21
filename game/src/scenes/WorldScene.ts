@@ -14,7 +14,7 @@ import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
 import type { PlanPlace } from '../core/zooPlan';
 import { PET_SPEED, followTrail, recordTrail } from '../core/petFollow';
-import { HORSE_PEN, RIDE_SPEED, canRide, horseMayStep, shouldRemount, isHorse, mountedPiece, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
+import { HORSE_PEN, HORSE_REACH_AT_DOOR, RIDE_SPEED, canRide, horseMayStep, shouldRemount, isHorse, mountedPiece, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
 import { noPen, stepNear, type NearState } from '../core/penNear';
 import { buildWalkGrid, isShopDoor, readAquarium, readBoard, readClinic, readEnclosures, readGates, readProps, readWater, readShop, readSpawn, withSolidProps, type TiledMap } from '../core/tiledmap';
 import { AQUARIUM_PEN, PEN_IDS, findResident, residentsIn, type PenId } from '../data/pens';
@@ -188,6 +188,9 @@ export class WorldScene extends Phaser.Scene {
     this.mounted = null;
     this.ride = null;
     this.mounting = false;
+    // Al cambiar de idioma el mundo se rehace: sin esto, un caballo que esperaba dejaba la montura siguiente al paso.
+    this.horseWaiting = false;
+    this.wentIn = false;
     this.toSaddle = false;
     this.fenceSaddle = this.buildFenceSaddle();
     // El reloj de la montura corre con el juego, también con la tienda o la comida abiertas (el mundo en pausa).
@@ -1308,7 +1311,9 @@ export class WorldScene extends Phaser.Scene {
     const stand = tileCenter(spots.stand, TILE_SIZE);
     if (Math.hypot(here.x - stand.x, here.y - stand.y) > TILE_SIZE * 1.5) return;
     const horse = nearestHorse(this.pens.horsesIn(HORSE_PEN), { x: this.fenceSaddle.x, y: this.fenceSaddle.y });
-    if (horse) this.mount(horse, 'valla');
+    // Ninguno libre: el que pasea un visitante o el que vuelve solo al establo (tocar la silla siempre responde).
+    const called = horse ?? this.pens.callHorse(HORSE_PEN, { x: this.fenceSaddle.x, y: this.fenceSaddle.y });
+    if (called) this.mount(called, 'valla');
   }
 
   /** Para pruebas: la silla de la valla, en el mapa y en pantalla (null sin el establo). */
@@ -1501,17 +1506,16 @@ export class WorldScene extends Phaser.Scene {
     if (!m || this.mounting || m.seated || !this.ride) return;
     // Se acabó el tiempo mientras estaba dentro: el caballo vuelve solo y ella sigue a pie.
     if (!this.ride.returning && rideExpired(this.ride)) {
-      if (this.horseWaiting) this.sendHorseHome('tiempo');
-      else {
-        // Aparcado a su lado (dando de comer en el establo): ella se queda de pie donde está.
-        this.keeper = this.onFoot;
-        this.sendHorseHome('tiempo');
-      }
+      // Aparcado a su lado (dando de comer en el establo), ella se queda donde estaba el caballo, que seguro que es
+      // sitio por donde se anda: a su lado podía caer en la valla y no salir de allí.
+      this.sendHorseHome('tiempo');
       return;
     }
-    // Sale de un edificio junto al caballo: se sube. Dentro de un recinto (de la comida), sigue a pie.
+    // Sale de un edificio junto al caballo: se sube. Dentro de un recinto (de la comida) o lejos del caballo (cerrar
+    // Ajustes, el mapa, volver a la aplicación), sigue a pie.
     if (this.horseWaiting) {
-      if (this.horseMayStand(this.onFoot)) this.hopOn(m);
+      const near = Math.hypot(this.onFoot.x - m.x, this.onFoot.y - m.y) <= HORSE_REACH_AT_DOOR;
+      if (near && this.horseMayStand(this.onFoot)) this.hopOn(m);
       return;
     }
     m.hop();

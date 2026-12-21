@@ -108,6 +108,8 @@ export function horseMayStep(at: { onPath: boolean; inStable: boolean; onDoor: b
 
 /** A esta distancia (px) del caballo que la espera, al volver a un camino, se sube. */
 export const HORSE_REACH = 24;
+/** Al salir de un edificio aparece delante de la puerta: hasta aquí (px) se sube sin andar. Más lejos, sigue a pie. */
+export const HORSE_REACH_AT_DOOR = 48;
 
 /** Se vuelve a subir si ya entró (no justo al bajarse), está donde el caballo puede ir y cerca de él. */
 export function shouldRemount(at: { wentIn: boolean; mayStep: boolean; distance: number }): boolean {

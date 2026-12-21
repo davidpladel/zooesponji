@@ -36,6 +36,8 @@ interface Wanderer {
   phase: number;
   /** Prestado (2.13.0): la cuidadora va montada en él por el zoo; no está en el recinto. */
   lent: boolean;
+  /** La vuelta al recinto en marcha (null si no está volviendo). */
+  coming: Phaser.Tweens.Tween | null;
   /** Ms que descansa un caballo tras un paseo con un visitante antes de llevar a otro. */
   rideRest: number;
 }
@@ -150,6 +152,7 @@ const wanderer = (walker: Walker, residentId: string | null, species: AnimalId |
   base: { x: walker.x, y: walker.y },
   phase: Math.random() * Math.PI * 2,
   lent: false,
+  coming: null,
   rideRest: 0,
 });
 
@@ -449,6 +452,8 @@ export class Pens {
     }
     for (const [id, icon] of this.sickIcons) {
       const at = this.anchorOf(id);
+      // El caballo malito que alguien monta no está en el establo: su aviso, tampoco.
+      icon.setVisible(!this.find(id)?.lent);
       if (at) icon.setPosition(at.x, at.y);
     }
   }
@@ -564,7 +569,7 @@ export class Pens {
     w.walker.moveTo(from.x, from.y);
     object.setVisible(true).setAlpha(1).setScale(1);
     const step = { x: from.x, y: from.y };
-    this.scene.tweens.add({
+    w.coming = this.scene.tweens.add({
       targets: step,
       x: entry.x,
       y: entry.y,
@@ -575,8 +580,31 @@ export class Pens {
         w.roam = { pos: { ...entry }, target: null, rest: 800, radius: w.roam.radius };
         w.base = { ...entry };
         w.lent = false;
+        w.coming = null;
       },
     });
+  }
+
+  /**
+   * Sin caballos libres, deja libre el más cercano a `to` de los que vuelven solos al recinto o pasean a un visitante
+   * (que se baja). Null si no hay: el que lleva la cuidadora no cuenta.
+   */
+  callHorse(penId: PenId, to: Vec): string | null {
+    const pen = this.pens.find((p) => p.id === penId);
+    if (!pen || !pen.shown) return null;
+    const ridden = this.rides.filter((r) => r.pen === pen);
+    const at = (w: Wanderer): Vec => ridden.find((r) => r.horse === w)?.mount ?? w.walker;
+    const far = (w: Wanderer): number => Math.hypot(at(w).x - to.x, at(w).y - to.y);
+    const w = pen.animals
+      .filter((a) => a.species === 'caballo' && a.residentId !== null && (a.coming !== null || ridden.some((r) => r.horse === a)))
+      .sort((a, b) => far(a) - far(b))[0];
+    if (!w) return null;
+    const ride = ridden.find((r) => r.horse === w);
+    if (ride) this.endRide(ride);
+    w.coming?.remove();
+    w.coming = null;
+    w.lent = false;
+    return w.residentId;
   }
 
   /** Los caballos que están en su recinto (sin el prestado), para elegir el más cercano. */

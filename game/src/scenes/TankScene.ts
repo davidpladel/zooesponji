@@ -8,11 +8,13 @@ import { AQUARIUM_PEN, residentsIn } from '../data/pens';
 import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
-import { HUD_COIN, addCloseBadge, addTile } from '../ui/widgets';
+import { HUD_COIN, addCloseBadge, addTile, restartOnResize } from '../ui/widgets';
 import { DOLPHIN_ROWS, addTankBackground, bigDolphinKey, dolphinTextureKey, tankDolphinHeight, toyTexture } from '../world/tankArt';
 
 export interface TankSceneData {
   tank: 'delfines';
+  /** Se vuelve a montar al cambiar el tamaño: sigue la misma visita, abierta a esta hora. */
+  openedAt?: number;
 }
 
 /** Si el dedo se desplaza menos que esto, es un toque (no un arrastre). */
@@ -44,7 +46,8 @@ export class TankScene extends Phaser.Scene {
     super('Tank');
   }
 
-  init(): void {
+  init(data?: TankSceneData): void {
+    this.openedAt = data?.openedAt ?? 0;
     this.dolphins = new Map();
     this.trayToys = new Map();
     this.homes = new Map();
@@ -77,20 +80,17 @@ export class TankScene extends Phaser.Scene {
     this.input.on('drag', this.onDrag, this);
     this.input.on('dragend', this.onDragEnd, this);
     // Al girar el móvil, se vuelve a montar (los juguetes del agua vuelven a la bandeja).
-    const restart = () => {
-      if (!this.closing) this.scene.restart();
-    };
-    this.scale.on('resize', restart);
+    const again = this.openedAt > 0;
+    if (!again) this.openedAt = this.game.loop.time;
+    restartOnResize(this, () => ({ tank: 'delfines', openedAt: this.openedAt }) satisfies TankSceneData);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off('resize', restart);
       this.input.keyboard?.off('keydown-ESC', this.close, this);
       this.input.off('dragstart', this.onDragStart, this);
       this.input.off('drag', this.onDrag, this);
       this.input.off('dragend', this.onDragEnd, this);
     });
-    this.openedAt = this.time.now;
     this.cameras.main.fadeIn(250, 0, 0, 0);
-    bus.emit('tank-opened', {});
+    if (!again) bus.emit('tank-opened', {});
   }
 
   update(_time: number, delta: number): void {
@@ -104,7 +104,7 @@ export class TankScene extends Phaser.Scene {
   close(): void {
     if (!this.scene.isActive() || this.closing) return;
     this.closing = true;
-    bus.emit('tank-closed', { seconds: Math.round((this.time.now - this.openedAt) / 1000) });
+    bus.emit('tank-closed', { seconds: Math.round((this.game.loop.time - this.openedAt) / 1000) });
     this.cameras.main.fadeOut(160, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.scene.stop();
@@ -183,7 +183,8 @@ export class TankScene extends Phaser.Scene {
   private onDragStart(_p: Phaser.Input.Pointer, obj: Sprite): void {
     if (!obj.getData('toy')) return;
     this.tweens.killTweensOf(obj);
-    obj.setDepth(30);
+    // Cogido mientras reaparece en la bandeja: entero, no a medio transparente.
+    obj.setAlpha(1).setDepth(30);
     sfx.play('tap');
   }
 

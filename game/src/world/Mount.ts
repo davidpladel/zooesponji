@@ -31,6 +31,10 @@ export class Mount implements Walker {
   /** Se ve el dibujo (y no el caballo y la persona por separado). */
   private showingDrawn = false;
   private readonly sync = (): void => this.syncDrawn();
+  /** Si la escena se cierra con ella montada, deja de copiar (el aviso es de la escena, que sobrevive al cierre). */
+  private readonly stopSync = (): void => void this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.sync);
+  /** El saltito en marcha, para pararlo si se baja a mitad. */
+  private lift: Phaser.Tweens.Tween | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -47,8 +51,7 @@ export class Mount implements Walker {
     if (piece && getArt()?.caballos?.[piece] && this.horse.object instanceof Phaser.GameObjects.Sprite) {
       this.drawn = scene.add.sprite(x, y, horseArtKey(piece)).setOrigin(0.5, MOUNTED_ORIGIN_Y).setVisible(false);
       scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.sync);
-      // Si la escena se cierra con ella montada, deja de copiar (el aviso es de la escena, que sobrevive al cierre).
-      scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.sync));
+      scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.stopSync);
     }
     this.parked = !seated;
     if (seated) this.seat();
@@ -98,7 +101,7 @@ export class Mount implements Walker {
   /** La persona se baja y se queda de pie al lado; el caballo espera. */
   park(): void {
     this.parked = true;
-    this.hopping = false;
+    this.stopHop();
     this.scene.tweens.killTweensOf(this.rider.object);
     this.horse.stop();
     this.seat();
@@ -108,6 +111,7 @@ export class Mount implements Walker {
   /** Se vuelve a subir con un saltito; `done` al acabar. */
   hop(done?: () => void): void {
     const person = this.rider.object;
+    this.stopHop();
     this.scene.tweens.killTweensOf(person);
     const from = this.parked ? { x: person.x, y: person.y } : { x: this.horse.x + PARK_GAP, y: this.horse.y };
     this.parked = false;
@@ -117,7 +121,7 @@ export class Mount implements Walker {
     person.setPosition(from.x, from.y);
     const to = { x: this.horse.x, y: this.horse.y - SEAT };
     const lift = { t: 0 };
-    this.scene.tweens.add({
+    this.lift = this.scene.tweens.add({
       targets: lift,
       t: 1,
       duration: HOP_MS,
@@ -128,6 +132,7 @@ export class Mount implements Walker {
         person.setDepth(this.horse.object.depth + 0.5);
       },
       onComplete: () => {
+        this.lift = null;
         this.hopping = false;
         this.seat();
         done?.();
@@ -138,10 +143,17 @@ export class Mount implements Walker {
   /** La persona deja el caballo para siempre: de pie, entera, donde estaba el caballo. */
   release(): void {
     this.scene.tweens.killTweensOf(this.rider.object);
+    this.stopHop();
     this.uncrop();
     this.parked = true;
-    this.hopping = false;
     this.syncDrawn();
+  }
+
+  /** Para el saltito a medias: sin esto seguía moviendo a la persona después de bajarse. */
+  private stopHop(): void {
+    this.lift?.remove();
+    this.lift = null;
+    this.hopping = false;
   }
 
   /** Nombre del dibujo montado que se ve ahora (`montada-lucero`…), o null si va por capas o no va nadie: para las pruebas. */
@@ -168,8 +180,10 @@ export class Mount implements Walker {
   }
 
   destroy(): void {
+    this.stopHop();
     if (this.drawn) {
-      this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.sync);
+      this.stopSync();
+      this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.stopSync);
       this.showDrawn(false);
       this.drawn.destroy();
     }

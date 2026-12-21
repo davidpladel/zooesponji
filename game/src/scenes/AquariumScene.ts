@@ -187,6 +187,8 @@ export class AquariumScene extends Phaser.Scene {
       this.events.off(Phaser.Scenes.Events.RESUME, this.onResume, this);
     });
     if (!this.restored) this.enter();
+    // Cambia el tamaño con la pecera abierta: el acuario se rehace debajo y sigue en pausa.
+    if (this.scene.isActive('Tank')) this.scene.pause();
   }
 
   update(_time: number, delta: number): void {
