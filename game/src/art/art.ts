@@ -81,7 +81,7 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
   for (const [id, s] of Object.entries(m.pets)) sheet(petKey(id), s);
   m.vets.forEach((v, i) => sheet(vetKey(i), v));
   for (const [piece, img] of Object.entries(m.interior)) scene.load.image(interiorKey(piece), url(img.file));
-  // Acuario (2.13.0): los delfines en hojas de 4x4 fotogramas de 48x32; los juguetes, de 16x16.
+  // Acuario (2.13.0): los delfines en hojas de 4x4 fotogramas de 48x32 (las `-grande`, de 96x64); los juguetes, de 16x16.
   for (const [piece, img] of Object.entries(m.acuario ?? {})) {
     if (piece.startsWith('delfin')) scene.load.spritesheet(aquariumKey(piece), url(img.file), { frameWidth: img.width / 4, frameHeight: img.height / 4 });
     else if (piece === 'pecera-viva') scene.load.spritesheet(aquariumKey(piece), url(img.file), { frameWidth: img.width, frameHeight: img.height / 8 });
@@ -91,7 +91,7 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
   // Caballos (2.13.0): la silla, en 2 fotogramas cuadrados (sola y en la valla); la cuidadora y los visitantes
   // montados, 3×4 como el caballo.
   for (const [piece, img] of Object.entries(m.caballos ?? {})) {
-    if (piece === 'silla-tronco' || piece === 'aviso-montar') scene.load.image(horseArtKey(piece), url(img.file));
+    if (piece === 'silla-tronco' || piece === 'silla-grande' || piece === 'aviso-montar') scene.load.image(horseArtKey(piece), url(img.file));
     else if (piece.startsWith('montada') || piece.startsWith('visitante-')) scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.width / 3, frameHeight: img.height / 4 });
     else scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
   }

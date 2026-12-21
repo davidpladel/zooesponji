@@ -221,6 +221,8 @@ export interface ZooTestApi {
   aquariumReactions(): number;
   /** La pecera abierta: delfines, juguetes en el agua y dónde tocar. */
   tankDolphins(): string[] | null;
+  /** El dibujo, el alto y la ampliación de cada delfín de la pecera. */
+  tankDolphinArt(): { key: string; height: number; scale: number }[] | null;
   tankToysInWater(): Toy[] | null;
   tankToyPos(toy: Toy): Vec | null;
   /** El juguete se ve en la bandeja (se puede volver a arrastrar). */
@@ -541,6 +543,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     aquariumGlassJump: () => activeScene<AquariumScene>('Aquarium')?.glassJump() ?? false,
     aquariumReactions: () => activeScene<AquariumScene>('Aquarium')?.visitorReactions() ?? 0,
     tankDolphins: () => activeScene<TankScene>('Tank')?.dolphinIds() ?? null,
+    tankDolphinArt: () => activeScene<TankScene>('Tank')?.dolphinArt() ?? null,
     tankToysInWater: () => activeScene<TankScene>('Tank')?.toysInWater() ?? null,
     tankToyPos: (toy) => activeScene<TankScene>('Tank')?.toyTrayPos(toy) ?? null,
     tankToyOnTray: (toy) => activeScene<TankScene>('Tank')?.toyOnTray(toy) ?? null,

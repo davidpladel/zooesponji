@@ -7,6 +7,9 @@ import { SADDLE_ALONE, SADDLE_ON_FENCE, SADDLE_PALETTE } from '../art/saddlePixe
  * `art:import` (provisional o el dibujo de David); si no, se pinta aquí desde los mismos píxeles.
  */
 export function saddleImage(scene: Phaser.Scene, x: number, y: number, onFence: boolean): Phaser.GameObjects.Image {
+  // La sola, con todos los cuadraditos del dibujo de David (24×24) si está; si no, la de 16×16.
+  const full = horseArtKey('silla-grande');
+  if (!onFence && scene.textures.exists(full)) return scene.add.image(x, y, full);
   const loaded = horseArtKey('silla');
   if (scene.textures.exists(loaded)) return scene.add.image(x, y, loaded, onFence ? 1 : 0);
   return scene.add.image(x, y, drawnSaddle(scene, onFence));
@@ -80,7 +83,7 @@ export function saddleStandImage(scene: Phaser.Scene, x: number, y: number): Pha
       }),
     );
     // La silla sola (16×16) apoyada en el tronco, con el estribo colgando por delante.
-    const saddle = scene.textures.get(saddleIconTexture(scene)).getSourceImage() as CanvasImageSource;
+    const saddle = scene.textures.get(smallSaddleTexture(scene)).getSourceImage() as CanvasImageSource;
     ctx.drawImage(saddle, 0, 0, 16, 16, 8, 1, 16, 16);
     canvas.refresh();
   }
@@ -105,14 +108,20 @@ export function rideOfferTexture(scene: Phaser.Scene): string | null {
   const frame = scene.textures.getFrame(horse, 7);
   ctx.drawImage(frame.source.image as CanvasImageSource, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight, 0, 0, 32, 32);
   // La silla en el centro del lomo, con el estribo colgando por el costado.
-  const saddle = scene.textures.get(saddleIconTexture(scene)).getSourceImage() as CanvasImageSource;
+  const saddle = scene.textures.get(smallSaddleTexture(scene)).getSourceImage() as CanvasImageSource;
   ctx.drawImage(saddle, 0, 0, 16, 16, 5, 13, 16, 16);
   canvas.refresh();
   return key;
 }
 
-/** Textura de la silla sola, entera (para el botón de bajarse): la del arte cargado o la pintada aquí. */
+/** Textura de la silla sola, entera (para el botón de bajarse): la de 24×24 si está; si no, la pequeña. */
 export function saddleIconTexture(scene: Phaser.Scene): string {
+  const full = horseArtKey('silla-grande');
+  return scene.textures.exists(full) ? full : smallSaddleTexture(scene);
+}
+
+/** La silla sola de 16×16, para componer dibujos por código: la del arte cargado o la pintada aquí. */
+function smallSaddleTexture(scene: Phaser.Scene): string {
   const loaded = horseArtKey('silla');
   if (!scene.textures.exists(loaded)) return drawnSaddle(scene, false);
   const key = 'saddle-icon';

@@ -286,11 +286,15 @@
     "delfin-ola": { "file": "delfin-ola.png", "w": 192, "h": 128, "override": "delfin-ola.png" },
     "delfin-perla": { "file": "delfin-perla.png", "w": 192, "h": 128, "override": "delfin-perla.png" },
     "delfin-salpicon": { "file": "delfin-salpicon.png", "w": 192, "h": 128, "override": "delfin-salpicon.png" },
+    "delfin-grande": { "w": 384, "h": 256, "override": "delfin-burbuja-grande.png" },
+    "delfin-ola-grande": { "w": 384, "h": 256, "override": "delfin-ola-grande.png" },
+    "delfin-salpicon-grande": { "w": 384, "h": 256, "override": "delfin-salpicon-grande.png" },
     "juguetes": { "file": "juguetes.png", "w": 64, "h": 16, "override": "juguetes.png" }
   },
   "caballos": {
     "silla": { "file": "silla.png", "w": 32, "h": 16, "override": "silla.png" },
-    "silla-tronco": { "w": 32, "h": 24, "override": "silla-tronco.png" },
+    "silla-grande": { "w": 24, "h": 24, "override": "silla-grande.png" },
+    "silla-tronco": { "w": 32, "h": 32, "override": "silla-tronco.png" },
     "aviso-montar": { "w": 32, "h": 32, "override": "aviso-montar.png" },
     "montada": { "w": 96, "h": 192, "override": "cuidadora-montada.png" },
     "montada-lucero": { "w": 96, "h": 192, "override": "cuidadora-montada-lucero.png" },

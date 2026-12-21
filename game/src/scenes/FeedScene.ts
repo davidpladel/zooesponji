@@ -219,7 +219,7 @@ export class FeedScene extends Phaser.Scene {
   private addSaddle(x: number, y: number, tile: number, size: number): void {
     addTile(this, x, y, tile, tile);
     const saddle = saddleImage(this, x, y, false);
-    saddle.setScale(Math.max(1, Math.floor(size / 16)));
+    saddle.setScale(Math.max(1, Math.round(size / saddle.height)));
     saddle.setInteractive({ useHandCursor: true });
     saddle.on('pointerup', () => this.ride());
     this.saddle = saddle;

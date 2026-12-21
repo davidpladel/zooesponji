@@ -1,4 +1,4 @@
-import { dolphinLookKey } from '../world/tankArt';
+import { bigDolphinKey, dolphinLookKey } from '../world/tankArt';
 import * as Phaser from 'phaser';
 import { ART_KEYS, animalKey, companionKey, foodKey, getArt, idleFrame, lookOr, petKey, propKey } from '../art/art';
 import { bookStartPage, chapterProgress, isBookComplete, isContentPage, isPageUnlocked, pageCoins, pagePosition, type PageCoins } from '../core/book';
@@ -344,7 +344,10 @@ export class BookScene extends Phaser.Scene {
     const look = pic.kind === 'animal' ? lookOr(findResident(page.id)?.resident.look ?? pic.animalId, pic.animalId) : '';
     const tankKey = pic.kind === 'animal' && isTankSpecies(pic.animalId) ? dolphinLookKey(this, findResident(page.id)?.resident.look ?? pic.animalId) : null;
     if (tankKey) {
-      obj = this.add.sprite(x, y, tankKey, 0);
+      // El dibujo con más detalle si cabe entero; si no, el normal.
+      const big = bigDolphinKey(this, findResident(page.id)?.resident.look ?? 'delfin');
+      const frame = big ? this.textures.getFrame(big, 0) : null;
+      obj = this.add.sprite(x, y, big && frame && frame.width <= maxW && frame.height <= maxH ? big : tankKey, 0);
     } else if (art && pic.kind === 'animal' && art.animals[look]) {
       obj = this.add.sprite(x, y, animalKey(look), idleFrame('right'));
     } else if (art && pic.kind === 'companion' && art.companions[pic.animalId]) {

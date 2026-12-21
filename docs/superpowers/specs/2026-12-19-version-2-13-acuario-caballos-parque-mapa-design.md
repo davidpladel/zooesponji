@@ -1117,6 +1117,18 @@ Capturas en `Documentos\zooesponji-capturas\revision-3\`. **Falta la validación
 **Revisión de los dibujos reducidos** (a petición de David). Mal: Burbuja (borrosa: colores mezclados, sin brillo en los
 ojos ni lengua) y la silla (contorno roto, sin estribo). Con fallos pequeños: Ola (contorno cortado en la aleta de
 arriba), Sam (contorno a escalones y el ojo cambia de un fotograma a otro) y algunos visitantes montados (motas).
-Bien: Perla, edificio, pecera, juguetes, icono del mapa, aviso de montar, pantera y pavo. **Pendiente:** rehacer los
-malos desde los originales grandes de ChatGPT, que no están en el repo privado, cogiendo en cada casilla el color que
-más se repite (y no la media, que es lo que emborrona) y con la rejilla ajustada al dibujo.
+Bien: Perla, edificio, pecera, juguetes, icono del mapa, aviso de montar, pantera y pavo. Los delfines y la
+silla se rehicieron el mismo día (abajo); los visitantes con motas siguen pendientes.
+
+**Delfines y silla desde los originales grandes** (David eligió los delfines con el doble de detalle y la silla nueva;
+falta que los vea jugando). `scripts/make-delfines-y-silla.py` coge en cada casilla el color que más se repite, y no la
+media, que es lo que emborronaba:
+- Burbuja, Ola y Sam, en dos hojas: 48×32 por fotograma (cristal de la sala y tienda) y 96×64 (`acuario.delfin*-grande`,
+  la pecera y el libro). Perla sigue solo con la de 48×32: no hay original grande.
+- En la pecera miden múltiplos de 64 (`tankDolphinHeight`): en los móviles, lo mismo que antes (64); en pantallas de más
+  de unos 600 de alto pasan de 96 a 128, para no ampliar el dibujo una vez y media.
+- La silla sola, 24×24 (`caballos.silla-grande`, los 22×24 cuadraditos del original): comida y botón de bajarse. El
+  tronco pasa a 32×32 con esa silla encima.
+- El original entero (384×256 por fotograma) no se vería mejor: el juego pinta a los píxeles «lógicos» de la pantalla
+  (360 de alto en un móvil) y ahí un delfín ocupa 64. TinyPNG reduce lo que pesa el archivo, no ese límite ni la memoria.
+- Sin eventos nuevos de estadísticas: solo cambian dibujos.

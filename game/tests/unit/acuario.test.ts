@@ -165,3 +165,18 @@ describe('el cuarto delfín se llama Sam (David, 2026-12-21)', () => {
     }
   });
 });
+
+describe('tamaño de los delfines en la pecera (2026-12-21)', () => {
+  it('siempre a un número entero de puntos: 64 en los móviles, igual con la hoja de 32 que con la de 64', async () => {
+    const { tankDolphinHeight } = await import('../../src/world/tankArt');
+    for (const h of [320, 360, 412, 500]) expect(tankDolphinHeight(h, true), `${h}`).toBe(64);
+    expect(tankDolphinHeight(800, true)).toBe(128);
+    for (let h = 280; h <= 1200; h += 20) expect(tankDolphinHeight(h, true) % 64, `${h}`).toBe(0);
+  });
+
+  it('sin las hojas grandes, como hasta ahora: múltiplos de 32', async () => {
+    const { tankDolphinHeight } = await import('../../src/world/tankArt');
+    expect(tankDolphinHeight(360, false)).toBe(64);
+    expect(tankDolphinHeight(800, false)).toBe(96);
+  });
+});

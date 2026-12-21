@@ -74,7 +74,7 @@ describe('configuración de arte: acuario (2.13.0)', () => {
 
   it('declara la fachada, la pecera, los 4 delfines y los juguetes, cada uno con el dibujo final que lo sustituye', () => {
     expect(Object.keys(acuario ?? {}).sort()).toEqual(
-      ['delfin', 'delfin-ola', 'delfin-perla', 'delfin-salpicon', 'fachada', 'juguetes', 'pecera', 'pecera-viva'].sort(),
+      ['delfin', 'delfin-ola', 'delfin-perla', 'delfin-salpicon', 'delfin-grande', 'delfin-ola-grande', 'delfin-salpicon-grande', 'fachada', 'juguetes', 'pecera', 'pecera-viva'].sort(),
     );
     expect(acuario!.fachada).toMatchObject({ w: 160, h: 128, override: 'acuario-fuera.png' });
     expect(acuario!.pecera).toMatchObject({ w: 320, h: 180, override: 'pecera-delfines.png' });
@@ -83,6 +83,10 @@ describe('configuración de arte: acuario (2.13.0)', () => {
     expect(acuario!.juguetes).toMatchObject({ w: 64, h: 16, override: 'juguetes.png' });
     for (const [look, name] of [['delfin', 'burbuja'], ['delfin-ola', 'ola'], ['delfin-perla', 'perla'], ['delfin-salpicon', 'salpicon']]) {
       expect(acuario![look]).toMatchObject({ w: 192, h: 128, override: `delfin-${name}.png` });
+    }
+    // La pecera y el libro, con el doble de detalle (Perla no: no hay original grande suyo). Sin provisional.
+    for (const [look, name] of [['delfin', 'burbuja'], ['delfin-ola', 'ola'], ['delfin-salpicon', 'salpicon']]) {
+      expect(acuario![`${look}-grande`]).toEqual({ w: 384, h: 256, override: `delfin-${name}-grande.png` });
     }
   });
 
@@ -103,9 +107,11 @@ describe('configuración de arte: caballos (2.13.0)', () => {
   }).caballos;
 
   it('la silla (sola y en la valla, 32×16), con el dibujo de David que la sustituye', () => {
-    expect(Object.keys(caballos ?? {}).filter((k) => !k.startsWith('visitante-'))).toEqual(['silla', 'silla-tronco', 'aviso-montar', 'montada', 'montada-lucero', 'montada-tizon', 'montada-mancha']);
+    expect(Object.keys(caballos ?? {}).filter((k) => !k.startsWith('visitante-'))).toEqual(['silla', 'silla-grande', 'silla-tronco', 'aviso-montar', 'montada', 'montada-lucero', 'montada-tizon', 'montada-mancha']);
     // La silla sobre su tronco dentro del establo (prompt 13): sin provisional, el juego la compone por código.
-    expect(caballos!['silla-tronco']).toEqual({ w: 32, h: 24, override: 'silla-tronco.png' });
+    expect(caballos!['silla-tronco']).toEqual({ w: 32, h: 32, override: 'silla-tronco.png' });
+    // La silla sola con todos los cuadraditos del original de David (22×24): sin ella, la pequeña de 16×16.
+    expect(caballos!['silla-grande']).toEqual({ w: 24, h: 24, override: 'silla-grande.png' });
     // El icono del aviso de aprender a montar (prompt 9): sin provisional, el caballo del juego con la silla en el lomo.
     expect(caballos!['aviso-montar']).toEqual({ w: 32, h: 32, override: 'aviso-montar.png' });
     expect(caballos!.silla).toMatchObject({ file: 'silla.png', w: 32, h: 16, override: 'silla.png' });

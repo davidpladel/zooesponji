@@ -13,8 +13,26 @@ export const DOLPHIN_ROWS = { nada: 0, salta: 1, come: 2, empuja: 3 } as const;
 export function dolphinTextureKey(scene: Phaser.Scene, residentId: string): string | null {
   const look = findResident(residentId)?.resident.look;
   if (!look) return null;
-  const key = aquariumKey(look);
+  return bigDolphinKey(scene, look) ?? dolphinLookKey(scene, look);
+}
+
+/**
+ * La hoja con el doble de detalle (fotogramas de 96×64) de un aspecto, para donde el delfín sale grande: la pecera y el
+ * libro. En el cristal y la tienda sale pequeño y va la normal. Null si no la hay (Perla) o no está cargada.
+ */
+export function bigDolphinKey(scene: Phaser.Scene, look: string): string | null {
+  const key = aquariumKey(`${look}-grande`);
   return scene.textures.exists(key) ? key : null;
+}
+
+/**
+ * Alto (px) de un delfín en la pecera: un 16 % de la pantalla, ajustado para que la hoja se amplíe un número entero de
+ * veces (si no, unos puntos del dibujo salen más gordos que otros). Con hojas grandes, múltiplos de 64; sin ellas, de 32.
+ */
+export function tankDolphinHeight(screenH: number, big: boolean): number {
+  const size = Math.min(110, Math.max(44, screenH * 0.16));
+  const unit = big ? 64 : 32;
+  return unit * Math.max(1, Math.round(size / unit));
 }
 
 /** Hoja de un aspecto de delfín (`delfin`, `delfin-ola`…), para los retratos de la tienda y el libro. */

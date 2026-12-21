@@ -9,7 +9,7 @@ import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import { HUD_COIN, addCloseBadge, addTile } from '../ui/widgets';
-import { DOLPHIN_ROWS, dolphinTextureKey, addTankBackground, toyTexture } from '../world/tankArt';
+import { DOLPHIN_ROWS, addTankBackground, bigDolphinKey, dolphinTextureKey, tankDolphinHeight, toyTexture } from '../world/tankArt';
 
 export interface TankSceneData {
   tank: 'delfines';
@@ -268,14 +268,14 @@ export class TankScene extends Phaser.Scene {
     }
   }
 
-  /** Alto (px) con que se dibuja un delfín: la hoja (32 px de alto) ampliada a un número entero, o el emoji. */
+  /** Alto (px) con que se dibuja un delfín, el mismo para todos: su hoja ampliada a un número entero, o el emoji. */
   private dolphinSize(): number {
-    const size = Phaser.Math.Clamp(this.scale.height * 0.16, 44, 110);
-    return getArt() ? 32 * Math.max(1, Math.round(size / 32)) : size;
+    if (!getArt()) return Phaser.Math.Clamp(this.scale.height * 0.16, 44, 110);
+    return tankDolphinHeight(this.scale.height, bigDolphinKey(this, 'delfin') !== null);
   }
 
   private addDolphin(id: string): Sprite {
-    const size = Phaser.Math.Clamp(this.scale.height * 0.16, 44, 110);
+    const size = this.dolphinSize();
     const key = dolphinTextureKey(this, id);
     if (key) {
       const img = this.add.image(0, 0, key, 0).setDepth(10);
@@ -360,6 +360,13 @@ export class TankScene extends Phaser.Scene {
 
   dolphinIds(): string[] {
     return this.state.dolphins.map((d) => d.id);
+  }
+
+  dolphinArt(): { key: string; height: number; scale: number }[] {
+    return this.state.dolphins.flatMap((d) => {
+      const s = this.dolphins.get(d.id);
+      return s ? [{ key: s.texture.key, height: s.displayHeight, scale: Math.abs(s.scaleX) }] : [];
+    });
   }
 
   toyTrayPos(toy: Toy): Vec | null {
