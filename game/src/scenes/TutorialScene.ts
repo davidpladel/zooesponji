@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import type { Vec } from '../core/movement';
 import { cleanPractice, sickPractice } from '../core/lessons';
-import { canRide } from '../core/riding';
+import { hasRideableHorse } from '../core/riding';
 import {
   CLEAN_LESSON_STEPS,
   COINS_SHOW_MS,
@@ -178,8 +178,8 @@ export class TutorialScene extends Phaser.Scene {
         return;
       }
       if ((lesson === 'limpieza' || lesson === 'clinica') && !this.prepare(lesson)) continue;
-      // Montar: hace falta el establo (sin él, se salta).
-      if (lesson === 'montar' && !canRide(getSession().state)) continue;
+      // Montar: hace falta el establo y un caballo sano (sin ellos no hay silla: se salta).
+      if (lesson === 'montar' && !hasRideableHorse(getSession().state, getSession().care)) continue;
       this.lesson = lesson;
       this.step = this.firstStep(lesson);
       this.clock = 0;

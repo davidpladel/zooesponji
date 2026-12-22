@@ -245,3 +245,133 @@ describe('los delfines no se tapan (revisión de David, 2026-12-19)', () => {
     }
   });
 });
+
+describe('el salto empieza donde está el delfín (retoques del 2026-12-22)', () => {
+  function seeded(seed: number): () => number {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const NAMES = ['burbuja', 'ola', 'perla', 'salpicon'];
+  const SIZES = [[568, 244, 51], [800, 280, 58], [915, 313, 64], [1280, 620, 110]] as const;
+  const STEP = 33;
+
+  /**
+   * Un paso, mirando que nadie se mueva de golpe ni tape a otro (el que salta también cuenta; el que come, no). Con
+   * `onlyJumper`, solo lo del que sube o salta: los tirones y roces de los demás por la pelota, el pescado o el dedo ya
+   * estaban y no son del salto (spec, «Retoques»).
+   */
+  function checked(s: TankState, rand: () => number, label: string, onlyJumper = false): { state: TankState; events: TankEvent[] } {
+    const r = stepTank(s, STEP, rand);
+    // Lo más deprisa que se mueve algo: el arco del salto (depende del alto del aire) o ir a por un juguete, más apartarse.
+    const arc = ((s.surfaceY * 0.85 + 30) * Math.PI) / 1.1;
+    const max = ((Math.max(arc, 200) + 150) * STEP) / 1000;
+    for (const d of r.state.dolphins) {
+      const was = s.dolphins.find((x) => x.id === d.id)!;
+      if (onlyJumper && was.state !== 'salta' && d.state !== 'salta') continue;
+      const moved = Math.hypot(d.x - was.x, d.y - was.y);
+      if (moved > max) throw new Error(`${label}: ${d.id} (${was.state}→${d.state}) da un tirón de ${moved.toFixed(0)} px`);
+    }
+    const ds = r.state.dolphins.filter((d) => d.state !== 'come');
+    for (let a = 0; a < ds.length; a++) {
+      for (let b = a + 1; b < ds.length; b++) {
+        const p = ds[a]!;
+        const q = ds[b]!;
+        if (onlyJumper && ((p.state !== 'salta' && q.state !== 'salta') || p.state === 'empuja' || q.state === 'empuja')) continue;
+        if (Math.abs(p.x - q.x) < s.dolphinW * 0.8 && Math.abs(p.y - q.y) < s.minGapY - 0.5) {
+          throw new Error(`${label}: ${p.id} (${p.state} ${p.x.toFixed(0)},${p.y.toFixed(0)}) tapa a ${q.id} (${q.state} ${q.x.toFixed(0)},${q.y.toFixed(0)})`);
+        }
+      }
+    }
+    return r;
+  }
+
+  it('un delfín en el fondo sube nadando hasta la superficie y entonces salta', () => {
+    const s0 = createTank(['burbuja'], 800, 280, fixed(), 58);
+    s0.dolphins[0]!.y = 256;
+    let s = s0;
+    let highest = Infinity;
+    let first = true;
+    for (let i = 0; i < 300 && !(s.dolphins[0]!.state === 'nada' && highest < s.surfaceY); i++) {
+      const r = checked(s, () => (first ? 0 : 0.99), `paso ${i}`);
+      first = false;
+      s = r.state;
+      highest = Math.min(highest, s.dolphins[0]!.y);
+    }
+    expect(highest).toBeLessThan(s.surfaceY);
+    expect(s.dolphins[0]!.state).toBe('nada');
+  });
+
+  for (const [w, h, dh] of SIZES) {
+    it(`los cuatro, el que salta desde cualquier profundidad y sitio (${w}×${h}): ni tirones ni taparse, y siempre salta`, () => {
+      for (let jumper = 0; jumper < 4; jumper++) {
+        for (const depth of [0, 0.25, 0.5, 0.75, 1]) {
+          for (const at of [0, 0.3, 0.7, 1]) {
+            const label = `${NAMES[jumper]} a ${depth} de fondo y ${at} de ancho`;
+            const rand = seeded(jumper * 100 + depth * 40 + at * 10);
+            const base = createTank(NAMES, w, h, rand, dh);
+            const y0 = base.surfaceY + 20;
+            base.dolphins[jumper]!.y = y0 + (h - 24 - y0) * depth;
+            base.dolphins[jumper]!.x = 24 + (w - 48) * at;
+            // Primero se colocan (al ponerlo a mano puede caer encima de otro), sin que nadie salte.
+            let s = run(base, 1500, () => 0.99).state;
+            const id = s.dolphins[jumper]!.id;
+            // Salta ese: se le da el turno a él solo (los de antes en la lista sacan un número alto).
+            let turn = 0;
+            const pick = () => (turn++ === jumper ? 0 : 0.99);
+            let r = checked(s, pick, label);
+            s = r.state;
+            let jumped = r.events.some((e) => e.kind === 'salta' && e.dolphinId === id);
+            for (let i = 0; i < 600; i++) {
+              r = checked(s, () => 0.99, `${label}, paso ${i}`);
+              s = r.state;
+              jumped ||= r.events.some((e) => e.kind === 'salta' && e.dolphinId === id);
+            }
+            if (!jumped) throw new Error(`${label}: no llega a saltar en 20 s`);
+          }
+        }
+      }
+    });
+
+    it(`una partida larga con juguetes y dedo (${w}×${h}): el que salta ni da tirones ni tapa, y ningún juguete se queda en el agua`, () => {
+      for (const seed of [2, 5, 11, 23, 77]) {
+        const rand = seeded(seed);
+        let s = createTank(NAMES, w, h, rand, dh);
+        s = run(s, 1000, () => 0.99).state;
+        const since = new Map<string, number>();
+        const seen: Record<string, number> = {};
+        for (let i = 0; i < 6000; i++) {
+          if (i % 170 === 60) s = callDolphin(s, rand() * w, s.surfaceY + rand() * (h - s.surfaceY));
+          if (i % 300 === 100) s = dropToy(s, 'aro', rand() * w, h / 2).state;
+          if (i % 420 === 150) s = dropToy(s, 'pescado', rand() * w, s.surfaceY + rand() * (h - s.surfaceY)).state;
+          if (i % 510 === 190) s = dropToy(s, 'pelota', rand() * w, s.surfaceY + rand() * (h - s.surfaceY)).state;
+          const r = checked(s, rand, `semilla ${seed}, paso ${i}`, true);
+          s = r.state;
+          for (const e of r.events) seen[e.kind] = (seen[e.kind] ?? 0) + 1;
+          for (const t of ['aro', 'pescado', 'pelota']) {
+            if (!s.toys.some((x) => x.toy === t)) since.delete(t);
+            else if (!since.has(t)) since.set(t, i);
+            else if (i - since.get(t)! > 900) throw new Error(`semilla ${seed}: ${t} lleva 30 s en el agua`);
+          }
+        }
+        expect(seen.aro).toBeGreaterThan(5);
+        expect(seen.salta).toBeGreaterThan(0);
+      }
+    });
+  }
+
+  it('tocar el agua o soltar un juguete mientras sube: el delfín hace caso', () => {
+    const s = createTank(['burbuja'], 800, 280, fixed(), 58);
+    s.dolphins[0]!.y = 250;
+    const up = stepTank(stepTank(s, 33, () => 0).state, 33, () => 0.99).state;
+    expect(up.dolphins[0]!.y).toBeLessThan(250);
+    expect(dolphinToCall(up, 100, 200)).toBe('burbuja');
+    expect(callDolphin(up, 100, 200).dolphins[0]!).toMatchObject({ state: 'nada', goal: { x: 100, y: 200 } });
+    expect(dropToy(up, 'pescado', 100, 200).state.dolphins[0]!).toMatchObject({ state: 'va', target: 'pescado' });
+  });
+});

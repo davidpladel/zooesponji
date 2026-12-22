@@ -1184,13 +1184,8 @@ prueba propia).
 justo; entrar y salir 23 veces del acuario, la pecera y el mapa no suma memoria, dibujos ni avisos; el árabe y las
 pantallas baja y alargada, en el mapa, el acuario, la pecera y el aviso de montar.
 
-**Sospechados, sin arreglar** (no impiden publicar)
-- El delfín que salta desde el fondo aparece de golpe arriba al empezar el salto (`core/tank.ts`; visto en el código).
-  Suavizarlo puede hacer que se crucen, y David pidió que nunca se tapen.
-- El joystick no funciona dentro del acuario, igual que en la clínica ya publicada; tocar para andar, sí (por lectura).
-- La clínica podría despertar debajo de la cura al cambiar el tamaño de la ventana (ya publicado, por lectura).
-- La silla del establo deja montar un caballo malito; la de la comida, no.
-- En la puerta del acuario, la farola tapa en parte a la cuidadora montada (visto en las capturas).
+**Sospechados, sin arreglar:** los cinco están resueltos o comprobados en «Retoques del 2026-12-22», al final; lo que
+sigue pendiente está ahí, en «Apuntado, sin arreglar».
 
 **Dibujos.** Rehechos con `scripts/make-iconos-mapa-montar.py` (el color más repetido de cada casilla): el icono del mapa,
 de 24×24 a 36×36, que es justo como lo enseña su botón, y el aviso de montar, de 32×32 a 48×48, que recupera el estribo.
@@ -1219,3 +1214,48 @@ Todo apunta a lentitud y no a fallos del juego: durante el repaso el servidor de
 vez a mitad de una tanda y otra se apagó, y una prueba de 45 segundos llegó a tardar 4 minutos con el PC al 100 %. No se
 ha encontrado por qué Vite gasta procesador en reposo. Antes de la tanda entera: cerrar programas pesados y abrir
 `npm run dev` de nuevo; si fallan muchas seguidas, mirar primero si http://localhost:5173 responde.
+
+## Retoques del 2026-12-22
+
+Cuatro retoques pedidos por David antes de la tanda entera. Plan: `plans/2026-12-22-retoques-2-13.md`. Capturas en
+`Documentos\zooesponji-capturas\retoques\`. Cada prueba nueva se vio fallar antes del arreglo. **Falta que David los vea
+jugando.**
+
+- **Salto del delfín** (`core/tank.ts`). Era verdad: con el código anterior daba saltos de golpe de hasta 183 px. Ahora hay
+  un estado nuevo, `sube`: nada hacia la superficie y salta desde donde está cuando tiene sitio para salir y para caer.
+  Los demás se apartan, pasan por debajo o se dan la vuelta. Si dos se tapan el paso, se cambian el juguete. En la
+  partida larga de prueba (4 tamaños, 5 partidas cada uno) ninguno se tapa con el que salta; un aro llegó a esperar unos
+  21 s (antes, hasta 73 s o para siempre). Vistos los cuatro en el juego: 4 px como mucho entre dos fotogramas.
+- **Silla del establo** (`isRideable` y `hasRideableHorse` en `core/riding.ts`). Un caballo malito no se monta, igual que en
+  su comida: sin ningún caballo sano, la silla no está; con varios, se sube al sano más cercano. Al curarlo, vuelve. Si
+  enferma mientras lo monta o la espera fuera, el paseo sigue hasta el final, como antes. La lección de montar (su aviso
+  y la de Ajustes) espera a que haya un caballo sano.
+- **Farola del acuario** (`make-zoo-map.mjs`). Baja 2 casillas y se aparta **1 a la izquierda**: bajándola solo, el farol
+  tapaba a la cuidadora más abajo, en el mismo camino. Ya no la tapa en ningún punto, ni a pie ni montada. Las farolas no
+  chocan con nada. El farol queda sobre el césped, pegado al camino. Foto del zoo en `mapa-historico/` del repo privado.
+- **Joystick en el acuario y la clínica** (`walkScene` y `stickLetsGo` en `core/joystick.ts`, `HudScene`). Funciona como en el
+  zoo y según el ajuste. Se suelta solo al abrirse la pecera o la cura y al entrar o salir de la sala, aunque el dedo
+  siga puesto. En pantalla baja, el cristal y las camillas se pueden tocar aunque caigan en la zona del joystick.
+
+**Estadísticas:** sin eventos nuevos. Son arreglos de cosas que ya cuentan: el paseo (`caballos`), la pecera y el salto por el
+aro (`acuario`) salen igual; el del aro, al empezar el salto. Del joystick solo se cuenta encenderlo o apagarlo en Ajustes, y sigue igual. Sin
+textos nuevos.
+
+**Apuntado, sin arreglar**
+- **La clínica despierta debajo de la cura: es real** (visto en el juego; ya está publicado). Al cambiar el tamaño de la
+  ventana con la cura abierta se ven dos X y la cuidadora anda debajo con las flechas del teclado. El acuario ya lleva el
+  arreglo (una línea en `create`: volver a la pausa). El joystick no sale encima de la cura en ese caso.
+- **Tienda:** el joystick ya funciona, no tiene el mismo hueco. Pero en 568×320, con el joystick encendido, la peana de la
+  izquierda y su botón de comprar caen en la zona del joystick, y tocarlos ahí no cuenta (medido y leído en el código; ya
+  está publicado). Se puede ir andando, pero no comprar ese animal.
+- Los visitantes pueden montar un caballo malito dentro del establo (`Pens.startRides`, por lectura).
+- En la pecera quedan, de antes, roces cortos con el delfín que empuja la pelota y algún tironcito al ir a por el pescado,
+  la pelota o el dedo. No vienen del salto.
+
+**Pruebas.** Nuevas: `tests/e2e/retoques-213.spec.ts` (7 de la silla y 16 del joystick, a 915×412 y a 568×320 en árabe) y casos en
+`tank`, `riding`, `joystick` y `zoomap`. Unitarias 9.032 de 9.032 y `typecheck` limpio. De juego,
+enteras: `acuario`, `caballos`, `joystick`, `cuidados`, `cruz-enfermo`, `tutorial-montar`, `lecciones`, `mapa`, `repaso-213` y
+`retoques-213`: 96 de 98 a la primera. De las otras dos, «el reloj sigue con la tienda abierta» no llegó a cargar el juego
+en 3 minutos y pasó al repetirla sola; y una de la silla fallaba 1 de cada 8 veces porque el caballo paseaba justo
+debajo del toque y se abría su comida (en el juego está bien): corregida la prueba, 16 de 16. El PC iba al 100 %.
+Ayuda cerrar las pestañas que tengan el juego abierto. La tanda entera la lanza David.

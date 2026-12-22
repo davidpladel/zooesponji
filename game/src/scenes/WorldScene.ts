@@ -14,7 +14,7 @@ import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
 import type { PlanPlace } from '../core/zooPlan';
 import { PET_SPEED, followTrail, recordTrail } from '../core/petFollow';
-import { HORSE_PEN, HORSE_REACH_AT_DOOR, RIDE_SPEED, canRide, horseMayStep, shouldRemount, isHorse, mountedPiece, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
+import { HORSE_PEN, HORSE_REACH_AT_DOOR, RIDE_SPEED, canRide, hasRideableHorse, horseMayStep, shouldRemount, isRideable, mountedPiece, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
 import { noPen, stepNear, type NearState } from '../core/penNear';
 import { buildWalkGrid, isShopDoor, readAquarium, readBoard, readClinic, readEnclosures, readGates, readProps, readWater, readShop, readSpawn, withSolidProps, type TiledMap } from '../core/tiledmap';
 import { AQUARIUM_PEN, PEN_IDS, findResident, residentsIn, type PenId } from '../data/pens';
@@ -224,7 +224,10 @@ export class WorldScene extends Phaser.Scene {
     const offFed = bus.on('animal-fed', ({ residentId, reaction }) => this.pens.celebrate(residentId, reaction));
     this.care = new CareDirector();
     this.pens.setCare(getSession().care);
-    const offCare = bus.on('care-changed', () => this.pens.setCare(getSession().care));
+    const offCare = bus.on('care-changed', () => {
+      this.pens.setCare(getSession().care);
+      this.syncSaddle();
+    });
     // Se mancha de barro o se pone malito: suena solo si se ve (lejos no se sabría qué ha pasado).
     const offSoiled = bus.on('animal-soiled', ({ residentId }) => this.careSound('barro', residentId));
     const offSick = bus.on('animal-sick', ({ residentId }) => this.careSound('malito', residentId));
@@ -997,7 +1000,7 @@ export class WorldScene extends Phaser.Scene {
     this.shop?.sync(state);
     this.clinic?.sync(state);
     this.aquarium?.sync(state);
-    this.fenceSaddle?.setVisible(canRide(state));
+    this.syncSaddle();
     this.syncPet();
   }
 
@@ -1068,9 +1071,14 @@ export class WorldScene extends Phaser.Scene {
     // Las pruebas automáticas los saltan con `?sin-tutorial`, salvo las suyas (`?sin-tutorial&lecciones`).
     const params = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
     if (params?.has('sin-tutorial') && !params.has('lecciones')) return false;
-    if (pendingLessonOffers(getSession().state, getSession().tutorial).length > 0) return true;
+    if (this.dueLessonOffers().length > 0) return true;
     this.lessonOffers = null;
     return false;
+  }
+
+  /** Los avisos que faltan; el de montar espera a que haya un caballo sano (sin él no hay silla que enseñar). */
+  private dueLessonOffers(): ReturnType<typeof pendingLessonOffers> {
+    return pendingLessonOffers(getSession().state, getSession().tutorial).filter((l) => l !== 'montar' || this.saddleReady());
   }
 
   /** Espera ese rato de juego (con el mapa en pausa no cuenta) y luego ofrece el siguiente aviso. */
@@ -1096,7 +1104,7 @@ export class WorldScene extends Phaser.Scene {
   private maybeLessonOffer(): boolean {
     if (!this.lessonOffersPending()) return false;
     if (!this.scene.isActive() || this.tutorialRunning() || this.scene.isActive('AdOffer') || this.scene.isActive('PollNotice')) return false;
-    const [lesson] = pendingLessonOffers(getSession().state, getSession().tutorial);
+    const [lesson] = this.dueLessonOffers();
     if (!lesson) return false;
     this.stopWalking();
     this.scene.pause();
@@ -1289,7 +1297,16 @@ export class WorldScene extends Phaser.Scene {
     const at = tileCenter(spots.saddle, TILE_SIZE);
     // El tronco apoya las patas en el borde de abajo de su casilla.
     const image = saddleStandImage(this, at.x, at.y + TILE_SIZE / 2).setOrigin(0.5, 1);
-    return image.setDepth(depthForY(at.y + TILE_SIZE / 2)).setVisible(canRide(getSession().state));
+    return image.setDepth(depthForY(at.y + TILE_SIZE / 2)).setVisible(this.saddleReady());
+  }
+
+  /** Con el establo y algún caballo sano. Malitos todos, no hay silla, como en la pantalla de su comida. */
+  private saddleReady(): boolean {
+    return hasRideableHorse(getSession().state, getSession().care);
+  }
+
+  private syncSaddle(): void {
+    this.fenceSaddle?.setVisible(this.saddleReady());
   }
 
   /** Tocar la silla del establo: la cuidadora entra hasta ella y se sube al caballo más cercano. */
@@ -1301,7 +1318,7 @@ export class WorldScene extends Phaser.Scene {
     this.goToTile(spots.stand.x, spots.stand.y);
   }
 
-  /** Ha llegado a la silla de la valla (o no hay camino): se sube al caballo más cercano a la silla. */
+  /** Ha llegado a la silla de la valla (o no hay camino): se sube al caballo sano más cercano a la silla. */
   private watchSaddle(): void {
     if (!this.toSaddle || this.route.length > 0 || this.mounting) return;
     this.toSaddle = false;
@@ -1310,9 +1327,10 @@ export class WorldScene extends Phaser.Scene {
     const here = this.keeperPosition();
     const stand = tileCenter(spots.stand, TILE_SIZE);
     if (Math.hypot(here.x - stand.x, here.y - stand.y) > TILE_SIZE * 1.5) return;
-    const horse = nearestHorse(this.pens.horsesIn(HORSE_PEN), { x: this.fenceSaddle.x, y: this.fenceSaddle.y });
+    const healthy = (id: string): boolean => isRideable(getSession().care, id);
+    const horse = nearestHorse(this.pens.horsesIn(HORSE_PEN).filter((h) => healthy(h.id)), { x: this.fenceSaddle.x, y: this.fenceSaddle.y });
     // Ninguno libre: el que pasea un visitante o el que vuelve solo al establo (tocar la silla siempre responde).
-    const called = horse ?? this.pens.callHorse(HORSE_PEN, { x: this.fenceSaddle.x, y: this.fenceSaddle.y });
+    const called = horse ?? this.pens.callHorse(HORSE_PEN, { x: this.fenceSaddle.x, y: this.fenceSaddle.y }, healthy);
     if (called) this.mount(called, 'valla');
   }
 
@@ -1356,7 +1374,7 @@ export class WorldScene extends Phaser.Scene {
    * montada en otro, ese vuelve a su recinto y el tiempo empieza de nuevo. False si no se puede.
    */
   mount(residentId: string, via: RideVia): boolean {
-    if (!canRide(getSession().state) || !isHorse(residentId) || this.busyRiding()) return false;
+    if (!canRide(getSession().state) || !isRideable(getSession().care, residentId) || this.busyRiding()) return false;
     if (this.ride?.residentId === residentId) return false;
     const look = findResident(residentId)!.resident.look;
     const from = this.pens.positionOf(residentId);

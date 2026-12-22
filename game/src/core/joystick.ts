@@ -25,6 +25,26 @@ export function knobOffset(origin: Vec, current: Vec, radius = JOYSTICK_RADIUS):
   return { x: (dx / distance) * radius, y: (dy / distance) * radius };
 }
 
+/** Sitios por donde anda la cuidadora: ahí funciona el joystick. */
+const WALK_SCENES = ['World', 'Shop', 'Aquarium', 'Clinic'] as const;
+export type WalkScene = (typeof WALK_SCENES)[number];
+
+/** Dónde anda ahora la cuidadora (con la comida, los ajustes, la pecera o la cura abiertos está en pausa: null). */
+export function walkScene(activeScenes: readonly string[]): WalkScene | null {
+  if (activeScenes.includes('Tank') || activeScenes.includes('Cure')) return null;
+  return WALK_SCENES.find((key) => activeScenes.includes(key)) ?? null;
+}
+
+/**
+ * ¿Se suelta solo el joystick que se cogió en `from`? Al abrirse algo encima del acuario o la clínica, y al entrar o
+ * salir de ellos: con el dedo aún puesto, seguiría andando sola (hacia arriba, hasta abrir la pecera). Entre el zoo y la
+ * tienda, como siempre.
+ */
+export function stickLetsGo(from: WalkScene, now: WalkScene | null): boolean {
+  const indoors = (s: WalkScene | null) => s === 'Aquarium' || s === 'Clinic';
+  return from !== now && (indoors(from) || indoors(now));
+}
+
 /** Zona de la pantalla (abajo a la izquierda) donde un toque maneja el joystick. */
 export function inJoystickZone(point: Vec, viewWidth: number, viewHeight: number): boolean {
   return point.x <= viewWidth * 0.4 && point.y >= viewHeight * 0.45;

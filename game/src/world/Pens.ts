@@ -587,16 +587,16 @@ export class Pens {
 
   /**
    * Sin caballos libres, deja libre el más cercano a `to` de los que vuelven solos al recinto o pasean a un visitante
-   * (que se baja). Null si no hay: el que lleva la cuidadora no cuenta.
+   * (que se baja). Null si no hay: el que lleva la cuidadora no cuenta, ni los que no pasan `may` (malitos).
    */
-  callHorse(penId: PenId, to: Vec): string | null {
+  callHorse(penId: PenId, to: Vec, may: (residentId: string) => boolean): string | null {
     const pen = this.pens.find((p) => p.id === penId);
     if (!pen || !pen.shown) return null;
     const ridden = this.rides.filter((r) => r.pen === pen);
     const at = (w: Wanderer): Vec => ridden.find((r) => r.horse === w)?.mount ?? w.walker;
     const far = (w: Wanderer): number => Math.hypot(at(w).x - to.x, at(w).y - to.y);
     const w = pen.animals
-      .filter((a) => a.species === 'caballo' && a.residentId !== null && (a.coming !== null || ridden.some((r) => r.horse === a)))
+      .filter((a) => a.species === 'caballo' && a.residentId !== null && may(a.residentId) && (a.coming !== null || ridden.some((r) => r.horse === a)))
       .sort((a, b) => far(a) - far(b))[0];
     if (!w) return null;
     const ride = ridden.find((r) => r.horse === w);

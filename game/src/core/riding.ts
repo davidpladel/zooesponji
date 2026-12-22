@@ -1,4 +1,5 @@
-import { findResident } from '../data/pens';
+import { findResident, residentsIn } from '../data/pens';
+import { isSick, type CareState } from './care';
 import { isPenOpen, type GameState } from './economy';
 import type { Vec } from './movement';
 import type { HorseProgress } from './save';
@@ -76,6 +77,16 @@ export function isHorse(residentId: string): boolean {
 
 export function canRide(state: GameState): boolean {
   return isPenOpen(state, HORSE_PEN);
+}
+
+/** Un caballo malito no se monta, ni desde su comida ni desde la silla del establo. */
+export function isRideable(care: CareState, residentId: string): boolean {
+  return isHorse(residentId) && !isSick(care, residentId);
+}
+
+/** ¿Hay silla en el establo? Como en la comida: si no queda ningún caballo sano, no está. */
+export function hasRideableHorse(state: GameState, care: CareState): boolean {
+  return canRide(state) && residentsIn(HORSE_PEN, state.counts[HORSE_PEN]).some((r) => isRideable(care, r.id));
 }
 
 /** El caballo más cercano a `from` (sin `exclude`), o null si no hay ninguno. */

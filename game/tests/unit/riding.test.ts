@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialState } from '../../src/core/economy';
-import { HORSE_REACH, horseMayStep, shouldRemount, MOUNTED_ORIGIN_Y, mountedPiece, visitorMountedPiece, MAX_RIDE_TICK_MS, RIDE_MS, RIDE_SPEED, canRide, isHorse, nearestHorse, rideExpired, rideMinutes, saddleHintDue, startRide, tickRide } from '../../src/core/riding';
+import { HORSE_REACH, horseMayStep, shouldRemount, MOUNTED_ORIGIN_Y, mountedPiece, visitorMountedPiece, MAX_RIDE_TICK_MS, RIDE_MS, RIDE_SPEED, canRide, hasRideableHorse, isHorse, isRideable, nearestHorse, rideExpired, rideMinutes, saddleHintDue, startRide, tickRide } from '../../src/core/riding';
 
 describe('montar a caballo (2.13.0)', () => {
   it('valores de la spec: 10 minutos y 1,6 veces más deprisa', () => {
@@ -110,5 +110,33 @@ describe('el caballo espera en la puerta, como Luna', () => {
     // Dentro todavía, o lejos del caballo, no.
     expect(shouldRemount({ wentIn: true, mayStep: false, distance: near })).toBe(false);
     expect(shouldRemount({ wentIn: true, mayStep: true, distance: HORSE_REACH + 1 })).toBe(false);
+  });
+});
+
+describe('un caballo malito no se monta (retoques del 2026-12-22)', () => {
+  const care = (...sick: string[]) => ({ dirty: [], sick, muddy: [] });
+  const stable = (count: number) => {
+    const s = initialState();
+    return { ...s, counts: { ...s.counts, establo: count } };
+  };
+
+  it('se monta un caballo sano; ni uno malito ni otro animal', () => {
+    expect(isRideable(care(), 'canela')).toBe(true);
+    expect(isRideable(care('canela'), 'canela')).toBe(false);
+    expect(isRideable(care('canela'), 'lucero')).toBe(true);
+    expect(isRideable(care(), 'pepa')).toBe(false);
+  });
+
+  it('hay silla si queda algún caballo sano de los que se tienen', () => {
+    expect(hasRideableHorse(stable(0), care())).toBe(false);
+    expect(hasRideableHorse(stable(1), care())).toBe(true);
+    expect(hasRideableHorse(stable(1), care('canela'))).toBe(false);
+    // Canela y Pepa (gallina): el único caballo es el malito.
+    expect(hasRideableHorse(stable(2), care('canela'))).toBe(false);
+    // Con Lucero ya hay uno sano; malito Lucero, queda Canela.
+    expect(hasRideableHorse(stable(3), care('canela'))).toBe(true);
+    expect(hasRideableHorse(stable(3), care('lucero'))).toBe(true);
+    // Curado.
+    expect(hasRideableHorse(stable(1), care())).toBe(true);
   });
 });

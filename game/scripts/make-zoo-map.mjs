@@ -518,6 +518,15 @@ prop('lamp', (CX + 2 + OX + 1) * T, (PH + OY + 1) * T, { flip: true });
   lamp.y += 2 * T;
 }
 
+// La de la puerta del acuario tapaba a la cuidadora al entrar y salir, sobre todo montada: baja 2 casillas y se aparta 1
+// a la izquierda, porque solo bajándola el farol la tapaba más abajo, en el mismo camino (David, 2026-12-22).
+{
+  const lamp = objects.find((o) => o.type === 'prop' && o.properties[0].value === 'lamp' && o.x === 14 * T && o.y === 60 * T);
+  if (!lamp) throw new Error('No está la farola de la puerta del acuario que hay que apartar');
+  lamp.x -= T;
+  lamp.y += 2 * T;
+}
+
 // Muro del parque (madera sobre piedra) alrededor de todo, con el portón abajo, donde acaba el camino central.
 const gatePx = (CX + OX) * T;
 for (let x = 0; x < W * T; x += 32) prop('park-wall', x + 16, 2 * T);

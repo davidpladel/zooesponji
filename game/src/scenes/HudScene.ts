@@ -3,7 +3,7 @@ import * as Phaser from 'phaser';
 import { edgeHint } from '../core/guideArt';
 import { clinicButtonVisible, dismountButtonVisible, gearVisible, planButtonVisible } from '../core/hud';
 import { saddleIconTexture } from '../ui/saddle';
-import { JOYSTICK_RADIUS, inJoystickZone, joystickVector, knobOffset } from '../core/joystick';
+import { JOYSTICK_RADIUS, inJoystickZone, joystickVector, knobOffset, stickLetsGo, walkScene, type WalkScene } from '../core/joystick';
 import type { Vec } from '../core/movement';
 import { ANIMALS } from '../data/animals';
 import { PENS } from '../data/pens';
@@ -57,6 +57,8 @@ export class HudScene extends Phaser.Scene {
   private stickKnob!: Phaser.GameObjects.Arc;
   private stickOrigin: Vec | null = null;
   private stickPointerId: number | null = null;
+  /** Dónde andaba la cuidadora al coger el joystick. */
+  private stickFrom: WalkScene | null = null;
 
   constructor() {
     super('Hud');
@@ -140,7 +142,8 @@ export class HudScene extends Phaser.Scene {
       const finger = this.input.manager.pointers.find((p) => p.id === this.stickPointerId);
       if (!finger || !finger.isDown) this.onPointerUp({ id: this.stickPointerId } as Phaser.Input.Pointer);
     }
-    const active = this.scene.manager.getScenes(true).map((scene) => scene.scene.key);
+    const active = this.activeKeys();
+    if (this.stickFrom && stickLetsGo(this.stickFrom, walkScene(active))) this.releaseStick();
     const inZoo = gearVisible(active);
     this.gear.setVisible(inZoo);
     this.shopButton.setVisible(inZoo);
@@ -302,8 +305,9 @@ export class HudScene extends Phaser.Scene {
 
   private onPointerDown(pointer: Phaser.Input.Pointer): void {
     if (!getSession().settings.joystick || this.stickPointerId !== null) return;
-    // Con Feed o Settings abiertas el mundo está pausado; en la tienda la cuidadora también anda.
-    if (!this.scene.isActive('World') && !this.scene.isActive('Shop')) return;
+    // Con Feed o Settings abiertas el mundo está pausado; en la tienda, el acuario y la clínica la cuidadora también anda.
+    const where = walkScene(this.activeKeys());
+    if (!where) return;
     const point = { x: pointer.x, y: pointer.y };
     if (this.gear.visible && this.gear.getBounds().contains(point.x, point.y)) return; // la rueda no arranca el joystick
     if (this.shopButton.visible && this.shopButton.getBounds().contains(point.x, point.y)) return;
@@ -312,6 +316,7 @@ export class HudScene extends Phaser.Scene {
     if (this.planButton.visible && this.planButton.getBounds().contains(point.x, point.y)) return;
     if (!inJoystickZone(point, this.scale.width, this.scale.height)) return;
     this.stickPointerId = pointer.id;
+    this.stickFrom = where;
     this.stickOrigin = point;
     this.stickBase.setPosition(point.x, point.y).setVisible(true);
     this.stickKnob.setPosition(point.x, point.y).setVisible(true);
@@ -326,8 +331,16 @@ export class HudScene extends Phaser.Scene {
   }
 
   private onPointerUp(pointer: Phaser.Input.Pointer): void {
-    if (pointer.id !== this.stickPointerId) return;
+    if (pointer.id === this.stickPointerId) this.releaseStick();
+  }
+
+  private activeKeys(): string[] {
+    return this.scene.manager.getScenes(true).map((scene) => scene.scene.key);
+  }
+
+  private releaseStick(): void {
     this.stickPointerId = null;
+    this.stickFrom = null;
     this.stickOrigin = null;
     joystickState.vector = { x: 0, y: 0 };
     this.stickBase.setVisible(false);

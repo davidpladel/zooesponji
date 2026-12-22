@@ -608,7 +608,8 @@ export class AquariumScene extends Phaser.Scene {
   }
 
   private onGlassTap(pointer: Phaser.Input.Pointer): void {
-    if (this.closing || !this.isTap(pointer)) return;
+    // Un toque en el cristal cuenta también en la zona del joystick: en pantalla baja, cae dentro.
+    if (this.closing || pointer.getDistance() > TAP_MAX_DISTANCE) return;
     this.entering = false;
     const w = this.inside.windows[0];
     if (!w) return;

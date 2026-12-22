@@ -149,8 +149,8 @@ export class TankScene extends Phaser.Scene {
       const left = d.vx < 0;
       const base = Math.abs(sprite.scaleX);
       sprite.setScale(left ? -base : base, Math.abs(sprite.scaleY));
-      // Al saltar se inclina siguiendo el arco; al ir a por algo, un poco hacia él.
-      sprite.setAngle(d.state === 'salta' ? (left ? 1 : -1) * Phaser.Math.Clamp(-d.vy / 8, -30, 30) : d.state === 'empuja' ? (left ? 25 : -25) : 0);
+      // Al subir y al saltar se inclina hacia donde va; al empujar la pelota, un poco hacia ella.
+      sprite.setAngle(d.state === 'salta' || d.state === 'sube' ? (left ? 1 : -1) * Phaser.Math.Clamp(-d.vy / 8, -30, 30) : d.state === 'empuja' ? (left ? 25 : -25) : 0);
     }
     const inWater = new Set(this.state.toys.map((t) => t.toy));
     for (const t of this.state.toys) {
