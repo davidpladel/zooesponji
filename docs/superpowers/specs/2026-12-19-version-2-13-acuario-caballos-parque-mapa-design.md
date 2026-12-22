@@ -1,6 +1,6 @@
 # Versión 2.13.0: acuario, montar a caballo, ardillas y pavos reales, y mapa del zoo — diseño
 
-Fecha: 2026-12-19 · Estado: **aprobado por David el 2026-12-19**. Bloques 1 (acuario) y 2 (caballos) hechos el 2026-12-20, y 3 (ardillas y pavos) y 4 (mapa) el 2026-12-19, pendientes de la validación de David (ver «Cómo quedó» al final).
+Fecha: 2026-12-19 · Estado: **aprobado por David el 2026-12-19**. Bloques 1 (acuario) y 2 (caballos) hechos el 2026-12-20, y 3 (ardillas y pavos) y 4 (mapa) el 2026-12-19. **Validado todo por David jugando el 2026-12-22**, también los repasos y retoques que más abajo ponen «falta que David los vea» (ver «Cómo quedó» al final).
 
 Lo marcado como **[decisión mía]** no lo ha dicho David: es una propuesta de Claude para que la cambie si no le
 gusta. Todo lo demás lo decidió David en la conversación del 2026-12-19.
