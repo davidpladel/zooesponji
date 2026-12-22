@@ -14,6 +14,7 @@ import { bus } from '../systems/events';
 import { joystickState } from '../systems/joystickState';
 import { getSession } from '../systems/session';
 import { addCloseBadge, restartOnResize } from '../ui/widgets';
+import { trackOwnTouches } from '../ui/ownTouch';
 import { ShopInterior } from '../world/ShopInterior';
 import { ShopKeeperWalker } from '../world/ShopKeeperWalker';
 import { ShopPet } from '../world/ShopPet';
@@ -86,6 +87,8 @@ const FALLBACK: AquariumInterior = {
  * abre la pecera (`TankScene`).
  */
 export class AquariumScene extends Phaser.Scene {
+  /** ¿El dedo bajó aquí, y no en una ventana que se acaba de cerrar? */
+  private ownTouch!: (pointer: Phaser.Input.Pointer) => boolean;
   private interior!: ShopInterior;
   private inside!: AquariumInterior;
   private keeper!: ShopKeeperWalker;
@@ -143,6 +146,7 @@ export class AquariumScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.ownTouch = trackOwnTouches(this);
     const { width, height } = this.scale;
     this.backdrop = this.add.rectangle(0, 0, width, height, 0x070d18).setOrigin(0).setDepth(-2000).setInteractive();
     const cached = this.cache.tilemap.get(MAPS.aquarium) as { data?: TiledMap } | undefined;
@@ -602,14 +606,14 @@ export class AquariumScene extends Phaser.Scene {
   }
 
   private isTap(pointer: Phaser.Input.Pointer): boolean {
-    if (pointer.getDistance() > TAP_MAX_DISTANCE) return false;
+    if (pointer.getDistance() > TAP_MAX_DISTANCE || !this.ownTouch(pointer)) return false;
     const down = { x: pointer.downX, y: pointer.downY };
     return !(getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height));
   }
 
   private onGlassTap(pointer: Phaser.Input.Pointer): void {
     // Un toque en el cristal cuenta también en la zona del joystick: en pantalla baja, cae dentro.
-    if (this.closing || pointer.getDistance() > TAP_MAX_DISTANCE) return;
+    if (this.closing || pointer.getDistance() > TAP_MAX_DISTANCE || !this.ownTouch(pointer)) return;
     this.entering = false;
     const w = this.inside.windows[0];
     if (!w) return;

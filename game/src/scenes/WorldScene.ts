@@ -35,6 +35,7 @@ import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
 import { Mount } from '../world/Mount';
 import { saddleStandImage } from '../ui/saddle';
+import { trackOwnTouches } from '../ui/ownTouch';
 import { depthForY } from '../core/depth';
 import { ShopBuilding } from '../world/ShopBuilding';
 import { ClinicBuilding } from '../world/ClinicBuilding';
@@ -79,6 +80,8 @@ const MOUNT_APPROACH_MS = 500;
 type WasdKeys = Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
 
 export class WorldScene extends Phaser.Scene {
+  /** ¿El dedo bajó aquí, y no en una ventana que se acaba de cerrar? */
+  private ownTouch!: (pointer: Phaser.Input.Pointer) => boolean;
   /** Caminos más el interior de los recintos abiertos: por aquí anda la cuidadora. */
   private grid!: WalkGrid;
   /** Solo caminos: por aquí andan los visitantes. */
@@ -148,6 +151,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.ownTouch = trackOwnTouches(this);
     const mapData = this.cache.tilemap.get(MAPS.zoo).data as TiledMap;
     this.mapData = mapData;
     this.pathGrid = withSolidProps(buildWalkGrid(mapData), readProps(mapData), TILE_SIZE);
@@ -757,7 +761,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private onPointerUp(pointer: Phaser.Input.Pointer): void {
-    if (pointer.getDistance() > TAP_MAX_DISTANCE) return;
+    if (pointer.getDistance() > TAP_MAX_DISTANCE || !this.ownTouch(pointer)) return;
     if (this.busyRiding()) return;
     this.toSaddle = false;
     this.dropPeacockTarget();

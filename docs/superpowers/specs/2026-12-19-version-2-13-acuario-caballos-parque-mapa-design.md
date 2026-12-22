@@ -1259,3 +1259,34 @@ enteras: `acuario`, `caballos`, `joystick`, `cuidados`, `cruz-enfermo`, `tutoria
 en 3 minutos y pasó al repetirla sola; y una de la silla fallaba 1 de cada 8 veces porque el caballo paseaba justo
 debajo del toque y se abría su comida (en el juego está bien): corregida la prueba, 16 de 16. El PC iba al 100 %.
 Ayuda cerrar las pestañas que tengan el juego abierto. La tanda entera la lanza David.
+
+### «A veces salta el joystick solo» (2026-12-22)
+
+David: «siempre ha habido un bug, que a veces salta el joystick cerca de la plaza o cerca de la tienda o de las cabras,
+cuando están sin él»; y después: «no suele salir solo sin tutorial ni aparece en pantalla, al menos que se vea, sin entrar
+al menú». No está claro qué ve; se miraron las cuatro posibilidades, siempre con el ajuste apagado.
+
+**Encontrado y arreglado: echaba a andar sola.** Un dedo que baja en una ventana y se levanta cuando ya se ha cerrado
+contaba como «ve ahí» en el zoo. *Cómo se reproduce:* entrar en la tienda, tocar el felpudo para salir, apoyar el dedo en
+la pantalla antes de que salga y levantarlo ya fuera: la cuidadora se va sola hacia el dedo. Igual al cerrar la comida,
+Ajustes o el mapa, y al revés (el dedo baja en el zoo y se levanta ya en la tienda, el acuario o la clínica). Encaja con
+la tienda y con las cabras (su comida), pero **no está confirmado que sea lo que ve David**. Ahora cada sitio solo
+atiende a los dedos que bajaron con él en marcha (`ui/ownTouch.ts`); el toque siguiente va como siempre. Prueba: 8 casos en
+`retoques-213.spec.ts`, vistos fallar antes.
+Unitarias 9.033 de 9.033, `typecheck` limpio y, de juego, `retoques-213`, `joystick`, `shop`, `cuidados` y `play`: 59 de 59.
+Sin eventos ni textos nuevos.
+
+**Descartado**
+- El círculo o la fuerza del joystick: solo se activan al bajar el dedo con el ajuste encendido. En unos 190 toques al azar
+  (junto a la tienda, la entrada y las cabras) y abriendo y cerrando ventanas no salieron ni una vez.
+- El ajuste encendiéndose solo: siguió apagado en todo eso (sin tocar la rueda), viene apagado y solo lo cambia su botón.
+- El dibujo del joystick junto a la rueda: solo se ve en el primer paso de la lección de empezar, hasta que se anda un
+  poco. No vuelve al pasar de paso, al volver de Ajustes ni al acabar. Con el tutorial en marcha es normal verlo.
+- Teclas que se queden pulsadas: Phaser las suelta al pausar (leído en el código).
+
+**Queda, a propósito:** un dedo apoyado mucho rato sin moverse, como el pulgar que sujeta el móvil, cuenta como toque al
+levantarlo y también la hace andar (reproducido con 3 segundos). Poner un tope quitaría los toques largos de los más
+pequeños: lo decide David.
+
+**Qué preguntarle si vuelve a pasar:** un vídeo de la pantalla con las manos a la vista; si ella echa a andar o sale un dibujo;
+si acababa de cerrar una ventana y si había otro dedo apoyado.

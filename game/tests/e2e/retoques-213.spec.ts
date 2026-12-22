@@ -362,3 +362,100 @@ for (const view of [
     }
   });
 }
+
+// «A veces salta el joystick estando sin él» (David, 2026-12-22): lo que se reproduce es que echaba a andar sola. Un dedo
+// que bajó en una ventana y se levanta cuando ya se ha cerrado contaba como «ve ahí» en la de debajo.
+test.describe('un dedo de otra ventana no la echa a andar (joystick apagado)', () => {
+  let page: Page;
+  test.beforeAll(async ({ browser }) => {
+    page = await browser.newPage({ viewport: { width: 915, height: 412 } });
+    await open(page);
+    await page.evaluate(async () => {
+      const w = window as any;
+      await w.S.updateSettings({ joystick: false });
+      w.shut = async (key: string) => {
+        w.G.scene.getScene(key).close();
+        await w.until(() => !w.Z.activeScenes().includes(key));
+        await w.sleep(200);
+      };
+    });
+  });
+  test.afterAll(() => page.close());
+  test.beforeEach(async () => {
+    await page.evaluate(() => {
+      const { W } = window as any;
+      const door = W.shopDoorTile();
+      W.stopWalking();
+      W.keeper.moveTo(door.x * 16 + 8, (door.y + 3) * 16 + 8);
+    });
+  });
+
+  const inside = async (key: string, open: string) => {
+    await page.evaluate(open);
+    await expect.poll(() => page.evaluate(() => (window as any).Z.activeScenes())).toContain(key);
+    await page.waitForTimeout(600);
+  };
+  const shut = (key: string) => page.evaluate((k) => (window as any).shut(k), key);
+  const world = () => page.evaluate(() => ({ x: (window as any).W.keeper.x, y: (window as any).W.keeper.y, route: (window as any).W.route.length }));
+  const still = async () => {
+    const before = await world();
+    await page.waitForTimeout(300);
+    expect(await world()).toEqual(before);
+    expect(before.route).toBe(0);
+  };
+  const windows: [string, string][] = [
+    ['Shop', 'W.openShop()'],
+    ['Feed', "W.openFeed('miga')"],
+    ['Settings', "G.scene.getScene('Hud').openSettings()"],
+    ['Plan', 'W.openPlan()'],
+  ];
+
+  for (const [key, how] of windows) {
+    test(`${key}: se cierra con el dedo puesto; al levantarlo se queda quieta, y el toque siguiente sí la lleva`, async () => {
+      await inside(key, how);
+      await page.mouse.move(600, 390);
+      await page.mouse.down();
+      await shut(key);
+      await page.mouse.up();
+      await still();
+      await page.mouse.click(600, 390);
+      expect((await world()).route).toBeGreaterThan(0);
+    });
+  }
+
+  test('saliendo por el felpudo de la tienda con el dedo apoyado, tampoco anda sola', async () => {
+    await inside('Shop', 'W.openShop()');
+    await page.evaluate(() => (window as any).until(() => !(window as any).G.scene.getScene('Shop').entering, 8000));
+    await page.evaluate(() => (window as any).G.scene.getScene('Shop').onDoorTap());
+    await page.mouse.move(640, 250);
+    await page.mouse.down();
+    await expect.poll(() => page.evaluate(() => (window as any).Z.activeScenes()), { timeout: 10_000 }).toContain('World');
+    await page.waitForTimeout(200);
+    await page.mouse.up();
+    await still();
+  });
+
+  for (const [room, how, spot] of [
+    ['Shop', 'W.openShop()', { x: 700, y: 330 }],
+    ['Aquarium', 'W.openAquarium()', { x: 600, y: 330 }],
+    ['Clinic', 'W.openClinic()', { x: 600, y: 330 }],
+  ] as const) {
+    test(`${room}: un dedo que bajó en el zoo y se levanta ya dentro no la desvía; el siguiente sí la lleva`, async () => {
+      const goal = () => page.evaluate((r) => JSON.stringify((window as any).G.scene.getScene(r).keeper.route.at(-1) ?? null), room);
+      await page.mouse.move(spot.x, spot.y);
+      await page.mouse.down();
+      await page.evaluate(how);
+      await expect.poll(() => page.evaluate(() => (window as any).Z.activeScenes())).toContain(room);
+      await page.waitForTimeout(150);
+      const before = await goal();
+      await page.mouse.up();
+      await page.waitForTimeout(60);
+      // Sigue su paseo de entrada (o ya lo ha acabado), pero no va a donde estaba el dedo.
+      expect([before, 'null']).toContain(await goal());
+      await page.mouse.click(spot.x, spot.y);
+      await page.waitForTimeout(60);
+      expect([before, 'null']).not.toContain(await goal());
+      await shut(room);
+    });
+  }
+});

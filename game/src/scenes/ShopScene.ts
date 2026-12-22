@@ -31,6 +31,7 @@ import { addUiText } from '../ui/text';
 import { addCloseBadge, addPillButton, restartOnResize } from '../ui/widgets';
 import type { AdOfferSceneData } from './AdOfferScene';
 import { markText } from '../ui/textBox';
+import { trackOwnTouches } from '../ui/ownTouch';
 
 /** Si el dedo se desplaza más que esto entre pulsar y soltar, no es un toque. */
 const TAP_MAX_DISTANCE = 12;
@@ -66,6 +67,8 @@ interface Product {
 
 /** La tienda por dentro: la cuidadora entra andando, se acerca a un animal y lo compra con el bocadillo. */
 export class ShopScene extends Phaser.Scene {
+  /** ¿El dedo bajó aquí, y no en una ventana que se acaba de cerrar? */
+  private ownTouch!: (pointer: Phaser.Input.Pointer) => boolean;
   private readonly products = new Map<string, Product>();
   private interior!: ShopInterior;
   private shopkeeper!: Shopkeeper;
@@ -123,6 +126,7 @@ export class ShopScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.ownTouch = trackOwnTouches(this);
     const { width, height } = this.scale;
     this.backdrop = this.add.rectangle(0, 0, width, height, 0x1b120c).setOrigin(0).setDepth(-2000).setInteractive();
     const cached = this.cache.tilemap.get(MAPS.shop) as { data?: TiledMap } | undefined;
@@ -482,7 +486,7 @@ export class ShopScene extends Phaser.Scene {
   }
 
   private isTap(pointer: Phaser.Input.Pointer): boolean {
-    if (pointer.getDistance() > TAP_MAX_DISTANCE) return false;
+    if (pointer.getDistance() > TAP_MAX_DISTANCE || !this.ownTouch(pointer)) return false;
     const down = { x: pointer.downX, y: pointer.downY };
     return !(getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height));
   }
