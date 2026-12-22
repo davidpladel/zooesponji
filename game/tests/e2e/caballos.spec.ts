@@ -239,6 +239,7 @@ test('cerrar el juego montada: la próxima vez empieza andando y el caballo est�
 
 test('los visitantes entran en el establo y montan un caballo, con caritas, y se bajan', async ({ page }) => {
   await startGame(page);
+  test.skip(!(await page.evaluate(() => window.__ZOO__!.artMode())), 'Sin los dibujos importados (GitHub) los visitantes no montan');
   await buyStable(page);
   expect(await page.evaluate(() => window.__ZOO__!.sendVisitorInside('establo'))).toBe(true);
   await expect.poll(() => page.evaluate(() => window.__ZOO__!.visitorRideHorses()), { timeout: 60_000 }).toContain('canela');
@@ -251,6 +252,7 @@ test('los visitantes entran en el establo y montan un caballo, con caritas, y se
 
 test('ningún visitante monta el caballo que lleva la cuidadora', async ({ page }) => {
   await startGame(page);
+  test.skip(!(await page.evaluate(() => window.__ZOO__!.artMode())), 'Sin los dibujos importados (GitHub) los visitantes no montan');
   await buyStable(page, 2);
   expect(await page.evaluate(() => window.__ZOO__!.mount('canela', 'comida'))).toBe(true);
   await expect.poll(() => seated(page)).toBe(true);

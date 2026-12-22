@@ -76,6 +76,8 @@ El arte (packs de VectoRaith) **no está en este repositorio** por licencia. Par
 2. Desde `game/`: `npm run art:import`. Lee los zips de `packs/` y los dibujos de `art-work/terminados/`, y deja todo en `public/art/` (ignorado por git).
 
 Sin `public/art/` el juego funciona con arte provisional (emojis y colores planos); así se ejecuta en GitHub Actions.
+Allí los animales no pasean, los visitantes no montan a caballo y las medidas cambian. Una prueba de juego que necesite
+los dibujos se salta con `test.skip(!artMode())` y su motivo, y se pasa en el PC antes de sacar versión.
 
 - **Panda y pantera de los niños:** dejar `panda.png` / `pantera.png` (hojas 3×4 exportadas de Piskel) en `zooesponji-private/art-work/terminados/` y volver a ejecutar `npm run art:import`. Las filas deben ir en orden abajo, izquierda, derecha, arriba; si una hoja viene con otro orden, `overrideRows` en `art.config.json` lo corrige (la pantera lleva `[3, 1, 2, 0]`: su hoja tiene la vista de espaldas arriba).
 - **Qué se extrae de cada pack:** `art/art.config.json`.
@@ -158,7 +160,8 @@ recintos de al menos 14×9 por dentro con el paisaje de cada especie y farolas r
   falla y dice cuáles. Si es a propósito, `npm run map:snapshot` y se explica en el commit.
 - Las pruebas del mapa (`zoomap`, `caminos`, `recintos`, `tour`) leen las posiciones del propio mapa, no números
   fijos. La prueba de juego `recorrido.spec.ts` hace andar a la cuidadora tocando la pantalla por una ruta que pisa
-  todas las casillas (`core/tour.ts`) y comprueba que llega, que Luna la sigue y que nada que se pisa queda encima.
+  todas las casillas (`core/tour.ts`) y comprueba que llega, que Luna la sigue y que nada que se pisa queda encima. Si un animal tapa el punto y no se
+  aparta, va hasta él sin tocar la pantalla.
 - **Acuario (2.13.0):** edificio de 10×8 en el césped de abajo a la izquierda (objeto `acuario` y puerta `puertaAcuario`, `readAquarium`), con su camino propio hasta el atajo de abajo. En los datos es un recinto más (`acuario`), pero `isBuildingPen` lo marca como edificio: sin cerca, sin carteles ni animales en el mapa (las pruebas de recintos lo saltan). Por dentro, `acuario.tmj` (20×12, `readAquariumInterior`: puerta, cristal con `pecera`, bancos y visitantes).
 - **Histórico del mapa:** cada vez que cambia el mapa (o entra algo nuevo que se ve en él) se saca una foto del zoo
   entero con todo comprado y se guarda en `mapa-historico/` del repo privado (lleva el arte de los packs, nunca aquí).

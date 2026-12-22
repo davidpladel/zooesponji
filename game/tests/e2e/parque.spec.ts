@@ -69,8 +69,17 @@ test('ardillas: al tocarla se asusta, corre al árbol más cercano y desaparece'
   await startGame(page);
   await walkToTrees(page);
   expect(await page.evaluate(() => window.__ZOO__!.spawnSquirrel())).toBe(true);
-  await tap(page, await page.evaluate(() => window.__ZOO__!.squirrelScreenPos()));
-  expect(await log(page)).toContain('squirrel-tapped');
+  // Se mira dónde está y se toca en el mismo instante: corre, y en una máquina lenta ya no estaría allí.
+  await page.evaluate(() => {
+    const at = window.__ZOO__!.squirrelScreenPos()!;
+    const canvas = document.querySelector('canvas')!;
+    const box = canvas.getBoundingClientRect();
+    const where = { clientX: box.x + at.x, clientY: box.y + at.y, button: 0, bubbles: true, cancelable: true };
+    canvas.dispatchEvent(new MouseEvent('mousemove', { ...where, buttons: 0 }));
+    canvas.dispatchEvent(new MouseEvent('mousedown', { ...where, buttons: 1 }));
+    canvas.dispatchEvent(new MouseEvent('mouseup', { ...where, buttons: 0 }));
+  });
+  await expect.poll(() => log(page), { timeout: 5_000 }).toContain('squirrel-tapped');
   expect((await park(page)).squirrels[0]?.state).toMatch(/huye|trepa/);
   await expect.poll(async () => (await park(page)).squirrels, { timeout: 15_000 }).toHaveLength(0);
 });
@@ -159,6 +168,7 @@ test('pavo real: va por capas según su altura (detrás o delante de la cuidador
   // En la misma fila (los dos andan por el centro de las casillas), la persona delante: el pavo se dibuja detrás.
   expect(await order(0, 'keeper')).toBe(-1);
   expect(await order(-6, 'keeper', true)).toBe(-1);
+  test.skip(!(await page.evaluate(() => window.__ZOO__!.artMode())), 'Sin los dibujos importados (GitHub) el mapa no tiene árboles con textura');
   await walkToTrees(page);
   expect(await order(-4, 'tree')).toBe(-1);
   expect(await order(4, 'tree')).toBe(1);

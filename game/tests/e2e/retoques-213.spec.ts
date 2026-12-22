@@ -474,6 +474,9 @@ for (const view of [
     });
     test.afterAll(() => page.close());
     test.afterEach(() => page.mouse.up());
+    /** Sin los dibujos importados (GitHub) el botón queda fuera de la zona en la pantalla baja. */
+    const skipWithoutArt = async () =>
+      test.skip(view.height === 320 && !(await page.evaluate(() => window.__ZOO__!.artMode())), 'Sin los dibujos importados (GitHub) el botón no cae en la zona');
 
     const inZone = (at: { x: number; y: number }) => at.x <= view.width * 0.4 && at.y >= view.height * 0.45;
     const feet = () => page.evaluate(() => (window as any).G.scene.getScene('Shop').keeper.feet as { x: number; y: number });
@@ -517,6 +520,7 @@ for (const view of [
     };
 
     test('sin monedas: tocar el botón no compra, y el tendero dice que faltan', async () => {
+      await skipWithoutArt();
       for (const on of [true, false]) {
         await enter('pantera', on);
         const at = await button('pantera');
@@ -544,6 +548,7 @@ for (const view of [
     });
 
     test('encendido, arrastrar desde la peana o desde el botón mueve a la cuidadora y no compra', async () => {
+      await skipWithoutArt();
       await enter('pantera', true);
       const from = await pedestal('pantera');
       const before = await coins();
@@ -570,6 +575,7 @@ for (const view of [
     });
 
     test('encendido, andar con el joystick y soltarlo donde se cogió: ni vuelve a andar sola ni compra', async () => {
+      await skipWithoutArt();
       const before = await coins();
       for (const from of view.height === 320 ? [pedestal, button] : [pedestal]) {
         await enter('pantera', true);
@@ -591,6 +597,7 @@ for (const view of [
 
     for (const [on, id] of [[true, 'pantera'], [false, 'panda']] as const) {
       test(`joystick ${on ? 'encendido' : 'apagado'}: tocar la peana la lleva hasta ella y tocar el botón compra`, async () => {
+        if (on) await skipWithoutArt();
         await enter(id, on);
         const start = await feet();
         const at = await pedestal(id, on);

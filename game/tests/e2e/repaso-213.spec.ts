@@ -94,6 +94,7 @@ test('se acaba el tiempo dando de comer junto a la valla: se baja donde puede se
 });
 
 test('la silla del establo responde aunque el único caballo vuelva solo, y aunque lo pasee un visitante', async () => {
+  test.skip(!(await page.evaluate(() => window.__ZOO__!.artMode())), 'Sin los dibujos importados (GitHub) los visitantes no montan');
   const r = await run(async () => {
     const { W, Z, sleep, until } = window as any;
     const toSaddle = async () => {

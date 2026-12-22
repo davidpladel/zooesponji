@@ -93,7 +93,8 @@ test('al salir de la tienda tras comprar el primer animal', async ({ page }) => 
 
 test('sin los 10 min: no se pide', async ({ page }) => {
   await startGame(page);
-  await ready(page, { seconds: 599 });
+  // Un minuto de margen: el reloj del juego sigue contando mientras tanto (el límite justo, en review.test.ts).
+  await ready(page, { seconds: 540 });
   await backFromFeed(page);
   await page.waitForTimeout(1000);
   expect(await calls(page)).toBe(0);

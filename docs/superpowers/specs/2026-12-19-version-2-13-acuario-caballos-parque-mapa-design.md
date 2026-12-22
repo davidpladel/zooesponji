@@ -1301,3 +1301,17 @@ monedas y sin ellas) y 3 de la clínica (de grande a pequeña, al revés en ára
 vieron antes de arreglarlos. Unitarias 9.033 de 9.033 y `typecheck` limpio. De juego, `retoques-213`, `shop`, `joystick`,
 `cuidados` y `play`: 77 de 77.
 Sin eventos ni textos nuevos: `shop-look`, la compra y la cura cuentan igual. Falta que David lo vea jugando.
+
+### Las 16 pruebas de juego que fallaban en GitHub (2026-12-22)
+
+Solo cambian las pruebas; el juego, no. GitHub no tiene los dibujos y va más lento.
+
+- **12 se saltan sin los dibujos** y se pasan en el PC antes de sacar versión: 8 de comprar en la zona del joystick a
+  568×320, 2 de visitantes a caballo, la silla del establo y las capas del pavo con el árbol.
+- **Ardilla y valoración:** ya no dependen de la prisa de la máquina.
+- **Tutorial de montar:** sin dibujos, comprueba que no hay dibujo que componer y sigue con la lección.
+- **Recorrido por los recintos:** fallaba también con dibujos cuando un animal tapaba el punto. Si tras dos toques sigue
+  abriendo la comida o la limpieza, la cuidadora va hasta el punto sin tocar la pantalla.
+
+En el PC, con dibujos, las 16 pasan; sin ellos, 4 pasan y 12 se saltan. Falta verlo en GitHub.
+**Apuntado, sin causa:** una vez, un «Vertex Shader failed» del navegador en la del joystick en árabe; no se ha repetido.
