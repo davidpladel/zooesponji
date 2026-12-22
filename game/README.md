@@ -87,7 +87,7 @@ Sin `public/art/` el juego funciona con arte provisional (emojis y colores plano
      semitransparencias (solo píxeles opacos o vacíos), contorno `#414040` como el pack, filas en orden de frente,
      izquierda, derecha y de espaldas, patas tocando el borde de abajo (si no, flota sobre la sombra) y la columna
      del medio distinta (paso de andar). Si son varios del mismo recinto, cada uno con algo propio además del color,
-     y los colores que diga su página del libro (cambiarlos obliga a reescribirla en 11 idiomas).
+     y los colores que diga su página del libro (cambiarlos obliga a reescribirla en todos los idiomas).
   2. **Dónde va:** `zooesponji-private/art-work/terminados/<especie>-<nombre>.png`, nunca en este repo.
   3. **Engancharlo:** `"override": "<archivo>.png"` en su aspecto de `art.config.json`, dejando el `zip`/`file` y
      los `edits` del pack como reserva: sin el repo privado, el juego usa el dibujo del pack recoloreado.
@@ -340,7 +340,7 @@ escribe: `server/README.md` › «Aviso para actualizar el juego»).
   permitida. Si el jugador cancela la obligatoria, sale la pantalla de bloqueo (flecha para reintentar y puerta de
   «Salir»); si Play falla, se deja jugar.
 - `UpdateNoticeScene`: ventana suave (flecha, ✓ verde y reloj de «luego»; «atrás» = «luego») o bloqueo («atrás» =
-  «¿Salir?»). Dibujos en `src/ui/updateArt.ts`. Un solo texto, `update.title`, en los 11 idiomas.
+  «¿Salir?»). Dibujos en `src/ui/updateArt.ts`. Un solo texto, `update.title`, en todos los idiomas.
 - Estadísticas: categoría `actualizacion` (`actualizacion-ofrece`, `-acepta`, `-luego`, `-obliga`, `-fallo`).
 - **No se ve en `npm run dev`:** en el navegador no hay Play. Las pruebas usan uno falso:
   `window.__ZOO__.updateFake({ available, allowed, versionCode, results, today })`, `updateCheck()`,
