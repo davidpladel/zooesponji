@@ -1242,15 +1242,11 @@ aro (`acuario`) salen igual; el del aro, al empezar el salto. Del joystick solo 
 textos nuevos.
 
 **Apuntado, sin arreglar**
-- **La clínica despierta debajo de la cura: es real** (visto en el juego; ya está publicado). Al cambiar el tamaño de la
-  ventana con la cura abierta se ven dos X y la cuidadora anda debajo con las flechas del teclado. El acuario ya lleva el
-  arreglo (una línea en `create`: volver a la pausa). El joystick no sale encima de la cura en ese caso.
-- **Tienda:** el joystick ya funciona, no tiene el mismo hueco. Pero en 568×320, con el joystick encendido, la peana de la
-  izquierda y su botón de comprar caen en la zona del joystick, y tocarlos ahí no cuenta (medido y leído en el código; ya
-  está publicado). Se puede ir andando, pero no comprar ese animal.
 - Los visitantes pueden montar un caballo malito dentro del establo (`Pens.startRides`, por lectura).
 - En la pecera quedan, de antes, roces cortos con el delfín que empuja la pelota y algún tironcito al ir a por el pescado,
   la pelota o el dedo. No vienen del salto.
+- Al cambiar el tamaño de la ventana con la cura abierta, la cura vuelve a empezar desde cero (por lectura; ya era así y
+  está publicado). Solo se pierden las medicinas ya dadas.
 
 **Pruebas.** Nuevas: `tests/e2e/retoques-213.spec.ts` (7 de la silla y 16 del joystick, a 915×412 y a 568×320 en árabe) y casos en
 `tank`, `riding`, `joystick` y `zoomap`. Unitarias 9.032 de 9.032 y `typecheck` limpio. De juego,
@@ -1286,7 +1282,22 @@ Sin eventos ni textos nuevos.
 
 **Queda, a propósito:** un dedo apoyado mucho rato sin moverse, como el pulgar que sujeta el móvil, cuenta como toque al
 levantarlo y también la hace andar (reproducido con 3 segundos). Poner un tope quitaría los toques largos de los más
-pequeños: lo decide David.
+pequeños: se queda como está.
 
 **Qué preguntarle si vuelve a pasar:** un vídeo de la pantalla con las manos a la vista; si ella echa a andar o sale un dibujo;
 si acababa de cerrar una ventana y si había otro dedo apoyado.
+
+### La tienda y la clínica, los dos que faltaban (2026-12-22)
+
+- **Comprar en la zona del joystick** (`isProductTap` en `ShopScene`). Con el joystick encendido, tocar la peana de la
+  izquierda o su botón ya cuenta: a 568×320 caen las dos cosas dentro (el botón, según el alto del animal; con la pantera, sí)
+  y a 915×412, media peana. Tocar no mueve a la cuidadora y arrastrar desde ahí la mueve como siempre. Si el dedo la ha
+  llevado andando (`joystickState.pushed`), al soltarlo ya no cuenta como toque: ni vuelve sola a la peana ni compra.
+- **Cura abierta y cambio de tamaño** (`ClinicScene.create`). La clínica se rehace debajo y sigue en pausa, como el acuario:
+  una sola X, la cuidadora no anda y, al cerrar la cura, todo responde.
+
+**Pruebas.** En `retoques-213.spec.ts`, 15 de la tienda (568×320 en español y en árabe, y 915×412; joystick encendido y apagado; con
+monedas y sin ellas) y 3 de la clínica (de grande a pequeña, al revés en árabe y dos cambios seguidos). Los fallos se
+vieron antes de arreglarlos. Unitarias 9.033 de 9.033 y `typecheck` limpio. De juego, `retoques-213`, `shop`, `joystick`,
+`cuidados` y `play`: 77 de 77.
+Sin eventos ni textos nuevos: `shop-look`, la compra y la cura cuentan igual. Falta que David lo vea jugando.

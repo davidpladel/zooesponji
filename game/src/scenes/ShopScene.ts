@@ -486,9 +486,24 @@ export class ShopScene extends Phaser.Scene {
   }
 
   private isTap(pointer: Phaser.Input.Pointer): boolean {
-    if (pointer.getDistance() > TAP_MAX_DISTANCE || !this.ownTouch(pointer)) return false;
-    const down = { x: pointer.downX, y: pointer.downY };
-    return !(getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height));
+    return this.isShortTouch(pointer) && !this.onJoystick(pointer);
+  }
+
+  /**
+   * Un toque en una peana o en su botón de comprar cuenta también en la zona del joystick: en pantalla baja, caen
+   * dentro. Si ese dedo la ha llevado andando, no: al soltarlo sobre la peana, ella volvería sola.
+   */
+  private isProductTap(pointer: Phaser.Input.Pointer): boolean {
+    return this.isShortTouch(pointer) && !(this.onJoystick(pointer) && joystickState.pushed);
+  }
+
+  private isShortTouch(pointer: Phaser.Input.Pointer): boolean {
+    return pointer.getDistance() <= TAP_MAX_DISTANCE && this.ownTouch(pointer);
+  }
+
+  /** ¿El dedo bajó en la zona del joystick, estando encendido? */
+  private onJoystick(pointer: Phaser.Input.Pointer): boolean {
+    return getSession().settings.joystick && inJoystickZone({ x: pointer.downX, y: pointer.downY }, this.scale.width, this.scale.height);
   }
 
   /** Tocar el suelo: la cuidadora va andando hasta allí. */
@@ -502,7 +517,7 @@ export class ShopScene extends Phaser.Scene {
 
   /** Tocar un animal: la cuidadora va hasta su peana (si ya está al lado, el bocadillo late). */
   private onProductTap(pointer: Phaser.Input.Pointer, id: string): void {
-    if (this.closing || !this.isTap(pointer)) return;
+    if (this.closing || !this.isProductTap(pointer)) return;
     this.endEntry();
     const product = this.products.get(id);
     if (!product) return;
@@ -637,7 +652,7 @@ export class ShopScene extends Phaser.Scene {
       label: t('shop.buy'),
       coin: String(entry.cost),
       onTap: (pointer) => {
-        if (this.isTap(pointer)) void this.onBuy(entry);
+        if (this.isProductTap(pointer)) void this.onBuy(entry);
       },
     })
       .setDepth(3100)

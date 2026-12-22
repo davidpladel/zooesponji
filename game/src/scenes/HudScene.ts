@@ -318,6 +318,7 @@ export class HudScene extends Phaser.Scene {
     this.stickPointerId = pointer.id;
     this.stickFrom = where;
     this.stickOrigin = point;
+    joystickState.pushed = false;
     this.stickBase.setPosition(point.x, point.y).setVisible(true);
     this.stickKnob.setPosition(point.x, point.y).setVisible(true);
   }
@@ -326,6 +327,7 @@ export class HudScene extends Phaser.Scene {
     if (pointer.id !== this.stickPointerId || !this.stickOrigin) return;
     const current = { x: pointer.x, y: pointer.y };
     joystickState.vector = joystickVector(this.stickOrigin, current);
+    if (joystickState.vector.x !== 0 || joystickState.vector.y !== 0) joystickState.pushed = true;
     const offset = knobOffset(this.stickOrigin, current);
     this.stickKnob.setPosition(this.stickOrigin.x + offset.x, this.stickOrigin.y + offset.y);
   }

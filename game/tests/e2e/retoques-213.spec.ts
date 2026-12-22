@@ -459,3 +459,225 @@ test.describe('un dedo de otra ventana no la echa a andar (joystick apagado)', (
     });
   }
 });
+
+// Segunda tanda del 2026-12-22: en pantalla baja, la peana de la izquierda y su botón caen en la zona del joystick.
+for (const view of [
+  { name: '568×320', width: 568, height: 320, locale: 'es-ES' },
+  { name: '568×320 en árabe', width: 568, height: 320, locale: 'ar' },
+  { name: '915×412', width: 915, height: 412, locale: 'es-ES' },
+] as const) {
+  test.describe(`comprar en la zona del joystick (${view.name})`, () => {
+    let page: Page;
+    test.beforeAll(async ({ browser }) => {
+      page = await browser.newPage({ viewport: { width: view.width, height: view.height }, locale: view.locale });
+      await open(page);
+    });
+    test.afterAll(() => page.close());
+    test.afterEach(() => page.mouse.up());
+
+    const inZone = (at: { x: number; y: number }) => at.x <= view.width * 0.4 && at.y >= view.height * 0.45;
+    const feet = () => page.evaluate(() => (window as any).G.scene.getScene('Shop').keeper.feet as { x: number; y: number });
+    const coins = () => page.evaluate(() => (window as any).S.state.coins as number);
+    const active = () => page.evaluate(() => (window as any).Z.shopActiveItem() as string | null);
+    /** Abre la tienda con ese animal en la peana de la izquierda y la cuidadora en medio, parada. */
+    const enter = async (id: string, joystick: boolean) => {
+      await page.evaluate(async ([first, on]) => {
+        const { G, W, Z, S, sleep, until } = window as any;
+        await S.updateSettings({ joystick: on });
+        if (!Z.activeScenes().includes('Shop')) W.openShop();
+        await until(() => Z.activeScenes().includes('Shop'));
+        G.scene.getScene('Shop').scene.restart({ keeper: { x: 184, y: 160 }, stock: [first, 'luna', 'ovejas', 'panda', 'estanque'].filter((x, i, a) => a.indexOf(x) === i) });
+        await sleep(600);
+        await until(() => Z.shopCardScreenPos(first) !== null);
+      }, [id, joystick] as const);
+    };
+    /** Un punto de la peana que cae en la zona del joystick. */
+    const pedestal = async (id: string, zone = true) => {
+      const c = (await page.evaluate((i) => (window as any).Z.shopCardScreenPos(i), id)) as { x: number; y: number };
+      const at = { x: c.x - 12, y: c.y + 8 };
+      if (zone) expect(inZone(at)).toBe(true);
+      return at;
+    };
+    /** Deja a la cuidadora al lado de la peana, con su botón de comprar a la vista, y dice dónde tocarlo. */
+    const button = async (id: string, zone = view.height === 320) => {
+      await page.evaluate(async (i) => {
+        const { G, until, sleep } = window as any;
+        const s = G.scene.getScene('Shop');
+        const { approachPoint } = await import('/src/core/shopWalk.ts' as string);
+        s.keeper.stopRoute();
+        s.keeper.feetPos = approachPoint(s.grid, s.products.get(i).base);
+        await until(() => s.buyBubblePos() !== null);
+        await sleep(400);
+      }, id);
+      const b = (await page.evaluate(() => (window as any).Z.shopBuyBubblePos())) as { x: number; y: number };
+      const at = { x: Math.min(b.x, view.width * 0.4 - 6), y: b.y + 8 };
+      // En la pantalla baja, el botón cae en la zona; a 915×412 queda por encima.
+      if (zone) expect(inZone(at)).toBe(true);
+      return at;
+    };
+
+    test('sin monedas: tocar el botón no compra, y el tendero dice que faltan', async () => {
+      for (const on of [true, false]) {
+        await enter('pantera', on);
+        const at = await button('pantera');
+        const r = await page.evaluate(() => {
+          const { S } = window as any;
+          const real = S.state;
+          Object.defineProperty(S, 'state', { configurable: true, get: () => ({ ...real, coins: 0 }) });
+          S.realBuy = S.buy;
+          let asked = '';
+          S.buy = async (id: string) => ((asked = id), { ok: false, error: 'not-enough-coins', state: real });
+          (window as any).asked = () => asked;
+          return S.state.coins;
+        });
+        expect(r).toBe(0);
+        await page.mouse.click(at.x, at.y);
+        await page.waitForTimeout(200);
+        const said = await page.evaluate(() => {
+          const { S, Z } = window as any;
+          delete S.state;
+          delete S.buy;
+          return { asked: (window as any).asked(), status: Z.shopCardStatus('pantera'), talks: Z.shopBubble() !== null };
+        });
+        expect(said).toEqual({ asked: 'pantera', status: 'buy', talks: true });
+      }
+    });
+
+    test('encendido, arrastrar desde la peana o desde el botón mueve a la cuidadora y no compra', async () => {
+      await enter('pantera', true);
+      const from = await pedestal('pantera');
+      const before = await coins();
+      const start = await feet();
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 60, from.y, { steps: 4 });
+      await expect.poll(async () => (await feet()).x, { timeout: 10_000 }).toBeGreaterThan(start.x + 15);
+      await page.mouse.up();
+      await page.waitForTimeout(200);
+      const stopped = await feet();
+      await page.waitForTimeout(300);
+      expect(await feet()).toEqual(stopped);
+      if (view.height === 320) {
+        const at = await button('pantera');
+        const near = await feet();
+        await page.mouse.move(at.x, at.y);
+        await page.mouse.down();
+        await page.mouse.move(at.x, at.y + 60, { steps: 4 });
+        await expect.poll(async () => (await feet()).y, { timeout: 10_000 }).toBeGreaterThan(near.y + 15);
+        await page.mouse.up();
+      }
+      expect(await coins()).toBe(before);
+    });
+
+    test('encendido, andar con el joystick y soltarlo donde se cogió: ni vuelve a andar sola ni compra', async () => {
+      const before = await coins();
+      for (const from of view.height === 320 ? [pedestal, button] : [pedestal]) {
+        await enter('pantera', true);
+        const at = await from('pantera');
+        await page.mouse.move(at.x, at.y);
+        await page.mouse.down();
+        await page.mouse.move(at.x, at.y + 40, { steps: 4 });
+        await page.waitForTimeout(200);
+        await page.mouse.move(at.x, at.y, { steps: 4 });
+        await page.waitForTimeout(100);
+        await page.mouse.up();
+        await page.waitForTimeout(100);
+        const still = await feet();
+        await page.waitForTimeout(300);
+        expect(await feet()).toEqual(still);
+      }
+      expect(await coins()).toBe(before);
+    });
+
+    for (const [on, id] of [[true, 'pantera'], [false, 'panda']] as const) {
+      test(`joystick ${on ? 'encendido' : 'apagado'}: tocar la peana la lleva hasta ella y tocar el botón compra`, async () => {
+        await enter(id, on);
+        const start = await feet();
+        const at = await pedestal(id, on);
+        // Con el dedo puesto y quieto no anda: el joystick no la mueve.
+        await page.mouse.move(at.x, at.y);
+        await page.mouse.down();
+        await page.waitForTimeout(300);
+        expect(await feet()).toEqual(start);
+        await page.mouse.up();
+        await expect.poll(active, { timeout: 15_000 }).toBe(id);
+        await page.evaluate(() => (window as any).until(() => !(window as any).G.scene.getScene('Shop').keeper.hasRoute));
+        const buy = await button(id, on && view.height === 320);
+        const before = await coins();
+        await page.mouse.click(buy.x, buy.y);
+        await expect.poll(coins).toBeLessThan(before);
+        await expect.poll(() => page.evaluate((i) => (window as any).Z.shopCardStatus(i), id)).not.toBe('buy');
+        const still = await feet();
+        await page.waitForTimeout(300);
+        expect(await feet()).toEqual(still);
+      });
+    }
+  });
+}
+
+// Al cambiar el tamaño con la cura abierta, la clínica se rehacía debajo y despertaba: dos X y la cuidadora andando.
+test.describe('cambiar el tamaño con la cura abierta no despierta a la clínica', () => {
+  const small = { width: 568, height: 320 };
+  const big = { width: 915, height: 412 };
+  for (const c of [
+    { name: 'de 915×412 a 568×320', sizes: [big, small], locale: 'es-ES', joystick: false },
+    { name: 'de 568×320 a 915×412, en árabe y con joystick', sizes: [small, big], locale: 'ar', joystick: true },
+    { name: 'dos veces seguidas', sizes: [big, small, big], locale: 'es-ES', joystick: true },
+  ]) {
+    test(c.name, async ({ browser }) => {
+      const page = await browser.newPage({ viewport: c.sizes[0]!, locale: c.locale });
+      await open(page);
+      await page.evaluate(async (on) => {
+        const { G, W, Z, S, until, sleep } = window as any;
+        await S.updateSettings({ joystick: on });
+        await S.setCare({ dirty: [], sick: ['canela'], muddy: [] });
+        W.openClinic();
+        await until(() => Z.activeScenes().includes('Clinic'));
+        await sleep(500);
+        G.scene.getScene('Clinic').openCure('canela');
+        await until(() => Z.activeScenes().includes('Cure'));
+      }, c.joystick);
+      const look = () => page.evaluate(() => {
+        const { G, Z } = window as any;
+        const clinic = G.scene.getScene('Clinic');
+        return {
+          cure: Z.activeScenes().includes('Cure'),
+          clinic: Z.activeScenes().includes('Clinic'),
+          x: clinic.children.list.filter((o: any) => o.depth === 4000 && o.visible).length,
+          width: clinic.scale.width,
+        };
+      });
+      const feet = () => page.evaluate(() => (window as any).G.scene.getScene('Clinic').keeper.feet as { x: number; y: number });
+      for (const size of c.sizes.slice(1)) {
+        await page.setViewportSize(size);
+        await expect.poll(async () => (await look()).width).toBe(size.width);
+        await page.waitForTimeout(500);
+        expect(await look()).toEqual({ cure: true, clinic: false, x: 0, width: size.width });
+        const before = await feet();
+        await page.keyboard.down('ArrowUp');
+        await page.waitForTimeout(500);
+        await page.keyboard.up('ArrowUp');
+        expect(await feet()).toEqual(before);
+      }
+      // La cura sigue: se cura y se cierra, y la clínica vuelve con la camilla vacía, su X y la cuidadora andando.
+      await page.evaluate(async () => {
+        const { G, S } = window as any;
+        await S.cureAnimal('canela');
+        G.scene.getScene('Cure').close();
+      });
+      await expect.poll(look).toMatchObject({ cure: false, clinic: true, x: 1 });
+      expect(await page.evaluate(() => (window as any).G.scene.getScene('Clinic').bedResidents())).not.toContain('canela');
+      await page.waitForTimeout(300);
+      const to = await page.evaluate(() => {
+        const s = (window as any).G.scene.getScene('Clinic');
+        return s.interior.screen({ x: 232, y: 168 });
+      });
+      await page.mouse.click(to.x, to.y);
+      await expect.poll(async () => Math.hypot((await feet()).x - 232, (await feet()).y - 168), { timeout: 10_000 }).toBeLessThan(14);
+      const width = c.sizes.at(-1)!.width;
+      await page.mouse.click(width - 48, 48);
+      await expect.poll(() => page.evaluate(() => (window as any).Z.activeScenes())).toContain('World');
+      await page.close();
+    });
+  }
+});

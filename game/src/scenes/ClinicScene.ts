@@ -143,6 +143,8 @@ export class ClinicScene extends Phaser.Scene {
       this.events.off(Phaser.Scenes.Events.RESUME, this.onResume, this);
     });
     if (!this.restored) this.enter();
+    // Cambia el tamaño con la cura abierta: la clínica se rehace debajo y sigue en pausa.
+    if (this.scene.isActive('Cure')) this.scene.pause();
   }
 
   update(_time: number, delta: number): void {
