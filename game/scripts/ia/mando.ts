@@ -1,6 +1,7 @@
 // Mando para jugadores con IA: un servidor HTTP local que abre el juego en un navegador sin ventana, como un
 // móvil apaisado (640x360), y deja jugar solo como un niño: tocar, arrastrar y esperar. Cada acción devuelve
 // una captura. El jugador no ve nada más del juego (ni escenas ni estado): solo las capturas.
+// Una sola partida abierta a la vez: varias saturan el PC. Lo normal es lanzarlo con `npm run ia:jugar`.
 //
 // Uso: npm run build && npm run preview (en otra ventana) y npm run ia:mando
 //   POST /partida   { id, escenario? }      → { captura }   partida nueva: limpia, o la preparada de `escenarios.ts`
@@ -8,17 +9,19 @@
 //   POST /arrastrar { id, x0, y0, x1, y1 }  → { captura }
 //   POST /esperar   { id, ms }  (máx. 5000) → { captura }
 //   POST /fin       { id }                  → { diario }
-// Capturas y diario en zooesponji-private/docs/jugadores-ia/AAAA-MM-DD/<id>/. Máximo 30 acciones por partida.
+//   POST /cerrar    {}                      cierra el navegador y el mando (en Windows, matarlo deja Chrome abierto)
+//   POST /mcp       las mismas tres acciones para el jugador, con la captura dentro de la respuesta
+// Capturas y diario en zooesponji-private/docs/jugadores-ia/AAAA-MM-DD/<id>/. Máximo `MAX_ACTIONS` acciones.
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { ESCENARIOS } from './escenarios.ts';
+import { MAX_ACTIONS, motivoParaNoAbrir, responderMcp } from './reglas.ts';
 
 const PORT = 7801;
 const GAME_URL = process.env.IA_GAME_URL ?? 'http://localhost:4173/';
-const MAX_ACTIONS = 30;
 const MAX_WAIT = 5000;
 const SIZE = { width: 640, height: 360 };
 
@@ -39,6 +42,8 @@ interface Entry {
    * conocen si el juego tiene los ganchos de prueba (`npm run dev`); con `npm run preview` queda vacío.
    */
   escenas: string[];
+  /** Fotogramas por segundo al hacer la captura: si son pocos, un «va lento» es del PC y no del juego. */
+  fps: number;
 }
 
 interface Game {
@@ -58,11 +63,23 @@ async function scenes(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as unknown as { __ZOO__?: { activeScenes(): string[] } }).__ZOO__?.activeScenes() ?? []).catch(() => []);
 }
 
+async function measureFps(page: Page): Promise<number> {
+  return page.evaluate(() => new Promise<number>((done) => {
+    let frames = 0;
+    const start = performance.now();
+    const tick = (now: number): void => {
+      if (now - start >= 300) done(Math.round((frames * 1000) / (now - start)));
+      else { frames++; requestAnimationFrame(tick); }
+    };
+    requestAnimationFrame(tick);
+  })).catch(() => 0);
+}
+
 async function snap(g: Game, accion: string, datos: Record<string, unknown>): Promise<string> {
   const n = g.log.length;
   const file = join(g.dir, `${String(n).padStart(2, '0')}-${accion}.png`);
   await g.page.screenshot({ path: file });
-  g.log.push({ n, hora: new Date().toISOString(), accion, datos, captura: file, escenas: await scenes(g.page) });
+  g.log.push({ n, hora: new Date().toISOString(), accion, datos, captura: file, escenas: await scenes(g.page), fps: await measureFps(g.page) });
   return file;
 }
 
@@ -156,17 +173,47 @@ function send(res: ServerResponse, status: number, data: unknown): void {
   res.end(JSON.stringify(data));
 }
 
-// Una acción cada vez por partida: las peticiones de la misma partida se encolan.
-const queues = new Map<string, Promise<unknown>>();
+// Una sola cola para todo: ni dos acciones ni dos partidas a la vez.
+let queue: Promise<unknown> = Promise.resolve();
+function enCola<T>(run: () => Promise<T>): Promise<T> {
+  const next = queue.then(run);
+  queue = next.catch(() => undefined);
+  return next;
+}
+
+/** Acción del jugador (MCP) en la única partida abierta: devuelve la captura en vez de su ruta. */
+async function actuar(accion: string, datos: Record<string, unknown>): Promise<{ png?: string; texto: string; error?: boolean }> {
+  const g = [...games.values()][0];
+  if (!g) return { texto: 'no hay partida abierta', error: true };
+  const r = await act(g, `/${accion}`, datos);
+  if ('error' in r) return { texto: r.error === 'límite' ? 'Se acabaron las acciones: escribe ya tu informe.' : String(r.error), error: true };
+  return { png: readFileSync(String(r.captura)).toString('base64'), texto: `captura ${String(g.log.length - 1).padStart(2, '0')}` };
+}
 
 const server = createServer(async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'solo POST' });
   const body = await readBody(req);
+  if ((req.url ?? '').split('?')[0] === '/mcp') {
+    try {
+      const answer = await enCola(() => responderMcp(body, actuar));
+      if (answer) return send(res, 200, answer);
+    } catch (error) {
+      return send(res, 200, { jsonrpc: '2.0', id: body.id ?? null, error: { code: -32603, message: String(error) } });
+    }
+    res.writeHead(202);
+    return void res.end();
+  }
+  if ((req.url ?? '').split('?')[0] === '/cerrar') {
+    send(res, 200, { cerrado: true });
+    return void stop();
+  }
   const id = safeId(body.id);
   if (!id) return send(res, 400, { error: 'id: letras, números y guiones' });
   const path = (req.url ?? '').split('?')[0]!;
   const run = async (): Promise<Record<string, unknown>> => {
     if (path === '/partida') {
+      const motivo = motivoParaNoAbrir(games.keys(), id);
+      if (motivo) return { error: motivo };
       const escenario = body.escenario === undefined ? null : String(body.escenario);
       if (escenario !== null && !ESCENARIOS[escenario]) return { error: `escenario desconocido; hay: ${Object.keys(ESCENARIOS).join(', ')}` };
       const abrir = body.abrir === undefined ? null : String(body.abrir);
@@ -185,11 +232,8 @@ const server = createServer(async (req, res) => {
     }
     return act(g, path, body);
   };
-  const prev = queues.get(id) ?? Promise.resolve();
-  const next = prev.then(run, run);
-  queues.set(id, next.catch(() => undefined));
   try {
-    const result = await next;
+    const result = await enCola(run);
     send(res, 'error' in result ? 400 : 200, result);
   } catch (error) {
     send(res, 500, { error: String(error) });

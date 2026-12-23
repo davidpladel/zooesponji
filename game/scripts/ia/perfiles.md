@@ -1,6 +1,7 @@
 # Jugadores con IA: perfiles y objetivos
 
-Cada pasada son **8 jugadores**: los 2 perfiles × los 4 objetivos. Cada uno juega una partida nueva y limpia, **de uno en uno** (en paralelo el PC va muy lento), con 30 acciones como mucho.
+Se juega **de uno en uno** (varios a la vez saturan el PC y el juego va lento), con 80 acciones como mucho. Se lanza
+con `npm run ia:jugar -- <perfil> <objetivo>`; no hace falta pasar todos: se eligen los de lo que se quiera probar.
 
 ## Perfiles
 
@@ -25,6 +26,10 @@ Cada pasada son **8 jugadores**: los 2 perfiles × los 4 objetivos. Cada uno jue
    clínica. Empieza con el escenario `cuidados` (ya tiene cerdos, elefantes y la clínica; hay tres animales
    manchados y dos malitos), así no gasta acciones en comprarlo todo.
 
+5. `acuario` — **Ir al acuario** y jugar con los delfines. Empieza con el escenario `todo` (todo comprado).
+6. `caballo` — **Montar a caballo** y pasear por el zoo. Empieza con el escenario `todo`.
+7. `mapa` — **Usar el mapa del zoo** para encontrar tres animales distintos. Empieza con el escenario `todo`.
+
 ## Ids de las partidas
 
-`peque-comer`, `peque-tienda`, `peque-luna`, `peque-cuidar`, `mayor-comer`, `mayor-tienda`, `mayor-luna`, `mayor-cuidar`.
+`<perfil>-<objetivo>-<modelo>`, por ejemplo `peque-comer-haiku`.

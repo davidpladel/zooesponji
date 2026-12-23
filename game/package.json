@@ -33,6 +33,7 @@
     "map:preview": "node scripts/map-preview.ts",
     "map:snapshot": "node scripts/map-snapshot.ts",
     "ia:mando": "node scripts/ia/mando.ts",
+    "ia:jugar": "node scripts/ia/jugar.ts",
     "make:luna": "node scripts/make-luna.ts",
     "make:aquarium-art": "node scripts/make-aquarium-art.ts",
     "make:horse-art": "node scripts/make-horse-art.ts",

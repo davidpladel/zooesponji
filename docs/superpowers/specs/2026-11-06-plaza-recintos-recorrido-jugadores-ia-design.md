@@ -203,3 +203,26 @@ David: «Feedback vital de UX/UI del juego que ayude a coger ideas para mejorarl
 - **Mando de los jugadores con IA:** la versión construida no tiene `window.__ZOO__`, así que el diario no anota
   las escenas cuando se juega contra `npm run preview`.
 
+
+## Jugador ligero, de uno en uno (2026-12-23)
+
+David: modelos baratos para jugar, «algo ligero y nada de varios jugadores a la vez», porque saturaba el PC y los niños
+se quejaban de que el juego iba lento.
+
+- **Medido en la pasada del 2026-11-15:** cada jugador releía unos 80.000–104.000 tokens por turno; una captura son
+  unos 300. El gasto estaba en lo que cargaba el subagente, no en jugar.
+- **Jugador ligero** (`npm run ia:jugar -- <perfil> <objetivo> [modelo]`): un `claude -p` con Haiku 5.5 y solo tres
+  herramientas (tocar, arrastrar, esperar), que devuelven la captura directamente. Sin consola, sin archivos y sin las
+  instrucciones del repo: no puede mirar el código. Sustituye a los subagentes.
+- **Uno cada vez, por programa:** el mando rechaza abrir una partida si hay otra abierta, y atiende las órdenes en
+  una sola cola. El lanzador arranca el juego y el mando, y los cierra al acabar.
+- **80 acciones** por partida (antes 30: no daban ni para cruzar la plaza).
+- **Fluidez en el diario:** cada captura apunta los fotogramas por segundo, para saber si un «va lento» es del juego
+  o del PC.
+- **Objetivos nuevos** de la 2.13.0: acuario, caballo y mapa, con el escenario `todo`.
+- **Los fallos que cuente un jugador no se dan por buenos** hasta repetirlos.
+- **Estadísticas:** no lleva eventos; es una herramienta de pruebas que el niño no ve.
+
+**Estado (2026-12-23):** hecho el lanzador, el bloqueo de dos partidas y el cierre limpio, con pruebas unitarias y una
+partida del mando a mano. **Pendiente:** la prueba comparada (el mismo niño y objetivo con Haiku y después con Sonnet),
+que necesita `claude auth login`; el gasto real del jugador ligero está sin medir.

@@ -26,7 +26,7 @@ npm run capturas-idiomas # foto de cada pantalla en los 7 idiomas nuevos, en mó
 npm run map:snapshot   # vuelve a sacar la «foto» de los caminos (solo si se quitan caminos a propósito)
 npm run map:preview -- --salida <png>  # dibuja el mapa lógico en un PNG para revisarlo
 npx playwright test recorrido  # la cuidadora y Luna recorren a pie todos los caminos y el interior de los recintos (unos minutos)
-npm run ia:mando       # mando para los jugadores con IA (ver «Jugadores con IA»)
+npm run ia:jugar -- peque comer  # un jugador con IA (ver «Jugadores con IA»)
 npx cap sync android # copia la build al proyecto Android
 npx cap open android # abre Android Studio (▶ Run para probar en el móvil)
 ```
@@ -230,11 +230,16 @@ Niños simulados (5 años sin leer y 10 años que lee) juegan a la versión cons
 arrastrando y esperando, y dejan un informe de UX/UI y fallos. Perfiles y objetivos: `scripts/ia/perfiles.md`;
 encargo de cada jugador: `scripts/ia/instrucciones.md`.
 
-1. `npm run build`, y en ventanas aparte `npm run preview` y `npm run ia:mando` (escucha en `127.0.0.1:7801`).
-2. Cada jugador es un subagente con Sonnet que recibe `instrucciones.md` con su perfil, objetivo e id.
-3. Capturas, diario e informes van al repo privado: `zooesponji-private/docs/jugadores-ia/AAAA-MM-DD/<id>/`, y el
-   resumen de la pasada en `resumen.md` de esa carpeta. 30 acciones como mucho por partida.
-4. **Los jugadores se lanzan de uno en uno, nunca en paralelo:** seis navegadores a la vez dejan el PC muy lento.
+1. `npm run build` si el juego ha cambiado, y `npm run ia:jugar -- <peque|mayor> <objetivo> [haiku|sonnet]` (por
+   defecto, Haiku 5.5). Abre el juego y el mando sin ventana, lanza al jugador y lo cierra todo al acabar. La primera
+   vez hay que iniciar sesión en el terminal: `claude auth login`.
+2. El jugador es ligero: solo recibe capturas y solo puede tocar, arrastrar y esperar (`mando.ts`, `reglas.ts`). No
+   tiene consola, ni archivos, ni las instrucciones del repo.
+3. Capturas, `diario.json` (con los fotogramas por segundo), `gasto.json` e `informe.md` van al repo privado:
+   `zooesponji-private/docs/jugadores-ia/AAAA-MM-DD/<perfil>-<objetivo>-<modelo>/`. 80 acciones como mucho. Un fallo
+   que cuente un jugador no se da por bueno hasta repetirlo.
+4. **Van de uno en uno, nunca en paralelo:** varios saturan el PC y el juego va lento. El mando rechaza una segunda
+   partida y el lanzador no arranca si ya hay otro jugando.
 5. **Escenarios** (`scripts/ia/escenarios.ts`; al añadir un dato al guardado, se añade también a cada escenario o
    falla `iaEscenarios.test.ts`): `/partida` con `"escenario": "cuidados"` empieza con una partida
    preparada (cerdos y elefantes llenos, clínica comprada, tres animales manchados, dos malitos y charcos de
