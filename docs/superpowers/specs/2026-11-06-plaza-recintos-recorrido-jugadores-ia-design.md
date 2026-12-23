@@ -232,3 +232,8 @@ tokens, justo donde Haiku pasa a costar 5 veces más: por ahí apenas se ahorra.
 
 **Pendiente del juego (encontrado por los dos):** en el paso de la tienda del tutorial, tras tocar el botón, la mano
 sigue señalándolo aunque ya hayan salido las huellas, y otro toque las apaga: el niño cree que no funciona.
+
+**Añadido el 2026-12-23:** `sinLetras` en `/partida` (las letras salen como cuadraditos: el niño de 5 años no puede leer
+aunque quiera; Haiku leyó los carteles), `veces` en `/arrastrar` (repite el gesto hasta 10 veces) y `acciones` (hasta 150).
+Objetivo nuevo `ahorrar`: llegar al acuario desde cero. Los dos problemas del juego están apuntados en el
+[plan de la 2.14.0](../plans/2026-12-23-version-2-14.md).

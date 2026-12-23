@@ -6,6 +6,7 @@ con `npm run ia:jugar -- <perfil> <objetivo>`; no hace falta pasar todos: se eli
 ## Perfiles
 
 ### `peque` — niño de 5 años, no sabe leer
+- El mando le enseña las letras como cuadraditos (▪▪▪): no puede leer aunque quiera.
 - Solo entiende **dibujos, colores, gestos y sonidos**. No lee ningún texto: lo que solo se explica con letras, para él no existe.
 - Toca lo que le llama la atención (animales, cosas que brillan o se mueven, botones grandes).
 - Se impacienta: si algo tarda o no responde a su toque, prueba otra cosa o toca muchas veces seguidas.
@@ -29,6 +30,9 @@ con `npm run ia:jugar -- <perfil> <objetivo>`; no hace falta pasar todos: se eli
 5. `acuario` — **Ir al acuario** y jugar con los delfines. Empieza con el escenario `todo` (todo comprado).
 6. `caballo` — **Montar a caballo** y pasear por el zoo. Empieza con el escenario `todo`.
 7. `mapa` — **Usar el mapa del zoo** para encontrar tres animales distintos. Empieza con el escenario `todo`.
+
+8. `ahorrar` — **Comprar el acuario** (2.000 monedas) empezando de cero y lo antes posible: decidir qué comprar antes y a
+   quién dar de comer. Necesita más acciones (120) y repetir el arrastre con `veces`.
 
 ## Ids de las partidas
 

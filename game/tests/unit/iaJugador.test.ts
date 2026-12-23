@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { ESCENARIOS } from '../../scripts/ia/escenarios';
-import { ESCENARIO_DE, leerObjetivo, leerPerfil, motivoParaNoAbrir, responderMcp } from '../../scripts/ia/reglas';
+import { ESCENARIO_DE, leerObjetivo, enteroHasta, leerPerfil, motivoParaNoAbrir, responderMcp, taparLetras } from '../../scripts/ia/reglas';
 
 const md = readFileSync('scripts/ia/perfiles.md', 'utf8');
 
@@ -11,13 +11,27 @@ describe('jugadores con IA: de uno en uno', () => {
   it('la misma se puede volver a empezar', () => expect(motivoParaNoAbrir(['peque-comer'], 'peque-comer')).toBeNull());
 });
 
+describe('el niño que no lee', () => {
+  it('tapa las letras de cualquier idioma y deja números, signos y emojis', () => {
+    expect(taparLetras('¡Comprar! 10 🪙')).toBe('¡▪▪▪▪▪▪▪! 10 🪙');
+    expect(taparLetras('León')).toBe('▪▪▪▪');
+    expect(taparLetras('动物 أسد')).toBe('▪▪ ▪▪▪');
+  });
+});
+
+describe('límites que se pueden pedir', () => {
+  it('sin pedir nada, el de siempre', () => expect(enteroHasta(undefined, 150, 80)).toBe(80));
+  it('dentro del tope, lo pedido', () => expect(enteroHasta(120, 150, 80)).toBe(120));
+  it.each([0, -1, 151, 1.5, '20', null])('%s no vale', (v) => expect(enteroHasta(v, 150, 80)).toBeNull());
+});
+
 describe('perfiles y objetivos', () => {
   it.each(['peque', 'mayor'])('lee el perfil %s sin mezclarlo con el resto', (p) => {
     const texto = leerPerfil(md, p)!;
     expect(texto).toContain('años');
     expect(texto).not.toContain('## ');
   });
-  it.each(['comer', 'tienda', 'luna', 'cuidar', 'acuario', 'caballo', 'mapa'])('lee el objetivo %s, solo ese', (o) => {
+  it.each(['comer', 'tienda', 'luna', 'cuidar', 'acuario', 'caballo', 'mapa', 'ahorrar'])('lee el objetivo %s, solo ese', (o) => {
     const texto = leerObjetivo(md, o)!;
     expect(texto.length).toBeGreaterThan(20);
     expect(texto).not.toMatch(/\d\. `|## /);

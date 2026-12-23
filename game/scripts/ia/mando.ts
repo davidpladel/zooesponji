@@ -5,8 +5,9 @@
 //
 // Uso: npm run build && npm run preview (en otra ventana) y npm run ia:mando
 //   POST /partida   { id, escenario? }      → { captura }   partida nueva: limpia, o la preparada de `escenarios.ts`
+//                   sinLetras: true → las letras salen como cuadraditos (el niño que no lee); acciones: el límite
 //   POST /tocar     { id, x, y }            → { captura }
-//   POST /arrastrar { id, x0, y0, x1, y1 }  → { captura }
+//   POST /arrastrar { id, x0, y0, x1, y1, veces? } → { captura }   `veces` repite el gesto (10 como mucho)
 //   POST /esperar   { id, ms }  (máx. 5000) → { captura }
 //   POST /fin       { id }                  → { diario }
 //   POST /cerrar    {}                      cierra el navegador y el mando (en Windows, matarlo deja Chrome abierto)
@@ -18,7 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { ESCENARIOS } from './escenarios.ts';
-import { MAX_ACTIONS, motivoParaNoAbrir, responderMcp } from './reglas.ts';
+import { enteroHasta, MAX_ACTIONS, MAX_VECES, motivoParaNoAbrir, responderMcp, taparLetras, TOPE_ACCIONES } from './reglas.ts';
 
 const PORT = 7801;
 const GAME_URL = process.env.IA_GAME_URL ?? 'http://localhost:4173/';
@@ -52,6 +53,7 @@ interface Game {
   context: BrowserContext;
   page: Page;
   log: Entry[];
+  acciones: number;
 }
 
 let browser: Browser | null = null;
@@ -83,7 +85,7 @@ async function snap(g: Game, accion: string, datos: Record<string, unknown>): Pr
   return file;
 }
 
-async function openGame(id: string, escenario: string | null, abrir: string | null = null): Promise<Game> {
+async function openGame(id: string, escenario: string | null, abrir: string | null = null, sinLetras = false, acciones = MAX_ACTIONS): Promise<Game> {
   browser ??= await chromium.launch({ channel: process.env.CI ? undefined : 'chrome' });
   const old = games.get(id);
   if (old) await old.context.close();
@@ -97,6 +99,17 @@ async function openGame(id: string, escenario: string | null, abrir: string | nu
     await context.addInitScript(([key, value]) => {
       if (!window.localStorage.getItem(key!)) window.localStorage.setItem(key!, value!);
     }, [prepared.key, JSON.stringify(prepared.save)]);
+  }
+  if (sinLetras) {
+    // El juego pinta sus textos con Canvas 2D: se tapan justo al pintarlos, sin tocar el juego.
+    await context.addInitScript(`(() => {
+      const tapar = ${taparLetras.toString()};
+      const p = CanvasRenderingContext2D.prototype;
+      for (const nombre of ['fillText', 'strokeText', 'measureText']) {
+        const original = p[nombre];
+        p[nombre] = function (texto, ...resto) { return original.call(this, tapar(String(texto)), ...resto); };
+      }
+    })()`);
   }
   const page = await context.newPage();
   // `domcontentloaded`: en modo desarrollo el evento `load` tarda más de 30 s (cientos de módulos).
@@ -115,7 +128,7 @@ async function openGame(id: string, escenario: string | null, abrir: string | nu
     await page.evaluate(() => (window as unknown as { __ZOO__: { openFeed(id: string): void } }).__ZOO__.openFeed('morrito'));
     await page.waitForFunction(() => (window as unknown as { __ZOO__: { feedFoodsHome(): boolean } }).__ZOO__.feedFoodsHome());
   }
-  const g: Game = { id, dir, context, page, log: [] };
+  const g: Game = { id, dir, context, page, log: [], acciones };
   games.set(id, g);
   return g;
 }
@@ -123,7 +136,7 @@ async function openGame(id: string, escenario: string | null, abrir: string | nu
 const num = (v: unknown, max: number): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max ? v : null);
 
 async function act(g: Game, path: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
-  if (g.log.length > MAX_ACTIONS) return { error: 'límite' };
+  if (g.log.length > g.acciones) return { error: 'límite' };
   const { page } = g;
   switch (path) {
     case '/tocar': {
@@ -137,12 +150,18 @@ async function act(g: Game, path: string, body: Record<string, unknown>): Promis
     case '/arrastrar': {
       const [x0, y0, x1, y1] = [num(body.x0, SIZE.width), num(body.y0, SIZE.height), num(body.x1, SIZE.width), num(body.y1, SIZE.height)];
       if (x0 === null || y0 === null || x1 === null || y1 === null) return { error: 'x0, y0, x1, y1 dentro de la pantalla (640x360)' };
-      await page.mouse.move(x0, y0);
-      await page.mouse.down();
-      await page.mouse.move(x1, y1, { steps: 15 });
-      await page.mouse.up();
-      await page.waitForTimeout(400);
-      return { captura: await snap(g, 'arrastrar', { x0, y0, x1, y1 }) };
+      const veces = enteroHasta(body.veces, MAX_VECES, 1);
+      if (veces === null) return { error: `veces: de 1 a ${MAX_VECES}` };
+      for (let i = 0; i < veces; i++) {
+        // Lo que tarda el animal en comer (1,9 s la comida especial): antes de eso no acepta otra.
+        if (i > 0) await page.waitForTimeout(1800);
+        await page.mouse.move(x0, y0);
+        await page.mouse.down();
+        await page.mouse.move(x1, y1, { steps: 15 });
+        await page.mouse.up();
+        await page.waitForTimeout(400);
+      }
+      return { captura: await snap(g, 'arrastrar', { x0, y0, x1, y1, ...(veces > 1 ? { veces } : {}) }) };
     }
     case '/esperar': {
       const ms = Math.min(MAX_WAIT, num(body.ms, 1e9) ?? 1000);
@@ -218,7 +237,9 @@ const server = createServer(async (req, res) => {
       if (escenario !== null && !ESCENARIOS[escenario]) return { error: `escenario desconocido; hay: ${Object.keys(ESCENARIOS).join(', ')}` };
       const abrir = body.abrir === undefined ? null : String(body.abrir);
       if (abrir !== null && abrir !== 'comida-malito') return { error: 'abrir desconocido; hay: comida-malito' };
-      const g = await openGame(id, escenario, abrir);
+      const acciones = enteroHasta(body.acciones, TOPE_ACCIONES, MAX_ACTIONS);
+      if (acciones === null) return { error: `acciones: de 1 a ${TOPE_ACCIONES}` };
+      const g = await openGame(id, escenario, abrir, body.sinLetras === true, acciones);
       return { captura: await snap(g, 'partida', {}) };
     }
     const g = games.get(id);

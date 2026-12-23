@@ -94,7 +94,7 @@ try {
   if (!(await responde(JUEGO))) await arrancar(['node_modules/vite/bin/vite.js', 'preview', '--port', '4173', '--strictPort'], JUEGO);
   elMando = await arrancar(['scripts/ia/mando.ts'], MANDO);
   const escenario = ESCENARIO_DE[objetivo];
-  const partida = await mando('/partida', { id, ...(escenario ? { escenario } : {}) });
+  const partida = await mando('/partida', { id, sinLetras: perfil === 'peque', ...(escenario ? { escenario } : {}) });
   if (!partida.captura) throw new Error(partida.error);
   carpeta = dirname(partida.captura);
   console.log(`Jugando: ${id}…`);
