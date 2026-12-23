@@ -1,6 +1,6 @@
 # Versión 2.13.0: acuario, montar a caballo, ardillas y pavos reales, y mapa del zoo — diseño
 
-Fecha: 2026-12-19 · Estado: **aprobado por David el 2026-12-19**. Bloques 1 (acuario) y 2 (caballos) hechos el 2026-12-20, y 3 (ardillas y pavos) y 4 (mapa) el 2026-12-19. **Validado todo por David jugando el 2026-12-22**, también los repasos y retoques que más abajo ponen «falta que David los vea» (ver «Cómo quedó» al final).
+Fecha: 2026-12-19 · Estado: **publicada en Google Play y en `main` el 2026-12-23** (2.13.0, versionCode 17, etiqueta `v2.13.0`). Aprobado por David el 2026-12-19. Bloques 1 (acuario) y 2 (caballos) hechos el 2026-12-20, y 3 (ardillas y pavos) y 4 (mapa) el 2026-12-19. **Validado todo por David jugando el 2026-12-22**, también los repasos y retoques que más abajo ponen «falta que David los vea» (ver «Cómo quedó» al final).
 
 Lo marcado como **[decisión mía]** no lo ha dicho David: es una propuesta de Claude para que la cambie si no le
 gusta. Todo lo demás lo decidió David en la conversación del 2026-12-19.
@@ -504,7 +504,9 @@ validación de David jugando o con capturas, y la documentación al día:
    después traducidas, AAB comprobado, ficha y web si toca.
 
 Fuera de los bloques: al cerrar la votación `2026-12` (el 20 de diciembre), acuario y caballos pasan al muro como
-«elegidas» (`comunidad.json`, lo sube David), y como «hechas» al publicar la 2.13.0.
+«elegidas» (`comunidad.json`, lo sube David), y como «hechas» al publicar la 2.13.0. **Hecho el 2026-12-23**, con dos
+ideas más en el muro: mapa del zoo (Jose) y pavo real y ardillas (Daniela y Adrián). Ese día se encendió también el aviso
+grande para actualizar.
 
 ## Lo que queda para quien construya
 
