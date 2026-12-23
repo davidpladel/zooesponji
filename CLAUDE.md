@@ -90,6 +90,8 @@ dominio y correo.
 
 - La versión se cambia en los sitios de la tabla de `game/README.md` › Versión; el `versionCode` sube en 1 por cada
   subida a Play.
+- **A Play se envía todo a la vez:** prueba cerrada, producción y cambios de la ficha, en un solo envío y con el permiso de
+  David cada vez. Pasos en `docs/privado/play-store.md` §5.
 - **Las notas de versión de Play las revisa David** en español antes de traducirlas a los idiomas de la ficha.
 - Antes de dar el AAB, se abre y se comprueban la fecha, la versión, los identificadores y la privacidad.
 - La web no se actualiza sola: pasos en `web/README.md`.
