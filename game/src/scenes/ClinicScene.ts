@@ -16,6 +16,7 @@ import { getSession } from '../systems/session';
 import { textStyle } from '../ui/theme';
 import { addUiText } from '../ui/text';
 import { addCloseBadge, restartOnResize } from '../ui/widgets';
+import { trackOwnTouches } from '../ui/ownTouch';
 import { animalPortrait } from '../world/Actors';
 import { ShopInterior } from '../world/ShopInterior';
 import { ShopKeeperWalker } from '../world/ShopKeeperWalker';
@@ -57,6 +58,8 @@ function mapPoint(map: TiledMap | null, kind: string): Point | null {
  * abre la cura.
  */
 export class ClinicScene extends Phaser.Scene {
+  /** ¿El dedo bajó aquí, y no en una ventana que se acaba de cerrar? */
+  private ownTouch!: (pointer: Phaser.Input.Pointer) => boolean;
   private interior!: ShopInterior;
   private vets: Shopkeeper[] = [];
   private keeper!: ShopKeeperWalker;
@@ -93,6 +96,7 @@ export class ClinicScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.ownTouch = trackOwnTouches(this);
     const { width, height } = this.scale;
     this.backdrop = this.add.rectangle(0, 0, width, height, 0x1b120c).setOrigin(0).setDepth(-2000).setInteractive();
     const cached = this.cache.tilemap.get(MAPS.clinic) as { data?: TiledMap } | undefined;
@@ -139,6 +143,8 @@ export class ClinicScene extends Phaser.Scene {
       this.events.off(Phaser.Scenes.Events.RESUME, this.onResume, this);
     });
     if (!this.restored) this.enter();
+    // Cambia el tamaño con la cura abierta: la clínica se rehace debajo y sigue en pausa.
+    if (this.scene.isActive('Cure')) this.scene.pause();
   }
 
   update(_time: number, delta: number): void {
@@ -270,7 +276,10 @@ export class ClinicScene extends Phaser.Scene {
 
   /** Tocar a un malito: la cuidadora va hasta su camilla y, al llegar, se abre la cura. */
   private onBedTap(pointer: Phaser.Input.Pointer, index: number): void {
-    if (this.closing || !this.isTap(pointer)) return;
+    // Un toque en una camilla cuenta también en la zona del joystick: en pantalla baja, cae dentro. Si ese dedo la ha
+    // llevado andando, no: al soltarlo sobre la camilla se abriría la cura (como en las peanas de la tienda).
+    if (this.closing || pointer.getDistance() > TAP_MAX_DISTANCE || !this.ownTouch(pointer)) return;
+    if (this.onJoystick(pointer) && joystickState.pushed) return;
     this.entering = false;
     const bed = this.beds[index];
     if (!bed?.residentId) return;
@@ -315,9 +324,12 @@ export class ClinicScene extends Phaser.Scene {
   }
 
   private isTap(pointer: Phaser.Input.Pointer): boolean {
-    if (pointer.getDistance() > TAP_MAX_DISTANCE) return false;
-    const down = { x: pointer.downX, y: pointer.downY };
-    return !(getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height));
+    return pointer.getDistance() <= TAP_MAX_DISTANCE && this.ownTouch(pointer) && !this.onJoystick(pointer);
+  }
+
+  /** ¿El dedo bajó en la zona del joystick, estando encendido? */
+  private onJoystick(pointer: Phaser.Input.Pointer): boolean {
+    return getSession().settings.joystick && inJoystickZone({ x: pointer.downX, y: pointer.downY }, this.scale.width, this.scale.height);
   }
 
   private onPointerUp(pointer: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]): void {

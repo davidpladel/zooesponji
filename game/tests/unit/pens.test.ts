@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANIMAL_IDS, ANIMALS } from '../../src/data/animals';
+import { ANIMAL_IDS, ANIMALS, isTankSpecies } from '../../src/data/animals';
 import { BOOK_PAGES } from '../../src/data/book';
 import { PEN_IDS, PENS, allLooks, findResident, isPenId, nextResident, penCapacity, residentsIn } from '../../src/data/pens';
 import { STRINGS_ES } from '../../src/data/strings';
@@ -8,16 +8,16 @@ describe('recintos', () => {
   it('son los 4 de siempre, con los mismos ids que el guardado, y los 7 nuevos en el orden de la tienda', () => {
     expect([...PEN_IDS]).toEqual([
       'leon', 'cabra', 'pantera', 'panda',
-      'estanque', 'ovejas', 'cerdos', 'establo', 'pinguinos', 'sabana', 'elefantes-africanos', 'elefantes-asiaticos',
+      'estanque', 'ovejas', 'cerdos', 'establo', 'pinguinos', 'sabana', 'elefantes-africanos', 'elefantes-asiaticos', 'acuario',
     ]);
   });
 
   it('cabe en cada recinto lo que dice el diseño', () => {
-    expect(PEN_IDS.map(penCapacity)).toEqual([1, 5, 2, 3, 5, 5, 5, 8, 5, 8, 2, 2]);
+    expect(PEN_IDS.map(penCapacity)).toEqual([1, 5, 2, 3, 5, 5, 5, 8, 5, 8, 2, 2, 4]);
   });
 
   it('león y cabra vienen de inicio; el resto se compra, cada vez más caro', () => {
-    expect(PEN_IDS.map((id) => PENS[id].cost)).toEqual([undefined, undefined, 50, 100, 120, 120, 150, 400, 600, 900, 1300, 1600]);
+    expect(PEN_IDS.map((id) => PENS[id].cost)).toEqual([undefined, undefined, 50, 100, 120, 120, 150, 400, 600, 900, 1300, 1600, 2000]);
   });
 
   it('Jose es la cría de panda, la tercera del recinto, con su aspecto propio', () => {
@@ -28,7 +28,7 @@ describe('recintos', () => {
   it('cada residente tiene id único, especie conocida y nombre', () => {
     const ids = PEN_IDS.flatMap((id) => PENS[id].residents.map((r) => r.id));
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toHaveLength(51);
+    expect(ids).toHaveLength(55);
     for (const penId of PEN_IDS) {
       for (const r of PENS[penId].residents) {
         expect(ANIMALS[r.species], r.id).toBeDefined();
@@ -73,7 +73,7 @@ describe('recintos', () => {
   });
 
   it('solo en el recinto de ovejas entran los visitantes', () => {
-    expect(PEN_IDS.filter((id) => PENS[id].visitors)).toEqual(['ovejas']);
+    expect(PEN_IDS.filter((id) => PENS[id].visitors)).toEqual(['ovejas', 'establo']);
   });
 
   it('residentsIn da los que han llegado, en orden', () => {
@@ -115,8 +115,9 @@ describe('recintos', () => {
   it('allLooks: un aspecto por especie más los de cada residente, sin repetir', () => {
     const looks = allLooks();
     expect(new Set(looks).size).toBe(looks.length);
-    for (const species of ANIMAL_IDS) expect(looks).toContain(species);
-    for (const penId of PEN_IDS) for (const r of PENS[penId].residents) expect(looks).toContain(r.look);
+    // Los delfines no andan: su dibujo es el de la pecera, no una hoja de andar (2.13.0).
+    for (const species of ANIMAL_IDS) expect(looks.includes(species)).toBe(!isTankSpecies(species));
+    for (const penId of PEN_IDS) for (const r of PENS[penId].residents) expect(looks.includes(r.look)).toBe(!isTankSpecies(r.species));
   });
 
   it('los cinco cerdos: el recinto cuesta 150 con el primero, cada uno su aspecto', () => {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { BUBBLE_SIZE, CLINIC_ICON, PAW, SHOP_ICON, bubbleRows, edgeHint, pixelsOf } from '../../src/core/guideArt';
+import { BUBBLE_SIZE, BUTTON_SIZE, CLINIC_ICON, PAW, SHOP_ICON, bubbleRows, buttonRows, edgeHint, pixelsOf } from '../../src/core/guideArt';
 import { MEDALLION, inCircle, medallionAnimal, opaqueBounds, shrinkFactor, type Pixels } from '../../src/core/medallion';
 import { findPath } from '../../src/core/pathfinding';
 import { pawRows, pawSteps, rotateRows } from '../../src/core/pawTrail';
@@ -30,6 +30,14 @@ describe('dibujos de la guía a la tienda', () => {
       expect(touches[side](bubbleRows(side)), side).toMatch(/b/);
       expect(touches[side](plain), side).not.toMatch(/b/);
     }
+  });
+
+  it('el círculo de los botones de arriba llena su imagen por los cuatro lados y es simétrico', () => {
+    const rows = buttonRows();
+    expect(rows).toHaveLength(BUTTON_SIZE);
+    expect(() => pixelsOf(rows)).not.toThrow();
+    for (const side of [rows[0]!, rows[BUTTON_SIZE - 1]!, rows.map((r) => r[0]).join(''), rows.map((r) => r[BUTTON_SIZE - 1]).join('')]) expect(side).toMatch(/b/);
+    for (const row of rows) expect([...row].reverse().join('')).toBe(row);
   });
 
   it('la colita de abajo es la de arriba al revés (se dibuja cada lado, no se gira la imagen)', () => {

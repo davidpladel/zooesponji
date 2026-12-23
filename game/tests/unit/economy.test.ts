@@ -13,7 +13,7 @@ describe('initialState', () => {
     expect(purchase(initialState(), 'extra-cabra').ok).toBe(true);
     expect(initialState()).toEqual({
       coins: STARTING_COINS,
-      counts: { leon: 1, cabra: 1, pantera: 0, panda: 0, estanque: 0, ovejas: 0, cerdos: 0, establo: 0, pinguinos: 0, sabana: 0, 'elefantes-africanos': 0, 'elefantes-asiaticos': 0 },
+      counts: { leon: 1, cabra: 1, pantera: 0, panda: 0, estanque: 0, ovejas: 0, cerdos: 0, establo: 0, pinguinos: 0, sabana: 0, 'elefantes-africanos': 0, 'elefantes-asiaticos': 0, acuario: 0 },
       shopUnlocked: true,
       luna: false,
       clinic: false,
@@ -170,13 +170,13 @@ describe('adReward', () => {
   };
 
   it.each([
-    [50, 10], [100, 10], [120, 12], [400, 40], [600, 60], [900, 90], [1300, 130], [1600, 160],
+    [50, 10], [100, 10], [120, 12], [400, 40], [600, 60], [900, 90], [1300, 130], [1600, 160], [2000, 200],
   ])('con el recinto de %i como el más barato por abrir, el premio es %i', (cost, reward) => {
     expect(adReward(withCheapestClosed(cost))).toBe(reward);
   });
 
-  it('con todo abierto, la décima parte del recinto más caro', () => {
-    expect(adReward(withCheapestClosed(null))).toBe(160);
+  it('con todo abierto, la décima parte del recinto más caro (el acuario, desde la 2.13.0)', () => {
+    expect(adReward(withCheapestClosed(null))).toBe(200);
   });
 
   it('al empezar el juego son 10 monedas', () => {

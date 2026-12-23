@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA } from './config.mjs';
-import { MIN_SAMPLE, actionTotals, adByBalance, adSeconds, adTotals, byAction, events, meanText, medianText, share, table, toRows, total, truncated } from './lib.mjs';
+import { LESSONS, MIN_SAMPLE, actionTotals, adByBalance, adSeconds, adTotals, byAction, events, lessonEvents, meanText, medianText, share, table, toRows, total, truncated } from './lib.mjs';
 
 const file = join(DATA, 'events.json');
 if (!existsSync(file)) {
@@ -111,15 +111,16 @@ out.push('## Retención por semana de inicio', '', table(
 ), '');
 
 // Tutorial (desde la 2.9.0): se ofrece al empezar; se aprende entonces o luego desde Ajustes. Desde el 2026-11-10 hay
-// tres lecciones (inicio, limpieza, clínica): cada evento lleva la lección en el nombre; los de antes, sin nombre, son de inicio.
-const LESSONS = ['inicio', 'limpieza', 'clinica'];
-const byLesson = (action, lesson) => (lesson === 'inicio' ? n(action) - n(action, 'limpieza') - n(action, 'clinica') : n(action, lesson));
+// lecciones (inicio, limpieza, clínica y, desde la 2.13.0, montar): cada evento lleva la lección en el nombre; los de
+// antes, sin nombre, son de inicio (`lessonEvents` de lib.mjs).
+const byLesson = (action, lesson) => lessonEvents(n, action, lesson);
 const LESSON_STEPS = {
   inicio: ['moverse', 'tocar-animal', 'arrastrar-comida', 'monedas', 'tienda'],
   limpieza: ['limpieza/tocar-animal', 'limpieza/cacahuete', 'limpieza/cepillo', 'limpieza/jabon', 'limpieza/agua', 'limpieza/toalla'],
   clinica: ['clinica/tocar-animal', 'clinica/comida', 'clinica/cruz', 'clinica/cama', 'clinica/volver', 'clinica/curar'],
+  montar: ['montar/silla', 'montar/bajar'],
 };
-out.push('## Tutorial', '', 'Por lección (inicio, limpieza, clínica). El aviso de inicio sale al empezar; los otros dos, al salir de la tienda con el recinto de barro o la clínica.', '', table(
+out.push('## Tutorial', '', 'Por lección (inicio, limpieza, clínica, montar). El aviso de inicio sale al empezar; los otros, al salir de la tienda con el recinto de barro, la clínica o el establo (o al rato de empezar si ya los tenía).', '', table(
   ['Dato', ...LESSONS],
   [
     ['Se ofrece', ...LESSONS.map((l) => byLesson('tutorial-ofrece', l))],
@@ -164,6 +165,50 @@ out.push('## Cuidados', '', table(['Dato', 'Valor'], [
   ['Paso', 'Dejadas ahí'],
   CLEAN_STEPS.map((step) => [step, leftAt(step)]),
 ), '');
+
+// Acuario (2.13.0, spec 2026-12-19): de quienes lo tienen, si entran y con qué juegan.
+const playsWith = (toy) => of('delfin-juega').filter((r) => r.name.endsWith(`/${toy}`)).reduce((sum, r) => sum + r.events, 0);
+out.push('## Acuario', '', 'Desde la 2.13.0. La compra y lo que se tiene salen como un recinto más (`acuario/…`). Solo cuentan quienes lo tienen.', '', table(['Dato', 'Valor'], [
+  ['Tienen el acuario (jugadores por día)', n('tiene-recinto', 'acuario')],
+  ['Compras del acuario', n('compra', 'acuario/burbuja')],
+  ['Puerta del acuario pisada sin tenerlo', n('acuario-cerrado')],
+  ['Entradas en el acuario', n('acuario-entra')],
+  ['Cristal abierto (de las entradas)', share(n('cristal-abre'), n('acuario-entra'))],
+  ['Toques en el agua (un delfín se acerca)', n('agua-toca')],
+  ['Pescados atrapados', n('delfin-come')],
+  ['Juegos con la pelota', playsWith('pelota')],
+  ['Saltos por el aro', playsWith('aro')],
+  ['Segundos delante del cristal (media)', avg(index.get('cristal-fin')?.get('delfines'))],
+]), '');
+
+// Caballos (2.13.0, spec 2026-12-19): de quienes tienen el establo, si montan, por dónde y cuánto rato.
+const mountsBy = (via) => of('monta').filter((r) => r.name.endsWith(`/${via}`)).reduce((sum, r) => sum + r.events, 0);
+out.push('## Montar a caballo', '', 'Desde la 2.13.0. Solo cuentan quienes tienen el establo. Los visitantes que montan no se cuentan (es decorado).', '', table(['Dato', 'Valor'], [
+  ['Tienen el establo (jugadores por día)', n('tiene-recinto', 'establo')],
+  ['La mano enseñó la silla', n('silla-pista')],
+  ['Se sube desde la comida', mountsBy('comida')],
+  ['Se sube desde la valla', mountsBy('valla')],
+  ['Se baja al acabar los 10 minutos', n('desmonta', 'tiempo')],
+  ['Se baja con el botón', n('desmonta', 'boton')],
+  ['Cambia de caballo', n('desmonta', 'cambio')],
+  ['Minutos montada (media, al acabar el tiempo)', avg(index.get('desmonta')?.get('tiempo'))],
+  ['Minutos montada (media, con el botón)', avg(index.get('desmonta')?.get('boton'))],
+]), '');
+
+// Parque (2.13.0, spec 2026-12-19): ardillas y pavos reales tocados (lo que hacen solos no se cuenta).
+const coinsOf = (name) => (index.get('pavo-toca')?.get(name)?.sum ?? 0);
+out.push('## Ardillas y pavos reales', '', 'Desde la 2.13.0. Salen en todas las partidas. Solo cuenta lo que toca el niño.', '', table(['Dato', 'Valor'], [
+  ['Toca una ardilla', n('ardilla-toca')],
+  ['Toca un pavo y le da grano (moneda)', n('pavo-toca', 'grano')],
+  ['Toca un pavo antes de 2 minutos (solo la cola)', n('pavo-toca', 'cola')],
+  ['Monedas de los pavos', coinsOf('grano')],
+]), '');
+
+out.push('## Mapa del zoo', '', 'Desde la 2.13.0. El botón del mapa sale desde el principio. «Va a» cuenta los toques en un sitio del mapa (la cuidadora va andando).', '', table(['Dato', 'Valor'], [
+  ['Abre el mapa', n('plano-abre')],
+  ['Lo cierra sin elegir sitio', n('plano-cierra')],
+  ['Toca un sitio y va', n('plano-va')],
+]), '', table(['Va a', 'Veces'], [...(index.get('plano-va')?.keys() ?? [])].sort().map((name) => [name, n('plano-va', name)])), '');
 
 const AD_SLOTS = ['tienda', 'pausa'];
 // Los tramos de `coinsBucket` del juego (src/core/eventCatalog.ts).

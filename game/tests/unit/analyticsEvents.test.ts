@@ -255,6 +255,30 @@ describe('GameTracker: tienda', () => {
     expect(t.values.get('tutorial | tutorial-deja | limpieza/jabon')).toBe(8);
   });
 
+  it('lección de montar (2.13.0): aviso, salto, pasos con su lección delante, fin y dejarla', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('tutorial-offered', { lesson: 'montar' });
+    t.events.emit('tutorial-answered', { lesson: 'montar', learn: true });
+    t.events.emit('tutorial-started', { from: 'aviso', lesson: 'montar' });
+    t.events.emit('tutorial-step', { lesson: 'montar', step: 'saddle' });
+    t.clock.time += 4_000;
+    t.events.emit('tutorial-step', { lesson: 'montar', step: 'dismount' });
+    t.clock.time += 6_000;
+    t.events.emit('tutorial-ended', { lesson: 'montar', done: true, step: 'dismount' });
+    t.events.emit('tutorial-answered', { lesson: 'montar', learn: false });
+    t.events.emit('tutorial-started', { from: 'menu', lesson: 'montar' });
+    t.clock.time += 2_000;
+    t.events.emit('tutorial-ended', { lesson: 'montar', done: false, step: 'saddle' });
+    expect(t.sent).toEqual(expect.arrayContaining([
+      'tutorial | tutorial-ofrece | montar', 'tutorial | tutorial-aprende | montar', 'tutorial | tutorial-salta | montar',
+      'tutorial | tutorial-menu | montar', 'tutorial | tutorial-paso | montar/silla',
+    ]));
+    expect(t.values.get('tutorial | tutorial-paso | montar/bajar')).toBe(4);
+    expect(t.values.get('tutorial | tutorial-fin | montar')).toBe(10);
+    expect(t.values.get('tutorial | tutorial-deja | montar/silla')).toBe(2);
+  });
+
   it('comprar a Luna se cuenta como compra de mascota', async () => {
     const t = setup();
     await t.tracker.start();
@@ -722,5 +746,163 @@ describe('GameTracker: cuidados (cerdos, limpieza y clínica)', () => {
   it('con la clínica comprada, la partida ya se había jugado', () => {
     const state = { ...initialState(), clinic: true };
     expect(knownSteps(state, defaultBook())).toContain('primer-paso');
+  });
+});
+
+describe('acuario (2.13.0)', () => {
+  it('pisar la puerta del acuario sin tenerlo', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('aquarium-locked', {});
+    expect(t.sent).toContain('mapa | acuario-cerrado');
+  });
+
+  it('entrar en el acuario, con los delfines comprados de valor', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('aquarium-opened', { dolphins: 3 });
+    expect(t.sent).toContain('acuario | acuario-entra');
+    expect(t.values.get('acuario | acuario-entra')).toBe(3);
+  });
+
+  it('abrir el cristal de los delfines', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('tank-opened', {});
+    expect(t.sent).toContain('acuario | cristal-abre | delfines');
+  });
+
+  it('un delfín atrapa el pescado: el delfín con su recinto y las monedas', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('dolphin-ate', { residentId: 'ola', coins: 12 });
+    expect(t.sent).toContain('acuario | delfin-come | acuario/ola');
+    expect(t.values.get('acuario | delfin-come | acuario/ola')).toBe(12);
+  });
+
+  it('un delfín juega con la pelota o salta el aro', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('dolphin-played', { residentId: 'burbuja', toy: 'pelota' });
+    t.events.emit('dolphin-played', { residentId: 'perla', toy: 'aro' });
+    expect(t.sent).toEqual(expect.arrayContaining(['acuario | delfin-juega | acuario/burbuja/pelota', 'acuario | delfin-juega | acuario/perla/aro']));
+  });
+
+  it('se toca el agua de la pecera: el delfín que se acerca, con su recinto (o sin nombre si no viene ninguno)', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('tank-water-tapped', { residentId: 'perla' });
+    expect(t.sent).toContain('acuario | agua-toca | acuario/perla');
+    t.events.emit('tank-water-tapped', { residentId: null });
+    expect(t.sent).toContain('acuario | agua-toca');
+  });
+
+  it('se cierra el cristal, con los segundos', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('tank-closed', { seconds: 42 });
+    expect(t.sent).toContain('acuario | cristal-fin | delfines');
+    expect(t.values.get('acuario | cristal-fin | delfines')).toBe(42);
+  });
+
+  it('comprar el acuario y sus delfines sale solo como recinto', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('purchase', { itemId: 'acuario', penId: 'acuario', residentId: 'burbuja', cost: 2000 });
+    expect(t.sent).toContain('tienda | compra | acuario/burbuja');
+  });
+
+  it('repaso de la revisión: los delfines extra se compran con su nombre y el acuario entra en «tiene» (al comprar y al empezar el día)', async () => {
+    const t = setup({ state: { ...initialState(), counts: { ...initialState().counts, acuario: 2 } } });
+    await t.tracker.start();
+    t.events.emit('purchase', { itemId: 'acuario', penId: 'acuario', residentId: 'burbuja', cost: 2000 });
+    t.events.emit('purchase', { itemId: 'extra-acuario', penId: 'acuario', residentId: 'ola', cost: 250 });
+    expect(t.values.get('tienda | compra | acuario/ola')).toBe(250);
+    expect(t.sent).toEqual(expect.arrayContaining(['tiene | tiene-recinto | acuario', 'tiene | tiene-animal | acuario/burbuja', 'tiene | tiene-animal | acuario/ola']));
+    t.sent.length = 0;
+    t.tracker.sessionStarted(['dia']);
+    expect(t.sent).toEqual(expect.arrayContaining(['tiene | tiene-recinto | acuario', 'tiene | tiene-animal | acuario/burbuja', 'tiene | tiene-animal | acuario/ola']));
+  });
+});
+
+describe('caballos (2.13.0)', () => {
+  it('la mano enseña la silla la primera vez', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('saddle-hint', { residentId: 'lucero' });
+    expect(t.sent).toContain('caballos | silla-pista | establo/lucero');
+  });
+
+  it('la cuidadora se sube, por la comida o por la valla', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('ride-started', { residentId: 'canela', via: 'comida' });
+    t.events.emit('ride-started', { residentId: 'tizon', via: 'valla' });
+    expect(t.sent).toEqual(expect.arrayContaining(['caballos | monta | establo/canela/comida', 'caballos | monta | establo/tizon/valla']));
+  });
+
+  it('se baja: por qué y los minutos montada', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('ride-ended', { reason: 'tiempo', minutes: 10 });
+    t.events.emit('ride-ended', { reason: 'boton', minutes: 2.5 });
+    t.events.emit('ride-ended', { reason: 'cambio', minutes: 1 });
+    expect(t.sent).toEqual(expect.arrayContaining(['caballos | desmonta | tiempo', 'caballos | desmonta | boton', 'caballos | desmonta | cambio']));
+    expect(t.values.get('caballos | desmonta | tiempo')).toBe(10);
+    expect(t.values.get('caballos | desmonta | boton')).toBe(2.5);
+  });
+});
+
+describe('parque (2.13.0)', () => {
+  it('se toca una ardilla', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('squirrel-tapped', {});
+    expect(t.sent).toContain('parque | ardilla-toca');
+  });
+
+  it('se toca un pavo real: con grano y moneda, o solo la cola', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('peacock-tapped', { kind: 'grano', coins: 1 });
+    t.events.emit('peacock-tapped', { kind: 'cola', coins: 0 });
+    expect(t.sent).toEqual(expect.arrayContaining(['parque | pavo-toca | grano', 'parque | pavo-toca | cola']));
+    expect(t.values.get('parque | pavo-toca | grano')).toBe(1);
+    expect(t.values.get('parque | pavo-toca | cola')).toBe(0);
+  });
+});
+
+describe('mapa del zoo (2.13.0)', () => {
+  it('se abre el mapa', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('plan-opened', {});
+    expect(t.sent).toContain('plano | plano-abre');
+  });
+
+  it('se toca un sitio y la cuidadora va: con /cerrado si no se tiene', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('plan-go', { place: 'cabra', locked: false });
+    t.events.emit('plan-go', { place: 'acuario', locked: true });
+    t.events.emit('plan-go', { place: 'tienda', locked: false });
+    t.events.emit('plan-go', { place: 'clinica', locked: true });
+    expect(t.sent).toEqual(expect.arrayContaining(['plano | plano-va | cabra', 'plano | plano-va | acuario/cerrado', 'plano | plano-va | tienda', 'plano | plano-va | clinica/cerrado']));
+  });
+
+  it('se toca un camino o el tablón y la cuidadora va (segunda prueba de David)', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('plan-go', { place: 'camino', locked: false });
+    t.events.emit('plan-go', { place: 'tablon', locked: false });
+    expect(t.sent).toEqual(expect.arrayContaining(['plano | plano-va | camino', 'plano | plano-va | tablon']));
+  });
+
+  it('se cierra sin elegir sitio, con los segundos', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('plan-closed', { seconds: 7 });
+    expect(t.sent).toContain('plano | plano-cierra');
+    expect(t.values.get('plano | plano-cierra')).toBe(7);
   });
 });

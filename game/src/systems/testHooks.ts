@@ -1,4 +1,4 @@
-import type { StringKey } from '../data/strings';
+import { t, type StringKey } from '../data/strings';
 import type { LessonId } from '../core/tutorial';
 import type * as Phaser from 'phaser';
 import { getArt } from '../art/art';
@@ -16,9 +16,16 @@ import type { AdOfferScene } from '../scenes/AdOfferScene';
 import type { BoardScene, BoardZone, PollView } from '../scenes/BoardScene';
 import type { CleanScene } from '../scenes/CleanScene';
 import type { ClinicScene } from '../scenes/ClinicScene';
+import type { AquariumScene } from '../scenes/AquariumScene';
+import type { TankScene } from '../scenes/TankScene';
+import type { Toy } from '../core/tank';
+import { isPageUnlocked } from '../core/book';
+import { BOOK_PAGES } from '../data/book';
 import type { CureScene } from '../scenes/CureScene';
 import type { FeedScene } from '../scenes/FeedScene';
 import { PollNoticeScene } from '../scenes/PollNoticeScene';
+import type { PlanScene } from '../scenes/PlanScene';
+import type { PlanPlace } from '../core/zooPlan';
 import type { HudScene } from '../scenes/HudScene';
 import type { BookScene } from '../scenes/BookScene';
 import type { QuitScene } from '../scenes/QuitScene';
@@ -68,6 +75,8 @@ export interface ZooTestApi {
   tutorialOfferPos(which: 'learn' | 'skip'): Vec | null;
   /** Qué lección ofrece el aviso abierto (null si no hay aviso). */
   tutorialOfferLesson(): LessonId | null;
+  /** La textura del dibujo del aviso (null si es un emoji). */
+  tutorialOfferPicture(): string | null;
   /** Abre el tutorial como el botón Aprender del menú (por defecto, solo la lección de inicio). */
   openTutorial(lessons?: LessonId[]): void;
   /** Paso del tutorial en marcha (null si no lo está). */
@@ -134,6 +143,104 @@ export interface ZooTestApi {
   feedCrossPos(): Vec | null;
   /** Puerta de la clínica en el mapa. */
   clinicDoorTile(): { x: number; y: number } | null;
+  /** Acuario (2.13.0): su puerta en el mapa, si sigue cerrado, y entrar sin andar. */
+  aquariumDoorTile(): { x: number; y: number } | null;
+  /** Montar a caballo (2.13.0): la montura en curso, subirse sin la silla, reloj falso y quién está en el establo. */
+  ride(): { residentId: string; via: 'comida' | 'valla'; elapsedMs: number; returning: boolean } | null;
+  mount(residentId: string, via: 'comida' | 'valla'): boolean;
+  advanceRide(ms: number): void;
+  horsesInStable(): string[];
+  keeperSpeed(): number;
+  /** La silla de la comida (y si salió su mano), la de la valla y el botón de bajarse. */
+  feedSaddlePos(): Vec | null;
+  feedSaddleHint(): boolean;
+  fenceSaddleTile(): { x: number; y: number } | null;
+  fenceSaddlePos(): Vec | null;
+  dismountButtonPos(): Vec | null;
+  /** Parque (2.13.0): ardillas y pavos, sacar una ardilla, dónde tocarlos, reloj falso y traer un pavo cerca. */
+  park(): { squirrels: { x: number; y: number; state: string }[]; peacocks: { x: number; y: number; state: string; canFeed: boolean }[] };
+  spawnSquirrel(): boolean;
+  squirrelScreenPos(): Vec | null;
+  peacockScreenPos(i: number): Vec | null;
+  advancePark(ms: number): void;
+  bringPeacock(i: number): void;
+  /** Mapa del zoo (2.13.0). */
+  openPlan(): void;
+  planButtonPos(): Vec | null;
+  planButtonPulsing(): boolean;
+  plan(): { places: { place: string; locked: boolean; x: number; y: number; size: number }[]; keeper: { x: number; y: number; riding: boolean } } | null;
+  planPlacePos(place: string): Vec | null;
+  planClosePos(): Vec | null;
+  planOutsidePos(): Vec | null;
+  /** Un punto del recinto o edificio de un sitio lejos de su icono. */
+  planPlaceCornerPos(place: string): Vec | null;
+  /** Un punto de césped del mapa, fuera de los sitios. */
+  planGrassPos(): Vec | null;
+  /** Un punto de camino del mapa, lejos de los sitios y de la cuidadora, con su casilla. */
+  planPathPos(): { pos: Vec; tile: { x: number; y: number } } | null;
+  planOpened(): boolean;
+  /** Monedas de la partida. */
+  coins(): number;
+  /** ¿Va sentada en el caballo? (no aparcada dentro de un sitio ni subiéndose) */
+  riderSeated(): boolean;
+  /** El caballo de la montura: dónde está, si la espera (ella a pie) y si pisa un recinto o la puerta de un edificio. */
+  rideHorse(): { x: number; y: number; waiting: boolean; inPen: boolean; pen: string | null; onDoor: boolean } | null;
+  /** ¿Se ve la cuidadora a pie? */
+  keeperVisible(): boolean;
+  /** Cómo se ve la cuidadora montada: el dibujo (`caballos-montada…`) o por capas, y dónde, frente al caballo. */
+  riderLook(): {
+    piece: string | null;
+    horseVisible: boolean;
+    riderVisible: boolean;
+    x: number;
+    horseBottom: number;
+    drawnX: number | null;
+    drawnBottom: number | null;
+    horseFrame: string;
+    drawnFrame: string | null;
+  } | null;
+  /** Visitantes a caballo en el establo: los caballos que han montado y los paseos en marcha. */
+  visitorRideHorses(): string[];
+  visitorRidesNow(): number;
+  /** Cómo se ve cada visitante montado ahora (como `riderLook`): su dibujo (`caballos-visitante-…`) o por capas. */
+  visitorRideLooks(): NonNullable<ReturnType<ZooTestApi['riderLook']>>[];
+  aquariumLocked(): boolean;
+  openAquarium(): void;
+  /** Dentro del acuario: dónde tocar el cristal y la puerta. */
+  aquariumGlassPos(): Vec | null;
+  aquariumDoorPos(): Vec | null;
+  /** Sala del acuario (revisión de David): visitantes ahora (sitio y aspecto), o null fuera de la sala. */
+  aquariumVisitors(): { id: number; spot: number; look: number; phase: string }[] | null;
+  /** Adelanta el reloj de la gente de la sala (ms). */
+  aquariumAdvanceRoom(ms: number): void;
+  /** Delfines del cristal: la hoja de cada uno (null = emoji). */
+  aquariumGlassDolphins(): (string | null)[] | null;
+  /** Hace saltar a un delfín del cristal; los visitantes reaccionan. */
+  aquariumGlassJump(): boolean;
+  /** Veces que los visitantes han saltado con carita. */
+  aquariumReactions(): number;
+  /** La pecera abierta: delfines, juguetes en el agua y dónde tocar. */
+  tankDolphins(): string[] | null;
+  /** El dibujo, el alto y la ampliación de cada delfín de la pecera. */
+  tankDolphinArt(): { key: string; height: number; scale: number }[] | null;
+  tankToysInWater(): Toy[] | null;
+  tankToyPos(toy: Toy): Vec | null;
+  /** El juguete se ve en la bandeja (se puede volver a arrastrar). */
+  tankToyOnTray(toy: Toy): boolean | null;
+  /** Dónde está ahora un delfín de la pecera. */
+  tankDolphinPos(id: string): Vec | null;
+  tankAirPos(): Vec | null;
+  tankWaterPos(): Vec | null;
+  tankClosePos(): Vec | null;
+  /** Animaciones del agua en marcha (luz, brillos, burbujas y algas) en la pecera y en el cristal de la sala. */
+  tankWaterAnimations(): number;
+  aquariumGlassAnimations(): number;
+  /** Pone cuántos animales hay en cada recinto (sin pagar) y refresca el zoo. */
+  setCounts(counts: Partial<Record<PenId, number>>): Promise<void>;
+  /** El aviso de acuario cerrado, sin andar hasta su puerta (medidor de textos). */
+  toastAquariumLocked(): void;
+  /** Página del libro: bloqueada o no (sin abrir el libro). */
+  bookPageState(pageId: string): 'locked' | 'unlocked' | null;
   /** Da la clínica como comprada (sin pasar por la tienda ni pagar). */
   giveClinic(): Promise<void>;
   /** Entra en la clínica sin andar hasta su puerta. */
@@ -215,6 +322,8 @@ export interface ZooTestApi {
   goToTile(x: number, y: number): boolean;
   artMode(): boolean;
   gateApproachTile(penId: string): { x: number; y: number } | null;
+  /** ¿Cae esa casilla dentro del recinto? */
+  tileInPen(penId: string, x: number, y: number): boolean;
   shopDoorTile(): { x: number; y: number } | null;
   /** Centra la cámara en una casilla (deja de seguir a la cuidadora). */
   lookAtTile(x: number, y: number): void;
@@ -300,6 +409,9 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     'board-opened', 'board-voted', 'board-qr', 'board-offline', 'poll-notice', 'poll-winner-notice',
     'update-offered', 'update-accepted', 'update-later', 'update-forced', 'update-failed',
     'tutorial-offered', 'tutorial-answered', 'tutorial-started', 'tutorial-step', 'tutorial-ended', 'tutorial-prepared',
+    'plan-opened', 'plan-go', 'plan-closed',
+    'saddle-hint', 'ride-started', 'ride-ended', 'squirrel-tapped', 'peacock-tapped',
+    'aquarium-locked', 'aquarium-opened', 'aquarium-closed', 'tank-opened', 'tank-closed', 'dolphin-ate', 'dolphin-played', 'tank-water-tapped',
   ];
   const busLog: string[] = [];
   let reviewCalls = 0;
@@ -329,6 +441,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       return (which === 'learn' ? offer?.learnPos() : offer?.skipPos()) ?? null;
     },
     tutorialOfferLesson: () => activeScene<TutorialOfferScene>('TutorialOffer')?.currentLesson() ?? null,
+    tutorialOfferPicture: () => activeScene<TutorialOfferScene>('TutorialOffer')?.pictureTexture() ?? null,
     openTutorial: (lessons) => {
       if (game.scene.isActive('Tutorial')) game.scene.stop('Tutorial');
       game.scene.start('Tutorial', { from: 'menu', lessons });
@@ -384,6 +497,72 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     puddleOf: (penId) => game.scene.getScene<WorldScene>('World').puddleOf(penId),
     feedCrossPos: () => activeScene<FeedScene>('Feed')?.crossScreenPos() ?? null,
     clinicDoorTile: () => game.scene.getScene<WorldScene>('World').clinicDoorTile(),
+    aquariumDoorTile: () => game.scene.getScene<WorldScene>('World').aquariumDoorTile(),
+    ride: () => game.scene.getScene<WorldScene>('World').riding(),
+    mount: (residentId, via) => game.scene.getScene<WorldScene>('World').mount(residentId, via),
+    advanceRide: (ms) => game.scene.getScene<WorldScene>('World').advanceRide(ms),
+    horsesInStable: () => game.scene.getScene<WorldScene>('World').horsesInStable(),
+    keeperSpeed: () => game.scene.getScene<WorldScene>('World').keeperSpeed(),
+    feedSaddlePos: () => activeScene<FeedScene>('Feed')?.saddleScreenPos() ?? null,
+    feedSaddleHint: () => activeScene<FeedScene>('Feed')?.saddleHintShown() ?? false,
+    fenceSaddleTile: () => game.scene.getScene<WorldScene>('World').fenceSaddleTile(),
+    fenceSaddlePos: () => game.scene.getScene<WorldScene>('World').fenceSaddleScreenPos(),
+    visitorRideHorses: () => game.scene.getScene<WorldScene>('World').visitorRideHorses(),
+    visitorRidesNow: () => game.scene.getScene<WorldScene>('World').visitorRidesNow(),
+    visitorRideLooks: () => game.scene.getScene<WorldScene>('World').visitorRideLooks(),
+    riderSeated: () => game.scene.getScene<WorldScene>('World').riderSeated(),
+    rideHorse: () => game.scene.getScene<WorldScene>('World').rideHorse(),
+    keeperVisible: () => game.scene.getScene<WorldScene>('World').keeperVisible(),
+    riderLook: () => game.scene.getScene<WorldScene>('World').riderLook(),
+    park: () => game.scene.getScene<WorldScene>('World').parkSnapshot(),
+    spawnSquirrel: () => game.scene.getScene<WorldScene>('World').spawnSquirrel(),
+    squirrelScreenPos: () => game.scene.getScene<WorldScene>('World').squirrelScreenPos(),
+    peacockScreenPos: (i) => game.scene.getScene<WorldScene>('World').peacockScreenPos(i),
+    advancePark: (ms) => game.scene.getScene<WorldScene>('World').advancePark(ms),
+    bringPeacock: (i) => game.scene.getScene<WorldScene>('World').bringPeacock(i),
+    openPlan: () => game.scene.getScene<WorldScene>('World').openPlan(),
+    planButtonPos: () => activeScene<HudScene>('Hud')?.planButtonPos() ?? null,
+    planButtonPulsing: () => activeScene<HudScene>('Hud')?.planButtonPulsing() ?? false,
+    plan: () => activeScene<PlanScene>('Plan')?.snapshot() ?? null,
+    planPlacePos: (place) => activeScene<PlanScene>('Plan')?.placeScreenPos(place as PlanPlace) ?? null,
+    planClosePos: () => activeScene<PlanScene>('Plan')?.closeScreenPos() ?? null,
+    planOutsidePos: () => activeScene<PlanScene>('Plan')?.outsidePos() ?? null,
+    planPlaceCornerPos: (place) => activeScene<PlanScene>('Plan')?.placeCornerPos(place as PlanPlace) ?? null,
+    planGrassPos: () => activeScene<PlanScene>('Plan')?.grassScreenPos() ?? null,
+    planPathPos: () => activeScene<PlanScene>('Plan')?.pathScreenPos() ?? null,
+    planOpened: () => getSession().plan.opened,
+    coins: () => getSession().state.coins,
+    dismountButtonPos: () => activeScene<HudScene>('Hud')?.dismountButtonPos() ?? null,
+    aquariumLocked: () => getSession().state.counts.acuario === 0,
+    openAquarium: () => game.scene.getScene<WorldScene>('World').openAquarium(),
+    aquariumGlassPos: () => activeScene<AquariumScene>('Aquarium')?.glassScreenPos() ?? null,
+    aquariumDoorPos: () => activeScene<AquariumScene>('Aquarium')?.doorScreenPos() ?? null,
+    aquariumVisitors: () => activeScene<AquariumScene>('Aquarium')?.roomVisitors() ?? null,
+    aquariumAdvanceRoom: (ms) => activeScene<AquariumScene>('Aquarium')?.advanceRoom(ms),
+    aquariumGlassDolphins: () => activeScene<AquariumScene>('Aquarium')?.glassDolphinKeys() ?? null,
+    aquariumGlassJump: () => activeScene<AquariumScene>('Aquarium')?.glassJump() ?? false,
+    aquariumReactions: () => activeScene<AquariumScene>('Aquarium')?.visitorReactions() ?? 0,
+    tankDolphins: () => activeScene<TankScene>('Tank')?.dolphinIds() ?? null,
+    tankDolphinArt: () => activeScene<TankScene>('Tank')?.dolphinArt() ?? null,
+    tankToysInWater: () => activeScene<TankScene>('Tank')?.toysInWater() ?? null,
+    tankToyPos: (toy) => activeScene<TankScene>('Tank')?.toyTrayPos(toy) ?? null,
+    tankToyOnTray: (toy) => activeScene<TankScene>('Tank')?.toyOnTray(toy) ?? null,
+    tankDolphinPos: (id) => activeScene<TankScene>('Tank')?.dolphinPos(id) ?? null,
+    tankAirPos: () => activeScene<TankScene>('Tank')?.airPos() ?? null,
+    tankWaterPos: () => activeScene<TankScene>('Tank')?.waterPos() ?? null,
+    tankClosePos: () => activeScene<TankScene>('Tank')?.closePos() ?? null,
+    tankWaterAnimations: () => activeScene<TankScene>('Tank')?.waterAnimations() ?? 0,
+    aquariumGlassAnimations: () => activeScene<AquariumScene>('Aquarium')?.glassAnimations() ?? 0,
+    setCounts: async (counts) => {
+      await getSession().update((s) => ({ ...s, counts: { ...s.counts, ...counts } }));
+      game.scene.getScene<WorldScene>('World').refresh();
+    },
+    toastAquariumLocked: () => bus.emit('toast', { text: t('toast.needAquarium'), icon: 'shop' }),
+    bookPageState: (pageId) => {
+      const page = BOOK_PAGES.find((p) => p.id === pageId);
+      if (!page) return null;
+      return isPageUnlocked(getSession().state, page) ? 'unlocked' : 'locked';
+    },
     giveClinic: async () => {
       await getSession().update((s) => ({ ...s, clinic: true }));
     },
@@ -462,6 +641,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     goToTile: (x, y) => activeScene<WorldScene>('World')?.goToTile(x, y) ?? false,
     artMode: () => getArt() !== null,
     gateApproachTile: (penId) => activeScene<WorldScene>('World')?.gateApproachTile(penId) ?? null,
+    tileInPen: (penId, x, y) => game.scene.getScene<WorldScene>('World').tileInPen(penId, x, y),
     lookAtTile: (x, y) => activeScene<WorldScene>('World')?.lookAtTile({ x, y }),
     shopDoorTile: () => activeScene<WorldScene>('World')?.shopDoorTile() ?? null,
     spawnTile: () => activeScene<WorldScene>('World')?.spawnTile() ?? null,

@@ -18,6 +18,7 @@ export const GUIDE_PALETTE: Readonly<Record<string, string>> = {
   n: '#ffd54a', // fruta amarilla
   o: '#3c3c3c', // puerta
   p: '#fff6dc', // huella
+  q: '#5fa8e0', // agua del mapa
 };
 
 /** La tiendita: toldo amarillo, rayas, mostrador con fruta y puerta (14x11). */
@@ -48,6 +49,21 @@ export const CLINIC_ICON: readonly string[] = [
   'fffhlllhfff',
   '..fhhhhhf..',
   '..fffffff..',
+];
+
+/** El mapa doblado del botón del mapa del zoo (2.13.0): tres hojas, un lago, un camino y la marca roja (14x11). */
+export const MAP_ICON: readonly string[] = [
+  'ffffffffffffff',
+  'fmmmmjcccjmmmf',
+  'fmqqmjcccjmllf',
+  'fqqqmjnnnjmllf',
+  'fqqmnjnccjnmmf',
+  'fmmmnjcccjnmmf',
+  'fmmmnnnccjnmmf',
+  'fmmmmjcnnnnmmf',
+  'fmmmmjcccjmmmf',
+  'fmmmmjcccjmmmf',
+  'ffffffffffffff',
 ];
 
 /** Huella de perro: cuatro dedos en arco y almohadilla (9x9), apuntando hacia arriba. */
@@ -134,4 +150,19 @@ export function edgeHint(
   const dy = target.y - y;
   const side: BubbleSide = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
   return { side, x, y };
+}
+
+/** Lado del círculo de los botones de arriba (tienda, clínica, mapa y silla): al doble, 56 px, como el engranaje. */
+export const BUTTON_SIZE = 28;
+/** Círculo crema de esos botones, sin margen alrededor: lo que mide la imagen es lo que se ve. */
+export function buttonRows(): string[] {
+  const c = BUTTON_SIZE / 2;
+  const inside = (x: number, y: number): boolean => Math.hypot(x + 0.5 - c, y + 0.5 - c) <= c;
+  return Array.from({ length: BUTTON_SIZE }, (_, y) =>
+    Array.from({ length: BUTTON_SIZE }, (_, x) => {
+      if (!inside(x, y)) return '.';
+      if (!inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1)) return 'b';
+      return y >= c && Math.hypot(x + 0.5 - c, y + 0.5 - c) >= c - 2.2 ? 'j' : 'c';
+    }).join(''),
+  );
 }

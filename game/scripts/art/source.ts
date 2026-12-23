@@ -48,6 +48,19 @@ export interface ArtConfig {
   /** Mascotas dibujadas en este repo (`game/art/`), no en el privado. */
   pets?: Record<string, { file: string }>;
   interior?: Record<string, Source & CropRect>;
+  /**
+   * Acuario (2.13.0): `file` es el provisional dibujado por programa en `game/art/acuario/` (sin él, se pinta
+   * por código); `override`, el dibujo final de David en `art-work/terminados/` del repo privado, que manda si
+   * existe y mide `w`×`h`.
+   */
+  acuario?: Record<string, { file?: string; w: number; h: number; override: string }>;
+  /** Montar a caballo (2.13.0): la silla (`game/art/caballos/silla.png`, o el dibujo de David con `override`). */
+  caballos?: Record<string, { file?: string; w: number; h: number; override: string }>;
+  /**
+   * Parque (2.13.0): el pavo real (`game/art/parque/pavo.png`, o el dibujo de David con `override`) y las ardillas,
+   * hojas enteras del pack (`zip` + `file`), que solo se copian a `public/art/` (ignorado por git).
+   */
+  parque?: Record<string, { file?: string; w?: number; h?: number; override?: string; zip?: string }>;
 }
 
 /** Carpeta `game/`. */

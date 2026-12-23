@@ -18,11 +18,15 @@ import type { TutorialScene } from './TutorialScene';
 import { sceneryTexture } from '../ui/paint';
 import { textStyle } from '../ui/theme';
 import { addRedCrossButton } from '../ui/redCross';
+import { saddleImage } from '../ui/saddle';
+import { canRide, isHorse, saddleHintDue } from '../core/riding';
 import { addUiText, fitText, type UiText } from '../ui/text';
 import { HUD_COIN, addCloseBadge, addPanel, addRibbonTitle, addTile, addVeil, restartOnResize } from '../ui/widgets';
 
 /** Un arrastre más corto que esto es un toque sin querer, no una comida soltada fuera. */
 const MISS_MIN_DRAG = 24;
+/** Más que esto (px), el dedo se ha movido: no es un toque en la silla. */
+const TAP_MAX_DISTANCE = 12;
 
 export interface FeedSceneData {
   residentId: string;
@@ -68,6 +72,9 @@ export class FeedScene extends Phaser.Scene {
   /** Malito: no come, y tras el «¡puaj!» sale la cruz que lleva a la clínica. */
   private sick = false;
   private cross: Phaser.GameObjects.Container | null = null;
+  /** Caballo (2.13.0): la silla junto a las comidas, y la mano que la señala la primera vez. */
+  private saddle: Phaser.GameObjects.Image | null = null;
+  private saddleHand: Phaser.GameObjects.Image | Phaser.GameObjects.Text | null = null;
 
   constructor() {
     super('Feed');
@@ -89,6 +96,8 @@ export class FeedScene extends Phaser.Scene {
     this.hintFood = null;
     this.sick = feedOutcome(getSession().care, data.residentId) === 'sick-refuse';
     this.cross = null;
+    this.saddle = null;
+    this.saddleHand = null;
   }
 
   create(): void {
@@ -176,14 +185,23 @@ export class FeedScene extends Phaser.Scene {
     return true;
   }
 
+  /** Montar a caballo (2.13.0): silla junto a las comidas de un caballo sano, con el establo comprado. */
+  private rideable(): boolean {
+    return !this.sick && !this.companion && isHorse(this.residentId) && canRide(getSession().state);
+  }
+
   private createTray(width: number, height: number, panelW: number): void {
     const tray = trayFoods(this.animalId);
     const size = Phaser.Math.Clamp(Math.round(height * 0.12), 56, 96);
     const tile = Math.round(size * 1.45);
     const trayY = height * 0.79;
-    const gap = Math.min((panelW * 0.9) / tray.length, tile * 1.2);
+    // La silla va en un hueco más, al final de la fila.
+    const slots = tray.length + (this.rideable() ? 1 : 0);
+    const gap = Math.min((panelW * 0.9) / slots, tile * 1.2);
+    const slotX = (index: number) => width / 2 + (index - (slots - 1) / 2) * gap;
+    if (slots > tray.length) this.addSaddle(slotX(tray.length), trayY, tile, size);
     tray.forEach((id, index) => {
-      const x = width / 2 + (index - (tray.length - 1) / 2) * gap;
+      const x = slotX(index);
       // La ficha es solo el hueco: la comida se arrastra, no se pulsa.
       addTile(this, x, trayY, tile, tile);
       const icon = getArt()?.foods[id];
@@ -197,6 +215,50 @@ export class FeedScene extends Phaser.Scene {
       this.foods.set(id, food);
       this.homes.set(id, { x, y: trayY });
     });
+  }
+
+  /** La silla: se toca (no se arrastra) y la cuidadora se sube a este caballo. */
+  private addSaddle(x: number, y: number, tile: number, size: number): void {
+    addTile(this, x, y, tile, tile);
+    const saddle = saddleImage(this, x, y, false);
+    saddle.setScale(Math.max(1, Math.round(size / saddle.height)));
+    saddle.setInteractive({ useHandCursor: true });
+    // Solo un toque suyo: soltar encima una comida arrastrada (o un dedo que bajó en otro sitio) no la monta.
+    let touch: number | null = null;
+    saddle.on('pointerdown', (pointer: Phaser.Input.Pointer) => (touch = pointer.id));
+    saddle.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      const own = touch === pointer.id && pointer.getDistance() <= TAP_MAX_DISTANCE;
+      touch = null;
+      if (own) this.ride();
+    });
+    this.saddle = saddle;
+    // La primera vez, la mano la señala (sin palabras). Durante una lección, su mano basta.
+    const session = getSession();
+    if (!saddleHintDue(session.horses, this.residentId) || this.scene.isActive('Tutorial')) return;
+    void session.markSaddleHinted();
+    bus.emit('saddle-hint', { residentId: this.residentId });
+    const hand = addHand(this).setDepth(HINT_DEPTH).setPosition(x, y);
+    this.saddleHand = hand;
+    this.tweens.add({ targets: hand, y: y + 14, duration: 420, yoyo: true, repeat: 4, ease: 'Sine.InOut', onComplete: () => hand.setVisible(false) });
+  }
+
+  /** Cierra la comida y la cuidadora se sube a este caballo. */
+  private ride(): void {
+    if (!this.scene.isActive() || this.dragging) return;
+    sfx.play('tap');
+    bus.emit('feed-closed', { residentId: this.residentId });
+    this.scene.stop();
+    this.scene.resume('World', { from: 'feed', ride: this.residentId });
+  }
+
+  /** Dónde está la silla (para pruebas); null si este animal no se monta. */
+  saddleScreenPos(): Vec | null {
+    return this.saddle ? { x: this.saddle.x, y: this.saddle.y } : null;
+  }
+
+  /** ¿Ha salido la mano que señala la silla? (para pruebas) */
+  saddleHintShown(): boolean {
+    return this.saddleHand !== null;
   }
 
   private onDragStart(_pointer: Phaser.Input.Pointer, food: Food): void {

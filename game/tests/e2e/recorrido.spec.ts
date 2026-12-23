@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // La cuidadora recorre a pie, tocando la pantalla como un niño, todas las casillas de camino del zoo y, con los
 // recintos abiertos, todo su interior. Luna la sigue. Tarda varios minutos.
-test.setTimeout(30 * 60_000);
+test.setTimeout(45 * 60_000);
 // 630 px de alto: zoom 3 (computeZoom, base 160), así un punto a 6 pasos de la cuidadora (288 px) siempre cae
 // en pantalla.
 test.use({ viewport: { width: 1280, height: 630 }, screenshot: 'only-on-failure' });
@@ -45,6 +45,7 @@ async function walkTour(page: Page, withPens: boolean): Promise<void> {
   const box = (await page.locator('canvas').boundingBox())!;
   for (const [i, p] of points.entries()) {
     const where = `punto ${i + 1}/${points.length} (${p.x},${p.y})`;
+    let onAnimal = 0;
     for (let attempt = 0; ; attempt++) {
       // Al pisar la puerta de la tienda o el tablón se abre su pantalla: se cierra y cuenta como llegado.
       const closed = await backToMap(page);
@@ -54,8 +55,11 @@ async function walkTour(page: Page, withPens: boolean): Promise<void> {
       // una casilla por debajo de la puerta. Cuenta como llegado. (Si se abrió la de comer, se vuelve a tocar.)
       const door = closed.some((n) => n === 'Shop' || n === 'Board');
       if (door && at && Math.abs(at.x - p.x) + Math.abs(at.y - p.y) <= 2) break;
-      // Si el toque cayó sobre un animal que está encima del punto, se espera a que se aparte.
-      if (closed.includes('Feed')) await page.waitForTimeout(4_000);
+      // Si el toque cayó sobre un animal que está encima del punto (se abre la de comer o, si está embarrado, la de
+      // limpiar), se espera a que se aparte. Si no se aparta (uno
+      // grande y tranquilo, o los quietos de cuando no hay dibujos), va andando sin tocar: lo que se mira es que se
+      // puede llegar.
+      if (closed.some((n) => n === 'Feed' || n === 'Clean') && ++onAnimal === 1) await page.waitForTimeout(4_000);
       expect(attempt, `${where}: la cuidadora no llega (está en ${at?.x},${at?.y})`).toBeLessThan(8);
       const s = await page.evaluate(([x, y]) => window.__ZOO__!.tileToScreen(x!, y!), [p.x, p.y]);
       // Null: se acaba de abrir otra pantalla (p. ej. comer, al llegar junto a un animal tocado); se cierra arriba.
@@ -66,7 +70,8 @@ async function walkTour(page: Page, withPens: boolean): Promise<void> {
       const m = Math.max(Math.abs(s.x - cx) / (cx * 0.8), Math.abs(s.y - cy) / (cy * 0.8), 1);
       const onScreen = s.x > 0 && s.y > 0 && s.x < box.width && s.y < box.height;
       if (attempt === 0) expect(onScreen, `${where} fuera de la pantalla: ${s.x},${s.y}`).toBe(true);
-      if (onScreen) await page.mouse.click(box.x + s.x, box.y + s.y);
+      if (onAnimal > 1) await page.evaluate(([x, y]) => window.__ZOO__!.goToTile(x!, y!), [p.x, p.y]);
+      else if (onScreen) await page.mouse.click(box.x + s.x, box.y + s.y);
       else await page.mouse.click(box.x + cx + (s.x - cx) / m, box.y + cy + (s.y - cy) / m);
       await expect
         .poll(

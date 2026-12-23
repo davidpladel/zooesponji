@@ -12,10 +12,12 @@ import { findPathOrNearest, isWalkable, type Point, type WalkGrid } from '../cor
 import { withPenInteriors } from '../core/penGrid';
 import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
-import { followTrail, recordTrail } from '../core/petFollow';
+import type { PlanPlace } from '../core/zooPlan';
+import { PET_SPEED, followTrail, recordTrail } from '../core/petFollow';
+import { HORSE_PEN, HORSE_REACH_AT_DOOR, RIDE_SPEED, canRide, hasRideableHorse, horseMayStep, shouldRemount, isRideable, mountedPiece, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
 import { noPen, stepNear, type NearState } from '../core/penNear';
-import { buildWalkGrid, isShopDoor, readBoard, readClinic, readEnclosures, readGates, readProps, readWater, readShop, readSpawn, withSolidProps, type TiledMap } from '../core/tiledmap';
-import { PEN_IDS, findResident, residentsIn, type PenId } from '../data/pens';
+import { buildWalkGrid, isShopDoor, readAquarium, readBoard, readClinic, readEnclosures, readGates, readProps, readWater, readShop, readSpawn, withSolidProps, type TiledMap } from '../core/tiledmap';
+import { AQUARIUM_PEN, PEN_IDS, findResident, residentsIn, type PenId } from '../data/pens';
 import { SHOP_UNLOCK_COINS } from '../data/shop';
 import { t } from '../data/strings';
 import { getAds } from '../systems/ads';
@@ -31,12 +33,19 @@ import { computeZoom } from '../systems/viewport';
 import { createKeeper, createPet, type Walker } from '../world/Actors';
 import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
+import { Mount } from '../world/Mount';
+import { saddleStandImage } from '../ui/saddle';
+import { trackOwnTouches } from '../ui/ownTouch';
+import { depthForY } from '../core/depth';
 import { ShopBuilding } from '../world/ShopBuilding';
 import { ClinicBuilding } from '../world/ClinicBuilding';
+import { AquariumBuilding } from '../world/AquariumBuilding';
 import { Decor, getWalkPieces } from '../world/Decor';
 import { TerrainArt } from '../world/TerrainArt';
 import { PawTrail } from '../world/PawTrail';
 import { VisitorCrowd } from '../world/VisitorCrowd';
+import { ParkLife } from '../world/ParkLife';
+import { blockedAreas, parkGrid, parkTrees } from '../core/park';
 import type { AdOfferSceneData } from './AdOfferScene';
 import type { CleanSceneData } from './CleanScene';
 import type { FeedSceneData } from './FeedScene';
@@ -48,6 +57,9 @@ const TAP_MAX_DISTANCE = 12;
 const TAP_REACH = 14;
 /** Distancia (px) a la que la cuidadora ya puede dar de comer a un animal. */
 const FEED_REACH = 18;
+/** Parque (2.13.0): a qué distancia (px del mundo) se toca una ardilla (corre mucho) o un pavo. */
+const SQUIRREL_REACH = 16;
+const PEACOCK_REACH = 14;
 /** El panel de la pausa salta un momento después de volver al mapa: deja acabar el fundido de la tienda. */
 const AD_OFFER_MS = 300;
 /** El aviso de votación se mira un poco después del anuncio, para no pisarse. */
@@ -60,10 +72,16 @@ const PET_REST_MS = 200;
 const TRAIL_MS = 30_000;
 /** Entre dos sonidos de barro o de malito, como poco (si se manchan varios a la vez, suena uno). */
 const CARE_SOUND_GAP_MS = 800;
+/** De vuelta al establo, el caballo va al galope (2 × andando): que dure poco el rato sin manejarla. */
+const RETURN_SPEED = 2;
+/** Lo que tarda el caballo en llegar hasta la cuidadora antes de que se suba (como mucho). */
+const MOUNT_APPROACH_MS = 500;
 
 type WasdKeys = Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
 
 export class WorldScene extends Phaser.Scene {
+  /** ¿El dedo bajó aquí, y no en una ventana que se acaba de cerrar? */
+  private ownTouch!: (pointer: Phaser.Input.Pointer) => boolean;
   /** Caminos más el interior de los recintos abiertos: por aquí anda la cuidadora. */
   private grid!: WalkGrid;
   /** Solo caminos: por aquí andan los visitantes. */
@@ -72,6 +90,7 @@ export class WorldScene extends Phaser.Scene {
   private feedTarget: string | null = null;
   /** La cuidadora está en la puerta de la clínica (para no reabrirla a cada paso). */
   private atClinicDoor = false;
+  private atAquariumDoor = false;
   /**
    * Tocan los avisos de la limpieza y de la clínica que falten, uno detrás de otro: al salir de la tienda (`shop`) o,
    * a quien ya lo tenía todo y quizá no vuelve a la tienda, al empezar la partida (`start`). Null: ahora no.
@@ -85,7 +104,23 @@ export class WorldScene extends Phaser.Scene {
   /** Formas de moverse ya avisadas desde que se montó el mapa. */
   private readonly controlsUsed = new Set<ControlMode>();
   private mapData!: TiledMap;
+  /** Quien se mueve por el zoo: la cuidadora a pie o, montada, el caballo (`Mount`) con ella encima. */
   private keeper!: Walker;
+  /** La cuidadora a pie (su dibujo; montada, va recortado encima del caballo). */
+  private onFoot!: Walker;
+  /** Montar a caballo (2.13.0): el caballo montado, la montura (reloj) y por qué acaba. No se guarda. */
+  private mounted: Mount | null = null;
+  private ride: Ride | null = null;
+  private rideEnd: RideEnd = 'tiempo';
+  /** El caballo está llegando o ella se está subiendo: no se mueve. */
+  private mounting = false;
+  /** Montada, se ha bajado en la puerta de un recinto o edificio y va a pie: el caballo la espera (como Luna). */
+  private horseWaiting = false;
+  /** Desde que se bajó ha pisado ya dentro (el recinto o la puerta): al volver junto al caballo, se sube. */
+  private wentIn = false;
+  /** La silla apoyada en la valla del establo (se ve con el establo comprado), y si la cuidadora va hacia ella. */
+  private fenceSaddle: Phaser.GameObjects.Image | null = null;
+  private toSaddle = false;
   private marker!: Phaser.GameObjects.Image;
   private route: Vec[] = [];
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -93,8 +128,12 @@ export class WorldScene extends Phaser.Scene {
   private pens!: Pens;
   private shop: ShopBuilding | null = null;
   private clinic: ClinicBuilding | null = null;
+  private aquarium: AquariumBuilding | null = null;
   private board: Board | null = null;
   private visitors!: VisitorCrowd;
+  /** Ardillas y pavos reales (2.13.0); el pavo al que va la cuidadora a echar grano. */
+  private parkLife!: ParkLife;
+  private peacockTarget: number | null = null;
   /** Luna, si se ha comprado: sigue el rastro de la cuidadora. */
   private pet: Walker | null = null;
   private petTrail: Vec[] = [];
@@ -112,6 +151,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.ownTouch = trackOwnTouches(this);
     const mapData = this.cache.tilemap.get(MAPS.zoo).data as TiledMap;
     this.mapData = mapData;
     this.pathGrid = withSolidProps(buildWalkGrid(mapData), readProps(mapData), TILE_SIZE);
@@ -134,15 +174,31 @@ export class WorldScene extends Phaser.Scene {
     this.shop = shopInfo ? new ShopBuilding(this, shopInfo, state) : null;
     const clinicInfo = readClinic(mapData);
     this.clinic = clinicInfo ? new ClinicBuilding(this, clinicInfo, state, computeZoom(this.scale.width, this.scale.height)) : null;
+    const aquariumInfo = readAquarium(mapData);
+    this.aquarium = aquariumInfo ? new AquariumBuilding(this, aquariumInfo, state, computeZoom(this.scale.width, this.scale.height)) : null;
     const boardInfo = readBoard(mapData);
     this.board = boardInfo ? new Board(this, boardInfo) : null;
     this.visitors = new VisitorCrowd(this, this.pathGrid);
     this.syncVisitors(state);
+    const parkBlocked = blockedAreas(mapData);
+    this.parkLife = new ParkLife(this, this.pathGrid, parkGrid(mapData.width, mapData.height, TILE_SIZE, parkBlocked), parkTrees(readProps(mapData), parkBlocked));
+    this.peacockTarget = null;
     this.trail = new PawTrail(this, TILE_SIZE);
 
     const spawn = tileCenter(readSpawn(mapData), TILE_SIZE);
     this.marker = this.add.image(0, 0, TEXTURES.marker).setVisible(false).setDepth(3);
     this.keeper = createKeeper(this, spawn.x, spawn.y);
+    this.onFoot = this.keeper;
+    this.mounted = null;
+    this.ride = null;
+    this.mounting = false;
+    // Al cambiar de idioma el mundo se rehace: sin esto, un caballo que esperaba dejaba la montura siguiente al paso.
+    this.horseWaiting = false;
+    this.wentIn = false;
+    this.toSaddle = false;
+    this.fenceSaddle = this.buildFenceSaddle();
+    // El reloj de la montura corre con el juego, también con la tienda o la comida abiertas (el mundo en pausa).
+    this.game.events.on(Phaser.Core.Events.STEP, this.onStep, this);
     this.route = [];
     this.feedTarget = null;
     this.near = noPen();
@@ -172,7 +228,10 @@ export class WorldScene extends Phaser.Scene {
     const offFed = bus.on('animal-fed', ({ residentId, reaction }) => this.pens.celebrate(residentId, reaction));
     this.care = new CareDirector();
     this.pens.setCare(getSession().care);
-    const offCare = bus.on('care-changed', () => this.pens.setCare(getSession().care));
+    const offCare = bus.on('care-changed', () => {
+      this.pens.setCare(getSession().care);
+      this.syncSaddle();
+    });
     // Se mancha de barro o se pone malito: suena solo si se ve (lejos no se sabría qué ha pasado).
     const offSoiled = bus.on('animal-soiled', ({ residentId }) => this.careSound('barro', residentId));
     const offSick = bus.on('animal-sick', ({ residentId }) => this.careSound('malito', residentId));
@@ -182,6 +241,8 @@ export class WorldScene extends Phaser.Scene {
     // tienda, o al terminar la lección, sale seguido.
     const afterLesson = (skipped: boolean) => {
       if (skipped && this.lessonOffers === 'start') this.waitForLessonOffer(this.lessonDelay(LESSON_SKIP_WAIT_MS));
+      // El de montar (2.13.0) nunca justo después de otro aviso o lección: espera su rato de juego. [decisión mía]
+      else if (pendingLessonOffers(getSession().state, getSession().tutorial)[0] === 'montar') this.waitForLessonOffer(this.lessonDelay(LESSON_START_MS));
       else nextLessonOffer();
     };
     const offLessonEnded = bus.on('tutorial-ended', ({ done }) => afterLesson(!done));
@@ -194,6 +255,7 @@ export class WorldScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
       this.input.off(Phaser.Input.Events.POINTER_UP, this.onPointerUp, this);
       this.events.off(Phaser.Scenes.Events.RESUME, this.onResume, this);
+      this.game.events.off(Phaser.Core.Events.STEP, this.onStep, this);
       offShopUnlocked();
       offFed();
       offCare();
@@ -217,9 +279,13 @@ export class WorldScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     this.visitors.update(delta);
-    this.pens.update(time, delta, this.cameras.main.worldView, { keeper: this.keeperPosition(), ...this.visitors.people() });
+    this.pens.update(time, delta, this.cameras.main.worldView, { keeper: this.keeperPosition(), ...this.visitors.people(), seat: (at, r) => this.visitors.seat(at, r) });
     this.tickCare(delta);
+    this.watchRide();
+    this.watchSaddle();
+    this.parkLife.update(delta, this.cameras.main.worldView);
     this.moveKeeper(delta);
+    this.watchPeacock();
     this.updatePet(delta);
     const pos = this.keeperPosition();
     this.watchPens(pos, delta);
@@ -238,6 +304,47 @@ export class WorldScene extends Phaser.Scene {
     }
     if (this.board?.onKeeperTile(tile)) this.openBoard();
     this.watchClinicDoor(tile, state);
+    this.watchAquariumDoor(tile, state);
+  }
+
+  /** Pisar la puerta del acuario: comprado, se entra; si no, aviso de que se compra en la tienda (como la clínica). */
+  private watchAquariumDoor(tile: Point, state: GameState): void {
+    const aquarium = readAquarium(this.mapData);
+    const onDoor = aquarium !== null && isShopDoor(aquarium, tile);
+    if (!onDoor) {
+      this.atAquariumDoor = false;
+      return;
+    }
+    if (this.atAquariumDoor) return;
+    this.atAquariumDoor = true;
+    if (state.counts[AQUARIUM_PEN] > 0) this.openAquarium();
+    else {
+      bus.emit('toast', { text: t('toast.needAquarium'), icon: 'shop' });
+      bus.emit('aquarium-locked', {});
+    }
+  }
+
+  /** Entra en el acuario: el mundo queda en pausa debajo. */
+  openAquarium(): void {
+    this.stopWalking();
+    this.parkHorse();
+    this.trail.hide();
+    this.scene.pause();
+    this.scene.launch('Aquarium', {});
+  }
+
+  aquariumDoorTile(): Point | null {
+    return readAquarium(this.mapData)?.door ?? null;
+  }
+
+  /** La cuidadora va andando sola al acuario (el mapa del bloque 4 lo usará). */
+  walkToAquarium(): boolean {
+    if (this.busyRiding()) return false;
+    const door = this.aquariumDoorTile();
+    if (!door) return false;
+    this.cancelFeedTarget();
+    this.trail.hide();
+    return this.goToTile(door.x, door.y);
   }
 
   /** Pisar la puerta de la clínica: comprada, se entra; si no, aviso de que se compra en la tienda. */
@@ -262,6 +369,7 @@ export class WorldScene extends Phaser.Scene {
     // Desde la primera entrada sale su botón debajo del de la tienda.
     void getSession().countClinicVisit();
     this.stopWalking();
+    this.parkHorse();
     this.trail.hide();
     this.scene.pause();
     this.scene.launch('Clinic', {});
@@ -324,13 +432,16 @@ export class WorldScene extends Phaser.Scene {
     return false;
   }
 
+  /** Se va a otra cosa: ni el animal ni el pavo que se habían tocado siguen esperándola (la pararían por el camino). */
   private cancelFeedTarget(): void {
     this.feedTarget = null;
     this.pens.release();
+    this.dropPeacockTarget();
   }
 
   /** Manda a la cuidadora a dar de comer a un animal concreto. False si ese animal no está en el zoo. */
   feedResident(residentId: string): boolean {
+    if (this.busyRiding()) return false;
     const at = this.pens.positionOf(residentId);
     if (!at) return false;
     this.feedTarget = residentId;
@@ -362,6 +473,10 @@ export class WorldScene extends Phaser.Scene {
   residentScreenPos(residentId: string): Vec | null {
     const at = this.pens.positionOf(residentId);
     return at ? this.worldToScreen(at) : null;
+  }
+
+  tileInPen(penId: string, x: number, y: number): boolean {
+    return this.pens.contains(penId as PenId, tileCenter({ x, y }, TILE_SIZE));
   }
 
   keeperInPen(penId: PenId): boolean {
@@ -409,6 +524,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** La cuidadora va andando sola a la clínica (como a la tienda). False si el mapa no tiene clínica o no hay camino. */
   walkToClinic(): boolean {
+    if (this.busyRiding()) return false;
     const door = this.clinicDoorTile();
     if (!door) return false;
     this.cancelFeedTarget();
@@ -429,7 +545,7 @@ export class WorldScene extends Phaser.Scene {
    */
   guideToShop(): 'huellas' | 'apagar' | 'andando' | null {
     const door = this.shopDoorTile();
-    if (!door) return null;
+    if (!door || this.busyRiding()) return null;
     if (shopVisited(getSession().shop)) {
       this.cancelFeedTarget();
       this.trail.hide();
@@ -452,8 +568,17 @@ export class WorldScene extends Phaser.Scene {
    */
   guideToResident(residentId: string): boolean {
     const at = this.pens.positionOf(residentId);
-    if (!at) return false;
-    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), worldToTile(at, TILE_SIZE));
+    return at ? this.guideTo(worldToTile(at, TILE_SIZE)) : false;
+  }
+
+  /** Huellas hasta la silla del establo (lección de montar; David, 2026-12-21). */
+  guideToSaddle(): boolean {
+    const spots = this.fenceSaddle?.visible ? this.stableSpots() : null;
+    return spots ? this.guideTo(spots.stand) : false;
+  }
+
+  private guideTo(tile: Point): boolean {
+    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), tile);
     if (!path || path.length < 2) return false;
     this.trail.show(path, TRAIL_MS);
     if (!this.trail.active) return false;
@@ -520,7 +645,7 @@ export class WorldScene extends Phaser.Scene {
   /** Los visitantes andan por los caminos y, si está abierta, por dentro de la granja de contacto. */
   private syncVisitors(state: GameState): void {
     this.visitors.setGrid(withPenInteriors(this.pathGrid, this.pens.visitorSpaces(state), TILE_SIZE));
-    this.visitors.setPetting(this.pens.petting(state));
+    this.visitors.setPetting(this.pens.pettings(state));
   }
 
   visitorsInPen(penId: PenId): number {
@@ -530,7 +655,20 @@ export class WorldScene extends Phaser.Scene {
   /** Para pruebas: un visitante aparece delante de la puerta del recinto y entra a acariciar. */
   sendVisitorInside(penId: PenId): boolean {
     const tile = this.gateApproachTile(penId);
-    return tile ? this.visitors.sendInside(tileCenter(tile, TILE_SIZE)) : false;
+    return tile ? this.visitors.sendInside(tileCenter(tile, TILE_SIZE), penId) : false;
+  }
+
+  /** Para pruebas: caballos que han montado los visitantes, y paseos en marcha. */
+  visitorRideHorses(): string[] {
+    return [...this.pens.visitorRideHorses];
+  }
+
+  visitorRideLooks(): ReturnType<Mount['debugLook']>[] {
+    return this.pens.visitorRideLooks();
+  }
+
+  visitorRidesNow(): number {
+    return this.pens.visitorRidesNow();
   }
 
   petHearts(): number {
@@ -538,13 +676,17 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private moveKeeper(delta: number): void {
-    const direction = this.inputDirection();
+    if (this.mounting) return;
+    const speed = this.keeperSpeed();
+    // De vuelta al establo el caballo la lleva: ni joystick ni teclado.
+    const direction = this.ride?.returning ? { x: 0, y: 0 } : this.inputDirection();
     const length = Math.hypot(direction.x, direction.y);
     if (length > 0) {
       this.route = [];
       this.marker.setVisible(false);
       if (this.feedTarget) this.cancelFeedTarget();
-      const distance = ((KEEPER_SPEED * delta) / 1000) * Math.min(1, length);
+      this.dropPeacockTarget();
+      const distance = ((speed * delta) / 1000) * Math.min(1, length);
       const next = tryMove(
         this.grid,
         TILE_SIZE,
@@ -553,17 +695,54 @@ export class WorldScene extends Phaser.Scene {
         (direction.y / length) * distance,
       );
       if (next.x === this.keeper.x && next.y === this.keeper.y) this.keeper.stop();
-      else this.keeper.moveTo(next.x, next.y);
+      else this.stepKeeper(next.x, next.y);
       return;
     }
     if (this.route.length > 0) {
-      const step = stepAlongPath(this.keeper, this.route, KEEPER_SPEED, delta);
-      this.keeper.moveTo(step.pos.x, step.pos.y);
+      const step = stepAlongPath(this.keeper, this.route, speed, delta);
+      this.stepKeeper(step.pos.x, step.pos.y);
       this.route = step.remaining;
       if (this.route.length === 0) this.marker.setVisible(false);
       return;
     }
     this.keeper.stop();
+  }
+
+  /**
+   * Un paso de quien se mueve. Montada, donde el caballo no entra (otro recinto, la puerta de un edificio) se baja y
+   * sigue a pie; el caballo la espera, como Luna. Al volver a un camino junto a él, se sube.
+   */
+  private stepKeeper(x: number, y: number): void {
+    const m = this.mounted;
+    if (m && this.keeper === m && m.seated && this.ride && !this.ride.returning && !this.horseMayStand({ x, y })) this.leaveHorseAtDoor(m);
+    this.keeper.moveTo(x, y);
+    if (!this.horseWaiting || !m) return;
+    const mayStep = this.horseMayStand(this.onFoot);
+    if (!mayStep) this.wentIn = true;
+    else if (shouldRemount({ wentIn: this.wentIn, mayStep, distance: Math.hypot(this.onFoot.x - m.x, this.onFoot.y - m.y) })) this.hopOn(m);
+  }
+
+  /** Se baja en la puerta: el caballo se queda quieto y ella sigue andando desde donde estaba. */
+  private leaveHorseAtDoor(m: Mount): void {
+    const at = { x: m.x, y: m.y };
+    m.park();
+    this.onFoot.moveTo(at.x, at.y);
+    this.keeper = this.onFoot;
+    this.horseWaiting = true;
+    this.wentIn = false;
+    this.cameras.main.startFollow(this.onFoot.object, true);
+  }
+
+  /** Vuelve a subir al caballo que la esperaba, de un saltito (sin perder el camino que llevaba). */
+  private hopOn(m: Mount): void {
+    this.horseWaiting = false;
+    this.wentIn = false;
+    this.keeper = m;
+    this.mounting = true;
+    this.cameras.main.startFollow(m.object, true);
+    m.hop(() => {
+      this.mounting = false;
+    });
   }
 
   /** Teclado si se está usando; si no, el joystick virtual. */
@@ -584,7 +763,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private onPointerUp(pointer: Phaser.Input.Pointer): void {
-    if (pointer.getDistance() > TAP_MAX_DISTANCE) return;
+    if (pointer.getDistance() > TAP_MAX_DISTANCE || !this.ownTouch(pointer)) return;
+    if (this.busyRiding()) return;
+    this.toSaddle = false;
+    this.dropPeacockTarget();
     const down = { x: pointer.downX, y: pointer.downY };
     if (getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height)) return;
     if (this.scene.isActive('Hud') && this.scene.get<HudScene>('Hud').coversPoint(down.x, down.y)) return;
@@ -592,11 +774,27 @@ export class WorldScene extends Phaser.Scene {
     const point = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const world = { x: point.x, y: point.y };
     const state = getSession().state;
-    const hit = this.pens.residentAt(world, state, TAP_REACH);
     this.usedControl('toque');
+    if (this.fenceSaddle?.visible && this.fenceSaddle.getBounds().contains(world.x, world.y)) {
+      this.walkToSaddle();
+      return;
+    }
+    const hit = this.pens.residentAt(world, state, TAP_REACH);
     if (hit) {
       bus.emit('animal-tapped', { residentId: hit.residentId });
       this.feedResident(hit.residentId);
+      return;
+    }
+    const squirrel = this.parkLife.squirrelAt(world, SQUIRREL_REACH);
+    if (squirrel) {
+      this.cancelFeedTarget();
+      this.parkLife.scareSquirrel(squirrel);
+      return;
+    }
+    const peacock = this.parkLife.peacockAt(world, PEACOCK_REACH);
+    if (peacock !== null) {
+      this.cancelFeedTarget();
+      this.tapPeacock(peacock);
       return;
     }
     if (this.board?.hit(world)) {
@@ -614,6 +812,68 @@ export class WorldScene extends Phaser.Scene {
     this.goTo(world);
   }
 
+  /** Un pavo tocado: si toca grano, la cuidadora va a echárselo; si no (antes de 2 minutos), solo abre la cola. */
+  private tapPeacock(i: number): void {
+    if (this.parkLife.busy(i)) return;
+    if (!this.parkLife.canFeed(i)) {
+      this.parkLife.fanPeacock(i);
+      return;
+    }
+    const at = this.parkLife.holdPeacock(i);
+    if (!at) return;
+    this.peacockTarget = i;
+    if (!this.goTo(at)) this.stopWalking();
+  }
+
+  /** Va hacia un pavo: al llegar, le echa el grano; si no hay camino o se para lejos, el pavo sigue a lo suyo. */
+  private watchPeacock(): void {
+    const i = this.peacockTarget;
+    if (i === null) return;
+    const at = this.parkLife.peacockPos(i);
+    const pos = this.keeperPosition();
+    if (at && Math.hypot(at.x - pos.x, at.y + 6 - pos.y) <= FEED_REACH) {
+      this.peacockTarget = null;
+      this.stopWalking();
+      this.keeper.stop();
+      this.parkLife.feedPeacock(i, pos);
+      return;
+    }
+    if (this.route.length === 0) this.dropPeacockTarget();
+  }
+
+  private dropPeacockTarget(): void {
+    if (this.peacockTarget === null) return;
+    this.peacockTarget = null;
+    this.parkLife.releasePeacock();
+  }
+
+  /** Parque (para pruebas): ardillas y pavos, sacar una ardilla, dónde tocarlos, reloj falso y traer un pavo. */
+  parkSnapshot(): ReturnType<ParkLife['snapshot']> {
+    return this.parkLife.snapshot();
+  }
+
+  spawnSquirrel(): boolean {
+    return this.parkLife.spawnSquirrel(this.cameras.main.worldView);
+  }
+
+  squirrelScreenPos(): Vec | null {
+    const at = this.parkLife.squirrelPos();
+    return at ? this.worldToScreen(at) : null;
+  }
+
+  peacockScreenPos(i: number): Vec | null {
+    const at = this.parkLife.peacockPos(i);
+    return at ? this.worldToScreen(at) : null;
+  }
+
+  advancePark(ms: number): void {
+    this.parkLife.advance(ms);
+  }
+
+  bringPeacock(i: number): void {
+    this.parkLife.placePeacock(i, this.keeperPosition());
+  }
+
   /** Al llegar junto a un animal: si está sucio, a limpiarlo; si no (o si está malito), a darle de comer. */
   private openAnimal(residentId: string): void {
     if (pickTapScene(getSession().care, residentId) === 'clean') this.openClean(residentId);
@@ -622,6 +882,7 @@ export class WorldScene extends Phaser.Scene {
 
   private openClean(residentId: string): void {
     this.stopWalking();
+    this.parkHorse();
     this.feedTarget = null;
     this.pens.hold(residentId);
     sfx.play('tap');
@@ -632,6 +893,7 @@ export class WorldScene extends Phaser.Scene {
 
   private openFeed(residentId: string): void {
     this.stopWalking();
+    this.parkHorse();
     this.feedTarget = null;
     this.pens.hold(residentId);
     sfx.play('tap');
@@ -643,12 +905,68 @@ export class WorldScene extends Phaser.Scene {
 
   private openShop(): void {
     this.stopWalking();
+    this.parkHorse();
     this.trail.hide();
     bus.emit('shop-opened', {});
     this.scene.pause();
     // Datos vacíos a propósito: Phaser se queda con los del último reinicio (un giro dentro de la tienda)
     // si no se le pasan otros, y la visita nueva parecería la continuación de aquella.
     this.scene.launch('Shop', {});
+  }
+
+  /** Abre el mapa del zoo (2.13.0): el mundo queda en pausa debajo (montada, sigue encima del caballo). */
+  openPlan(): void {
+    if (this.scene.isActive('Plan') || this.busyRiding()) return;
+    this.stopWalking();
+    this.scene.pause();
+    this.scene.launch('Plan', {});
+  }
+
+  /** Dónde está la cuidadora (px del mundo) y, si va montada, el aspecto del caballo: para el mapa del zoo. */
+  planKeeper(): { world: Vec; horseLook: string | null } {
+    // A pie con el caballo esperando en la puerta, sale a pie.
+    const horse = this.ride && !this.horseWaiting ? findResident(this.ride.residentId)?.resident.look ?? null : null;
+    return { world: this.keeperPosition(), horseLook: horse };
+  }
+
+  /**
+   * Desde el mapa del zoo: la cuidadora va andando (o montada) a la puerta del sitio. Si está cerrado, al llegar sale
+   * el aviso de siempre. False si no puede ir (el caballo vuelve al establo) o ya está allí.
+   */
+  walkToPlace(place: PlanPlace, tile?: Point | null): boolean {
+    if (place === 'tienda') return this.walkToShop();
+    if (place === 'clinica') return this.walkToClinic();
+    if (place === AQUARIUM_PEN) return this.walkToAquarium();
+    // Segunda prueba de David (2026-12-20): el tablón y cualquier casilla de camino (andando o montada).
+    if (place === 'tablon') return this.walkToTile(this.board?.info.standTile ?? null);
+    if (place === 'camino') return this.walkToTile(tile ?? null);
+    return this.walkToPen(place);
+  }
+
+  /** A una casilla, como al tocar el suelo (también montada). */
+  private walkToTile(tile: Point | null): boolean {
+    if (!tile || this.busyRiding()) return false;
+    this.cancelFeedTarget();
+    this.trail.hide();
+    return this.goToTile(tile.x, tile.y);
+  }
+
+  /** A la puerta de la tienda andando, aunque aún no se haya entrado nunca (sin huellas). */
+  walkToShop(): boolean {
+    const door = this.shopDoorTile();
+    if (!door || this.busyRiding()) return false;
+    this.cancelFeedTarget();
+    this.trail.hide();
+    return this.goToTile(door.x, door.y);
+  }
+
+  /** A la casilla de delante de la puerta de un recinto (cerrado: ahí sale el aviso de la tienda). */
+  walkToPen(penId: PenId): boolean {
+    const at = this.gateApproachTile(penId);
+    if (!at || this.busyRiding()) return false;
+    this.cancelFeedTarget();
+    this.trail.hide();
+    return this.goToTile(at.x, at.y);
   }
 
   /** Abre el tablón: el mundo queda en pausa debajo. */
@@ -687,15 +1005,29 @@ export class WorldScene extends Phaser.Scene {
     this.syncVisitors(state);
     this.shop?.sync(state);
     this.clinic?.sync(state);
+    this.aquarium?.sync(state);
+    this.syncSaddle();
     this.syncPet();
   }
 
-  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean }): void {
+  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean; ride?: string; go?: PlanPlace | null; tile?: Point | null }): void {
     if (data?.from === 'shop') this.leaveShop();
     if (data?.from === 'clinic') this.leaveClinic();
+    if (data?.from === 'aquarium') this.leaveAquarium();
     this.refresh();
+    this.remount();
     // Lo visto en el tablón apaga la estrellita.
     this.board?.sync();
+    if (data?.ride) {
+      // Desde la silla de la comida: se sube a ese caballo, sin anuncios ni avisos por medio.
+      this.mount(data.ride, 'comida');
+      return;
+    }
+    if (data?.from === 'plan') {
+      // Desde el mapa del zoo: a donde se tocó, sin anuncios ni avisos por medio.
+      if (data.go) this.walkToPlace(data.go, data.tile);
+      return;
+    }
     if (data?.clinic) {
       // Desde la cruz de un animal malito: a la clínica, sin anuncios ni avisos por medio.
       this.walkToClinic();
@@ -745,9 +1077,14 @@ export class WorldScene extends Phaser.Scene {
     // Las pruebas automáticas los saltan con `?sin-tutorial`, salvo las suyas (`?sin-tutorial&lecciones`).
     const params = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
     if (params?.has('sin-tutorial') && !params.has('lecciones')) return false;
-    if (pendingLessonOffers(getSession().state, getSession().tutorial).length > 0) return true;
+    if (this.dueLessonOffers().length > 0) return true;
     this.lessonOffers = null;
     return false;
+  }
+
+  /** Los avisos que faltan; el de montar espera a que haya un caballo sano (sin él no hay silla que enseñar). */
+  private dueLessonOffers(): ReturnType<typeof pendingLessonOffers> {
+    return pendingLessonOffers(getSession().state, getSession().tutorial).filter((l) => l !== 'montar' || this.saddleReady());
   }
 
   /** Espera ese rato de juego (con el mapa en pausa no cuenta) y luego ofrece el siguiente aviso. */
@@ -773,7 +1110,7 @@ export class WorldScene extends Phaser.Scene {
   private maybeLessonOffer(): boolean {
     if (!this.lessonOffersPending()) return false;
     if (!this.scene.isActive() || this.tutorialRunning() || this.scene.isActive('AdOffer') || this.scene.isActive('PollNotice')) return false;
-    const [lesson] = pendingLessonOffers(getSession().state, getSession().tutorial);
+    const [lesson] = this.dueLessonOffers();
     if (!lesson) return false;
     this.stopWalking();
     this.scene.pause();
@@ -855,6 +1192,11 @@ export class WorldScene extends Phaser.Scene {
     this.stepOutOf(readShop(this.mapData));
   }
 
+  private leaveAquarium(): void {
+    this.atAquariumDoor = false;
+    this.stepOutOf(readAquarium(this.mapData));
+  }
+
   private leaveClinic(): void {
     this.atClinicDoor = false;
     this.stepOutOf(readClinic(this.mapData));
@@ -893,7 +1235,7 @@ export class WorldScene extends Phaser.Scene {
     const keeper = this.keeperPosition();
     const tile = worldToTile(keeper, TILE_SIZE);
     this.petTrail = recordTrail(this.petTrail, keeper, isWalkable(this.pathGrid, tile.x, tile.y));
-    const step = followTrail({ x: this.pet.x, y: this.pet.y }, this.petTrail, delta);
+    const step = followTrail({ x: this.pet.x, y: this.pet.y }, this.petTrail, delta, (PET_SPEED * this.keeperSpeed()) / KEEPER_SPEED);
     this.petTrail = step.trail;
     if (step.pos.x !== this.pet.x || step.pos.y !== this.pet.y) this.pet.moveTo(step.pos.x, step.pos.y);
     // Pegada a la cuidadora avanza a tirones (un fotograma sí y otro no): pararla en cada uno cortaba la animación de las patas.
@@ -932,6 +1274,290 @@ export class WorldScene extends Phaser.Scene {
   /** Para pruebas: dónde está Luna en el mapa. */
   petPosition(): Vec | null {
     return this.pet ? { x: this.pet.x, y: this.pet.y } : null;
+  }
+
+  /**
+   * La silla del establo (segunda prueba de David, 2026-12-20): sobre un tronco, dentro, cerca de la entrada. Va en la
+   * primera fila de dentro, pegada a la valla y dos casillas al lado de la puerta (de 2 casillas), para no tapar el
+   * paso de los visitantes; `stand` es la casilla de al lado, entre la silla y la puerta, donde la cuidadora la coge.
+   */
+  private stableSpots(): { approach: Point; saddle: Point; stand: Point } | null {
+    const gate = readGates(this.mapData).find((g) => g.penId === HORSE_PEN);
+    const approach = this.gateApproachTile(HORSE_PEN);
+    if (!gate || !approach) return null;
+    const inward = { x: gate.tile.x - approach.x, y: gate.tile.y - approach.y };
+    const across = inward.y !== 0 ? { x: 1, y: 0 } : { x: 0, y: 1 };
+    // Dos filas más adentro que la primera: pegada a la valla, la silla la pisaba (David, 2026-12-21).
+    const row = { x: gate.tile.x + inward.x * 3, y: gate.tile.y + inward.y * 3 };
+    return {
+      approach,
+      saddle: { x: row.x - across.x * 2, y: row.y - across.y * 2 },
+      stand: { x: row.x - across.x, y: row.y - across.y },
+    };
+  }
+
+  /** La silla sobre su tronco, dentro del establo. */
+  private buildFenceSaddle(): Phaser.GameObjects.Image | null {
+    const spots = this.stableSpots();
+    if (!spots) return null;
+    const at = tileCenter(spots.saddle, TILE_SIZE);
+    // El tronco apoya las patas en el borde de abajo de su casilla.
+    const image = saddleStandImage(this, at.x, at.y + TILE_SIZE / 2).setOrigin(0.5, 1);
+    return image.setDepth(depthForY(at.y + TILE_SIZE / 2)).setVisible(this.saddleReady());
+  }
+
+  /** Con el establo y algún caballo sano. Malitos todos, no hay silla, como en la pantalla de su comida. */
+  private saddleReady(): boolean {
+    return hasRideableHorse(getSession().state, getSession().care);
+  }
+
+  private syncSaddle(): void {
+    this.fenceSaddle?.setVisible(this.saddleReady());
+  }
+
+  /** Tocar la silla del establo: la cuidadora entra hasta ella y se sube al caballo más cercano. */
+  private walkToSaddle(): void {
+    const spots = this.stableSpots();
+    if (!spots) return;
+    this.cancelFeedTarget();
+    this.toSaddle = true;
+    this.goToTile(spots.stand.x, spots.stand.y);
+  }
+
+  /** Ha llegado a la silla de la valla (o no hay camino): se sube al caballo sano más cercano a la silla. */
+  private watchSaddle(): void {
+    if (!this.toSaddle || this.route.length > 0 || this.mounting) return;
+    this.toSaddle = false;
+    const spots = this.stableSpots();
+    if (!spots || !this.fenceSaddle) return;
+    const here = this.keeperPosition();
+    const stand = tileCenter(spots.stand, TILE_SIZE);
+    if (Math.hypot(here.x - stand.x, here.y - stand.y) > TILE_SIZE * 1.5) return;
+    const healthy = (id: string): boolean => isRideable(getSession().care, id);
+    const horse = nearestHorse(this.pens.horsesIn(HORSE_PEN).filter((h) => healthy(h.id)), { x: this.fenceSaddle.x, y: this.fenceSaddle.y });
+    // Ninguno libre: el que pasea un visitante o el que vuelve solo al establo (tocar la silla siempre responde).
+    const called = horse ?? this.pens.callHorse(HORSE_PEN, { x: this.fenceSaddle.x, y: this.fenceSaddle.y }, healthy);
+    if (called) this.mount(called, 'valla');
+  }
+
+  /** Para pruebas: la silla de la valla, en el mapa y en pantalla (null sin el establo). */
+  fenceSaddleTile(): Point | null {
+    return this.fenceSaddle?.visible ? (this.stableSpots()?.saddle ?? null) : null;
+  }
+
+  fenceSaddleScreenPos(): Vec | null {
+    if (!this.fenceSaddle?.visible) return null;
+    const c = this.fenceSaddle.getCenter();
+    return this.worldToScreen({ x: c.x ?? this.fenceSaddle.x, y: c.y ?? this.fenceSaddle.y });
+  }
+
+  /** Velocidad de la cuidadora: andando, montada (1,6 ×) o de vuelta al establo al galope. */
+  keeperSpeed(): number {
+    if (!this.ride || this.horseWaiting) return KEEPER_SPEED;
+    return KEEPER_SPEED * (this.ride.returning ? RETURN_SPEED : RIDE_SPEED);
+  }
+
+  /** El caballo se acerca, ella se sube o vuelve al establo: no atiende a toques ni botones. */
+  private busyRiding(): boolean {
+    return this.mounting || (this.ride?.returning ?? false);
+  }
+
+  private onStep(_time: number, delta: number): void {
+    if (this.ride) this.ride = tickRide(this.ride, delta);
+  }
+
+  /** Montada: al acabarse el tiempo, de vuelta al establo; al llegar, se baja. */
+  private watchRide(): void {
+    const ride = this.ride;
+    if (!ride || this.mounting) return;
+    if (!ride.returning && rideExpired(ride) && this.horseWaiting) this.sendHorseHome('tiempo');
+    else if (!ride.returning && rideExpired(ride)) this.dismount('tiempo');
+    else if (ride.returning && this.route.length === 0) this.finishRide();
+  }
+
+  /**
+   * La cuidadora se sube a un caballo del establo (2.13.0): desde la silla de su comida o la de la valla. Si ya iba
+   * montada en otro, ese vuelve a su recinto y el tiempo empieza de nuevo. False si no se puede.
+   */
+  mount(residentId: string, via: RideVia): boolean {
+    if (!canRide(getSession().state) || !isRideable(getSession().care, residentId) || this.busyRiding()) return false;
+    if (this.ride?.residentId === residentId) return false;
+    const look = findResident(residentId)!.resident.look;
+    const from = this.pens.positionOf(residentId);
+    if (!from) return false;
+    if (this.ride) {
+      bus.emit('ride-ended', { reason: 'cambio', minutes: rideMinutes(this.ride) });
+      this.leaveHorse();
+    }
+    this.pens.lend(residentId);
+    this.stopWalking();
+    this.cancelFeedTarget();
+    this.ride = startRide(residentId, via);
+    bus.emit('ride-started', { residentId, via });
+    const mount = new Mount(this, this.onFoot, look, from.x, from.y, false, mountedPiece(look));
+    this.mounted = mount;
+    this.mounting = true;
+    // El caballo llega justo donde está ella (por donde se anda) y se sube de un salto.
+    const to = { x: this.onFoot.x, y: this.onFoot.y };
+    const step = { ...from };
+    this.tweens.add({
+      targets: step,
+      x: to.x,
+      y: to.y,
+      duration: Math.min(MOUNT_APPROACH_MS, Math.hypot(to.x - from.x, to.y - from.y) * 8 + 1),
+      onUpdate: () => mount.approach(step.x, step.y),
+      onComplete: () => {
+        mount.stop();
+        this.keeper = mount;
+        this.cameras.main.startFollow(mount.object, true);
+        mount.hop(() => {
+          this.mounting = false;
+        });
+      },
+    });
+    return true;
+  }
+
+  /** El caballo vuelve al establo con ella encima (se acabó el tiempo o el botón de la silla). */
+  dismount(reason: Exclude<RideEnd, 'cambio'>): void {
+    if (!this.ride || this.ride.returning || this.mounting) return;
+    if (this.horseWaiting) {
+      this.sendHorseHome(reason);
+      return;
+    }
+    this.rideEnd = reason;
+    this.ride = { ...this.ride, returning: true };
+    this.cancelFeedTarget();
+    this.trail.hide();
+    const home = this.gateApproachTile(HORSE_PEN);
+    if (!home || !this.goToTile(home.x, home.y)) this.finishRide();
+  }
+
+  /** Ha llegado al establo: se baja y el caballo entra en su recinto. */
+  private finishRide(): void {
+    if (!this.ride) return;
+    bus.emit('ride-ended', { reason: this.rideEnd, minutes: rideMinutes(this.ride) });
+    this.leaveHorse();
+  }
+
+  /** Ella está a pie lejos del caballo (dentro de un recinto o edificio): el caballo vuelve solo al establo. */
+  private sendHorseHome(reason: Exclude<RideEnd, 'cambio'>): void {
+    if (!this.ride) return;
+    bus.emit('ride-ended', { reason, minutes: rideMinutes(this.ride) });
+    this.leaveHorse();
+  }
+
+  /** Se baja donde está: ella de pie y el caballo de vuelta a su recinto. Si ya iba a pie, sigue donde esté. */
+  private leaveHorse(): void {
+    const mount = this.mounted;
+    const ride = this.ride;
+    const onFootAlready = this.horseWaiting || (mount !== null && this.keeper !== mount);
+    this.ride = null;
+    this.mounted = null;
+    this.mounting = false;
+    this.horseWaiting = false;
+    this.wentIn = false;
+    if (!mount || !ride) return;
+    const at = { x: mount.x, y: mount.y };
+    const person = { x: this.onFoot.x, y: this.onFoot.y };
+    mount.release();
+    mount.destroy();
+    this.keeper = this.onFoot;
+    if (onFootAlready) {
+      this.onFoot.moveTo(person.x, person.y + 1);
+      this.onFoot.moveTo(person.x, person.y);
+    } else {
+      this.onFoot.moveTo(at.x, at.y - 1);
+      this.onFoot.moveTo(at.x, at.y);
+      this.stopWalking();
+    }
+    this.onFoot.stop();
+    this.cameras.main.startFollow(this.onFoot.object, true);
+    this.pens.giveBack(ride.residentId, at);
+  }
+
+  /** Para pruebas: ¿se ve la cuidadora a pie? */
+  keeperVisible(): boolean {
+    return this.onFoot.object.visible;
+  }
+
+  /** Para pruebas: cómo se ve la cuidadora montada (null si no monta). */
+  riderLook(): ReturnType<Mount['debugLook']> | null {
+    return this.mounted?.debugLook() ?? null;
+  }
+
+  /** ¿Puede pisar el caballo este punto? Caminos y su establo, nunca otro recinto ni la puerta de un edificio. */
+  private horseMayStand(pos: Vec): boolean {
+    const tile = worldToTile(pos, TILE_SIZE);
+    const doors = [readShop(this.mapData), readClinic(this.mapData), readAquarium(this.mapData)];
+    return horseMayStep({
+      // La puerta de un recinto es camino, pero está en la cerca: el caballo se queda fuera.
+      onPath: isWalkable(this.pathGrid, tile.x, tile.y) && this.pens.penAt(pos) === null,
+      inStable: this.pens.contains(HORSE_PEN, pos),
+      onDoor: doors.some((d) => d !== null && isShopDoor(d, tile)),
+    });
+  }
+
+  /** Para pruebas: el caballo de la montura. */
+  rideHorse(): { x: number; y: number; waiting: boolean; inPen: boolean; pen: string | null; onDoor: boolean } | null {
+    const m = this.mounted;
+    if (!m) return null;
+    const tile = worldToTile(m, TILE_SIZE);
+    const doors = [readShop(this.mapData), readClinic(this.mapData), readAquarium(this.mapData)];
+    return {
+      x: m.x,
+      y: m.y,
+      waiting: this.horseWaiting,
+      inPen: this.pens.penAt(m) !== null && !this.pens.contains(HORSE_PEN, m),
+      pen: this.pens.penAt(m),
+      onDoor: doors.some((d) => d !== null && isShopDoor(d, tile)),
+    };
+  }
+
+  /** Para pruebas: ¿va sentada en el caballo? */
+  riderSeated(): boolean {
+    return (this.mounted?.seated ?? false) && !this.mounting;
+  }
+
+  /** Montada, al entrar en un sitio (tienda, clínica, acuario, comida, limpieza) se baja y el caballo la espera. */
+  private parkHorse(): void {
+    if (this.mounted && !this.mounting && this.keeper === this.mounted) this.mounted.park();
+  }
+
+  /** Al salir, vuelve a subir de un salto. */
+  private remount(): void {
+    const m = this.mounted;
+    if (!m || this.mounting || m.seated || !this.ride) return;
+    // Se acabó el tiempo mientras estaba dentro: el caballo vuelve solo y ella sigue a pie.
+    if (!this.ride.returning && rideExpired(this.ride)) {
+      // Aparcado a su lado (dando de comer en el establo), ella se queda donde estaba el caballo, que seguro que es
+      // sitio por donde se anda: a su lado podía caer en la valla y no salir de allí.
+      this.sendHorseHome('tiempo');
+      return;
+    }
+    // Sale de un edificio junto al caballo: se sube. Dentro de un recinto (de la comida) o lejos del caballo (cerrar
+    // Ajustes, el mapa, volver a la aplicación), sigue a pie.
+    if (this.horseWaiting) {
+      const near = Math.hypot(this.onFoot.x - m.x, this.onFoot.y - m.y) <= HORSE_REACH_AT_DOOR;
+      if (near && this.horseMayStand(this.onFoot)) this.hopOn(m);
+      return;
+    }
+    m.hop();
+  }
+
+  /** Para pruebas: la montura en curso. */
+  riding(): { residentId: string; via: RideVia; elapsedMs: number; returning: boolean } | null {
+    return this.ride ? { ...this.ride } : null;
+  }
+
+  /** Para pruebas: reloj falso de la montura. */
+  advanceRide(ms: number): void {
+    if (this.ride) this.ride = { ...this.ride, elapsedMs: this.ride.elapsedMs + ms };
+  }
+
+  /** Para pruebas: los caballos que están en el establo. */
+  horsesInStable(): string[] {
+    return this.pens.horsesIn(HORSE_PEN).map((h) => h.id);
   }
 
   private applyZoom(): void {

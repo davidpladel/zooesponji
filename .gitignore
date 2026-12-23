@@ -25,3 +25,7 @@ tools/comunidad/data/
 # Aviso legal: lleva NIF y dirección postal; solo vive en el servidor
 web/paginas/aviso-legal.html
 web/paginas/legal-notice.html
+
+# Restos de lanzar las pruebas desde la raíz (lo bueno está en game/)
+/node_modules/
+/test-results/

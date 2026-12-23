@@ -1,3 +1,4 @@
+import type { RideEnd, RideVia } from '../core/riding';
 import type { AdSlot } from '../core/adPacing';
 import type { Settings } from '../core/save';
 import type { LessonId } from '../core/tutorial';
@@ -5,6 +6,7 @@ import type { UpdateKind } from '../core/updatePolicy';
 import type { Reaction } from '../data/animals';
 import type { FoodId } from '../data/foods';
 import type { PenId } from '../data/pens';
+import type { PlanPlace } from '../core/zooPlan';
 
 type Handler<T> = (payload: T) => void;
 
@@ -89,6 +91,27 @@ export interface GameEvents {
   'clinic-guide': { mode: 'andando' };
   /** Se pisa la puerta de la clínica sin haberla comprado (sale «La clínica se compra en la tienda»). */
   'clinic-locked': Record<string, never>;
+  // Acuario (2.13.0).
+  'aquarium-locked': Record<string, never>;
+  'aquarium-opened': { dolphins: number };
+  'aquarium-closed': Record<string, never>;
+  'tank-opened': Record<string, never>;
+  'tank-closed': { seconds: number };
+  'dolphin-ate': { residentId: string; coins: number };
+  'dolphin-played': { residentId: string; toy: 'pelota' | 'aro' };
+  /** Se toca el agua de la pecera: el delfín que se acerca (null si todos están ocupados con un juguete). */
+  'tank-water-tapped': { residentId: string | null };
+  /** Montar a caballo (2.13.0): la mano señala la silla la primera vez, la cuidadora se sube y se baja. */
+  'saddle-hint': { residentId: string };
+  'ride-started': { residentId: string; via: RideVia };
+  'ride-ended': { reason: RideEnd; minutes: number };
+  /** Parque (2.13.0): se toca una ardilla; se toca un pavo real (grano y moneda, o solo la cola). */
+  'squirrel-tapped': Record<string, never>;
+  'peacock-tapped': { kind: 'grano' | 'cola'; coins: number };
+  /** Mapa del zoo (2.13.0): se abre, se toca un sitio (la cuidadora va) o se cierra sin elegir (segundos abierto). */
+  'plan-opened': Record<string, never>;
+  'plan-go': { place: PlanPlace; locked: boolean };
+  'plan-closed': { seconds: number };
   /** Una comida tocada sin arrastrar: la mano enseña a arrastrarla. */
   'drag-hint': { residentId: string; foodId: FoodId };
   /** Se ha pisado la puerta de la tienda sin monedas suficientes para abrirla. */

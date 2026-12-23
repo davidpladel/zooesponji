@@ -1,4 +1,4 @@
-import { ANIMAL_IDS, type AnimalId } from '../data/animals';
+import { ANIMAL_IDS, WALKING_ANIMAL_IDS, type AnimalId } from '../data/animals';
 import { FOOD_IDS, type FoodId } from '../data/foods';
 
 export interface SheetInfo {
@@ -43,6 +43,12 @@ export interface ArtManifest {
   vets: SheetInfo[];
   /** Piezas del interior de la tienda (suelo, pared, muebles); vacío = tienda con colores. */
   interior: Record<string, ImageInfo>;
+  /** Acuario (2.13.0): fachada, pecera, hojas de los delfines (por aspecto) y juguetes; vacío = por código y emojis. */
+  acuario: Record<string, ImageInfo>;
+  /** Montar a caballo (2.13.0): la silla (2 fotogramas de 16×16); vacío = se pinta por código. */
+  caballos: Record<string, ImageInfo>;
+  /** Parque (2.13.0): el pavo real (3×5 de 32×32) y las ardillas del pack (3×4 de 16×16); vacío = emojis. */
+  parque: Record<string, ImageInfo>;
 }
 
 type Loose = Record<string, unknown>;
@@ -78,7 +84,7 @@ export function parseManifest(value: unknown): ArtManifest | null {
     animals[look] = s;
   }
   // La hoja de cada especie es obligatoria; las de aspectos concretos, no (ver `resolveLook`).
-  if (ANIMAL_IDS.some((id) => !animals[id])) return null;
+  if (WALKING_ANIMAL_IDS.some((id) => !animals[id])) return null;
 
   if (!isObject(value.decor)) return null;
   const decor = {} as Record<DecorKind, ImageInfo>;
@@ -150,9 +156,42 @@ export function parseManifest(value: unknown): ArtManifest | null {
     }
   }
 
+  const acuario: Record<string, ImageInfo> = {};
+  if (value.acuario !== undefined) {
+    if (!isObject(value.acuario)) return null;
+    for (const [name, raw] of Object.entries(value.acuario)) {
+      const img = asImage(raw);
+      if (!img) return null;
+      acuario[name] = img;
+    }
+  }
+
+  const caballos: Record<string, ImageInfo> = {};
+  if (value.caballos !== undefined) {
+    if (!isObject(value.caballos)) return null;
+    for (const [name, raw] of Object.entries(value.caballos)) {
+      const img = asImage(raw);
+      if (!img) return null;
+      caballos[name] = img;
+    }
+  }
+
+  const parque: Record<string, ImageInfo> = {};
+  if (value.parque !== undefined) {
+    if (!isObject(value.parque)) return null;
+    for (const [name, raw] of Object.entries(value.parque)) {
+      const img = asImage(raw);
+      if (!img) return null;
+      parque[name] = img;
+    }
+  }
+
   return {
     props,
     interior,
+    acuario,
+    caballos,
+    parque,
     foods,
     companions,
     pets,

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { ANIMAL_IDS, ANIMALS, isAnimalId, trayFoods } from '../../src/data/animals';
+import { ANIMAL_IDS, ANIMALS, WALKING_ANIMAL_IDS, isAnimalId, trayFoods } from '../../src/data/animals';
 import { FOOD_IDS, FOODS, type FoodId } from '../../src/data/foods';
 import { PEN_IDS, PENS } from '../../src/data/pens';
 import { CLINIC_COST, CLINIC_ITEM_ID, SHOP_ITEMS, SHOP_UNLOCK_COINS, getShopItem, shopItemForPen } from '../../src/data/shop';
@@ -10,7 +10,7 @@ describe('contenido: animales', () => {
   it('están las 4 especies de siempre, las 11 del zoo grande y el cerdo', () => {
     expect([...ANIMAL_IDS]).toEqual([
       'leon', 'cabra', 'pantera', 'panda',
-      'jirafa', 'cebra', 'gacela', 'pinguino', 'oveja', 'caballo', 'gallina', 'gallo', 'pato', 'elefante-africano', 'elefante-asiatico', 'cerdo',
+      'jirafa', 'cebra', 'gacela', 'pinguino', 'oveja', 'caballo', 'gallina', 'gallo', 'pato', 'elefante-africano', 'elefante-asiatico', 'cerdo', 'delfin',
     ]);
   });
 
@@ -56,7 +56,8 @@ describe('contenido: animales', () => {
     if (id !== 'leon') expect(strings[`shop.extra.${id}`], `shop.extra.${id}`).toBeTruthy();
   });
 
-  it.each(ANIMAL_IDS)('%s enseña entre 4 y 5 comidas, todas con reacción válida', (id) => {
+  // Los delfines no tienen bandeja de comer: en la pecera hay pescado, pelota y aro (2.13.0).
+  it.each(WALKING_ANIMAL_IDS)('%s enseña entre 4 y 5 comidas, todas con reacción válida', (id) => {
     const tray = trayFoods(id);
     expect(tray.length).toBeGreaterThanOrEqual(4);
     expect(tray.length).toBeLessThanOrEqual(5);

@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { PEN_IDS } from '../../src/data/pens';
+import { PEN_IDS, isBuildingPen } from '../../src/data/pens';
 import { approachTile } from '../../src/core/interaction';
 import { findPath, isWalkable } from '../../src/core/pathfinding';
-import { buildWalkGrid, isShopDoor, readClinic, readEnclosures, readBoard, readGates, readProps, readShop, readSpawn, readWater, withSolidProps, type TiledMap } from '../../src/core/tiledmap';
+import { buildWalkGrid, isShopDoor, readAquarium, readClinic, readEnclosures, readBoard, readGates, readProps, readShop, readSpawn, readWater, withSolidProps, type TiledMap } from '../../src/core/tiledmap';
 import { penSpace } from '../../src/core/flock';
 import { rectContains } from '../../src/core/interaction';
 import { withPenInteriors } from '../../src/core/penGrid';
@@ -141,7 +141,8 @@ describe('mapa del zoo', () => {
   });
 
   it('los recintos del mapa son los del juego', () => {
-    expect([...MAP_PENS].sort()).toEqual([...PEN_IDS].sort());
+    // El acuario es un edificio, no un recinto con cerca (2.13.0).
+    expect([...MAP_PENS].sort()).toEqual(PEN_IDS.filter((id) => !isBuildingPen(id)).sort());
   });
 
   it('cada recinto tiene bioma', () => {
@@ -444,6 +445,23 @@ describe('mapa del zoo', () => {
         const tx = Math.floor(fx / 16);
         expect(isWalkable(grid, tx, ty), `pie de la farola de (${p.x},${p.y}) en la casilla (${tx},${ty})`).toBe(false);
       }
+    }
+  });
+
+  it('la farola del acuario no tapa a la cuidadora: ni en la puerta ni en su camino, a pie o montada (2026-12-22)', () => {
+    const door = readAquarium(map)!.door;
+    // El camino de la puerta: 2 casillas de ancho, recto hacia abajo hasta el cruce.
+    let end = door.y;
+    while (isWalkable(grid, door.x, end + 1) && !isWalkable(grid, door.x - 1, end + 1)) end++;
+    expect(end - door.y).toBeGreaterThan(3);
+    const path = { left: door.x * 16, right: (door.x + 2) * 16, top: door.y * 16, bottom: (end + 1) * 16 };
+    const lamps = readProps(map).filter((p) => p.prop === 'lamp');
+    const near = lamps.filter((p) => Math.abs(p.x - path.left) <= 32 && p.y > path.top && p.y <= path.bottom);
+    expect(near, 'sigue habiendo una junto a la puerta').toHaveLength(1);
+    // Dibujo de 32x48 con el punto de apoyo abajo en el centro.
+    for (const p of lamps) {
+      const over = p.x - 16 < path.right && p.x + 16 > path.left && p.y - 48 < path.bottom && p.y > path.top;
+      expect(over, `farola en (${p.x / 16},${p.y / 16})`).toBe(false);
     }
   });
 

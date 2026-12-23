@@ -78,7 +78,7 @@ export const OBJECTS_LAYER = 'objetos';
 /** Los 3 bits altos del gid de Tiled indican volteos/rotación. */
 const GID_MASK = 0x1fffffff;
 
-function getProperty(properties: TiledProperty[] | undefined, name: string): unknown {
+export function getProperty(properties: TiledProperty[] | undefined, name: string): unknown {
   return properties?.find((p) => p.name === name)?.value;
 }
 
@@ -191,6 +191,13 @@ export type ClinicInfo = ShopInfo;
 
 export function readClinic(map: TiledMap): ClinicInfo | null {
   return readBuilding(map, 'clinica', 'puertaClinica');
+}
+
+/** El acuario (2.13.0): un edificio con puerta, como la clínica. */
+export type AquariumInfo = ShopInfo;
+
+export function readAquarium(map: TiledMap): AquariumInfo | null {
+  return readBuilding(map, 'acuario', 'puertaAcuario');
 }
 
 function readBuilding(map: TiledMap, kind: string, doorKind: string): ShopInfo | null {
@@ -377,4 +384,39 @@ export function wallRows(map: TiledMap): number {
   let rows = 0;
   while (rows < layer.height && ((layer.data[rows * layer.width] ?? 0) & GID_MASK) === INTERIOR_GIDS.wall) rows++;
   return rows;
+}
+
+/** Un cristal del acuario: el sitio delante de él (px y casilla) y la pecera que enseña. */
+export interface TankWindow {
+  x: number;
+  y: number;
+  tile: Point;
+  tank: string;
+}
+
+export interface AquariumInterior {
+  /** Felpudo de salida (px) y su casilla. */
+  door: Point;
+  doorTile: Point;
+  windows: TankWindow[];
+  /** Base de cada banco (px, centro abajo). */
+  benches: Point[];
+  /** Pies de los visitantes que miran el cristal (px). */
+  visitors: Point[];
+}
+
+/** El acuario por dentro (`acuario.tmj`): puerta, cristales, bancos y visitantes. */
+export function readAquariumInterior(map: TiledMap): AquariumInterior | null {
+  const objects = objectsOf(map);
+  const door = objects.find((o) => objectKind(o) === 'puertaInterior');
+  if (!door) return null;
+  const tileOf = (o: TiledObject): Point => ({ x: Math.floor(o.x / map.tilewidth), y: Math.floor(o.y / map.tileheight) });
+  const points = (kind: string) => objects.filter((o) => objectKind(o) === kind).map((o) => ({ x: o.x, y: o.y }));
+  const windows = objects
+    .filter((o) => objectKind(o) === 'cristal')
+    .map((o) => {
+      const tank = getProperty(o.properties, 'pecera');
+      return { x: o.x, y: o.y, tile: tileOf(o), tank: typeof tank === 'string' ? tank : '' };
+    });
+  return { door: { x: door.x, y: door.y }, doorTile: tileOf(door), windows, benches: points('banco'), visitors: points('visitante') };
 }

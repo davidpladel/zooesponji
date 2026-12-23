@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inJoystickZone, joystickVector, knobOffset } from '../../src/core/joystick';
+import { inJoystickZone, joystickVector, knobOffset, stickLetsGo, walkScene } from '../../src/core/joystick';
 
 const O = { x: 0, y: 0 };
 
@@ -46,5 +46,30 @@ describe('inJoystickZone', () => {
   });
   it('a la derecha no', () => {
     expect(inJoystickZone({ x: 900, y: 600 }, 1280, 720)).toBe(false);
+  });
+});
+
+describe('el joystick, donde ande la cuidadora (retoques del 2026-12-22)', () => {
+  it('en el zoo, la tienda, el acuario y la clínica; con algo encima (en pausa), no', () => {
+    expect(walkScene(['World', 'Hud'])).toBe('World');
+    expect(walkScene(['Shop', 'Hud'])).toBe('Shop');
+    expect(walkScene(['Aquarium', 'Hud'])).toBe('Aquarium');
+    expect(walkScene(['Clinic', 'Hud'])).toBe('Clinic');
+    for (const over of ['Tank', 'Cure', 'Feed', 'Settings', 'Plan']) expect(walkScene([over, 'Hud'])).toBeNull();
+    // Aunque la sala de debajo despierte (la clínica lo hace al cambiar el tamaño de la ventana), encima no sale.
+    expect(walkScene(['Clinic', 'Cure', 'Hud'])).toBeNull();
+    expect(walkScene(['Aquarium', 'Tank', 'Hud'])).toBeNull();
+  });
+
+  it('se suelta al abrir la pecera o la cura y al entrar o salir de esas salas; entre el zoo y la tienda, como siempre', () => {
+    for (const room of ['Aquarium', 'Clinic'] as const) {
+      expect(stickLetsGo(room, null)).toBe(true);
+      expect(stickLetsGo(room, 'World')).toBe(true);
+      expect(stickLetsGo('World', room)).toBe(true);
+      expect(stickLetsGo(room, room)).toBe(false);
+    }
+    expect(stickLetsGo('World', 'Shop')).toBe(false);
+    expect(stickLetsGo('Shop', 'World')).toBe(false);
+    expect(stickLetsGo('World', null)).toBe(false);
   });
 });

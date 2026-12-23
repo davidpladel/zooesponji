@@ -39,6 +39,8 @@ export interface TutorialProgress {
   offered: boolean;
   cleanOffered: boolean;
   clinicOffered: boolean;
+  /** Lección de montar a caballo (2.13.0). Sin dato (partidas de antes), pendiente. */
+  rideOffered: boolean;
 }
 
 /**
@@ -70,6 +72,26 @@ function parseClinic(raw: unknown): ClinicProgress {
   return { visits: typeof visits === 'number' && Number.isInteger(visits) && visits >= 0 ? visits : 0 };
 }
 
+/** Montar a caballo (2.13.0): la mano ya enseñó la silla de la pantalla de comida. */
+export interface HorseProgress {
+  saddleHinted: boolean;
+}
+
+/** Sin dato (partidas de antes) o roto: sin enseñar. */
+function parseHorses(raw: unknown): HorseProgress {
+  return { saddleHinted: isObject(raw) && raw.saddleHinted === true };
+}
+
+/** Mapa del zoo (2.13.0): ya se abrió alguna vez (el botón deja de latir). */
+export interface PlanProgress {
+  opened: boolean;
+}
+
+/** Sin dato (partidas de antes) o roto: sin abrir. */
+function parsePlan(raw: unknown): PlanProgress {
+  return { opened: isObject(raw) && raw.opened === true };
+}
+
 export interface SaveData {
   version: typeof SAVE_VERSION;
   state: GameState;
@@ -80,6 +102,8 @@ export interface SaveData {
   clinic: ClinicProgress;
   /** Animales sucios o malitos y charcos de barro. Sin dato (partidas de antes), todo limpio y sano. */
   care: CareState;
+  horses: HorseProgress;
+  plan: PlanProgress;
 }
 
 export const SAVE_KEY = 'zooesponji_v3_save';
@@ -130,7 +154,7 @@ function parseBook(raw: unknown): BookProgress {
 /** Sin dato (partidas de antes), el aviso está pendiente: sale una vez a todos. */
 function parseTutorial(raw: unknown): TutorialProgress {
   const flag = (key: string): boolean => isObject(raw) && raw[key] === true;
-  return { offered: flag('offered'), cleanOffered: flag('cleanOffered'), clinicOffered: flag('clinicOffered') };
+  return { offered: flag('offered'), cleanOffered: flag('cleanOffered'), clinicOffered: flag('clinicOffered'), rideOffered: flag('rideOffered') };
 }
 
 /**
@@ -152,10 +176,12 @@ export function defaultSave(): SaveData {
     state: initialState(),
     settings: defaultSettings(),
     book: defaultBook(),
-    tutorial: { offered: false, cleanOffered: false, clinicOffered: false },
+    tutorial: { offered: false, cleanOffered: false, clinicOffered: false, rideOffered: false },
     shop: { visits: 0 },
     clinic: { visits: 0 },
     care: emptyCare(),
+    horses: { saddleHinted: false },
+    plan: { opened: false },
   };
 }
 
@@ -203,6 +229,8 @@ export function parseSave(value: unknown): SaveData | null {
     shop: parseShop(value.shop, { luna, counts }),
     clinic: parseClinic(value.clinic),
     care: sanitizeCare(value.care, counts),
+    horses: parseHorses(value.horses),
+    plan: parsePlan(value.plan),
   };
 }
 
@@ -232,10 +260,12 @@ export function migrateLegacy(coinsRaw: string | null, purchasesRaw: string | nu
     },
     settings: defaultSettings(),
     book: defaultBook(),
-    tutorial: { offered: false, cleanOffered: false, clinicOffered: false },
+    tutorial: { offered: false, cleanOffered: false, clinicOffered: false, rideOffered: false },
     shop: { visits: 0 },
     clinic: { visits: 0 },
     care: emptyCare(),
+    horses: { saddleHinted: false },
+    plan: { opened: false },
   };
 }
 

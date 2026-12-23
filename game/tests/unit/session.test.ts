@@ -245,8 +245,15 @@ describe('Session: tienda, libro y tutorial', () => {
     const store = createMemoryStore();
     const session = await Session.load(store, new EventBus<GameEvents>());
     await session.markLessonOffered('limpieza');
-    expect(session.tutorial).toEqual({ offered: false, cleanOffered: true, clinicOffered: false });
-    expect((await Session.load(store, new EventBus<GameEvents>())).tutorial).toEqual({ offered: false, cleanOffered: true, clinicOffered: false });
+    expect(session.tutorial).toEqual({ offered: false, cleanOffered: true, clinicOffered: false, rideOffered: false });
+    expect((await Session.load(store, new EventBus<GameEvents>())).tutorial).toEqual({ offered: false, cleanOffered: true, clinicOffered: false, rideOffered: false });
+  });
+
+  it('markLessonOffered(montar) marca solo el de montar', async () => {
+    const store = createMemoryStore();
+    const session = await Session.load(store, new EventBus<GameEvents>());
+    await session.markLessonOffered('montar');
+    expect((await Session.load(store, new EventBus<GameEvents>())).tutorial).toEqual({ offered: false, cleanOffered: false, clinicOffered: false, rideOffered: true });
   });
 
   it('markBookOpened y markLessonOffered se guardan y la segunda vez no escriben', async () => {

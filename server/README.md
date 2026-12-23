@@ -109,6 +109,7 @@ Desde la 2.11.0, el juego lee en `estado.php` la clave `actualizacion`, que se p
   sin votación y sin aviso.
 - **Antes de subir `ultima`**, la versión nueva tiene que estar al 100 % en Play (producción y prueba cerrada); el
   juego nunca bloquea si Play no confirma que hay versión para ese móvil. Sube `ultima` y `minima` en dos pasos.
+- Puesto hoy (desde el 2026-12-23, con la 2.13.0): `"minima": 0, "ultima": 17, "grande": true`.
 - Detalle en la spec `docs/superpowers/specs/2026-11-19-actualizacion-obligatoria-design.md`.
 
 ## Actualizar

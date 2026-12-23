@@ -4,13 +4,13 @@ import { withVersion } from '../core/cacheBust';
 import { getSession } from './session';
 import { CARE_SOUND_IDS, type CareSoundId } from '../core/sounds';
 
-const BASE_SOUNDS = ['come', 'rechaza', 'especial', 'coin', 'buy', 'unlock', 'tap', 'campanita', 'paso'] as const;
+const BASE_SOUNDS = ['come', 'rechaza', 'especial', 'coin', 'buy', 'unlock', 'tap', 'campanita', 'paso', 'pavo'] as const;
 export type SoundId = (typeof BASE_SOUNDS)[number] | CareSoundId;
 export const SOUND_IDS: readonly SoundId[] = [...BASE_SOUNDS, ...CARE_SOUND_IDS];
 
-const WAV: ReadonlySet<SoundId> = new Set<SoundId>(['campanita', 'paso', ...CARE_SOUND_IDS]);
+const WAV: ReadonlySet<SoundId> = new Set<SoundId>(['campanita', 'paso', 'pavo', ...CARE_SOUND_IDS]);
 
-/** La campanita y el paso se sintetizan con scripts/make-*.mjs y los de cuidados vienen de CREDITS.md (wav); el resto son ogg de Kenney. */
+/** La campanita, el paso y el pavo real se sintetizan con scripts/make-*.mjs y los de cuidados vienen de CREDITS.md (wav); el resto son ogg de Kenney. */
 export const soundFile = (id: SoundId): string => `audio/${id}.${WAV.has(id) ? 'wav' : 'ogg'}`;
 
 export const soundKey = (id: SoundId): string => `sfx-${id}`;

@@ -1,8 +1,9 @@
 import { placeClearAll, type Rect } from '../core/bubbleLayout';
 import * as Phaser from 'phaser';
 import { edgeHint } from '../core/guideArt';
-import { clinicButtonVisible, gearVisible } from '../core/hud';
-import { JOYSTICK_RADIUS, inJoystickZone, joystickVector, knobOffset } from '../core/joystick';
+import { clinicButtonVisible, dismountButtonVisible, gearVisible, planButtonVisible } from '../core/hud';
+import { saddleIconTexture } from '../ui/saddle';
+import { JOYSTICK_RADIUS, inJoystickZone, joystickVector, knobOffset, stickLetsGo, walkScene, type WalkScene } from '../core/joystick';
 import type { Vec } from '../core/movement';
 import { ANIMALS } from '../data/animals';
 import { PENS } from '../data/pens';
@@ -14,9 +15,9 @@ import { getLanguage, isRtl } from '../systems/language';
 import { getSession } from '../systems/session';
 import { textStyle } from '../ui/theme';
 import { addUiText } from '../ui/text';
-import { addShopBubble, clinicIconTexture, setBubbleTail, shopIconTexture } from '../ui/pixelArt';
+import { addHudButton, addShopBubble, clinicIconTexture, mapIconTexture, setBubbleTail, shopIconTexture } from '../ui/pixelArt';
 import { makePressable } from '../ui/press';
-import { HUD_CLINIC, HUD_COIN, HUD_SHOP, addCoinCounter, addPillButton, type CoinCounter } from '../ui/widgets';
+import { HUD_CLINIC, HUD_COIN, HUD_PLAN, HUD_SHOP, addCoinCounter, addPillButton, type CoinCounter } from '../ui/widgets';
 import type { TutorialScene } from './TutorialScene';
 import type { WorldScene } from './WorldScene';
 
@@ -45,12 +46,19 @@ export class HudScene extends Phaser.Scene {
   private shopButton!: Phaser.GameObjects.Container;
   /** Botón de la clínica: debajo del de la tienda, desde la primera vez que se entra en ella. */
   private clinicButton!: Phaser.GameObjects.Container;
+  /** Botón de la silla (2.13.0): montada, la baja (el caballo vuelve al establo). Debajo de los de la tienda y la clínica. */
+  private dismountButton!: Phaser.GameObjects.Container;
+  /** Botón del mapa del zoo (2.13.0): a la derecha del de la tienda; late hasta que se abre por primera vez. */
+  private planButton!: Phaser.GameObjects.Container;
+  private planPulse: Phaser.Tweens.Tween | null = null;
   /** Bocadillo en el borde de la pantalla con la tiendita, apuntando a la tienda cuando no se ve. */
   private shopEdge!: Phaser.GameObjects.Container;
   private stickBase!: Phaser.GameObjects.Arc;
   private stickKnob!: Phaser.GameObjects.Arc;
   private stickOrigin: Vec | null = null;
   private stickPointerId: number | null = null;
+  /** Dónde andaba la cuidadora al coger el joystick. */
+  private stickFrom: WalkScene | null = null;
 
   constructor() {
     super('Hud');
@@ -67,10 +75,18 @@ export class HudScene extends Phaser.Scene {
     // Menú de ajustes: abajo a la izquierda (a la derecha están los botones de Android).
     this.gear = addPillButton(this, 0, 0, 56, 56, { color: 'blue', icon: 'gear', onTap: () => this.openSettings() });
     // La tienda está abierta desde el principio: el botón lleva a ella (huellas la primera vez, andando después).
-    this.shopButton = addShopBubble(this, GUIDE_SCALE, null).setPosition(HUD_SHOP.x, HUD_SHOP.y).setSize(64, 64);
+    this.shopButton = addHudButton(this, GUIDE_SCALE, shopIconTexture(this)).setPosition(HUD_SHOP.x, HUD_SHOP.y);
     makePressable(this.shopButton, () => this.tapShop());
-    this.clinicButton = addShopBubble(this, GUIDE_SCALE, null, clinicIconTexture(this)).setPosition(HUD_CLINIC.x, HUD_CLINIC.y).setSize(64, 64);
+    this.clinicButton = addHudButton(this, GUIDE_SCALE, clinicIconTexture(this)).setPosition(HUD_CLINIC.x, HUD_CLINIC.y);
     makePressable(this.clinicButton, () => this.tapClinic());
+    this.planButton = addHudButton(this, GUIDE_SCALE, mapIconTexture(this)).setPosition(HUD_PLAN.x, HUD_PLAN.y);
+    makePressable(this.planButton, () => this.tapPlan());
+    // Hasta que se abre una vez, da saltitos (sin crecer: todos los botones miden siempre lo mismo).
+    this.planPulse = getSession().plan.opened
+      ? null
+      : this.tweens.add({ targets: this.planButton, y: HUD_PLAN.y - 7, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.dismountButton = addHudButton(this, GUIDE_SCALE, saddleIconTexture(this)).setVisible(false);
+    makePressable(this.dismountButton, () => this.tapDismount());
     this.shopEdge = addShopBubble(this, GUIDE_SCALE, 'up').setVisible(false);
     this.layout();
 
@@ -126,11 +142,22 @@ export class HudScene extends Phaser.Scene {
       const finger = this.input.manager.pointers.find((p) => p.id === this.stickPointerId);
       if (!finger || !finger.isDown) this.onPointerUp({ id: this.stickPointerId } as Phaser.Input.Pointer);
     }
-    const active = this.scene.manager.getScenes(true).map((scene) => scene.scene.key);
+    const active = this.activeKeys();
+    if (this.stickFrom && stickLetsGo(this.stickFrom, walkScene(active))) this.releaseStick();
     const inZoo = gearVisible(active);
     this.gear.setVisible(inZoo);
     this.shopButton.setVisible(inZoo);
     this.clinicButton.setVisible(clinicButtonVisible(active, getSession().clinicVisits));
+    this.planButton.setVisible(planButtonVisible(active));
+    if (this.planPulse && getSession().plan.opened) {
+      this.planPulse.remove();
+      this.planPulse = null;
+      this.planButton.setY(HUD_PLAN.y);
+    }
+    const ride = this.scene.get<WorldScene>('World').riding();
+    this.dismountButton.setVisible(dismountButtonVisible(active, ride !== null && !ride.returning));
+    // A la derecha del del mapa (que va a la derecha del de la tienda): debajo de la clínica, en pantalla baja, pisaba el engranaje.
+    this.dismountButton.setPosition(HUD_PLAN.x + 72, HUD_PLAN.y);
     this.updateShopEdge(inZoo);
   }
 
@@ -147,6 +174,32 @@ export class HudScene extends Phaser.Scene {
     if (!this.clinicButton.visible || !this.scene.isActive('World')) return;
     sfx.play('tap');
     if (this.scene.get<WorldScene>('World').walkToClinic()) bus.emit('clinic-guide', { mode: 'andando' });
+  }
+
+  /** Toque en el botón del mapa: se abre el mapa del zoo encima del mundo. */
+  tapPlan(): void {
+    if (!this.planButton.visible || !this.scene.isActive('World')) return;
+    sfx.play('tap');
+    this.scene.get<WorldScene>('World').openPlan();
+  }
+
+  planButtonPos(): { x: number; y: number } | null {
+    return this.planButton.visible ? { x: this.planButton.x, y: this.planButton.y } : null;
+  }
+
+  planButtonPulsing(): boolean {
+    return this.planPulse !== null;
+  }
+
+  /** Toque en la silla: el caballo vuelve al establo y ella se baja. */
+  tapDismount(): void {
+    if (!this.dismountButton.visible || !this.scene.isActive('World')) return;
+    sfx.play('tap');
+    this.scene.get<WorldScene>('World').dismount('boton');
+  }
+
+  dismountButtonPos(): { x: number; y: number } | null {
+    return this.dismountButton.visible ? { x: this.dismountButton.x, y: this.dismountButton.y } : null;
   }
 
   /** Mientras hay huellas (o el tutorial lleva a la tienda) y la puerta no se ve, el bocadillo la señala desde el borde. */
@@ -170,7 +223,7 @@ export class HudScene extends Phaser.Scene {
 
   /** ¿El toque cae en un botón del HUD? Entonces el mapa no lo toma como «ve ahí». */
   coversPoint(x: number, y: number): boolean {
-    return [this.shopButton, this.clinicButton, this.gear].some((b) => b.visible && b.getBounds().contains(x, y));
+    return [this.shopButton, this.clinicButton, this.planButton, this.dismountButton, this.gear].some((b) => b.visible && b.getBounds().contains(x, y));
   }
 
   shopButtonPos(): { x: number; y: number } {
@@ -252,15 +305,20 @@ export class HudScene extends Phaser.Scene {
 
   private onPointerDown(pointer: Phaser.Input.Pointer): void {
     if (!getSession().settings.joystick || this.stickPointerId !== null) return;
-    // Con Feed o Settings abiertas el mundo está pausado; en la tienda la cuidadora también anda.
-    if (!this.scene.isActive('World') && !this.scene.isActive('Shop')) return;
+    // Con Feed o Settings abiertas el mundo está pausado; en la tienda, el acuario y la clínica la cuidadora también anda.
+    const where = walkScene(this.activeKeys());
+    if (!where) return;
     const point = { x: pointer.x, y: pointer.y };
     if (this.gear.visible && this.gear.getBounds().contains(point.x, point.y)) return; // la rueda no arranca el joystick
     if (this.shopButton.visible && this.shopButton.getBounds().contains(point.x, point.y)) return;
     if (this.clinicButton.visible && this.clinicButton.getBounds().contains(point.x, point.y)) return;
+    if (this.dismountButton.visible && this.dismountButton.getBounds().contains(point.x, point.y)) return;
+    if (this.planButton.visible && this.planButton.getBounds().contains(point.x, point.y)) return;
     if (!inJoystickZone(point, this.scale.width, this.scale.height)) return;
     this.stickPointerId = pointer.id;
+    this.stickFrom = where;
     this.stickOrigin = point;
+    joystickState.pushed = false;
     this.stickBase.setPosition(point.x, point.y).setVisible(true);
     this.stickKnob.setPosition(point.x, point.y).setVisible(true);
   }
@@ -269,13 +327,22 @@ export class HudScene extends Phaser.Scene {
     if (pointer.id !== this.stickPointerId || !this.stickOrigin) return;
     const current = { x: pointer.x, y: pointer.y };
     joystickState.vector = joystickVector(this.stickOrigin, current);
+    if (joystickState.vector.x !== 0 || joystickState.vector.y !== 0) joystickState.pushed = true;
     const offset = knobOffset(this.stickOrigin, current);
     this.stickKnob.setPosition(this.stickOrigin.x + offset.x, this.stickOrigin.y + offset.y);
   }
 
   private onPointerUp(pointer: Phaser.Input.Pointer): void {
-    if (pointer.id !== this.stickPointerId) return;
+    if (pointer.id === this.stickPointerId) this.releaseStick();
+  }
+
+  private activeKeys(): string[] {
+    return this.scene.manager.getScenes(true).map((scene) => scene.scene.key);
+  }
+
+  private releaseStick(): void {
     this.stickPointerId = null;
+    this.stickFrom = null;
     this.stickOrigin = null;
     joystickState.vector = { x: 0, y: 0 };
     this.stickBase.setVisible(false);

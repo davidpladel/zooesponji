@@ -93,6 +93,36 @@ for (const [name, p] of Object.entries(config.interior ?? {})) {
   interior[name] = image(crop(readSource(p), p.x, p.y, p.w, p.h), `interior-${name}.png`);
 }
 
+// Acuario y caballos (2.13.0): el dibujo final si está en el repo privado y mide lo que toca; si no, el provisional.
+function finalOrDraft(section: 'acuario' | 'caballos' | 'parque'): Record<string, { file: string; width: number; height: number }> {
+const result: Record<string, { file: string; width: number; height: number }> = {};
+for (const [name, a] of Object.entries(config[section] ?? {})) {
+  if (!a.override) continue; // las ardillas del pack van aparte
+  const final = finished(a.override);
+  let png: PNG | null = null;
+  if (existsSync(final)) {
+    const candidate = PNG.sync.read(readFileSync(final));
+    if (candidate.width === a.w && candidate.height === a.h) {
+      png = candidate;
+      console.log(`  ${section} ${name}: usando el dibujo final (${a.override})`);
+    } else {
+      console.warn(`  ${section} ${name}: ${a.override} mide ${candidate.width}x${candidate.height} y debe medir ${a.w}x${a.h}: se usa el provisional`);
+    }
+  }
+  if (!png && a.file) png = PNG.sync.read(readFileSync(join(root, `art/${section}`, a.file)));
+  if (png) result[name] = image(png, `${section}-${name}.png`);
+}
+return result;
+}
+const acuario = finalOrDraft('acuario');
+const caballos = finalOrDraft('caballos');
+// Parque (2.13.0): el pavo como el acuario; las ardillas, la hoja entera del pack (3×4 de 16×16), solo en local.
+const parque = finalOrDraft('parque');
+for (const [name, p] of Object.entries(config.parque ?? {})) {
+  if (!p.zip || !p.file) continue;
+  parque[name] = image(readSource({ zip: p.zip, file: p.file }), `parque-${name}.png`);
+}
+
 const manifest = {
   version: 1,
   terrain: { file: save(terrain, 'terrain.png'), columns: config.terrain.columns },
@@ -107,6 +137,9 @@ const manifest = {
   pets,
   vets,
   interior,
+  acuario,
+  caballos,
+  parque,
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Arte importado en ${outDir}`);

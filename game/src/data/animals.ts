@@ -4,8 +4,15 @@ import type { StringKey } from './strings';
 export const ANIMAL_IDS = [
   'leon', 'cabra', 'pantera', 'panda',
   'jirafa', 'cebra', 'gacela', 'pinguino', 'oveja', 'caballo', 'gallina', 'gallo', 'pato', 'elefante-africano', 'elefante-asiatico', 'cerdo',
+  'delfin',
 ] as const;
 export type AnimalId = (typeof ANIMAL_IDS)[number];
+
+/** Especies que viven en una pecera (el acuario): no andan por el mapa ni tienen hoja de andar. */
+const TANK_SPECIES: readonly AnimalId[] = ['delfin'];
+export const isTankSpecies = (id: AnimalId): boolean => TANK_SPECIES.includes(id);
+/** Las especies que andan: cada una necesita su hoja de andar en el arte. */
+export const WALKING_ANIMAL_IDS: readonly AnimalId[] = ANIMAL_IDS.filter((id) => !isTankSpecies(id));
 
 export type Reaction = 'come' | 'rechaza' | 'especial';
 
@@ -172,6 +179,15 @@ export const ANIMALS: Record<AnimalId, AnimalDef> = {
     extraCost: 50,
     extraNameKey: 'shop.extra.cerdo',
     radius: 9,
+  },
+  delfin: {
+    id: 'delfin',
+    nameKey: 'animal.delfin',
+    emoji: '🐬',
+    reactions: { pescado: 'come', calcetin: 'rechaza', piedra: 'rechaza' },
+    coins: { come: 12 },
+    extraCost: 250,
+    extraNameKey: 'shop.extra.delfin',
   },
 };
 

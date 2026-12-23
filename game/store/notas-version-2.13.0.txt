@@ -1,0 +1,210 @@
+<es-ES>
+¡Novedades en Zoo Esponji!
+• Dos ideas vuestras que ganaron la votación. ¡Gracias, Diego y Bea!
+• Acuario con delfines: dales pescado, juega con la pelota y el aro.
+• ¡Monta a caballo! Recorre el zoo más deprisa.
+• Los visitantes también dan paseos a caballo pero solo en su recinto.
+• Ardillas y pavos sueltos por el parque, toca un pavo, dale de comer y abrirá su cola.
+• Mapa del zoo. No te pierdas en el parque y pincha a donde quieras ir.
+• Solucionados diferentes fallos menores.
+</es-ES>
+<es-419>
+¡Novedades en Zoo Esponji!
+• Dos ideas de ustedes que ganaron la votación. ¡Gracias, Diego y Bea!
+• Acuario con delfines: dales pescado, juega con la pelota y el aro.
+• ¡Monta a caballo! Recorre el zoo más rápido.
+• Los visitantes también dan paseos a caballo, pero solo en su recinto.
+• Ardillas y pavos reales sueltos por el parque: toca un pavo real, dale de comer y abrirá su cola.
+• Mapa del zoo. No te pierdas en el parque y toca a donde quieras ir.
+• Solucionados diferentes errores menores.
+</es-419>
+<en-US>
+What's new in Zoo Esponji!
+• Two of your ideas that won the vote. Thank you, Diego and Bea!
+• Aquarium with dolphins: feed them fish, play with the ball and the hoop.
+• Ride a horse! Get around the zoo faster.
+• Visitors go horse riding too, but only inside the horses' enclosure.
+• Squirrels and peacocks loose in the park: tap a peacock, feed it and it will open its tail.
+• Zoo map. Don't get lost in the park: tap where you want to go.
+• Various minor bugs fixed.
+</en-US>
+<en-GB>
+What's new in Zoo Esponji!
+• Two of your ideas that won the vote. Thank you, Diego and Bea!
+• Aquarium with dolphins: feed them fish, play with the ball and the hoop.
+• Ride a horse! Get around the zoo faster.
+• Visitors go horse riding too, but only inside the horses' enclosure.
+• Squirrels and peacocks loose in the park: tap a peacock, feed it and it will open its tail.
+• Zoo map. Don't get lost in the park: tap where you want to go.
+• Various minor bugs fixed.
+</en-GB>
+<en-IN>
+What's new in Zoo Esponji!
+• Two of your ideas that won the vote. Thank you, Diego and Bea!
+• Aquarium with dolphins: feed them fish, play with the ball and the hoop.
+• Ride a horse! Get around the zoo faster.
+• Visitors go horse riding too, but only inside the horses' enclosure.
+• Squirrels and peacocks loose in the park: tap a peacock, feed it and it will open its tail.
+• Zoo map. Don't get lost in the park: tap where you want to go.
+• Various minor bugs fixed.
+</en-IN>
+<fr-FR>
+Du nouveau dans Zoo Esponji !
+• Deux de vos idées ont gagné le vote. Merci, Diego et Bea !
+• Un aquarium avec des dauphins : donne-leur du poisson, joue avec le ballon et le cerceau.
+• Monte à cheval ! Traverse le zoo plus vite.
+• Les visiteurs montent aussi, mais seulement dans l'enclos des chevaux.
+• Écureuils et paons en liberté : touche un paon, nourris-le et il fera la roue.
+• Plan du zoo. Ne te perds plus : touche l'endroit où tu veux aller.
+• Divers petits bugs corrigés.
+</fr-FR>
+<it-IT>
+Novità in Zoo Esponji!
+• Due vostre idee che hanno vinto la votazione. Grazie, Diego e Bea!
+• Acquario con i delfini: dai loro il pesce, gioca con la palla e il cerchio.
+• Vai a cavallo! Gira lo zoo più in fretta.
+• Anche i visitatori vanno a cavallo, ma solo nel recinto dei cavalli.
+• Scoiattoli e pavoni liberi nel parco: tocca un pavone, dagli da mangiare e aprirà la coda.
+• Mappa dello zoo. Non perderti nel parco: tocca dove vuoi andare.
+• Risolti vari problemi minori.
+</it-IT>
+<pt-BR>
+Novidades no Zoo Esponji!
+• Duas ideias de vocês que ganharam a votação. Obrigado, Diego e Bea!
+• Aquário com golfinhos: dê peixe para eles, brinque com a bola e o arco.
+• Ande a cavalo! Percorra o zoo mais rápido.
+• Os visitantes também andam a cavalo, mas só no recinto dos cavalos.
+• Esquilos e pavões soltos pelo parque: toque em um pavão, dê comida e ele abrirá a cauda.
+• Mapa do zoo. Não se perca no parque: toque aonde quer ir.
+• Corrigidos vários erros menores.
+</pt-BR>
+<pt-PT>
+Novidades no Zoo Esponji!
+• Duas ideias vossas que ganharam a votação. Obrigado, Diego e Bea!
+• Aquário com golfinhos: dá-lhes peixe, brinca com a bola e o arco.
+• Anda a cavalo! Percorre o zoo mais depressa.
+• Os visitantes também andam a cavalo, mas só no recinto dos cavalos.
+• Esquilos e pavões à solta no parque: toca num pavão, dá-lhe de comer e ele abre a cauda.
+• Mapa do zoo. Não te percas no parque: toca onde queres ir.
+• Corrigidos vários erros menores.
+</pt-PT>
+<ru-RU>
+Новое в Zoo Esponji!
+• Две ваши идеи победили в голосовании. Спасибо, Diego и Bea!
+• Аквариум с дельфинами: корми их рыбой, играй с мячом и обручем.
+• Катайся на лошадке! Так по зоопарку быстрее.
+• Посетители тоже катаются, но только в вольере лошадок.
+• По парку гуляют белки и павлины: нажми на павлина, покорми его, и он распустит хвост.
+• Карта зоопарка. Не заблудись: нажми туда, куда хочешь пойти.
+• Исправлены разные мелкие ошибки.
+</ru-RU>
+<ar>
+جديد في Zoo Esponji!
+• فكرتان من أفكاركم فازتا في التصويت. شكرًا Diego وBea!
+• أكواريوم فيه دلافين: أطعمها السمك، والعب بالكرة والطوق.
+• اركب الحصان! وتجوّل في الحديقة أسرع.
+• الزوار أيضًا يركبون الخيل، لكن داخل حظيرتها فقط.
+• سناجب وطواويس طليقة في الحديقة: المس طاووسًا وأطعمه فيفتح ذيله.
+• خريطة الحديقة. لا تَضِع في الحديقة: المس المكان الذي تريد الذهاب إليه.
+• إصلاح أخطاء صغيرة متنوعة.
+</ar>
+<hi-IN>
+Zoo Esponji में नया क्या है!
+• तुम्हारे दो आइडिया वोटिंग में जीते। धन्यवाद, Diego और Bea!
+• डॉल्फ़िन वाला एक्वेरियम: उन्हें मछली खिलाओ, गेंद और रिंग से खेलो।
+• घोड़े की सवारी करो! ज़ू में और तेज़ घूमो।
+• मेहमान भी घुड़सवारी करते हैं, लेकिन सिर्फ़ घोड़ों के बाड़े में।
+• पार्क में खुली घूमती गिलहरियाँ और मोर: मोर को छुओ, दाना खिलाओ और वह अपने पंख फैलाएगा।
+• ज़ू का नक्शा। पार्क में खो मत जाना: जहाँ जाना हो, वहाँ छुओ।
+• कई छोटी गड़बड़ियाँ ठीक की गईं।
+</hi-IN>
+<ja-JP>
+Zoo Esponji の新しいこと！
+• 投票で勝った、みんなのアイデアが2つ。Diego、Bea、ありがとう！
+• イルカのいる水族館：魚をあげて、ボールと輪で遊ぼう。
+• ウマに乗ろう！動物園をもっと速くまわれます。
+• お客さんもウマに乗ります。でも、ウマの囲いの中だけ。
+• 公園にリスとクジャクがいるよ。クジャクをタッチしてごはんをあげると、羽を広げます。
+• 動物園の地図。迷子にならないよ。行きたい場所をタッチしよう。
+• いろいろな小さい不具合を直しました。
+</ja-JP>
+<zh-CN>
+Zoo Esponji 新内容！
+• 你们的两个点子在投票中获胜。谢谢 Diego 和 Bea！
+• 有海豚的水族馆：喂它们吃鱼，玩球和圈圈。
+• 骑马吧！更快地逛动物园。
+• 游客也会骑马，不过只在马的围栏里。
+• 公园里有自由活动的松鼠和孔雀：点一下孔雀，喂它吃东西，它就会开屏。
+• 动物园地图。在公园里不迷路，想去哪里就点哪里。
+• 修复了一些小问题。
+</zh-CN>
+<zh-TW>
+Zoo Esponji 新內容！
+• 你們的兩個點子在投票中獲勝。謝謝 Diego 和 Bea！
+• 有海豚的水族館：餵牠們吃魚，玩球和圈圈。
+• 騎馬吧！更快地逛動物園。
+• 遊客也會騎馬，不過只在馬的圍欄裡。
+• 公園裡有自由活動的松鼠和孔雀：點一下孔雀，餵牠吃東西，牠就會開屏。
+• 動物園地圖。在公園裡不迷路，想去哪裡就點哪裡。
+• 修正了一些小問題。
+</zh-TW>
+<de-DE>
+Neues in Zoo Esponji!
+• Zwei eurer Ideen haben die Abstimmung gewonnen. Danke, Diego und Bea!
+• Aquarium mit Delfinen: Gib ihnen Fisch, spiel mit Ball und Reifen.
+• Reite auf einem Pferd! So kommst du schneller durch den Zoo.
+• Auch Besucher reiten, aber nur im Pferdegehege.
+• Eichhörnchen und Pfauen frei im Park: Tipp einen Pfau an, füttere ihn und er schlägt ein Rad.
+• Zookarte. Verlauf dich nicht: Tipp an, wohin du willst.
+• Verschiedene kleine Fehler behoben.
+</de-DE>
+<id>
+Yang baru di Zoo Esponji!
+• Dua ide kalian menang pemungutan suara. Terima kasih, Diego dan Bea!
+• Akuarium dengan lumba-lumba: beri mereka ikan, main bola dan simpai.
+• Naik kuda! Keliling kebun binatang lebih cepat.
+• Pengunjung juga naik kuda, tapi hanya di kandang kuda.
+• Tupai dan merak bebas di taman: sentuh merak, beri makan, dan ia akan membuka ekornya.
+• Peta kebun binatang. Jangan tersesat: sentuh tempat yang mau kamu tuju.
+• Berbagai masalah kecil diperbaiki.
+</id>
+<ko-KR>
+Zoo Esponji 새 소식!
+• 투표에서 이긴 여러분의 아이디어 두 가지. 고마워요, Diego, Bea!
+• 돌고래가 있는 수족관: 물고기를 주고 공과 고리로 놀아요.
+• 말을 타요! 동물원을 더 빨리 돌아다녀요.
+• 손님들도 말을 타요. 하지만 말 우리 안에서만 타요.
+• 공원을 돌아다니는 다람쥐와 공작: 공작을 누르고 먹이를 주면 꼬리를 활짝 펴요.
+• 동물원 지도. 길을 잃지 말고 가고 싶은 곳을 눌러요.
+• 여러 작은 오류를 고쳤어요.
+</ko-KR>
+<tr-TR>
+Zoo Esponji'de yenilikler!
+• Oylamayı kazanan iki fikriniz. Teşekkürler Diego ve Bea!
+• Yunuslu akvaryum: onlara balık ver, top ve çemberle oyna.
+• Ata bin! Hayvanat bahçesini daha hızlı gez.
+• Ziyaretçiler de ata biniyor ama sadece atların bölmesinde.
+• Parkta serbest gezen sincaplar ve tavus kuşları: bir tavus kuşuna dokun, onu besle, kuyruğunu açsın.
+• Hayvanat bahçesi haritası. Parkta kaybolma: gitmek istediğin yere dokun.
+• Çeşitli küçük hatalar düzeltildi.
+</tr-TR>
+<pl-PL>
+Nowości w Zoo Esponji!
+• Dwa wasze pomysły wygrały głosowanie. Dziękujemy, Diego i Bea!
+• Akwarium z delfinami: daj im rybę, baw się piłką i obręczą.
+• Jedź konno! Szybciej zwiedzisz zoo.
+• Goście też jeżdżą konno, ale tylko na wybiegu koni.
+• Wiewiórki i pawie na wolności w parku: dotknij pawia, nakarm go, a rozłoży ogon.
+• Mapa zoo. Nie zgub się w parku: dotknij miejsca, do którego chcesz iść.
+• Naprawiono różne drobne błędy.
+</pl-PL>
+<nl-NL>
+Nieuw in Zoo Esponji!
+• Twee ideeën van jullie wonnen de stemming. Bedankt, Diego en Bea!
+• Aquarium met dolfijnen: geef ze vis, speel met de bal en de hoepel.
+• Rijd op een paard! Zo ga je sneller door de dierentuin.
+• Bezoekers rijden ook paard, maar alleen in het paardenverblijf.
+• Eekhoorns en pauwen los in het park: tik op een pauw, geef hem eten en hij zet zijn staart op.
+• Kaart van de dierentuin. Verdwaal niet: tik op waar je heen wilt.
+• Verschillende kleine foutjes opgelost.
+</nl-NL>

@@ -1,14 +1,25 @@
 name: game-ci
 
+# Cada subida: tipos, unitarias y build (minutos).
+# Las pruebas de juego (horas) solo con [juego] en el mensaje del commit, o a mano desde GitHub.
 on:
   push:
     paths: ['game/**', '.github/workflows/game-ci.yml']
   pull_request:
     paths: ['game/**', '.github/workflows/game-ci.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  test:
+  rapida:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      # Una subida nueva para la anterior, salvo si aquella llevaba [juego]: sin `rapida`, `juego` no arranca.
+      group: rapida-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[juego]') && github.run_id || 'normal' }}
+      cancel-in-progress: true
     defaults:
       run:
         working-directory: game
@@ -23,10 +34,46 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  juego:
+    needs: rapida
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[juego]'))
+    runs-on: ubuntu-latest
+    # La parte que lleva casi todo `textos-caben` ronda las dos horas y crece con cada idioma.
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6, 7, juntas]
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # De una en una (--workers=1): con dos a la vez la máquina va lenta y salen fallos falsos.
+      # Los archivos con beforeAll comparten la página entre sus pruebas: van enteros, en la parte «juntas».
+      - name: Pruebas de juego
+        env:
+          PARTE: ${{ matrix.parte }}
+        run: |
+          if [ "$PARTE" = juntas ]; then
+            archivos=$(grep -l beforeAll tests/e2e/*.spec.ts)
+            npm run test:e2e -- $archivos --workers=1 --reporter=list,html
+          else
+            archivos=$(grep -L beforeAll tests/e2e/*.spec.ts)
+            npm run test:e2e -- $archivos --workers=1 --fully-parallel --shard="$PARTE/7" --reporter=list,html
+          fi
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
-          path: game/playwright-report
+          name: informe-juego-${{ matrix.parte }}
+          path: |
+            game/playwright-report
+            game/test-results

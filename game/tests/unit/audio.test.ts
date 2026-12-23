@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { defaultSettings, type Settings } from '../../src/core/save';
 import { AudioSystem, MUSIC_KEY, SOUND_IDS, soundFile, soundKey, type SoundBackend } from '../../src/systems/audio';
@@ -79,5 +80,13 @@ describe('sonidos', () => {
     expect(soundFile('campanita')).toBe('audio/campanita.wav');
     expect(soundFile('paso')).toBe('audio/paso.wav');
     expect(soundFile('buy')).toBe('audio/buy.ogg');
+  });
+});
+
+describe('sonido del pavo real (2.13.0)', () => {
+  it('es un wav propio que existe', () => {
+    expect(SOUND_IDS).toContain('pavo');
+    expect(soundFile('pavo' as never)).toBe('audio/pavo.wav');
+    expect(existsSync(new URL('../../public/audio/pavo.wav', import.meta.url))).toBe(true);
   });
 });

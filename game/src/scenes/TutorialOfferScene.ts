@@ -6,6 +6,7 @@ import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import type { LessonId } from '../core/tutorial';
 import { addRedCross } from '../ui/redCross';
+import { rideOfferTexture, saddleImage } from '../ui/saddle';
 import { addEmoji, addUiText } from '../ui/text';
 import { textStyle } from '../ui/theme';
 import { wrapStyle } from '../ui/wrap';
@@ -17,7 +18,7 @@ export interface TutorialOfferSceneData {
   lesson?: LessonId;
 }
 
-/** Frase de cada lección (la de inicio no lleva: se entiende con el dibujo). */
+/** Frase de cada lección (la de inicio y la de montar no llevan: se entienden con el dibujo). */
 const OFFER_TEXT = { limpieza: 'lesson.clean.offer', clinica: 'lesson.clinic.offer' } as const;
 
 /**
@@ -25,6 +26,7 @@ const OFFER_TEXT = { limpieza: 'lesson.clean.offer', clinica: 'lesson.clinic.off
  * ▶ Aprender y ✕ Saltar, que se entienden sin leer. Sale una vez; luego queda el botón del menú.
  */
 export class TutorialOfferScene extends Phaser.Scene {
+  private picture: string | null = null;
   /** Ya se ha contado en Matomo: al volver a montarse por un giro no se cuenta otra vez. */
   private counted = false;
   private learn: Phaser.GameObjects.Container | null = null;
@@ -38,6 +40,7 @@ export class TutorialOfferScene extends Phaser.Scene {
 
   init(data: TutorialOfferSceneData = {}): void {
     this.lesson = data.lesson ?? 'inicio';
+    this.picture = null;
     this.learn = null;
     this.skipButton = null;
     this.done = false;
@@ -52,7 +55,7 @@ export class TutorialOfferScene extends Phaser.Scene {
     const cy = height / 2;
     addPanel(this, cx, cy, panelW, panelH);
     this.drawPicture(cx, cy, panelW, panelH);
-    if (this.lesson !== 'inicio') {
+    if (this.lesson === 'limpieza' || this.lesson === 'clinica') {
       // La frase, debajo del dibujo y encima de los botones: encoge hasta caber en su hueco, en cualquier idioma.
       const maxW = panelW * 0.86;
       const maxH = panelH * 0.2;
@@ -76,14 +79,31 @@ export class TutorialOfferScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize, this));
   }
 
+  /** Para pruebas: la textura del dibujo (null si es un emoji). */
+  pictureTexture(): string | null {
+    return this.picture;
+  }
+
   /** El dibujo de cada lección: una mano que toca a un animalito, a un cerdito manchado de barro o la cruz de la clínica. */
   private drawPicture(cx: number, cy: number, _panelW: number, panelH: number): void {
     // Con frase, el dibujo sube y encoge un poco para dejarle sitio.
-    const lift = this.lesson === 'inicio' ? 0 : panelH * 0.06;
-    const size = this.lesson === 'inicio' ? 1 : 0.8;
+    const wordless = this.lesson === 'inicio' || this.lesson === 'montar';
+    const lift = wordless ? 0 : panelH * 0.06;
+    const size = wordless ? 1 : 0.8;
     const ax = cx - panelH * 0.08;
     const ay = cy - panelH * 0.14 - lift;
-    if (this.lesson === 'clinica') {
+    if (this.lesson === 'montar') {
+      // Un caballo con la silla en el lomo: la mano lo toca (sin palabras). Sin arte, el emoji con la silla.
+      this.picture = rideOfferTexture(this);
+      if (this.picture) {
+        const image = this.add.image(ax, ay, this.picture);
+        image.setScale(Math.max(1, Math.round((panelH * 0.3) / image.height)));
+      } else {
+        addEmoji(this, ax, ay, '🐴', panelH * 0.26);
+        const saddle = saddleImage(this, ax + panelH * 0.02, ay - panelH * 0.06, false);
+        saddle.setScale(Math.max(1, Math.round((panelH * 0.14) / saddle.height)));
+      }
+    } else if (this.lesson === 'clinica') {
       addRedCross(this, ax, ay, panelH * 0.2 * size);
     } else {
       addEmoji(this, ax, ay, this.lesson === 'limpieza' ? '🐷' : '🐐', panelH * 0.26 * size);

@@ -5,7 +5,7 @@ está hecho el juego, comandos y protocolos en [`game/README.md`](game/README.md
 
 ## Qué es esto
 
-Zoo Esponji: juego infantil (5–12 años) para Android hecho con Phaser 3 + TypeScript + Capacitor (`game/`), publicado
+Zoo Esponji: juego infantil (5–12 años) para Android hecho con Phaser 4 + TypeScript + Capacitor (`game/`), publicado
 en Google Play dentro de «Diseñado para Familias». Además: servidor de la comunidad (`server/`), web
 www.zooesponji.com (`web/`) y herramientas (`tools/`: Matomo, comunidad). El repositorio es **público**.
 
@@ -15,7 +15,7 @@ www.zooesponji.com (`web/`) y herramientas (`tools/`: Matomo, comunidad). El rep
 npm run dev            # juego en http://localhost:5173
 npm run typecheck
 npm test               # Vitest (unitarias)
-npm run test:e2e       # Playwright (pruebas de juego; ~30 min la tanda completa)
+npm run test:e2e       # Playwright (pruebas de juego; la tanda completa, 2–3 horas: mejor npm run pruebas:todas)
 npm run build
 ```
 
@@ -44,7 +44,7 @@ que no se haya comprobado en el servidor real. Nunca se tocan anuncios reales en
 `VITE_ADMOB_TESTING=1`.
 
 **Sin palabras siempre que se pueda.** Muchos jugadores no leen: iconos, números, dibujos y la mano guía antes que el
-texto (`game/README.md` › Interfaz). Lo que tenga que llevar texto va en los **11 idiomas** (`game/src/data/strings/`),
+texto (`game/README.md` › Interfaz). Lo que tenga que llevar texto va en **todos los idiomas del juego** (`game/src/data/strings/`),
 árabe de derecha a izquierda incluido.
 
 **Lo publicado no se rompe.** Un guardado viejo se tiene que poder leer siempre: los campos nuevos llevan su valor
@@ -66,14 +66,22 @@ dominio y correo.
    (y la spec añadida a la lista de `eventCatalog.test.ts`), `tiene` si se compra algo, apartado en
    `tools/matomo/resumen.mjs` y las estadísticas apagadas en los jugadores con IA. Si la novedad no lleva eventos, la
    spec dice por qué.
-4. **Textos en 11 idiomas** y, si es un animal, su página del libro (`game/README.md` › Añadir un animal). Los
+4. **Textos en todos los idiomas del juego** y, si es un animal, su página del libro (`game/README.md` › Añadir un animal). Los
    dibujos propios siguen el protocolo de `game/README.md` › Arte.
 5. **Pruebas de cada cosa, en todos sus casos.** Cada acción, evento o cosa que pase en el juego lleva su prueba
    (unitaria y, si se ve o se toca, de juego con Playwright), una por cada caso de uso posible: el normal, el que se
    salta o cancela, el que ya lo tenía de antes, el de la partida vieja, el que no lee, pantalla baja apaisada… Y
    **cada fallo que aparezca** (lo encuentre David jugando o salga en una revisión) lleva primero una prueba que lo
-   reproduzca y falle; después se arregla y se ve pasar. Al empezar la tarea se pregunta a David si las lanza Claude o
-   él. Las pesadas van de una en una (`--workers=1`), nunca varios navegadores o jugadores con IA a la vez.
+   reproduzca y falle; después se arregla y se ve pasar. Claude lanza los tipos, las unitarias y las pruebas de
+   juego de lo que toca. La tanda entera la lanza David (`npm run pruebas:todas`) o GitHub (commit con `[juego]` en el
+   mensaje). Una prueba no se cambia, se salta ni se borra para que pase: si la prueba es la que está mal, se le
+   explica antes a David. Las pesadas van de una en una (`--workers=1`), nunca varios navegadores o jugadores con IA a la vez.
+   **Para no atascarse:** solo se arregla lo del bloque. Un fallo que no es del bloque (textos de otra pantalla,
+   pruebas viejas que se cuelgan) se apunta en la spec como pendiente y se sigue. Un mismo arreglo, como mucho dos
+   intentos; al tercero se para, se apunta y se avisa. En cada bloque, solo las pruebas de juego (Playwright) de lo que se
+   ha tocado: las nuevas y las de las pantallas que el cambio toca directamente. Las unitarias (`npm test`, rápidas)
+   y `typecheck`, enteras. La tanda entera de pruebas de juego (`textos-caben` incluida), una sola vez, cuando estén
+   todos los bloques de la versión y antes de sacarla. Si un bloque pasa de 3 horas, se para y se resume lo que queda.
 6. **Lo visual lo valida David** jugando o con capturas: no se da por terminado sin su prueba.
 7. **Documentación al día al cerrar cada bloque:** README raíz (estado y hoja de ruta), `game/README.md`, el apartado
    «Cómo quedó» o «Estado» de la spec y las casillas del plan.
@@ -82,9 +90,17 @@ dominio y correo.
 
 - La versión se cambia en los sitios de la tabla de `game/README.md` › Versión; el `versionCode` sube en 1 por cada
   subida a Play.
-- **Las notas de versión de Play las revisa David** en español antes de traducirlas a los 13 idiomas de la ficha.
+- **A Play se envía todo a la vez:** prueba cerrada, producción y cambios de la ficha, en un solo envío y con el permiso de
+  David cada vez. Pasos en `docs/privado/play-store.md` §5.
+- **Las notas de versión de Play las revisa David** en español antes de traducirlas a los idiomas de la ficha.
 - Antes de dar el AAB, se abre y se comprueban la fecha, la versión, los identificadores y la privacidad.
 - La web no se actualiza sola: pasos en `web/README.md`.
+- El commit de la versión lleva `[juego]` en el mensaje y GitHub pasa las pruebas de juego. Solo vale si es el último de
+  la subida y la subida toca `game/`. Se miran las 8 partes de `juego` acabadas: el verde de `rapida` no basta. Sin eso,
+  no se saca.
+- GitHub no tiene los dibujos y se salta las pruebas que los necesitan (busca `test.skip` en `game/tests/e2e/`): esas se
+  pasan en el PC, con el arte importado, antes de sacar versión.
+- Una revisión con `/code-review` en una sesión nueva, que no haya escrito el código. Solo se arregla lo que se confirme.
 
 ## Git
 

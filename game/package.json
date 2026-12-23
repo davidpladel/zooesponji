@@ -1,7 +1,7 @@
 {
   "name": "zooesponji",
   "private": true,
-  "version": "2.12.0",
+  "version": "2.13.0",
   "type": "module",
   "license": "SEE LICENSE IN ../LICENSE",
   "scripts": {
@@ -15,11 +15,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "pruebas:todas": "node scripts/pruebas-todas.mjs",
     "make:test-map": "node scripts/make-test-map.mjs",
     "art:import": "node scripts/import-art.ts",
     "make:zoo-map": "node scripts/make-zoo-map.mjs",
     "make:shop-map": "node scripts/make-shop-map.mjs",
     "make:clinic-map": "node scripts/make-clinic-map.mjs",
+    "make:aquarium-map": "node scripts/make-aquarium-map.mjs",
     "make:campanita": "node scripts/make-campanita.mjs",
     "make:paso": "node scripts/make-paso.mjs",
     "make:calcetin": "node scripts/make-calcetin.ts",
@@ -32,6 +34,10 @@
     "map:snapshot": "node scripts/map-snapshot.ts",
     "ia:mando": "node scripts/ia/mando.ts",
     "make:luna": "node scripts/make-luna.ts",
+    "make:aquarium-art": "node scripts/make-aquarium-art.ts",
+    "make:horse-art": "node scripts/make-horse-art.ts",
+    "make:park-art": "node scripts/make-park-art.ts",
+    "make:pavo": "node scripts/make-pavo.mjs",
     "capturas-idiomas": "node scripts/capturas-idiomas.mjs"
   },
   "dependencies": {

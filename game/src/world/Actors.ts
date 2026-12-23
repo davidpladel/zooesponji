@@ -1,9 +1,10 @@
+import { dolphinLookKey } from './tankArt';
 import * as Phaser from 'phaser';
 import { ART_KEYS, animalKey, animalSheet, companionKey, getArt, idleFrame, lookOr, petKey, visitorKey, walkAnimKey } from '../art/art';
 import { TEXTURES } from '../config';
 import { depthForY } from '../core/depth';
 import { facingFromDelta, type Facing } from '../core/facing';
-import { ANIMALS, type AnimalId } from '../data/animals';
+import { ANIMALS, isTankSpecies, type AnimalId } from '../data/animals';
 
 export interface Walker {
   readonly object: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
@@ -16,7 +17,7 @@ export interface Walker {
 }
 
 /** Sprite con animación de andar en 4 direcciones (hojas 3×4 de VectoRaith). */
-class SpriteWalker implements Walker {
+export class SpriteWalker implements Walker {
   private facing: Facing = 'down';
   private walking = false;
 
@@ -64,7 +65,7 @@ class SpriteWalker implements Walker {
 }
 
 /** Modo provisional: se mueve sin animación. */
-class PlainWalker implements Walker {
+export class PlainWalker implements Walker {
   constructor(
     readonly object: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text,
     private readonly depthOf: (y: number) => number = depthForY,
@@ -98,10 +99,16 @@ export function createKeeper(scene: Phaser.Scene, x: number, y: number, depthOf:
   return new PlainWalker(scene.add.sprite(x, y, TEXTURES.keeper), depthOf);
 }
 
+/** El dibujo de andar de un visitante (su orden en `visitors` del arte): se repiten si hay más visitantes que dibujos. */
+export function visitorLook(index: number): number {
+  const count = getArt()?.visitors.length ?? 0;
+  return count > 0 ? index % count : index;
+}
+
 export function createVisitor(scene: Phaser.Scene, index: number, x: number, y: number, emoji: string): Walker {
   const art = getArt();
   if (art && art.visitors.length > 0) {
-    const key = visitorKey(index % art.visitors.length);
+    const key = visitorKey(visitorLook(index));
     const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.85).setDepth(4);
     return new SpriteWalker(sprite, key);
   }
@@ -112,7 +119,7 @@ export function createVisitor(scene: Phaser.Scene, index: number, x: number, y: 
 
 /** `look`: hoja de sprites de ese animal en concreto (por defecto, la de su especie). */
 export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, y: number, look: string = species): Walker {
-  if (getArt()) {
+  if (getArt()?.animals[lookOr(look, species)]) {
     const key = animalKey(lookOr(look, species));
     const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75).setDepth(5);
     return new SpriteWalker(sprite, key);
@@ -138,8 +145,14 @@ export function animalPortrait(
     const scale = Math.max(1, Math.floor(targetHeight / sheet.frameHeight));
     return scene.add.sprite(x, y, companionKey(species), idleFrame('right')).setScale(scale);
   }
-  if (art) {
-    const use = lookOr(look, species);
+  // Los delfines no tienen hoja de andar: su retrato sale de su hoja de la pecera (o el emoji).
+  const tank = isTankSpecies(species) ? dolphinLookKey(scene, look) : null;
+  if (tank) {
+    const frameH = scene.textures.get(tank).get(0).height;
+    return scene.add.sprite(x, y, tank, 0).setScale(Math.max(1, Math.floor(targetHeight / frameH)));
+  }
+  const use = lookOr(look, species);
+  if (art?.animals[use]) {
     const scale = Math.max(1, Math.floor(targetHeight / animalSheet(art, use).frameHeight));
     return scene.add.sprite(x, y, animalKey(use), idleFrame('right')).setScale(scale);
   }

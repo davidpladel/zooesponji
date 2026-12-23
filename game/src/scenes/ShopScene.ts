@@ -31,6 +31,7 @@ import { addUiText } from '../ui/text';
 import { addCloseBadge, addPillButton, restartOnResize } from '../ui/widgets';
 import type { AdOfferSceneData } from './AdOfferScene';
 import { markText } from '../ui/textBox';
+import { trackOwnTouches } from '../ui/ownTouch';
 
 /** Si el dedo se desplaza más que esto entre pulsar y soltar, no es un toque. */
 const TAP_MAX_DISTANCE = 12;
@@ -66,6 +67,8 @@ interface Product {
 
 /** La tienda por dentro: la cuidadora entra andando, se acerca a un animal y lo compra con el bocadillo. */
 export class ShopScene extends Phaser.Scene {
+  /** ¿El dedo bajó aquí, y no en una ventana que se acaba de cerrar? */
+  private ownTouch!: (pointer: Phaser.Input.Pointer) => boolean;
   private readonly products = new Map<string, Product>();
   private interior!: ShopInterior;
   private shopkeeper!: Shopkeeper;
@@ -123,6 +126,7 @@ export class ShopScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.ownTouch = trackOwnTouches(this);
     const { width, height } = this.scale;
     this.backdrop = this.add.rectangle(0, 0, width, height, 0x1b120c).setOrigin(0).setDepth(-2000).setInteractive();
     const cached = this.cache.tilemap.get(MAPS.shop) as { data?: TiledMap } | undefined;
@@ -482,9 +486,24 @@ export class ShopScene extends Phaser.Scene {
   }
 
   private isTap(pointer: Phaser.Input.Pointer): boolean {
-    if (pointer.getDistance() > TAP_MAX_DISTANCE) return false;
-    const down = { x: pointer.downX, y: pointer.downY };
-    return !(getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height));
+    return this.isShortTouch(pointer) && !this.onJoystick(pointer);
+  }
+
+  /**
+   * Un toque en una peana o en su botón de comprar cuenta también en la zona del joystick: en pantalla baja, caen
+   * dentro. Si ese dedo la ha llevado andando, no: al soltarlo sobre la peana, ella volvería sola.
+   */
+  private isProductTap(pointer: Phaser.Input.Pointer): boolean {
+    return this.isShortTouch(pointer) && !(this.onJoystick(pointer) && joystickState.pushed);
+  }
+
+  private isShortTouch(pointer: Phaser.Input.Pointer): boolean {
+    return pointer.getDistance() <= TAP_MAX_DISTANCE && this.ownTouch(pointer);
+  }
+
+  /** ¿El dedo bajó en la zona del joystick, estando encendido? */
+  private onJoystick(pointer: Phaser.Input.Pointer): boolean {
+    return getSession().settings.joystick && inJoystickZone({ x: pointer.downX, y: pointer.downY }, this.scale.width, this.scale.height);
   }
 
   /** Tocar el suelo: la cuidadora va andando hasta allí. */
@@ -498,7 +517,7 @@ export class ShopScene extends Phaser.Scene {
 
   /** Tocar un animal: la cuidadora va hasta su peana (si ya está al lado, el bocadillo late). */
   private onProductTap(pointer: Phaser.Input.Pointer, id: string): void {
-    if (this.closing || !this.isTap(pointer)) return;
+    if (this.closing || !this.isProductTap(pointer)) return;
     this.endEntry();
     const product = this.products.get(id);
     if (!product) return;
@@ -549,7 +568,8 @@ export class ShopScene extends Phaser.Scene {
     // Como en otras tiendas: se compra → precio; no quedan → sello AGOTADO sobre el animal en gris.
     if (done) {
       const stampH = Math.round(Math.max(26, 9 * s));
-      parts.push(addPillButton(this, pos.x, pos.y - 12 * s, stampH * 4.2, stampH, { color: 'red', label: t('shop.soldOut') }).setAngle(-12).setDepth(1500));
+      // Algo por encima del animal: inclinado, un sello largo (ruso) rozaba el precio de 4 cifras de al lado (2026-12-20).
+      parts.push(addPillButton(this, pos.x, pos.y - 15 * s, stampH * 4.3, stampH, { color: 'red', label: t('shop.soldOut'), tilt: -12 }).setAngle(-12).setDepth(1500));
     } else {
       const cost = String(entry.cost);
       const signH = Math.round(Math.max(26, 11 * s));
@@ -563,8 +583,9 @@ export class ShopScene extends Phaser.Scene {
     if (entry.kind === 'extra') {
       // Cuántos tienes ya, en letra pequeña bajo el precio (o el sello): informa, no pide nada.
       const have = t('shop.have', { n: entry.count ?? 0, max: entry.max ?? 0 });
-      // Justo debajo del precio (o del sello), sin pisarlo.
-      const haveY = done ? pos.y + 4 * s : pos.y + 12 * s + Math.round(Math.max(26, 11 * s)) + 1;
+      // Debajo de la fila de precios, también con el sello: a la altura del precio pisaba el de al lado si tenía
+      // 4 cifras (el acuario, 2000; inglés en pantalla baja, 2026-12-20).
+      const haveY = pos.y + 12 * s + Math.round(Math.max(26, 11 * s)) + 1;
       parts.push(markText(addUiText(this, pos.x, haveY, have, textStyle(Math.max(12, Math.round(fontSize * 0.7)), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500), { small: true }));
     }
 
@@ -631,7 +652,7 @@ export class ShopScene extends Phaser.Scene {
       label: t('shop.buy'),
       coin: String(entry.cost),
       onTap: (pointer) => {
-        if (this.isTap(pointer)) void this.onBuy(entry);
+        if (this.isProductTap(pointer)) void this.onBuy(entry);
       },
     })
       .setDepth(3100)

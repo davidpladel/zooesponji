@@ -3,7 +3,7 @@ import { PENS, type PenId } from './pens';
 import type { StringKey } from './strings';
 
 /** Capítulos del libro, por zona del zoo. `inicio` es lo de antes de los animales: no lleva portadilla. */
-export const BOOK_CHAPTERS = ['inicio', 'centro', 'montana', 'granja', 'polo', 'sabana'] as const;
+export const BOOK_CHAPTERS = ['inicio', 'centro', 'montana', 'granja', 'polo', 'sabana', 'acuario'] as const;
 export type ChapterId = (typeof BOOK_CHAPTERS)[number];
 
 /** Recintos de cada capítulo, en el orden en que salen sus páginas. */
@@ -14,6 +14,7 @@ export const CHAPTER_PENS: Record<ChapterId, readonly PenId[]> = {
   granja: ['estanque', 'ovejas', 'cerdos', 'establo'],
   polo: ['pinguinos'],
   sabana: ['sabana', 'elefantes-africanos', 'elefantes-asiaticos'],
+  acuario: ['acuario'],
 };
 
 export const chapterTitleKey = (id: ChapterId): StringKey => `book.chapter.${id}`;

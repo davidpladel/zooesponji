@@ -27,3 +27,16 @@ describe('escenarios de los jugadores con IA', () => {
     expect(save.settings.stats).toBe(false);
   });
 });
+
+describe('escenario todo (2.13.0)', () => {
+  it('todo comprado (acuario con sus 4 delfines incluido), con monedas y sin estadísticas', () => {
+    const todo = ESCENARIOS.todo;
+    expect(todo).toBeDefined();
+    const { save } = todo!;
+    expect(save.state.counts.acuario).toBe(4);
+    expect(save.state.counts.establo).toBe(8);
+    expect(save.state.luna).toBe(true);
+    expect(save.state.clinic).toBe(true);
+    expect(save.settings.stats).toBe(false);
+  });
+});

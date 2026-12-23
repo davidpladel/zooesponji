@@ -1,8 +1,9 @@
+import { bigDolphinKey, dolphinLookKey } from '../world/tankArt';
 import * as Phaser from 'phaser';
 import { ART_KEYS, animalKey, companionKey, foodKey, getArt, idleFrame, lookOr, petKey, propKey } from '../art/art';
 import { bookStartPage, chapterProgress, isBookComplete, isContentPage, isPageUnlocked, pageCoins, pagePosition, type PageCoins } from '../core/book';
 import type { Vec } from '../core/movement';
-import { ANIMALS } from '../data/animals';
+import { ANIMALS, isTankSpecies } from '../data/animals';
 import { FOODS } from '../data/foods';
 import { BOOK_BACK_ID, BOOK_CHAPTERS, BOOK_PAGES, CHAPTER_PENS, chapterPageId, chapterTitleKey, type BookPage, type ChapterId } from '../data/book';
 import { findResident } from '../data/pens';
@@ -191,13 +192,19 @@ export class BookScene extends Phaser.Scene {
     const state = getSession().state;
     this.heading(t('book.index.title'));
     const chapters = BOOK_CHAPTERS.filter((chapter) => CHAPTER_PENS[chapter].length > 0);
-    const rowH = (p.height * 0.78) / chapters.length;
-    const rowW = p.width * 0.82;
+    // Con más de 5 capítulos (el acuario, 2.13.0), en dos columnas: en una, la letra no cabía en pantallas bajas.
+    const cols = chapters.length > 5 ? 2 : 1;
+    const rows = Math.ceil(chapters.length / cols);
+    const rowH = (p.height * 0.78) / rows;
+    const colW = (p.width * 0.86) / cols;
+    const rowW = cols === 1 ? p.width * 0.82 : colW * 0.94;
     const top = p.y + p.height * 0.14;
     chapters.forEach((chapter, i) => {
-      const y = top + i * rowH + rowH / 2;
+      const col = cols === 1 ? 0 : Math.floor(i / rows);
+      const y = top + (i % rows) * rowH + rowH / 2;
+      const x = cols === 1 ? p.centerX : p.centerX + (col - (cols - 1) / 2) * colW;
       const { n, total } = chapterProgress(state, chapter);
-      const row = this.add.container(p.centerX, y).setSize(rowW, rowH * 0.82);
+      const row = this.add.container(x, y).setSize(rowW, rowH * 0.82);
       row.add(pillImage(this, rowW, rowH * 0.82, 'sand'));
       const edge = rowW / 2 - rowW * 0.07;
       const rowSize = Math.round(Math.min(size * 0.85, rowH * 0.4));
@@ -210,7 +217,7 @@ export class BookScene extends Phaser.Scene {
         this.goTo(chapterPageId(chapter));
       });
       this.content.push(row);
-      this.indexRows.set(chapter, { x: p.centerX, y });
+      this.indexRows.set(chapter, { x, y });
     });
   }
 
@@ -333,9 +340,15 @@ export class BookScene extends Phaser.Scene {
     const art = getArt();
     const pic = page.picture;
     let obj: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | Phaser.GameObjects.Text;
-    if (art && pic.kind === 'animal') {
-      // Cada página enseña a su animal, no a uno cualquiera de la especie.
-      const look = lookOr(findResident(page.id)?.resident.look ?? pic.animalId, pic.animalId);
+    // Cada página enseña a su animal, no a uno cualquiera de la especie (los delfines, sin hoja de andar: su emoji).
+    const look = pic.kind === 'animal' ? lookOr(findResident(page.id)?.resident.look ?? pic.animalId, pic.animalId) : '';
+    const tankKey = pic.kind === 'animal' && isTankSpecies(pic.animalId) ? dolphinLookKey(this, findResident(page.id)?.resident.look ?? pic.animalId) : null;
+    if (tankKey) {
+      // El dibujo con más detalle si cabe entero; si no, el normal.
+      const big = bigDolphinKey(this, findResident(page.id)?.resident.look ?? 'delfin');
+      const frame = big ? this.textures.getFrame(big, 0) : null;
+      obj = this.add.sprite(x, y, big && frame && frame.width <= maxW && frame.height <= maxH ? big : tankKey, 0);
+    } else if (art && pic.kind === 'animal' && art.animals[look]) {
       obj = this.add.sprite(x, y, animalKey(look), idleFrame('right'));
     } else if (art && pic.kind === 'companion' && art.companions[pic.animalId]) {
       obj = this.add.sprite(x, y, companionKey(pic.animalId), idleFrame('left'));

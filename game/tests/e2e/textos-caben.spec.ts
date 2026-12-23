@@ -233,6 +233,39 @@ for (const lang of LANGUAGES) {
           await measure(page, 'tienda (con monedas)', problems);
           await home(page);
         });
+        // --- Acuario (2.13.0): en la tienda (con todo lo demás lleno), el aviso de cerrado, dentro y la pecera ---
+        await step('tienda (acuario)', async () => {
+          await zoo(page, async () => {
+            await window.__ZOO__!.setCounts({ cabra: 5, pantera: 2, panda: 3, estanque: 5, ovejas: 5, cerdos: 5, establo: 8, pinguinos: 5, sabana: 8, 'elefantes-africanos': 2 });
+            await window.__ZOO__!.addCoins(5000);
+            window.__ZOO__!.openShop();
+          });
+          await until(page, () => window.__ZOO__!.activeScenes().includes('Shop'), 'la tienda');
+          await measure(page, 'tienda (acuario)', problems);
+          await home(page);
+        });
+        await step('aviso de acuario cerrado', async () => {
+          // Con la cámara en la puerta del acuario, donde sale el aviso (y no junto a las cabras, al salir de la tienda).
+          await zoo(page, () => {
+            const door = window.__ZOO__!.aquariumDoorTile()!;
+            window.__ZOO__!.lookAtTile(door.x, door.y - 2);
+            window.__ZOO__!.toastAquariumLocked();
+          });
+          await until(page, () => window.__ZOO__!.hudToast() !== null, 'el aviso');
+          await measure(page, 'aviso de acuario cerrado', problems);
+        });
+        await step('acuario y pecera', async () => {
+          await zoo(page, async () => {
+            await window.__ZOO__!.setCounts({ acuario: 4 });
+            window.__ZOO__!.openAquarium();
+          });
+          await until(page, () => window.__ZOO__!.aquariumGlassPos() !== null, 'el acuario');
+          await measure(page, 'acuario', problems);
+          await click(page, await zoo(page, () => window.__ZOO__!.aquariumGlassPos()));
+          await until(page, () => window.__ZOO__!.tankDolphins() !== null, 'la pecera', 40_000);
+          await measure(page, 'pecera', problems);
+          await home(page);
+        });
 
         // --- Libro ---
         await step('libro', async () => {
