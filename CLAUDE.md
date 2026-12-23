@@ -66,7 +66,9 @@ dominio y correo.
    (y la spec añadida a la lista de `eventCatalog.test.ts`), `tiene` si se compra algo, apartado en
    `tools/matomo/resumen.mjs` y las estadísticas apagadas en los jugadores con IA. Si la novedad no lleva eventos, la
    spec dice por qué.
-4. **Textos en todos los idiomas del juego** y, si es un animal, su página del libro (`game/README.md` › Añadir un animal). Los
+4. **Cada recinto lleva su cartel redondo** con el dibujo del animal, junto a la entrada: todas las jaulas y también los
+   acuarios. Un recinto nuevo no se da por terminado sin él.
+   **Textos en todos los idiomas del juego** y, si es un animal, su página del libro (`game/README.md` › Añadir un animal). Los
    dibujos propios siguen el protocolo de `game/README.md` › Arte.
 5. **Pruebas de cada cosa, en todos sus casos.** Cada acción, evento o cosa que pase en el juego lleva su prueba
    (unitaria y, si se ve o se toca, de juego con Playwright), una por cada caso de uso posible: el normal, el que se
