@@ -65,6 +65,24 @@ async function scenes(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as unknown as { __ZOO__?: { activeScenes(): string[] } }).__ZOO__?.activeScenes() ?? []).catch(() => []);
 }
 
+/**
+ * La IA tarda segundos entre mirar y tocar, y un niño no: mientras piensa, el juego se queda parado en lo que enseña la
+ * captura. Se paran los fotogramas (`requestAnimationFrame`) y se sueltan al hacer la acción siguiente.
+ */
+const CONGELABLE = `(() => {
+  const original = window.requestAnimationFrame.bind(window);
+  let parado = false;
+  let cola = [];
+  window.requestAnimationFrame = (cb) => original((t) => { if (parado) cola.push(cb); else cb(t); });
+  window.__congelar = (si) => {
+    parado = si;
+    if (!si) { const pendientes = cola; cola = []; for (const cb of pendientes) original(cb); }
+  };
+})()`;
+async function congelar(page: Page, si: boolean): Promise<void> {
+  await page.evaluate((v) => (window as unknown as { __congelar?: (si: boolean) => void }).__congelar?.(v), si).catch(() => undefined);
+}
+
 async function measureFps(page: Page): Promise<number> {
   return page.evaluate(() => new Promise<number>((done) => {
     let frames = 0;
@@ -80,8 +98,10 @@ async function measureFps(page: Page): Promise<number> {
 async function snap(g: Game, accion: string, datos: Record<string, unknown>): Promise<string> {
   const n = g.log.length;
   const file = join(g.dir, `${String(n).padStart(2, '0')}-${accion}.png`);
+  const fps = await measureFps(g.page);
+  await congelar(g.page, true);
   await g.page.screenshot({ path: file });
-  g.log.push({ n, hora: new Date().toISOString(), accion, datos, captura: file, escenas: await scenes(g.page), fps: await measureFps(g.page) });
+  g.log.push({ n, hora: new Date().toISOString(), accion, datos, captura: file, escenas: await scenes(g.page), fps });
   return file;
 }
 
@@ -100,6 +120,7 @@ async function openGame(id: string, escenario: string | null, abrir: string | nu
       if (!window.localStorage.getItem(key!)) window.localStorage.setItem(key!, value!);
     }, [prepared.key, JSON.stringify(prepared.save)]);
   }
+  await context.addInitScript(CONGELABLE);
   if (sinLetras) {
     // El juego pinta sus textos con Canvas 2D: se tapan justo al pintarlos, sin tocar el juego.
     await context.addInitScript(`(() => {
@@ -138,6 +159,7 @@ const num = (v: unknown, max: number): number | null => (typeof v === 'number' &
 async function act(g: Game, path: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
   if (g.log.length > g.acciones) return { error: 'límite' };
   const { page } = g;
+  await congelar(page, false);
   switch (path) {
     case '/tocar': {
       const x = num(body.x, SIZE.width);

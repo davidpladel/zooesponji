@@ -237,3 +237,7 @@ sigue señalándolo aunque ya hayan salido las huellas, y otro toque las apaga: 
 aunque quiera; Haiku leyó los carteles), `veces` en `/arrastrar` (repite el gesto hasta 10 veces) y `acciones` (hasta 150).
 Objetivo nuevo `ahorrar`: llegar al acuario desde cero. Los dos problemas del juego están apuntados en el
 [plan de la 2.14.0](../plans/2026-12-23-version-2-14.md).
+
+**El juego espera a la IA (2026-12-23):** entre acción y acción el mando para los fotogramas, y los suelta con la acción
+siguiente. La IA tarda segundos entre mirar y tocar, y los animales ya no estaban donde los había visto: en la partida
+`peque-sin-leer` (anterior al cambio) tocó unas 20 veces al león sin conseguir darle de comer. Con el cambio, a la primera.
