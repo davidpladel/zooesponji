@@ -97,6 +97,23 @@ describe('lecciones: con qué animal se practica la clínica', () => {
     expect(result.target.penId).toBe(penOf(result.target.residentId));
   });
 
+  it('va montada en el malito: enseña con otro, malito ya o que se pone malito ahora', () => {
+    const horse = residentsIn('establo', 1)[0]!.id;
+    const pig = residentsIn('cerdos', 1)[0]!.id;
+    const state = game({ establo: 1, cerdos: 1 }, true);
+    expect(sickPractice(care({ sick: [horse, pig] }), state, horse)!.target).toEqual({ residentId: pig, penId: 'cerdos', already: true });
+    const result = sickPractice(care({ sick: [horse] }), state, horse)!;
+    expect(result.target.already).toBe(false);
+    expect(result.target.residentId).not.toBe(horse);
+    expect(result.care.sick).toEqual([horse, result.target.residentId]);
+  });
+
+  it('va montada en un caballo sano: no es él quien se pone malito', () => {
+    const horse = residentsIn('establo', 1)[0]!.id;
+    const onlyStable = game({ leon: 0, establo: 1 }, true);
+    expect(sickPractice(emptyCare(), onlyStable, horse)?.target.residentId ?? null).not.toBe(horse);
+  });
+
   it('sin clínica no hay a quién enfermar', () => {
     expect(sickPractice(emptyCare(), game())).toBeNull();
   });
@@ -135,6 +152,11 @@ describe('lección de montar: pasos', () => {
     expect(advanceRide('dismount', { type: 'ride-ended', reason: 'boton' })).toBe('done');
     expect(advanceRide('dismount', { type: 'ride-ended', reason: 'tiempo' })).toBe('done');
     expect(advanceRide('dismount', { type: 'ride-ended', reason: 'cambio' })).toBe('dismount');
+  });
+
+  it('se queda sin caballo sin haberse bajado (se rehace el mundo al cambiar de idioma): otra vez la silla', () => {
+    expect(advanceRide('dismount', { type: 'ride-lost' })).toBe('saddle');
+    expect(advanceRide('saddle', { type: 'ride-lost' })).toBe('saddle');
   });
 
   it('ya montada al empezar: directa al botón', () => {

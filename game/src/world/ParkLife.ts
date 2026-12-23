@@ -166,7 +166,7 @@ export class ParkLife {
   }
 
   private updateSquirrel(s: Squirrel, delta: number, view: Rect): void {
-    this.animateIfSeen(s.walker, view);
+    this.animateIfSeen(s.walker, view, s.state !== 'trepa');
     if (s.state === 'trepa') {
       s.climbed += delta;
       const k = Math.min(1, s.climbed / CLIMB_MS);
@@ -292,7 +292,7 @@ export class ParkLife {
   }
 
   private updatePeacock(p: Peacock, delta: number, view: Rect): void {
-    this.animateIfSeen(p.walker, view);
+    this.animateIfSeen(p.walker, view, p.state === 'anda');
     switch (p.state) {
       case 'espera':
         if (this.clock >= p.until) this.rest(p);
@@ -390,15 +390,15 @@ export class ParkLife {
     return SHOW_OFF_MIN_MS + this.rng() * (SHOW_OFF_MAX_MS - SHOW_OFF_MIN_MS);
   }
 
-  /** Fuera de la cámara no se anima (ni se dibuja). */
-  private animateIfSeen(walker: Walker, view: Rect): void {
+  /** Fuera de la cámara no se anima (ni se dibuja). Al volver, solo mueve las patas si sigue andando (`walking`). */
+  private animateIfSeen(walker: Walker, view: Rect, walking: boolean): void {
     const seen = walker.x >= view.x - VIEW_MARGIN && walker.x <= view.x + view.width + VIEW_MARGIN && walker.y >= view.y - VIEW_MARGIN && walker.y <= view.y + view.height + VIEW_MARGIN;
     const object = walker.object;
     if (object.visible === seen) return;
     object.setVisible(seen);
     if (object instanceof Phaser.GameObjects.Sprite && object.anims) {
-      if (seen) object.anims.resume();
-      else object.anims.pause();
+      if (!seen) object.anims.pause();
+      else if (walking) object.anims.resume();
     }
   }
 

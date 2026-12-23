@@ -554,7 +554,8 @@ export class Pens {
     if (!w || w.lent || !w.walker.object.visible) return null;
     w.lent = true;
     this.scene.tweens.killTweensOf(w.walker.object);
-    w.walker.object.setVisible(false);
+    // Entero, aunque se lo lleven recién comprado, a medio aparecer: si no, al volver seguiría sin verse.
+    w.walker.object.setVisible(false).setAlpha(1).setScale(1).setAngle(0);
     if (this.held === residentId) this.held = null;
     return { x: w.walker.x, y: w.walker.y };
   }

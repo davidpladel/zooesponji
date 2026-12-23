@@ -84,7 +84,9 @@ export type LessonEvent =
   | { type: 'cure-opened' }
   | { type: 'cure-closed'; done: boolean }
   | { type: 'ride-started' }
-  | { type: 'ride-ended'; reason: RideEnd };
+  | { type: 'ride-ended'; reason: RideEnd }
+  /** Se ha quedado sin caballo sin bajarse: el mundo se rehace al cambiar de idioma. */
+  | { type: 'ride-lost' };
 
 /** Cada paso de la limpieza avanza cuando ese paso se completa; si cierra a medias, vuelve a tocar al animal. */
 export function advanceClean(step: CleanLessonStep, event: LessonEvent): CleanLessonStep | 'done' {
@@ -130,6 +132,7 @@ export function firstRideStep(riding: boolean): RideLessonStep {
 /** Cambiar de caballo (`cambio`) no es bajarse: la lección sigue esperando el botón. */
 export function advanceRide(step: RideLessonStep, event: LessonEvent): RideLessonStep | 'done' {
   if (step === 'saddle') return event.type === 'ride-started' ? 'dismount' : step;
+  if (event.type === 'ride-lost') return 'saddle';
   return event.type === 'ride-ended' && event.reason !== 'cambio' ? 'done' : step;
 }
 

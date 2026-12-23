@@ -432,9 +432,11 @@ export class WorldScene extends Phaser.Scene {
     return false;
   }
 
+  /** Se va a otra cosa: ni el animal ni el pavo que se habían tocado siguen esperándola (la pararían por el camino). */
   private cancelFeedTarget(): void {
     this.feedTarget = null;
     this.pens.release();
+    this.dropPeacockTarget();
   }
 
   /** Manda a la cuidadora a dar de comer a un animal concreto. False si ese animal no está en el zoo. */

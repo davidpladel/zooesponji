@@ -1315,3 +1315,29 @@ Solo cambian las pruebas; el juego, no. GitHub no tiene los dibujos y va más le
 
 En el PC, con dibujos, las 16 pasan; sin ellos, 4 pasan y 12 se saltan. Falta verlo en GitHub.
 **Apuntado, sin causa:** una vez, un «Vertex Shader failed» del navegador en la del joystick en árabe; no se ha repetido.
+
+### Revisión del código (2026-12-22)
+
+Una sesión que no había escrito el código revisó la versión y encontró 7 fallos. Arreglados, cada uno con su prueba, que
+fallaba antes (`revision-213.spec.ts` y `lessons.test.ts`):
+
+- **Silla de la comida** (`FeedScene`): soltarle encima una comida arrastrada deprisa, o levantar en ella un dedo que
+  bajó en otro sitio, ya no la monta. Solo un toque suyo.
+- **Pavo pendiente** (`WorldScene.cancelFeedTarget`): si toca un pavo y luego otra cosa, el pavo deja de esperarla y no
+  la para por el camino.
+- **Camillas de la clínica** (`ClinicScene.onBedTap`): si el dedo la ha llevado con el joystick, soltarlo encima de una
+  camilla no abre la cura. El cristal del acuario no cae en la zona del joystick: ahí no pasa.
+- **Caballo invisible** (`Pens.lend`): uno recién comprado que montaba un visitante antes de acabar de aparecer se
+  quedaba con tamaño 0 al bajarse.
+- **Pavos y ardillas al volver a la pantalla** (`ParkLife.animateIfSeen`): los que se habían parado fuera movían las
+  patas quietos, y el pavo no enseñaba bien la cola.
+- **Lección de montar y cambio de idioma** (`ride-lost` en `advanceRide`): el mundo se rehace sin el caballo y la lección
+  se quedaba esperando a que se bajara. Vuelve a enseñar la silla.
+- **Lección de la clínica montada** (`sickPractice`): no practica con el caballo que lleva puesto; señala a otro animal.
+
+Sin eventos nuevos de estadísticas ni textos: `ride-lost` es un aviso interno de la lección, no una bajada del niño, y no
+se cuenta como tal.
+
+**Pendiente, visto en el código y sin reproducir:** elegir sitio en el mapa justo cuando el caballo llega a su lado
+(puede que se suba y no vaya); y un caballo que se pone malito a mitad de la lección de montar (la mano puede quedarse
+sin silla que señalar).

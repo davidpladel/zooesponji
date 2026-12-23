@@ -25,6 +25,8 @@ import { HUD_COIN, addCloseBadge, addPanel, addRibbonTitle, addTile, addVeil, re
 
 /** Un arrastre más corto que esto es un toque sin querer, no una comida soltada fuera. */
 const MISS_MIN_DRAG = 24;
+/** Más que esto (px), el dedo se ha movido: no es un toque en la silla. */
+const TAP_MAX_DISTANCE = 12;
 
 export interface FeedSceneData {
   residentId: string;
@@ -221,7 +223,14 @@ export class FeedScene extends Phaser.Scene {
     const saddle = saddleImage(this, x, y, false);
     saddle.setScale(Math.max(1, Math.round(size / saddle.height)));
     saddle.setInteractive({ useHandCursor: true });
-    saddle.on('pointerup', () => this.ride());
+    // Solo un toque suyo: soltar encima una comida arrastrada (o un dedo que bajó en otro sitio) no la monta.
+    let touch: number | null = null;
+    saddle.on('pointerdown', (pointer: Phaser.Input.Pointer) => (touch = pointer.id));
+    saddle.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      const own = touch === pointer.id && pointer.getDistance() <= TAP_MAX_DISTANCE;
+      touch = null;
+      if (own) this.ride();
+    });
     this.saddle = saddle;
     // La primera vez, la mano la señala (sin palabras). Durante una lección, su mano basta.
     const session = getSession();

@@ -67,13 +67,17 @@ export function cleanPractice(care: CareState, state: GameState): Practice | nul
   return null;
 }
 
-/** Clínica: si ya hay un enfermo, ese. Si no, se pone malito el primero que pueda (con las normas de siempre). */
-export function sickPractice(care: CareState, state: GameState): Practice | null {
+/**
+ * Clínica: si ya hay un enfermo, ese. Si no, se pone malito el primero que pueda (con las normas de siempre). Nunca el
+ * caballo que lleva montado (`riding`): no está en su recinto y no habría nada que señalar.
+ */
+export function sickPractice(care: CareState, state: GameState, riding: string | null = null): Practice | null {
   for (const residentId of care.sick) {
+    if (residentId === riding) continue;
     const penId = penOf(residentId);
     if (penId) return { target: { residentId, penId, already: true }, care };
   }
-  const residentId = sickCandidates(care, state)[0];
+  const residentId = sickCandidates(care, state).find((id) => id !== riding);
   const penId = residentId ? penOf(residentId) : null;
   if (!residentId || !penId) return null;
   return { target: { residentId, penId, already: false }, care: fallSick(care, residentId) };

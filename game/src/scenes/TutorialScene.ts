@@ -207,7 +207,8 @@ export class TutorialScene extends Phaser.Scene {
 
   private prepare(lesson: 'limpieza' | 'clinica'): boolean {
     const session = getSession();
-    const practice = lesson === 'limpieza' ? cleanPractice(session.care, session.state) : sickPractice(session.care, session.state);
+    const riding = this.scene.get<WorldScene>('World').riding()?.residentId ?? null;
+    const practice = lesson === 'limpieza' ? cleanPractice(session.care, session.state) : sickPractice(session.care, session.state, riding);
     if (!practice) return false;
     // Es real, no de mentira: se guarda como cualquier otro sucio o enfermo, pero sin los eventos de barro ni de
     // enfermedad (no son de lo que pasa solo).
@@ -266,6 +267,7 @@ export class TutorialScene extends Phaser.Scene {
     if (scenes[scenes.length - 1] !== this) this.scene.bringToTop();
     this.clock += delta;
     this.pollCleaning();
+    this.pollRide();
     if (!this.scene.isActive()) return;
     this.gesture = this.currentGesture();
     this.updateTrail();
@@ -279,6 +281,11 @@ export class TutorialScene extends Phaser.Scene {
     if (this.lesson !== 'limpieza' || !TOOL_STEPS.includes(this.step) || !this.scene.isActive('Clean')) return;
     const step = this.scene.get<CleanScene>('Clean').state().step;
     if (step !== this.step) this.on({ type: 'clean-step', step });
+  }
+
+  /** Al cambiar de idioma el mundo se rehace y el caballo vuelve al establo sin avisar: la lección enseña otra vez la silla. */
+  private pollRide(): void {
+    if (this.lesson === 'montar' && this.step === 'dismount' && this.world()?.riding() === null) this.on({ type: 'ride-lost' });
   }
 
   /**
