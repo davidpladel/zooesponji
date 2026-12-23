@@ -56,7 +56,7 @@ dominio y correo.
 
 ## En cada evolutivo (cosa nueva del juego)
 
-1. **Rama:** las novedades van en la rama abierta del momento (hoy `feat/plaza-recintos-recorrido`, en GitHub). No
+1. **Rama:** las novedades van en la rama abierta del momento (hoy `feat/release-2.14.0`, en GitHub). No
    se fusiona con `main` ni se crea otra rama sin que David lo pida.
 2. **Spec y plan** en `docs/superpowers/specs/` y `plans/` antes de escribir código. El trabajo se hace en la propia
    sesión, sin subagentes.
