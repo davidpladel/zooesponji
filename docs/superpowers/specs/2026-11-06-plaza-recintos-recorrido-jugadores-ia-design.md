@@ -224,5 +224,11 @@ se quejaban de que el juego iba lento.
 - **Estadísticas:** no lleva eventos; es una herramienta de pruebas que el niño no ve.
 
 **Estado (2026-12-23):** hecho el lanzador, el bloqueo de dos partidas y el cierre limpio, con pruebas unitarias y una
-partida del mando a mano. **Pendiente:** la prueba comparada (el mismo niño y objetivo con Haiku y después con Sonnet),
-que necesita `claude auth login`; el gasto real del jugador ligero está sin medir.
+partida del mando a mano. **Comparación hecha** en sesiones de la aplicación, una tras otra (resumen en
+`zooesponji-private/docs/jugadores-ia/2026-12-23/`): Haiku se rindió a las 31 acciones sin dar de comer a nadie
+(0,51 $); Sonnet usó las 80 y dio de comer al león (1,80 $). Una sesión de la aplicación empieza con unos 100.000
+tokens, justo donde Haiku pasa a costar 5 veces más: por ahí apenas se ahorra. **Pendiente:** medir el jugador ligero
+(necesita `claude auth login` una vez) y decidir el modelo por defecto.
+
+**Pendiente del juego (encontrado por los dos):** en el paso de la tienda del tutorial, tras tocar el botón, la mano
+sigue señalándolo aunque ya hayan salido las huellas, y otro toque las apaga: el niño cree que no funciona.
