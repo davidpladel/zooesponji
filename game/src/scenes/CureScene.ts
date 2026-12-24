@@ -64,7 +64,7 @@ export class CureScene extends Phaser.Scene {
     const top = panelY - panelH / 2;
     addPanel(this, width / 2, panelY, panelW, panelH);
     this.add.image(width / 2, height * 0.4, sceneryTexture(this, panelW * 0.9, height * 0.42));
-    this.animal = animalPortrait(this, found.resident.species, width / 2, height * 0.42, height * 0.26, found.resident.look);
+    this.animal = animalPortrait(this, found.resident.species, width / 2, height * 0.42, height * 0.26, found.resident.look, found.companion);
     // Se ve que está malito: carita triste encima hasta que se cura.
     this.sad = addEmoji(this, this.animal.x + this.animal.displayWidth * 0.45, this.animal.y - this.animal.displayHeight * 0.45, '🤒', height * 0.07).setDepth(20);
     this.tweens.add({ targets: this.sad, scale: 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });

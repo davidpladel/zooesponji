@@ -259,7 +259,7 @@ export class ClinicScene extends Phaser.Scene {
     if (residentId) {
       const found = findResident(residentId);
       if (found) {
-        const portrait = animalPortrait(this, found.resident.species, c.x, c.y, 26 * s, found.resident.look).setOrigin(0.5, 0.85).setDepth(depth + 0.5);
+        const portrait = animalPortrait(this, found.resident.species, c.x, c.y, 26 * s, found.resident.look, found.companion).setOrigin(0.5, 0.85).setDepth(depth + 0.5);
         this.tweens.add({ targets: portrait, scaleY: portrait.scaleY * 0.96, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
         const sad = this.add.text(c.x + 12 * s, c.y - portrait.displayHeight * 0.8, '🤒', { fontSize: `${Math.round(9 * s)}px`, padding: { x: 4, y: 4 } }).setOrigin(0.5).setDepth(depth + 1);
         this.tweens.add({ targets: sad, scale: 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });

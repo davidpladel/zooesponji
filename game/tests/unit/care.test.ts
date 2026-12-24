@@ -97,7 +97,19 @@ describe('cuidados: enfermar y curar', () => {
     expect(ids).not.toContain('trufa');
     expect(ids).not.toContain('tembo');
     expect(ids).toContain('bills');
-    expect(ids).not.toContain('sasha');
+  });
+
+  it('Sasha, la acompañante de Bills, también se pone malita, pero nunca los dos a la vez', () => {
+    const ids = sickCandidates(emptyCare(), game(true));
+    expect(ids.filter((id) => id === 'sasha')).toHaveLength(1);
+    for (const lion of ['bills', 'sasha']) {
+      const left = sickCandidates(care({ sick: [lion] }), game(true));
+      expect(left).not.toContain('bills');
+      expect(left).not.toContain('sasha');
+    }
+    expect(sickCandidates(emptyCare(), game(true, { leon: 0 }))).not.toContain('sasha');
+    expect(sickCandidates(emptyCare(), game(false))).not.toContain('sasha');
+    expect(isSick(cure(fallSick(emptyCare(), 'sasha'), 'sasha'), 'sasha')).toBe(false);
   });
 
   it('nunca dos enfermos en el mismo recinto: los dos elefantes no se ponen malos a la vez', () => {
@@ -150,6 +162,14 @@ describe('cuidados: partidas guardadas', () => {
     const raw = { dirty: ['rosita', 'rosita', 'nadie', 7, 'tembo'], sick: [], muddy: ['cerdos', 'cerdos', 'ovejas', 'elefantes-africanos'] };
     const closed = { ...counts, 'elefantes-africanos': 0 };
     expect(sanitizeCare(raw, closed)).toEqual(care({ dirty: ['rosita'], muddy: ['cerdos'] }));
+  });
+
+  it('Sasha malita se conserva al volver a abrir el juego, salvo sin leones o con Bills ya malito; sucia, nunca', () => {
+    const raw = { dirty: ['sasha'], sick: ['sasha'], muddy: [] };
+    expect(sanitizeCare(raw, counts)).toEqual(care({ sick: ['sasha'] }));
+    expect(sanitizeCare(raw, { ...counts, leon: 0 })).toEqual(emptyCare());
+    expect(sanitizeCare({ ...raw, sick: ['bills', 'sasha'] }, counts)).toEqual(care({ sick: ['bills'] }));
+    expect(sanitizeCare({ ...raw, sick: [], dirty: ['sasha'] }, counts)).toEqual(emptyCare());
   });
 
   it('descarta animales que aún no han llegado y sucios de recintos sin charco', () => {

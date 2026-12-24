@@ -1,5 +1,5 @@
 import { ANIMALS, type AnimalId } from '../data/animals';
-import { PEN_IDS, findResident, isBuildingPen, residentsIn, type PenId } from '../data/pens';
+import { PENS, PEN_IDS, findResident, isBuildingPen, residentsIn, type PenId } from '../data/pens';
 import { isPenOpen, penCount, type GameState } from './economy';
 import type { PenSpace } from './flock';
 
@@ -53,10 +53,7 @@ export function randomDelay(range: { readonly min: number; readonly max: number 
   return range.min + Math.floor(rng() * (range.max - range.min + 1));
 }
 
-const penOf = (residentId: string): PenId | null => {
-  const found = findResident(residentId);
-  return found && !found.companion ? found.penId : null;
-};
+const penOf = (residentId: string): PenId | null => findResident(residentId)?.penId ?? null;
 
 export function makeMuddy(care: CareState, penId: MudPenId): CareState {
   return care.muddy.includes(penId) ? care : { ...care, muddy: [...care.muddy, penId] };
@@ -76,13 +73,14 @@ export function clean(care: CareState, penId: MudPenId, residentId: string): Car
   return { ...care, dirty, muddy: anyLeft ? care.muddy : care.muddy.filter((id) => id !== penId) };
 }
 
-/** Animales que pueden ponerse malitos ahora: con la clínica comprada, de recintos sin otro enfermo. */
+/** Animales que pueden ponerse malitos ahora (Sasha también): con la clínica comprada, de recintos sin otro enfermo. */
 export function sickCandidates(care: CareState, state: GameState): string[] {
   if (!state.clinic || care.sick.length >= MAX_SICK) return [];
   const busy = new Set(care.sick.map(penOf));
-  return PEN_IDS.filter((penId) => !isBuildingPen(penId) && isPenOpen(state, penId) && !busy.has(penId)).flatMap((penId) =>
-    residentsIn(penId, penCount(state, penId)).map((r) => r.id),
-  );
+  return PEN_IDS.filter((penId) => !isBuildingPen(penId) && isPenOpen(state, penId) && !busy.has(penId)).flatMap((penId) => {
+    const { companion } = PENS[penId];
+    return [...residentsIn(penId, penCount(state, penId)), ...(companion ? [companion] : [])].map((r) => r.id);
+  });
 }
 
 /** Se pone malito. Un enfermo no está sucio: al tocarlo toca curarlo, no lavarlo. */
@@ -107,8 +105,9 @@ export function sanitizeCare(raw: unknown, counts: Readonly<Record<PenId, number
   const ids = (value: unknown): string[] => (Array.isArray(value) ? [...new Set(value.filter((v): v is string => typeof v === 'string'))] : []);
   const arrived = (residentId: string): PenId | null => {
     const found = findResident(residentId);
-    if (!found || found.companion) return null;
-    return found.index < (counts[found.penId] ?? 0) ? found.penId : null;
+    if (!found) return null;
+    // La acompañante (índice -1) está desde que llega el primero de su recinto.
+    return Math.max(found.index, 0) < (counts[found.penId] ?? 0) ? found.penId : null;
   };
 
   const sick: string[] = [];

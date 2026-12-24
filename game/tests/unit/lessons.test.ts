@@ -90,6 +90,11 @@ describe('lecciones: con qué animal se practica la clínica', () => {
     expect(result.care.sick).toHaveLength(2);
   });
 
+  it('si la malita es Sasha, se enseña con ella, sin enfermar a otro', () => {
+    const before = care({ sick: ['sasha'] });
+    expect(sickPractice(before, game({}, true))).toEqual({ target: { residentId: 'sasha', penId: 'leon', already: true }, care: before });
+  });
+
   it('sin enfermos: enferma a uno', () => {
     const result = sickPractice(emptyCare(), game({}, true))!;
     expect(result.target.already).toBe(false);
