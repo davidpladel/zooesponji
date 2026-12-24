@@ -31,6 +31,8 @@ import { LESSON_SKIP_WAIT_MS, LESSON_START_MS, pendingLessonOffers } from '../co
 import type { TutorialOfferSceneData } from './TutorialOfferScene';
 import { computeZoom } from '../systems/viewport';
 import { createKeeper, createPet, type Walker } from '../world/Actors';
+import { dressKeeper } from '../world/Cuidadora3d';
+import { frame3d } from '../world/Leon3d';
 import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
 import { Mount } from '../world/Mount';
@@ -188,6 +190,7 @@ export class WorldScene extends Phaser.Scene {
     const spawn = tileCenter(readSpawn(mapData), TILE_SIZE);
     this.marker = this.add.image(0, 0, TEXTURES.marker).setVisible(false).setDepth(3);
     this.keeper = createKeeper(this, spawn.x, spawn.y);
+    dressKeeper(this, this.keeper.object);
     this.onFoot = this.keeper;
     this.mounted = null;
     this.ride = null;
@@ -889,6 +892,16 @@ export class WorldScene extends Phaser.Scene {
     this.scene.pause();
     const data: CleanSceneData = { residentId };
     this.scene.launch('Clean', data);
+  }
+
+  /** Prueba: el dibujo 3D de la cuidadora en el parque, o null si va con el de siempre (para pruebas). */
+  keeper3d(): string | null {
+    return frame3d(this.onFoot.object);
+  }
+
+  /** Prueba: el dibujo 3D de este animal en su recinto (para pruebas). */
+  penLion3d(residentId: string): string | null {
+    return this.pens.lion3d(residentId);
   }
 
   private openFeed(residentId: string): void {

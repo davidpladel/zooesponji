@@ -13,6 +13,11 @@ export interface ImageInfo {
   height: number;
 }
 
+/** Hoja de un personaje en 3D (prueba): qué dibujo hay en cada fotograma. */
+export interface Sheet3d extends SheetInfo {
+  frames: string[];
+}
+
 /** Pieza de decoración; si es animada, `file` es una hoja horizontal de `frames` fotogramas de `width`. */
 export interface PropImage extends ImageInfo {
   frames?: number;
@@ -49,6 +54,8 @@ export interface ArtManifest {
   caballos: Record<string, ImageInfo>;
   /** Parque (2.13.0): el pavo real (3×5 de 32×32) y las ardillas del pack (3×4 de 16×16); vacío = emojis. */
   parque: Record<string, ImageInfo>;
+  /** Prueba: leones y cuidadora en 3D (`leon-paseo`, `cuidadora-parque`…); vacío = los del pack. */
+  dibujos3d: Record<string, Sheet3d>;
 }
 
 type Loose = Record<string, unknown>;
@@ -186,7 +193,19 @@ export function parseManifest(value: unknown): ArtManifest | null {
     }
   }
 
+  const dibujos3d: Record<string, Sheet3d> = {};
+  if (value.dibujos3d !== undefined) {
+    if (!isObject(value.dibujos3d)) return null;
+    for (const [name, raw] of Object.entries(value.dibujos3d)) {
+      const s = asSheet(raw);
+      const frames = isObject(raw) ? raw.frames : null;
+      if (!s || !Array.isArray(frames) || frames.some((f) => typeof f !== 'string')) return null;
+      dibujos3d[name] = { ...s, frames: frames as string[] };
+    }
+  }
+
   return {
+    dibujos3d,
     props,
     interior,
     acuario,

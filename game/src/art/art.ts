@@ -56,6 +56,9 @@ export function lookOr(look: string, species: AnimalId): string {
   return resolveLook(getArt(), look, species);
 }
 
+/** Textura de una hoja de dibujos en 3D (prueba): `leon-paseo`, `cuidadora-parque`… */
+export const key3d = (sheetName: string): string => `3d-${sheetName}`;
+
 /** Encola en el loader todas las imágenes del manifiesto. */
 export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
   const sheet = (key: string, s: SheetInfo) =>
@@ -78,6 +81,7 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
     const companion = m.companions[id];
     if (companion) sheet(companionKey(id), companion);
   }
+  for (const [name, s] of Object.entries(m.dibujos3d)) sheet(key3d(name), s);
   for (const [id, s] of Object.entries(m.pets)) sheet(petKey(id), s);
   m.vets.forEach((v, i) => sheet(vetKey(i), v));
   for (const [piece, img] of Object.entries(m.interior)) scene.load.image(interiorKey(piece), url(img.file));

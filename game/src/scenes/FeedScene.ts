@@ -13,6 +13,8 @@ import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import { foodKey, getArt } from '../art/art';
 import { animalPortrait } from '../world/Actors';
+import { dressMealLion, frame3d } from '../world/Leon3d';
+import type { LionMeal } from '../core/leon3d';
 import { addHand } from '../ui/hand';
 import type { TutorialScene } from './TutorialScene';
 import { sceneryTexture } from '../ui/paint';
@@ -59,6 +61,8 @@ export class FeedScene extends Phaser.Scene {
   private companion = false;
   private animal!: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
   private baseScale = 1;
+  /** Prueba: el león o la leona en 3D, que mira la comida y pone caras. */
+  private lion: LionMeal | null = null;
   private speech!: UiText;
   private readonly foods = new Map<FoodId, Food>();
   private readonly homes = new Map<FoodId, Vec>();
@@ -114,6 +118,10 @@ export class FeedScene extends Phaser.Scene {
     this.add.image(width / 2, height * 0.37, sceneryTexture(this, panelW * 0.9, height * 0.44));
     this.animal = animalPortrait(this, this.animalId, width / 2, height * 0.37, height * 0.3, this.look, this.companion);
     this.baseScale = this.animal.scaleX;
+    this.lion =
+      this.animalId === 'leon' && this.animal instanceof Phaser.GameObjects.Sprite
+        ? dressMealLion(this, this.animal, this.companion ? 'leona' : 'leon')
+        : null;
     const title = t(`book.page.${this.residentId}.title` as StringKey);
     addRibbonTitle(this, width / 2, top, Math.min(panelW * 0.6, 440), Phaser.Math.Clamp(height * 0.14, 40, 80), title);
     this.speech = addUiText(this, width / 2 + height * 0.22, height * 0.2, '', textStyle(Math.round(height * 0.06), '#ffffff', '#4e342e'))
@@ -151,6 +159,9 @@ export class FeedScene extends Phaser.Scene {
     if (!food) return;
     food.x += (this.dragging.target.x - food.x) * FOLLOW;
     food.y += (this.dragging.target.y - food.y) * FOLLOW;
+    const dx = food.x - this.animal.x;
+    const reach = this.animal.displayHeight;
+    this.lion?.look({ side: Math.abs(dx) < reach * 0.35 ? 0 : dx < 0 ? -1 : 1, near: Math.hypot(dx, food.y - this.animal.y) < reach * 0.95 });
   }
 
   close(): void {
@@ -169,6 +180,11 @@ export class FeedScene extends Phaser.Scene {
     const foods: Partial<Record<FoodId, Vec>> = {};
     for (const [id, home] of this.homes) foods[id] = { x: home.x, y: home.y };
     return { animal: { x: this.animal.x, y: this.animal.y }, foods };
+  }
+
+  /** Prueba: el dibujo 3D que se ve, o null si va con el de siempre (para pruebas). */
+  lion3d(): string | null {
+    return frame3d(this.animal);
   }
 
   isBusy(): boolean {
@@ -282,6 +298,7 @@ export class FeedScene extends Phaser.Scene {
     const id = food.getData('food') as FoodId;
     if (!this.dragging || this.dragging.id !== id) return;
     this.dragging = null;
+    this.lion?.look(null);
     const bounds = this.animal.getBounds();
     const target: Rect = { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
     if (!this.busy && isDropOnTarget({ x: pointer.x, y: pointer.y }, target, DROP_MARGIN)) {
@@ -438,6 +455,7 @@ export class FeedScene extends Phaser.Scene {
   }
 
   private playReaction(result: FeedResult, foodId: FoodId): void {
+    this.lion?.react(result.reaction);
     const animal = this.animal;
     const baseX = this.scale.width / 2;
     this.tweens.killTweensOf(animal);

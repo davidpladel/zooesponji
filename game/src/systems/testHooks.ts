@@ -120,6 +120,10 @@ export interface ZooTestApi {
   /** El engranaje de ajustes se ve (solo andando por el zoo). */
   hudGearVisible(): boolean;
   openFeed(residentId: string): void;
+  /** Prueba del león en 3D: el dibujo que se ve en el recinto y al comer (null = el de siempre). */
+  penLion3d(residentId: string): string | null;
+  feedLion3d(): string | null;
+  keeper3d(): string | null;
   feedTargets(): { animal: Vec; foods: Partial<Record<FoodId, Vec>> } | null;
   /** Suciedad, enfermedades y charcos tal como están guardados. */
   care(): CareState;
@@ -473,6 +477,9 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       if (game.scene.isActive('World')) game.scene.pause('World');
       game.scene.start('Feed', { residentId });
     },
+    penLion3d: (residentId) => game.scene.getScene<WorldScene>('World').penLion3d(residentId),
+    keeper3d: () => activeScene<WorldScene>('World')?.keeper3d() ?? null,
+    feedLion3d: () => activeScene<FeedScene>('Feed')?.lion3d() ?? null,
     feedTargets: () => activeScene<FeedScene>('Feed')?.targetsOnScreen() ?? null,
     care: () => getSession().care,
     forceMuddy: async (penId) => {

@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path';
 import { animatedStrip, composedStrip, characterSheet, crop, editSheet, erase, overlay, refill } from './art/pngTools.ts';
 import { buildLook, finished } from './art/looks.ts';
-import { assertPrivateRepo, config, readOverlay, readSource, root } from './art/source.ts';
+import { assertPrivateRepo, config, privateRepo, readOverlay, readSource, root } from './art/source.ts';
 
 assertPrivateRepo();
 const outDir = join(root, 'public/art');
@@ -123,6 +123,19 @@ for (const [name, p] of Object.entries(config.parque ?? {})) {
   parque[name] = image(readSource({ zip: p.zip, file: p.file }), `parque-${name}.png`);
 }
 
+// Prueba: leones y cuidadora en 3D (dibujos propios sacados de Blender). Sin ellos, el juego usa los del pack.
+const dibujos3d: Record<string, { file: string; frameWidth: number; frameHeight: number; frames: string[] }> = {};
+for (const who of ['leon-3d', 'cuidadora-3d']) {
+  const dir = join(privateRepo, 'art-work', who, 'juego');
+  if (!existsSync(join(dir, 'hojas.json'))) continue;
+  const sheets = JSON.parse(readFileSync(join(dir, 'hojas.json'), 'utf8')) as typeof dibujos3d;
+  for (const [name, s] of Object.entries(sheets)) {
+    const file = `3d-${s.file}`;
+    writeFileSync(join(outDir, file), readFileSync(join(dir, s.file)));
+    dibujos3d[name] = { ...s, file };
+  }
+}
+
 const manifest = {
   version: 1,
   terrain: { file: save(terrain, 'terrain.png'), columns: config.terrain.columns },
@@ -140,6 +153,7 @@ const manifest = {
   acuario,
   caballos,
   parque,
+  dibujos3d,
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Arte importado en ${outDir}`);

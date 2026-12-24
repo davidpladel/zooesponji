@@ -15,6 +15,7 @@ import { shopItemForPen } from '../data/shop';
 import { t } from '../data/strings';
 import { addPillButton } from '../ui/widgets';
 import { createAnimal, createCompanion, type Walker } from './Actors';
+import { frame3d } from './Leon3d';
 import type { Petting, Seated } from './VisitorCrowd';
 import { Mount } from './Mount';
 import { visitorMountedPiece } from '../core/riding';
@@ -41,6 +42,9 @@ interface Wanderer {
   /** Ms que descansa un caballo tras un paseo con un visitante antes de llevar a otro. */
   rideRest: number;
 }
+
+/** Ms de más que descansa un león en 3D cada vez que se para. */
+const LION_EXTRA_REST = 3000;
 
 interface Pen {
   id: PenId;
@@ -500,7 +504,9 @@ export class Pens {
     const others = all.filter((o) => o !== w && !o.lent).map((o) => o.roam);
     const next = stepRoamer(w.roam, others, pen.space, delta, Math.random);
     const moved = next.pos.x !== w.roam.pos.x || next.pos.y !== w.roam.pos.y;
-    w.roam = next;
+    // Los leones en 3D (prueba) descansan más al llegar: les da tiempo a sentarse y hacer algún gesto.
+    const arrived = w.roam.target !== null && next.target === null;
+    w.roam = arrived && frame3d(w.walker.object) ? { ...next, rest: next.rest + LION_EXTRA_REST } : next;
     if (moved) w.walker.moveTo(next.pos.x, next.pos.y);
     else w.walker.stop();
   }
@@ -635,6 +641,12 @@ export class Pens {
   anchorOf(residentId: string): Vec | null {
     const w = this.find(residentId);
     return w ? { x: w.walker.x, y: w.walker.y - 16 - (w.radius - BODY_RADIUS) * 2 } : null;
+  }
+
+  /** Prueba: el dibujo 3D que se ve de este animal, o null si va con el de siempre (para pruebas). */
+  lion3d(residentId: string): string | null {
+    const w = this.find(residentId);
+    return w ? frame3d(w.walker.object) : null;
   }
 
   hold(residentId: string): void {
