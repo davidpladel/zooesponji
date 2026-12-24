@@ -3,7 +3,9 @@ import { getArt, propAnimKey, propKey } from '../art/art';
 import { TILE_SIZE } from '../config';
 import { emptyCare, insidePuddle, isDirty, isMudPen, isSick, puddleArt, puddleSpot, type CareState, type MudPenId } from '../core/care';
 import { penCount, isPenOpen, type GameState } from '../core/economy';
-import { BODY_RADIUS, fleeTarget, followTarget, penSpace, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
+import { BODY_RADIUS, fleeTarget, followTarget, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
+import { isAfloat, isAshore, landing, padInFront, poolOf, stepSwimmer, type Pool } from '../core/swim';
+import { FLAT_DEPTH } from '../core/depth';
 import { gateAtDoorstep, nearestWithin, rectContains, rectsOverlap, tapDistance, type Rect } from '../core/interaction';
 import { MIN_GAP } from '../core/obstacles';
 import type { Vec } from '../core/movement';
@@ -17,7 +19,7 @@ import { t } from '../data/strings';
 import { addPillButton } from '../ui/widgets';
 import { createAnimal, createCompanion, type Walker } from './Actors';
 import { frame3d } from './Leon3d';
-import { isBusy3d, isDrinking3d, setCalled3d, setShore3d, setSick3d } from './Animal3d';
+import { isBusy3d, isDrinking3d, setAfloat3d, setCalled3d, setShore3d, setSick3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
 import { Mount } from './Mount';
 import { visitorMountedPiece } from '../core/riding';
@@ -49,10 +51,19 @@ interface Wanderer {
   shore: WaterEdge | null;
   /** Ha llegado a la orilla y está bebiendo. */
   sipping: boolean;
+  /** El nombre de sus hojas en 3D; null en los acompañantes. */
+  look: string | null;
+  /** Los que nadan: iba a su aire por el agua (si se pone malito, deja lo que hacía) y la orilla por la que sale. */
+  swimming: boolean;
+  landing: Vec | null;
 }
 
 /** Ms de más que descansa un animal en 3D cada vez que se para. */
 const EXTRA_REST_3D = 3000;
+/** Cuántas veces más rápido que paseando sale del agua el animal al que va a ver la cuidadora. */
+const CALLED_SPEED = 2.4;
+/** Entre el agua (`FLAT_DEPTH`) y los nenúfares (dos más arriba): por aquí pasa por detrás de ellos. */
+const BEHIND_PADS_DEPTH = FLAT_DEPTH + 1;
 /** Ms que espera para volver a intentarlo si no hay orilla libre o no ha podido llegar. */
 const THIRST_RETRY = 5000;
 const nextThirst = (species: AnimalId | null): number => ((species && species3d(species)?.drinks?.every) || 0) * (1 + Math.random());
@@ -61,6 +72,8 @@ interface Pen {
   id: PenId;
   rect: Rect;
   space: PenSpace;
+  /** Su agua, para los que nadan; null si no hay. */
+  pool: Pool | null;
   gate: Point;
   home: Vec;
   /** Animales del recinto (el primero existe siempre; si está cerrado, se ve en fantasma). */
@@ -157,7 +170,7 @@ const LABEL_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
   strokeThickness: 2,
 };
 
-const wanderer = (walker: Walker, residentId: string | null, species: AnimalId | null, radius: number, rest = Math.random() * 2000): Wanderer => ({
+const wanderer = (walker: Walker, residentId: string | null, species: AnimalId | null, radius: number, look: string | null, rest = Math.random() * 2000): Wanderer => ({
   walker,
   residentId,
   species,
@@ -172,6 +185,9 @@ const wanderer = (walker: Walker, residentId: string | null, species: AnimalId |
   thirst: nextThirst(species),
   shore: null,
   sipping: false,
+  look,
+  swimming: false,
+  landing: null,
 });
 
 const radiusOf = (species: AnimalId): number => ANIMALS[species].radius ?? BODY_RADIUS;
@@ -237,15 +253,15 @@ export class Pens {
       const spot = (i: number): Vec => spots[i] ?? home;
       const animals = here.map((resident, i) => {
         const p = spot(i);
-        return wanderer(createAnimal(scene, resident.species, p.x, p.y, resident.look, look3d({ resident })), resident.id, resident.species, radiusOf(resident.species));
+        return wanderer(createAnimal(scene, resident.species, p.x, p.y, resident.look, look3d({ resident })), resident.id, resident.species, radiusOf(resident.species), look3d({ resident }));
       });
       const companionAt = spot(count);
       const companionWalker = hasCompanion ? createCompanion(scene, lead, companionAt.x, companionAt.y) : null;
-      const companion = companionWalker ? wanderer(companionWalker, def.companion?.id ?? null, null, radiusOf(lead), 500 + Math.random() * 1500) : null;
+      const companion = companionWalker ? wanderer(companionWalker, def.companion?.id ?? null, null, radiusOf(lead), null, 500 + Math.random() * 1500) : null;
       for (const w of [...animals, ...(companion ? [companion] : [])]) w.walker.object.setAlpha(unlocked ? 1 : LOCKED_ALPHA);
 
       if (isMudPen(id)) this.addPuddle(id, space);
-      this.pens.push({ id, rect, space, gate: gate.tile, home, animals, companion, lock, lockAt: { x: home.x, y: home.y + 14 }, lockPrice: price, petting: def.visitors === true, keeperInside: false, followLeft: 0, shown: unlocked });
+      this.pens.push({ id, rect, space, pool: poolOf(rect, props, TILE_SIZE, waters), gate: gate.tile, home, animals, companion, lock, lockAt: { x: home.x, y: home.y + 14 }, lockPrice: price, petting: def.visitors === true, keeperInside: false, followLeft: 0, shown: unlocked });
     }
   }
 
@@ -264,7 +280,7 @@ export class Pens {
       for (const w of all) {
         if (w.lent) continue;
         if (w.residentId !== null && w.residentId === this.held) {
-          w.walker.stop();
+          if (!this.leaveWater(pen, w, all, delta, CALLED_SPEED)) w.walker.stop();
           continue;
         }
         if (art) this.roam(pen, w, all, delta);
@@ -558,7 +574,96 @@ export class Pens {
     return false;
   }
 
+  /** El agua de su recinto si es de los que nadan y ya tiene sus dibujos en 3D; si no, null: por tierra, como siempre. */
+  private poolFor(pen: Pen, w: Wanderer): Pool | null {
+    return w.species && species3d(w.species)?.swims && frame3d(w.walker.object) ? pen.pool : null;
+  }
+
+  /** Lo pone ahí: nadando o andando, y por detrás de los nenúfares si toca. */
+  private placeSwimmer(pool: Pool, w: Wanderer, to: Vec): void {
+    w.walker.moveTo(to.x, to.y);
+    const afloat = isAfloat(pool, to);
+    setAfloat3d(w.walker.object, afloat);
+    if (afloat && padInFront(pool, to)) w.walker.object.setDepth(BEHIND_PADS_DEPTH);
+  }
+
+  /** La orilla por la que sale: la más cercana sin nadie. */
+  private landingOf(pool: Pool, w: Wanderer, all: readonly Wanderer[]): Vec {
+    return (w.landing ??= landing(pool, w.roam.pos, all.filter((o) => o !== w).map((o) => o.roam.pos)));
+  }
+
+  /**
+   * Sale del agua por la orilla más cercana (viene la cuidadora, o está malito). Va derecho: nadie le corta el paso, porque
+   * hay quien lo espera. False si ya está fuera o no es de los que nadan.
+   */
+  private leaveWater(pen: Pen, w: Wanderer, all: readonly Wanderer[], delta: number, hurry: number): boolean {
+    const pool = this.poolFor(pen, w);
+    if (!pool || (!w.landing && isAshore(pool, w.roam.pos))) return false;
+    const to = this.landingOf(pool, w, all);
+    const { pos } = w.roam;
+    const left = Math.hypot(to.x - pos.x, to.y - pos.y);
+    const step = (ROAM_SPEED * hurry * delta) / 1000;
+    const next = left <= step ? { ...to } : { x: pos.x + ((to.x - pos.x) / left) * step, y: pos.y + ((to.y - pos.y) / left) * step };
+    if (left <= step) w.landing = null;
+    w.roam = { ...w.roam, pos: next, target: null, rest: 1000 };
+    this.placeSwimmer(pool, w, next);
+    return true;
+  }
+
+  /** Los que nadan van y vienen entre el agua y la hierba. False si este no nada (o está malito y ya está fuera del agua). */
+  private swim(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): boolean {
+    const pool = this.poolFor(pen, w);
+    const swims = pool && species3d(w.species!)!.swims;
+    if (!pool || !swims) return false;
+    if (w.residentId !== null && isSick(this.care, w.residentId)) {
+      if (w.swimming) w.roam = { ...w.roam, target: null };
+      w.swimming = false;
+      return this.leaveWater(pen, w, all, delta, 1);
+    }
+    w.swimming = true;
+    w.landing = null;
+    if (w.roam.target === null && isBusy3d(w.walker.object)) {
+      w.walker.stop();
+      return true;
+    }
+    const others = all.filter((o) => o !== w && !o.lent);
+    const leads = w.look === null ? undefined : swims.follows[w.look];
+    const next = stepSwimmer(w.roam, others.map((o) => o.roam), pool, delta, Math.random, {
+      share: swims.share,
+      speed: swims.speed[w.look ?? ''],
+      walk: swims.walk[w.look ?? ''],
+      leader: others.find((o) => leads !== undefined && o.look === leads)?.roam.pos ?? null,
+      extraRest: EXTRA_REST_3D,
+    });
+    const moved = next.pos.x !== w.roam.pos.x || next.pos.y !== w.roam.pos.y;
+    w.roam = next;
+    if (moved) this.placeSwimmer(pool, w, next.pos);
+    else w.walker.stop();
+    return true;
+  }
+
+  /** ¿Está saliendo del agua para que lo vean de cerca? La cuidadora espera a que llegue a la orilla. */
+  isComing(residentId: string): boolean {
+    const at = this.swimmerIn(residentId);
+    return at !== null && (at.w.landing !== null || !isAshore(at.pool, at.w.roam.pos));
+  }
+
+  /** Dónde se va a encontrar la cuidadora con él: donde está o, si nada, la orilla por la que va a salir. */
+  meetingPoint(residentId: string): Vec | null {
+    const at = this.swimmerIn(residentId);
+    if (at && this.isComing(residentId)) return { ...this.landingOf(at.pool, at.w, this.members(at.pen)) };
+    return this.positionOf(residentId);
+  }
+
+  private swimmerIn(residentId: string): { pen: Pen; w: Wanderer; pool: Pool } | null {
+    const pen = this.pens.find((p) => p.animals.some((a) => a.residentId === residentId));
+    const w = pen?.animals.find((a) => a.residentId === residentId);
+    const pool = pen && w ? this.poolFor(pen, w) : null;
+    return pen && w && pool ? { pen, w, pool } : null;
+  }
+
   private roam(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): void {
+    if (this.swim(pen, w, all, delta)) return;
     if (this.drink(pen, w, all, delta)) {
       w.walker.stop();
       return;
@@ -725,7 +830,10 @@ export class Pens {
 
   release(): void {
     const w = this.held === null ? null : this.find(this.held);
-    if (w) setCalled3d(w.walker.object, false);
+    if (w) {
+      setCalled3d(w.walker.object, false);
+      w.landing = null;
+    }
     this.held = null;
   }
 
@@ -869,7 +977,7 @@ export class Pens {
     const entry = this.entryOf(pen);
     const resident = PENS[pen.id].residents[pen.animals.length];
     if (!resident) return;
-    const w = wanderer(createAnimal(this.scene, resident.species, entry.x, entry.y, resident.look, look3d({ resident })), resident.id, resident.species, radiusOf(resident.species), 800);
+    const w = wanderer(createAnimal(this.scene, resident.species, entry.x, entry.y, resident.look, look3d({ resident })), resident.id, resident.species, radiusOf(resident.species), look3d({ resident }), 800);
     pen.animals.push(w);
     w.walker.object.setScale(0);
     this.scene.tweens.add({ targets: w.walker.object, scale: 1, duration: 600, delay: 300, ease: 'Back.easeOut' });

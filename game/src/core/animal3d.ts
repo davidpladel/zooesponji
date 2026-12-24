@@ -24,12 +24,27 @@ export interface Species3d {
    * centro (pasa los 8 de tierra pintados en el borde y toca el agua); `room`, su radio mientras bebe, para que no lo empujen.
    */
   drinks?: { steps: readonly Step[]; every: number; reach: number; snout: number; room: number };
+  /** Los que nadan en el agua de su recinto (`core/swim.ts`); para los demás, el agua es un obstáculo. */
+  swims?: {
+    /** De 0 a 1: cuántas veces, al ir a algún sitio, elige el agua. */
+    share: number;
+    /** Por aspecto: cuántas veces más rápido nada, o anda, que los demás. */
+    speed: Readonly<Record<string, number>>;
+    walk: Readonly<Record<string, number>>;
+    /** Quién va siempre detrás de quién, por aspecto. */
+    follows: Readonly<Record<string, string>>;
+    /** Lo que hacen en el agua: los gestos de todos y el propio de cada uno. */
+    gestures: Steps3d;
+    own: Steps3d;
+  };
   reactions: Readonly<Record<Reaction, readonly Step[]>>;
   /** Dibujos que tiene que traer cada hoja. */
   sheets: Readonly<Record<Sheet3dKind, readonly string[]>>;
 }
 
 const WALK_MS = 80;
+/** Ms de cada dibujo al nadar (son 4). */
+const SWIM_MS = 150;
 const BREATHE_MS = 260;
 /** Un enfermo respira más despacio. */
 const SICK_MS = 480;
@@ -99,11 +114,12 @@ class Gestures {
 /** Quieto: respira y parpadea cada pocos segundos. */
 class Still {
   private clock = 0;
+  constructor(private readonly rest = 'quieto', private readonly blink = 'parpadeo') {}
   frame(delta: number): string {
     this.clock += delta;
     const blink = this.clock % BLINK_EVERY;
-    if (this.clock > BLINK_EVERY && blink < 210) return blink < 60 || blink >= 150 ? 'parpadeo0' : 'parpadeo1';
-    return `quieto${Math.floor(this.clock / BREATHE_MS) % 4}`;
+    if (this.clock > BLINK_EVERY && blink < 210) return blink < 60 || blink >= 150 ? `${this.blink}0` : `${this.blink}1`;
+    return `${this.rest}${Math.floor(this.clock / BREATHE_MS) % 4}`;
   }
 }
 
@@ -127,17 +143,24 @@ export class PenLife {
   private readonly still = new Still();
   private readonly ailing: Ailing;
   private readonly gestures: Gestures;
+  private readonly floating = new Still('flota', 'flotaparpadeo');
+  /** Los gestos del agua; null si no nada. */
+  private readonly splashes: Gestures | null;
+  private afloat = false;
   private sip: Strip | null = null;
   private full = false;
   constructor(private readonly def: Species3d, look: string, rng: Rng = Math.random) {
     const own = def.own[look];
     this.ailing = new Ailing(rng);
     this.gestures = new Gestures(own ? { ...def.gestures, propio: own } : def.gestures, rng, PEN_FIRST, PEN_BETWEEN, own ? 'propio' : null);
+    const { swims } = def;
+    const wet = swims?.own[look];
+    this.splashes = swims ? new Gestures(wet ? { ...swims.gestures, propio: wet } : swims.gestures, rng, PEN_FIRST, PEN_BETWEEN, wet ? 'propio' : null) : null;
   }
 
   /** ¿A mitad de un gesto? El recinto espera a que lo acabe antes de llevarlo a otro sitio. */
   get busy(): boolean {
-    return this.gestures.busy || this.sip !== null;
+    return this.gestures.busy || this.splashes?.busy === true || this.sip !== null;
   }
 
   /** ¿Ha acabado de beber, o lo ha dejado a medias? Hasta que se aparta de la orilla. */
@@ -147,11 +170,17 @@ export class PenLife {
 
   /**
    * `calm`: no es momento de gestos (el tutorial, o la cuidadora viene a verlo). `shore`: está en la orilla para beber, con
-   * el agua a ese lado.
+   * el agua a ese lado. `afloat`: está nadando.
    */
-  update(delta: number, walking: boolean, facing: Facing8, sick: boolean, calm = false, shore: 'left' | 'right' | null = null): LionFrame {
+  update(delta: number, walking: boolean, facing: Facing8, sick: boolean, calm = false, shore: 'left' | 'right' | null = null, afloat = false): LionFrame {
     this.clock += delta;
     const flip = toRight(facing);
+    if (afloat !== this.afloat) {
+      this.afloat = afloat;
+      this.gestures.cut();
+      this.splashes?.cut();
+    }
+    if (afloat && this.splashes) return this.swim(delta, this.splashes, walking, facing, calm || sick);
     if (walking || calm || sick) this.gestures.cut();
     if (!shore) this.full = false;
     else if (walking || calm || sick || !this.def.drinks) this.full = true;
@@ -173,6 +202,15 @@ export class PenLife {
     }
     const gesture = calm ? null : this.gestures.play(delta);
     return { name: gesture ?? this.still.frame(delta), flip: restFlip };
+  }
+
+  /** En el agua: nada; parado, flota y hace sus gestos. Malito o si lo llaman, solo flota: va camino de la orilla. */
+  private swim(delta: number, splashes: Gestures, moving: boolean, facing: Facing8, calm: boolean): LionFrame {
+    const flip = toRight(facing);
+    if (moving || calm) splashes.cut();
+    this.stopped = moving ? 0 : this.stopped + delta;
+    if (this.stopped < STAND_FIRST) return { name: `nada-${VIEW[facing]}${Math.floor(this.clock / SWIM_MS) % 4}`, flip };
+    return { name: (calm ? null : splashes.play(delta)) ?? this.floating.frame(delta), flip };
   }
 }
 

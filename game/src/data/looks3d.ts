@@ -11,7 +11,9 @@ export const HEIGHT_3D: Partial<Record<string, number>> = {
   jirafa: 66, 'elefante-africano': 49, 'elefante-asiatico': 45, caballo: 39, cebra: 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
   leon: 26, leona: 24, gacela: 21, 'gacela-pipa': 16, pantera: 20, 'pantera-sombra': 20, oveja: 20, cerdo: 18,
   cabra: 20, 'cabra-gordi': 20, 'cabra-galleta': 20, 'cabra-tolon': 20, 'cabra-chispa': 15,
-  pinguino: 17, 'pinguino-hielo': 13, gallo: 15, gallina: 13, pato: 13, 'pato-pio': 9,
+  pinguino: 17, 'pinguino-hielo': 13, gallo: 15, gallina: 13,
+  // Remo es un pato corredor, más alto y tieso; a Pluma, la pluma de la cabeza le cuenta en el alto (sin ella mide 13).
+  pato: 13, 'pato-charco': 13, 'pato-pluma': 16, 'pato-remo': 16, 'pato-pio': 9,
 };
 
 const loop = (name: string, order: readonly number[], ms: number): Step[] => order.map((i): Step => [`${name}${i}`, ms]);
@@ -146,8 +148,68 @@ const panda: Species3d = {
   },
 };
 
+/** Patos: de dónde sale cada gesto está en `art-work/pato-3d/COMPORTAMIENTO.md` (repo privado). */
+const NIBBLE: readonly Step[] = loop('mastica', [0, 1, 2, 3], 90);
+const GULP: readonly Step[] = [['traga0', 220], ['traga1', 420], ['traga2', 380]];
+const patoOwn: Species3d['own'] = {
+  // Cuac grazna a voces, cada vez menos, hasta quedarse sin aire.
+  pato: [['propio0', 600], ...times(3, [['propio1', 260], ['propio2', 110]]), ...times(3, [['propio1', 150], ['propio2', 160]]), ...times(3, loop('propio', [3, 4], 260))],
+  // Charco salta y cae salpicando.
+  'pato-charco': times(2, [['propio0', 300], ['propio1', 340], ['propio2', 240], ['propio3', 420], ['propio4', 500]]),
+  // Pluma se atusa y mira de reojo, a un lado y a otro.
+  'pato-pluma': [...times(3, loop('propio', [0, 1], 170)), ['propio2', 900], ...times(2, loop('propio', [0, 1], 170)), ['propio3', 900], ['propio4', 1000]],
+  // Remo pedalea a toda prisa y saca pecho.
+  'pato-remo': [...times(8, loop('propio', [0, 1, 2, 3], 60)), ['propio4', 1300]],
+  // Pío da saltitos aleteando y no despega.
+  'pato-pio': [['propio0', 350], ...times(4, loop('propio', [1, 2, 3, 2], 90)), ['propio0', 200], ...times(3, loop('propio', [1, 2, 3, 2], 90)), ['propio4', 1300]],
+};
+/** Lo mismo, flotando. */
+const patoWet: Species3d['own'] = Object.fromEntries(Object.entries(patoOwn).map(([look, steps]) => [look, steps.map(([name, ms]): Step => [name.replace('propio', 'propioagua'), ms])]));
+const pato: Species3d = {
+  rest: 'pie',
+  gestures: {
+    guina: [['guino0', 80], ['guino1', 700], ['guino0', 80]],
+    estornuda: [['estornuda0', 220], ['estornuda1', 480], ['estornuda2', 320], ['estornuda3', 600]],
+    bosteza: [['bosteza0', 220], ['bosteza1', 1000], ['bosteza0', 160], ['bosteza2', 600]],
+    sacude: times(5, loop('sacude', [0, 1, 2, 3], 65)),
+    plumas: times(4, loop('plumas', [0, 1, 2, 3], 170)),
+  },
+  own: patoOwn,
+  swims: {
+    share: 0.8,
+    speed: { 'pato-remo': 2, 'pato-pio': 1.4 },
+    walk: { 'pato-pio': 1.4 },
+    follows: { 'pato-pio': 'pato' },
+    gestures: {
+      // La cabeza al agua, el culete arriba y las patitas al aire.
+      buzo: [['buzo0', 260], ...times(5, loop('buzo', [1, 2], 170)), ...times(3, loop('buzo', [3, 4], 170)), ['buzo0', 160], ['buzo5', 800]],
+      bebe: times(2, [['bebe0', 260], ['bebe1', 380], ['bebe2', 420], ['bebe3', 420]]),
+      sacude: times(5, loop('flotasacude', [0, 1, 2, 3], 65)),
+    },
+    own: patoWet,
+  },
+  reactions: {
+    come: [['agacha0', 110], ['agacha1', 240], ['agacha0', 80], ...times(2, NIBBLE), ...GULP, ...CHEER],
+    especial: [['agacha0', 90], ['agacha1', 200], ['agacha0', 70], ...NIBBLE, ['traga1', 350], ...times(3, CHEER)],
+    rechaza: STOOP.rechaza,
+  },
+  sheets: {
+    paseo: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('estornuda', 4), ...range('bosteza', 3), ...range('sacude', 4), ...range('plumas', 4),
+      ...WALK_VIEWS.flatMap((v) => [...range(`anda-${v}`, 8), `pie-${v}0`, ...range(`nada-${v}`, 4)]),
+      ...range('flota', 4), ...range('flotaparpadeo', 2), ...range('flotasacude', 4), ...range('buzo', 6), ...range('bebe', 4), ...range('propio', 5), ...range('propioagua', 5),
+    ],
+    comida: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('sacude', 4),
+      ...['izq', 'cen', 'der'].flatMap((v) => [`mira-${v}`, `abre-${v}`]),
+      ...range('agacha', 2), ...range('mastica', 4), ...range('traga', 3), ...range('asco', 3), ...range('feliz', 3),
+    ],
+    cuidado: CARE_FRAMES,
+  },
+};
+
 /** Las especies que ya tienen dibujos en 3D (los leones llevan su código propio: `core/leon3d.ts`). */
-export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda };
+export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato };
 
 /** Los leones, solo para estar malitos: sanos los llevan `LionLife` y `LionMeal`. */
 export const LION_3D: Species3d = {

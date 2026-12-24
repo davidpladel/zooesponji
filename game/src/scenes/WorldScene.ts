@@ -425,6 +425,8 @@ export class WorldScene extends Phaser.Scene {
    */
   private reachResident(pos: Vec): boolean {
     if (!this.feedTarget) return false;
+    // Estaba nadando: ella espera en la orilla a que salga.
+    if (this.pens.isComing(this.feedTarget)) return false;
     const at = this.pens.positionOf(this.feedTarget);
     if (at && Math.hypot(at.x - pos.x, at.y - pos.y) <= FEED_REACH) {
       this.openAnimal(this.feedTarget);
@@ -449,7 +451,8 @@ export class WorldScene extends Phaser.Scene {
     if (!at) return false;
     this.feedTarget = residentId;
     this.pens.hold(residentId);
-    this.goTo(at);
+    // Si está nadando, sale a la orilla: ella va allí, que en el agua no entra.
+    this.goTo(this.pens.meetingPoint(residentId) ?? at);
     return true;
   }
 

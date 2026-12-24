@@ -375,3 +375,59 @@ describe('pandas en 3D', () => {
     expect(SPECIES_3D.pantera!.drinks).toMatchObject({ reach: 7, room: 17 });
   });
 });
+
+describe('patos en 3D', () => {
+  const duck = SPECIES_3D.pato!;
+  const looks = ['pato', 'pato-charco', 'pato-pluma', 'pato-remo', 'pato-pio'];
+  const float = (life: PenLife, ms: number, state = { walking: false, sick: false, calm: false }, facing: 'left' | 'right' | 'down' = 'left') =>
+    Array.from({ length: Math.ceil(ms / 16) }, () => life.update(16, state.walking, facing, state.sick, state.calm, null, true));
+
+  it('cada uno con sus dibujos y su gesto; Pío, el más pequeño, y Remo, el más alto', () => {
+    expect(['cuac', 'charco', 'pluma', 'remo', 'pio'].map((id) => look3d(findResident(id)!))).toEqual(looks);
+    expect(new Set(Object.values(duck.own).map((steps) => JSON.stringify(steps))).size).toBe(5);
+    const [cuac, , , remo, pio] = looks.map((look) => HEIGHT_3D[look]!) as [number, number, number, number, number];
+    expect(pio).toBeLessThan(cuac);
+    expect(remo).toBeGreaterThan(cuac);
+  });
+
+  it('todo lo que hacen en el agua está en la hoja del recinto, y cada uno tiene su gesto también ahí', () => {
+    const { gestures, own } = duck.swims!;
+    for (const [name] of [...Object.values(gestures).flat(), ...Object.values(own).flat()]) expect(duck.sheets.paseo).toContain(name);
+    expect(Object.keys(own).sort()).toEqual([...looks].sort());
+  });
+
+  it('nadan solo ellos', () => {
+    expect(species.filter(([, def]) => def.swims).map(([id]) => id)).toEqual(['pato']);
+    expect(LION_3D.swims).toBeUndefined();
+  });
+
+  it('en el agua nadan y flotan: nunca se les ven los dibujos de tierra, ni al revés', () => {
+    const life = new PenLife(duck, 'pato', seeded(7));
+    expect(new Set(float(life, 900, { walking: true, sick: false, calm: false }).map((f) => kind(f.name)))).toEqual(new Set(['nada-lado']));
+    expect(float(life, 16, { walking: true, sick: false, calm: false }, 'right')[0]!.flip).toBe(true);
+    const wet = new Set(float(life, 300_000).map((f) => kind(f.name)));
+    expect(wet).toEqual(new Set(['nada-lado', 'flota', 'flotaparpadeo', 'buzo', 'bebe', 'propioagua', 'flotasacude']));
+    const dry = new Set(run(300_000, (d) => life.update(d, false, 'left', false)).map(kind));
+    for (const name of dry) expect(name).not.toMatch(/^(nada|flota|buzo|bebe|propioagua)/);
+  });
+
+  it('al entrar o salir del agua corta el gesto en el siguiente dibujo', () => {
+    const life = new PenLife(duck, 'pato', seeded(7));
+    for (let i = 0; i < 3000 && !life.busy; i++) life.update(16, false, 'down', false);
+    expect(life.busy).toBe(true);
+    expect(float(life, 16)[0]!.name).toMatch(/^(nada|flota)/);
+    expect(life.busy).toBe(false);
+  });
+
+  it.each([['malito', { walking: false, sick: true, calm: false }], ['si lo llaman', { walking: false, sick: false, calm: true }]])('en el agua, %s: flota sin gestos hasta que sale', (_, state) => {
+    const life = new PenLife(duck, 'pato', seeded(7));
+    expect(float(life, 60_000, state).every((f) => /^(nada|flota|flotaparpadeo)\D*\d$/.test(f.name) && !f.name.startsWith('flotasacude'))).toBe(true);
+  });
+
+  it('comen picando del suelo y tragan levantando el pico', () => {
+    for (const reaction of ['come', 'especial'] as const) {
+      const kinds = new Set(duck.reactions[reaction].map(([name]) => kind(name)));
+      expect([...kinds]).toEqual(expect.arrayContaining(['agacha', 'mastica', 'traga', 'feliz']));
+    }
+  });
+});

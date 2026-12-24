@@ -117,7 +117,7 @@ export function stepRoamer(
 }
 
 /** ¿Se puede estar en `p`? Dentro del recinto, a `margin` de la valla y fuera de los obstáculos. */
-function freeSpot(p: Vec, space: PenSpace, margin: number): boolean {
+export function freeSpot(p: Vec, space: PenSpace, margin: number): boolean {
   const { inner, obstacles } = space;
   return (
     p.x >= inner.x + margin &&
