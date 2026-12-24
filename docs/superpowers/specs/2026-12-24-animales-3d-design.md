@@ -1,0 +1,99 @@
+# Animales en 3D, por especies (spec)
+
+Sigue a `2026-12-24-prueba-leon-3d-design.md`. Es todavía una prueba: el código no se sube ni se fusiona hasta que
+David lo diga, y los dibujos van solo a `zooesponji-private`. Aprobada por David en la conversación del 2026-12-24.
+
+## Qué se quiere y por qué
+
+Que los animales del zoo pasen a 3D con el estilo de los leones, que se comporten **como el animal de verdad pero con
+gracia**, y que un niño reconozca a cada uno por lo que cuenta su página del libro. Primero las cabras; David las ve y,
+con su sí, siguen las demás especies sin esperarle.
+
+**No entra:** tienda, libro y carteles (siguen con el dibujo de siempre), montar a caballo en 3D (aparte, al final),
+cambiar el mapa, ni textos nuevos.
+**Sería un fracaso** aunque funcione: animales que solo cambian de color, un pingüino como un león, o un juego pesado.
+
+## Formas de hacerlo
+
+| Forma | A favor | En contra |
+|---|---|---|
+| **Una sesión por especie, una detrás de otra** (elegida por David) | Mismo cuerpo para toda la especie, contexto pequeño, PC tranquilo | Más lenta que en paralelo |
+| Una sesión por animal | Más mimo a cada uno | Repite cinco veces el mismo cuerpo; gasta más |
+| Varias a la vez | Más rápida en teoría | Blender ya ocupa los 4 hilos del PC; tocarían los mismos archivos |
+
+## Reglas para todas las especies
+
+1. **Primero se investiga.** Cada sesión busca en al menos dos fuentes serias (zoológicos, manuales veterinarios,
+   universidades), leídas en su página, cómo anda, come, bebe, descansa, juega y se rasca ese animal, y cuánto mide. Lo
+   apunta con enlaces en `art-work/<especie>-3d/COMPORTAMIENTO.md` (repo privado): qué hace de verdad → cómo se
+   exagera para que haga gracia → nombre del gesto. Lo de la tabla de abajo es el punto de partida, no la prueba.
+2. **Gestos:** los de todos (parpadear, guiñar, rascarse, estornudar, bostezar), **al menos tres propios de la especie**
+   y uno propio de cada animal, sacado de su texto del libro. El andar también es el suyo. Nunca asustan ni hacen daño.
+3. **Al comer** adopta la postura de su especie (agachar la cabeza, trompa, cuello…), sigue la comida, abre la boca,
+   mastica a su manera, pone cara de asco y se alegra con su favorita.
+4. **Agua:** el animal que tiene agua en su recinto se acerca a la orilla y bebe a su manera; los que nadan, nadan. Las
+   cabras, los leones y las ovejas no tienen agua en su recinto: no beben. No se añade agua al mapa.
+5. **Malito** (cualquiera): ojos caídos, cabeza baja, respiración lenta, algún estornudo. Al comer, en la clínica y al
+   curarlo; curado, alegría.
+6. **Barro y baño:** solo cerdos y elefantes se manchan. Sus dibujos de baño van de frente, por los dos lados y por el
+   culete, con y sin barro; el barro se va al cepillar.
+7. **Diferencias:** color, forma, tamaño y un rasgo que se reconozca a 20 px de alto sin leer.
+8. **Sin dibujos 3D, todo sale como siempre.** Nada durante el tutorial. Al tocar o andar, el gesto se corta.
+9. **Estadísticas:** ninguna nueva; no hay nada nuevo que tocar ni comprar, y dar de comer, bañar y curar ya se cuentan.
+
+## Tamaños
+
+Alto en el parque, de pie, en px del mundo. El tamaño real exacto no cabe (una jirafa mediría ocho gallinas), así que
+se guarda **el orden** y se acercan los extremos: `alto = 26 × (metros / 1,2)^0,65`, con el león en 26, como ya está.
+Los metros son el alto que se ve (cabeza incluida) y son aproximados: cada sesión confirma los suyos y avisa si cambia el orden.
+
+| Animal | Metros | Px | | Animal | Metros | Px |
+|---|---|---|---|---|---|---|
+| Jirafa | 5,0 | 66 | | Gacela | 0,85 | 21 |
+| Elefante africano | 3,2 | 49 | | Pantera | 0,8 | 20 |
+| Elefante asiático | 2,75 | 45 | | Cabra | 0,8 | 20 |
+| Caballo | 2,2 | 39 | | Oveja | 0,8 | 20 |
+| Cuidadora (ya hecha) | 1,65 | 36 | | Cerdo | 0,7 | 18 |
+| Cebra | 1,9 | 35 | | Pingüino | 0,65 | 17 |
+| Panda | — | 28 | | Gallo | 0,5 | 15 |
+| León (ya hecho) | 1,2 | 26 | | Gallina, pato | 0,4 | 13 |
+| Leona (ya hecha) | 1,05 | 24 | | Pío (patito) | — | 9 |
+
+El panda va a 28 a propósito: David quiere que el oso se vea más grande que el león. Las crías y pequeños (Jose,
+Chispa, Pipa, Hielo) miden un 75 % de su especie. La zona donde se toca no encoge. Al comer, bañar y curar, todos
+salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar a ellos.
+
+## Punto de partida por especie
+
+| Bloque | Animales y su rasgo (libro) | De verdad → en el juego |
+|---|---|---|
+| 1 Cabras | **Gordi** crema, redonda, saca un calcetín de la boca; **Nube** blanca, siesta al sol; **Galleta** canela, salta más alto; **Tolón** gris, barba y campanita que sacude; **Chispa** oscura y pequeña, saltitos sin parar | Brincos de lado, ponerse a dos patas y dar un topetazo al aire, rumiar de lado, levantar el labio, «beee» |
+| 2 Leones | Bills y Sasha | Solo lo que les falta: malitos |
+| 3 Panteras | **Noche** negra; **Sombra** se tapa y se asoma | Agazaparse, estirarse, lavarse con la pata, beber de su cascada a lengüetazos |
+| 4 Pandas | **Mochi** come bambú y duerme; **Pompón** volteretas; **Jose** cría de manchas grises | Comer sentado con las manos, rascarse la espalda, rodar |
+| 5 Patos | **Cuac** blanco; **Charco** cabeza verde; **Pluma**; **Remo** nada rápido; **Pío** pequeño, detrás de Cuac | Nadar, meter la cabeza con el culete arriba, sacudirse, andar a tumbos |
+| 6 Ovejas | **Lana**; **Bolita** redonda y tostada; **Trueno** negra y miedosa; **Algodón** suave; **Rizos** gris con caracoles | Pastar, seguirse, saltito, sacudir la lana |
+| 7 Cerdos | **Rosita**; **Morrito** morro grande; **Trufa** melocotón presumida; **Bellota** marrón; **Churro** negro, ronca | Revolcarse en el barro, hozar, mover el rabito, rascarse el culete |
+| 8 Caballos | **Canela**; **Lucero** estrella en la frente; **Tizón** negro; **Mancha** patas blancas | Relinchar, resoplar, espantar moscas con la cola, escarbar |
+| 9 Gallinas y gallo | **Pepa** pone un huevo; **Clo** naranja; **Miga** blanca y esponjosa; **Kiko** canta | Picotear, escarbar, baño de polvo, cabeza adelante y atrás al andar |
+| 10 Pingüinos | **Pingu**; **Copito** regala piedrecitas; **Frac** elegante; **Tobogán** se tira de barriga; **Hielo** pequeño y azulado | Andar bamboleándose, deslizarse, aletear, nadar |
+| 11 Jirafas | **Lola**; **Pecas** manchas oscuras, lengua azul | Abrir las patas para beber, lengua larguísima |
+| 12 Cebras | **Raya**; **Zigzag** rayas chocolate | Revolcarse en el polvo, enseñar los dientes, cocear al aire |
+| 13 Gacelas | **Brisa**; **Salto**; **Miel** clara; **Pipa** pequeña | Botar con las cuatro patas tiesas, mover la cola |
+| 14 Elefantes | **Tembo** orejas enormes; **Kali** se echa tierra; **Raja** ducha a quien pasa; **Mali** marrón, pela plátanos | Beber y ducharse con la trompa, levantarla, abanicarse; africano y asiático con sus orejas y lomo propios |
+| 15 Delfines | **Burbuja**, **Ola**, **Perla**, **Sam** | Se decide con David al llegar al acuario |
+
+## Cómo entra en el juego
+
+- Una pieza común sustituye al código propio de cada especie: qué gestos tiene cada una son **datos**.
+- Hojas por animal: `<look>-paseo`, `<look>-comida` y `<look>-cuidado`, en **WebP** (medido: las del león pasan de
+  3,3 MB a 0,6 MB por animal). Se compara a tamaño de juego antes de dar la calidad por buena.
+- Se cargan al hacer falta, no todas al arrancar: las de paseo, las de los animales que tiene el niño; las de comida y
+  cuidado, al abrir su pantalla. Mientras llegan, se ve el dibujo de siempre.
+- Una biblioteca común de Blender (luces, cámara, colores, ojos) para que todos parezcan de la misma película.
+
+## Cuándo se para
+
+- Al acabar las cabras, hasta el sí de David.
+- Si la semana de uso llega al 90 %, o un bloque pasa de 3 horas: se apunta lo que queda y se avisa.
+- El peso del arte 3D no pasa de 40 MB en total; si va camino de pasarse, se avisa antes de seguir.
