@@ -103,6 +103,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie: tipos, unitarias enteras y una prueba de juego corta de esa
   especie. No se quita ni se cambia ninguna; las que quedan, en la «Tanda final» del plan.
+- **Pandas, aprobados. Panteras, a rehacer** (2026-12-25): eligió la propuesta «cachorrona», de cabeza grande, ojos enormes y cuerpo liso.
 - Parecidos al animal real, investigados, y graciosos; que se note quién es cada uno; tamaños proporcionales.
 - Diagonales en todas las especies y en la cuidadora (hecho). **Sasha también enferma** (hecho, aquí y en `feat/release-2.14.0`).
 - **Después de los animales, el parque** en el mismo estilo: cada jaula donde está hoy, caminos curvos, estanque con puente y arco, piezas
