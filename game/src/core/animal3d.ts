@@ -16,6 +16,8 @@ export interface Species3d {
   gestures: Steps3d;
   /** El gesto propio de cada animal, por su aspecto (`cabra-gordi`). */
   own: Steps3d;
+  /** Dibujos que en el recinto suben del suelo más de lo que cabe en su cuadro: por aspecto, en partes de su altura. */
+  lift?: Readonly<Record<string, Readonly<Record<string, number>>>>;
   reactions: Readonly<Record<Reaction, readonly Step[]>>;
   /** Dibujos que tiene que traer cada hoja. */
   sheets: Readonly<Record<Sheet3dKind, readonly string[]>>;
@@ -207,4 +209,13 @@ export class CareLife {
     this.cured();
     return { name: CURED[0]![0], flip: false };
   }
+}
+
+/** Los retratos (comida, clínica y cura): cuánto mide de pie y cuánto bajan sus patas, frente al dibujo de siempre. */
+const PORTRAIT_SIZE = 1.05;
+const PORTRAIT_DROP = 0.1;
+
+/** Dónde pisa y cuánto mide de pie un retrato en 3D, según el sitio del dibujo de siempre. */
+export function portraitPlace(base: { y: number; displayHeight: number; originY: number }): { feet: number; height: number } {
+  return { feet: base.y + base.displayHeight * (1 - base.originY + PORTRAIT_DROP), height: base.displayHeight * PORTRAIT_SIZE };
 }

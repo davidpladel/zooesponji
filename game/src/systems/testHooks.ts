@@ -124,6 +124,11 @@ export interface ZooTestApi {
   penLion3d(residentId: string): string | null;
   feedLion3d(): string | null;
   keeper3d(): string | null;
+  /** Cura a un animal al momento, sin ir a la clínica. */
+  cureResident(residentId: string): Promise<void>;
+  /** El dibujo 3D del animal de una camilla de la clínica, y del que se está curando (null = el de siempre). */
+  clinicAnimal3d(index: number): string | null;
+  cureAnimal3d(): string | null;
   feedTargets(): { animal: Vec; foods: Partial<Record<FoodId, Vec>> } | null;
   /** Suciedad, enfermedades y charcos tal como están guardados. */
   care(): CareState;
@@ -577,6 +582,9 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     clinicBeds: () => activeScene<ClinicScene>('Clinic')?.bedResidents() ?? null,
     clinicBedPos: (index) => activeScene<ClinicScene>('Clinic')?.bedScreenPos(index) ?? null,
     openCure: (id) => activeScene<ClinicScene>('Clinic')?.openCure(id),
+    cureResident: async (residentId) => void (await getSession().cureAnimal(residentId)),
+    clinicAnimal3d: (index) => activeScene<ClinicScene>('Clinic')?.animal3d(index) ?? null,
+    cureAnimal3d: () => activeScene<CureScene>('Cure')?.animal3d() ?? null,
     cureDoses: () => activeScene<CureScene>('Cure')?.dosesGiven() ?? null,
     cureTargets: () => activeScene<CureScene>('Cure')?.targetsOnScreen() ?? null,
     openClean: (residentId) => {

@@ -18,6 +18,8 @@ import { addUiText } from '../ui/text';
 import { addCloseBadge, restartOnResize } from '../ui/widgets';
 import { trackOwnTouches } from '../ui/ownTouch';
 import { animalPortrait } from '../world/Actors';
+import { dressCareAnimal } from '../world/Animal3d';
+import { frame3d } from '../world/Leon3d';
 import { ShopInterior } from '../world/ShopInterior';
 import { ShopKeeperWalker } from '../world/ShopKeeperWalker';
 import { ShopPet } from '../world/ShopPet';
@@ -40,6 +42,8 @@ interface Bed {
   /** Zona táctil (pantalla). */
   hit: Vec;
   parts: Phaser.GameObjects.GameObject[];
+  /** El animal malito, si hay. */
+  animal: Phaser.GameObjects.GameObject | null;
 }
 
 /** Punto suelto del mapa del interior (la veterinaria), en px. */
@@ -256,10 +260,13 @@ export class ClinicScene extends Phaser.Scene {
     g.fillStyle(0xffffff).fillRect(c.x - w / 2 + 3 * s, c.y - h / 2 + 2 * s, 8 * s, 5 * s);
     g.lineStyle(Math.max(1, s / 2), 0x5d4037).strokeRect(c.x - w / 2, c.y - h / 2, w, h + 2 * s);
     const parts: Phaser.GameObjects.GameObject[] = [g];
+    let animal: Bed['animal'] = null;
     if (residentId) {
       const found = findResident(residentId);
       if (found) {
         const portrait = animalPortrait(this, found.resident.species, c.x, c.y, 26 * s, found.resident.look).setOrigin(0.5, 0.85).setDepth(depth + 0.5);
+        animal = portrait;
+        if (portrait instanceof Phaser.GameObjects.Sprite) dressCareAnimal(this, portrait, found.resident.species, found.resident.look);
         this.tweens.add({ targets: portrait, scaleY: portrait.scaleY * 0.96, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
         const sad = this.add.text(c.x + 12 * s, c.y - portrait.displayHeight * 0.8, '🤒', { fontSize: `${Math.round(9 * s)}px`, padding: { x: 4, y: 4 } }).setOrigin(0.5).setDepth(depth + 1);
         this.tweens.add({ targets: sad, scale: 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
@@ -271,7 +278,7 @@ export class ClinicScene extends Phaser.Scene {
     const zone = this.add.zone(hit.x, hit.y, 44 * s, 40 * s).setDepth(3000).setInteractive({ useHandCursor: true });
     zone.on('pointerup', (pointer: Phaser.Input.Pointer) => this.onBedTap(pointer, index));
     parts.push(zone);
-    return { base, residentId, hit, parts };
+    return { base, residentId, hit, parts, animal };
   }
 
   /** Tocar a un malito: la cuidadora va hasta su camilla y, al llegar, se abre la cura. */
@@ -298,6 +305,12 @@ export class ClinicScene extends Phaser.Scene {
   /** Quién está en cada camilla. */
   bedResidents(): (string | null)[] {
     return this.beds.map((b) => b.residentId);
+  }
+
+  /** El dibujo 3D del animal de una camilla, o null si va con el de siempre. */
+  animal3d(index: number): string | null {
+    const animal = this.beds[index]?.animal;
+    return animal ? frame3d(animal) : null;
   }
 
   /** Dónde tocar cada camilla (pantalla). */

@@ -98,6 +98,22 @@ los dibujos se salta con `test.skip(!artMode())` y su motivo, y se pasa en el PC
 - **Mapa:** `npm run make:zoo-map` regenera `public/assets/maps/zoo.tmj` (mapa lógico de 96×60; el arte lo pone el juego). El parque de siempre queda en el centro y de sus caminos salen tres zonas, cada una con su cartel: sabana y elefantes al norte, polo al oeste y granja al este. Desde el 2026-11-01 hay atajos por los bordes y a las esquinas del cuadrado central, y una «U» arriba con un jardín de flores dentro. `npm run map:preview -- --antes <tmj>` dibuja el mapa lógico en PNG con lo nuevo en rojo (por defecto en `docs/superpowers/mockups/`).
 - **Tienda por dentro:** `npm run make:shop-map` regenera `public/assets/maps/tienda.tmj` (20×12: suelo, pared, muebles, tendero, 5 peanas, felpudo y decoración). `art:import` recorta los muebles del *Interior Tileset Pack – Essentials* (`interior` en `art.config.json`, salen como `interior-*.png`); sin ellos la tienda se pinta con colores. `npm run make:campanita` y `npm run make:paso` vuelven a sintetizar `public/audio/campanita.wav` y `paso.wav`. Dentro, la cuidadora anda por la rejilla de `tienda.tmj` con las peanas bloqueadas (`core/shopWalk.ts`: alcance, punto de aproximación, pista y felpudo). Tienda: enseña como mucho 5 artículos, los más baratos que se pueden comprar (recintos por abrir y "otro animal" de los abiertos, mezclados y de menor a mayor precio; `core/shopEntries.ts`). Las peanas se deciden al entrar y no cambian mientras se está dentro: si un animal se completa, su peana se queda con el sello AGOTADO y lo siguiente sale en la próxima visita. En la estantería hay un **libro secreto** (`BookScene`, `core/book.ts`, `data/book.ts`): 56 páginas (la historia, Luna, Mary y cada animal con nombre) repartidas en capítulos por zona (60 desde la 2.13.0, con el capítulo «Acuario»), con un índice tocable y una portadilla por capítulo que no cuentan. Las páginas salen de los recintos de `data/pens.ts`; se guardan los ids leídos en `book` del guardado. Desde la 3.ª visita a la tienda (`shop.visits` del guardado), si el libro no se ha abierto nunca (`book.opened`), se ve parpadeando encima de la estantería (`showBookNotice`). En la página de cada animal, debajo del dibujo, van sus monedas sin palabras (`pageCoins`, 2026-11-09): «🪙 n» por comer (lo mismo que por lavarlo o curarlo) y, si tiene comida especial, su dibujo y lo que da de más («🐇 +1 🪙»). Bloqueada, también, con una estrella en vez de la comida; las portadillas no llevan.
 
+### Animales en 3D (prueba)
+
+El juego no pasa a 3D: Blender saca los dibujos y el juego los enseña **encima del sprite de siempre**, que deja de pintarse
+pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llevan su código (`core/leon3d.ts`,
+`core/cuidadora3d.ts`); los demás, una pieza común:
+
+- **Dibujos:** `art-work/<especie>-3d/` del repo privado, con `PROTOCOLO-3D.md`. Hojas `<look>-paseo` (128 px), `<look>-comida`
+  y `<look>-cuidado` (320 px) en WebP, con su `hojas.json` (`alto` y `suelo`: cuánto ocupa el animal de pie y dónde tiene las
+  patas). `art:import` coge toda carpeta `*-3d` que tenga `juego/hojas.json`. Desde un worktree, que no está junto al repo
+  privado: `$env:ZOO_PRIVATE_REPO = 'C:/Projects/games/zooesponji-private'` antes de importar.
+- **Datos:** `data/looks3d.ts`: `HEIGHT_3D` (alto en el recinto por aspecto) y `SPECIES_3D` (gestos de la especie, el propio de
+  cada animal, reacciones y qué dibujos tiene que traer cada hoja). Una especie nueva es una entrada más, sin código.
+- **Comportamiento:** `core/animal3d.ts`, sin Phaser: `PenLife` (recinto), `MealLife` (comida) y `CareLife` (clínica y cura).
+- **En pantalla:** `world/Animal3d.ts`. Las hojas se cargan al hacer falta (`ensure3d`); mientras llegan, o si falta un solo
+  dibujo, ese animal sale con el de siempre. A mitad de un gesto no echa a andar; si la cuidadora va a verlo, lo deja.
+
 ### Animales distintos dentro de un recinto
 
 Cada animal puede tener su propio **aspecto**: una entrada en `animals` de `art/art.config.json`

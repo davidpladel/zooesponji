@@ -16,6 +16,7 @@ import { t } from '../data/strings';
 import { addPillButton } from '../ui/widgets';
 import { createAnimal, createCompanion, type Walker } from './Actors';
 import { frame3d } from './Leon3d';
+import { isBusy3d, setCalled3d, setSick3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
 import { Mount } from './Mount';
 import { visitorMountedPiece } from '../core/riding';
@@ -43,8 +44,8 @@ interface Wanderer {
   rideRest: number;
 }
 
-/** Ms de más que descansa un león en 3D cada vez que se para. */
-const LION_EXTRA_REST = 3000;
+/** Ms de más que descansa un animal en 3D cada vez que se para. */
+const EXTRA_REST_3D = 3000;
 
 interface Pen {
   id: PenId;
@@ -395,6 +396,7 @@ export class Pens {
   /** Repinta charcos, manchas y caritas de enfermo con el estado nuevo. */
   setCare(care: CareState): void {
     this.care = care;
+    for (const pen of this.pens) for (const w of pen.animals) if (w.residentId) setSick3d(w.walker.object, isSick(care, w.residentId));
     for (const puddle of this.puddles) this.drawPuddle(puddle);
     for (const [id, mark] of this.mudMarks) {
       if (isDirty(care, id)) continue;
@@ -501,12 +503,17 @@ export class Pens {
   }
 
   private roam(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): void {
+    // A mitad de un gesto (una siesta, un salto) no se va a ningún sitio.
+    if (w.roam.target === null && isBusy3d(w.walker.object)) {
+      w.walker.stop();
+      return;
+    }
     const others = all.filter((o) => o !== w && !o.lent).map((o) => o.roam);
     const next = stepRoamer(w.roam, others, pen.space, delta, Math.random);
     const moved = next.pos.x !== w.roam.pos.x || next.pos.y !== w.roam.pos.y;
-    // Los leones en 3D (prueba) descansan más al llegar: les da tiempo a sentarse y hacer algún gesto.
+    // Los animales en 3D descansan más al llegar: les da tiempo a hacer algún gesto.
     const arrived = w.roam.target !== null && next.target === null;
-    w.roam = arrived && frame3d(w.walker.object) ? { ...next, rest: next.rest + LION_EXTRA_REST } : next;
+    w.roam = arrived && frame3d(w.walker.object) ? { ...next, rest: next.rest + EXTRA_REST_3D } : next;
     if (moved) w.walker.moveTo(next.pos.x, next.pos.y);
     else w.walker.stop();
   }
@@ -562,7 +569,7 @@ export class Pens {
     this.scene.tweens.killTweensOf(w.walker.object);
     // Entero, aunque se lo lleven recién comprado, a medio aparecer: si no, al volver seguiría sin verse.
     w.walker.object.setVisible(false).setAlpha(1).setScale(1).setAngle(0);
-    if (this.held === residentId) this.held = null;
+    if (this.held === residentId) this.release();
     return { x: w.walker.x, y: w.walker.y };
   }
 
@@ -650,10 +657,15 @@ export class Pens {
   }
 
   hold(residentId: string): void {
+    this.release();
     this.held = residentId;
+    const w = this.find(residentId);
+    if (w) setCalled3d(w.walker.object, true);
   }
 
   release(): void {
+    const w = this.held === null ? null : this.find(this.held);
+    if (w) setCalled3d(w.walker.object, false);
     this.held = null;
   }
 

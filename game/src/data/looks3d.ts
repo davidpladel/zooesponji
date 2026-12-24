@@ -40,6 +40,7 @@ const cabra: Species3d = {
     'cabra-tolon': times(4, loop('propio', [0, 1, 2, 3], 105)),
     'cabra-chispa': times(5, loop('propio', [0, 1, 2, 3], 105)),
   },
+  lift: { 'cabra-galleta': { propio1: 0.3, propio2: 0.8 } },
   reactions: {
     come: [['agacha0', 110], ['agacha1', 260], ['agacha0', 90], ...times(2, CHEW), ...loop('relame', [0, 1, 2, 1], 100), ...CHEER],
     especial: [['agacha0', 90], ['agacha1', 200], ['agacha0', 80], ...CHEW, ...times(3, CHEER), ...loop('relame', [0, 1, 2, 1], 100)],

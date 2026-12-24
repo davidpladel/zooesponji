@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { artUrl, getArt, key3d } from '../art/art';
 import type { Sheet3d } from '../art/manifest';
-import { CareLife, MealLife, PenLife, type Sheet3dKind, type Species3d } from '../core/animal3d';
+import { CareLife, MealLife, PenLife, portraitPlace, type Sheet3dKind, type Species3d } from '../core/animal3d';
 import type { FoodLook } from '../core/leon3d';
 import { SheetLoader } from '../core/sheetLoader';
 import type { AnimalId, Reaction } from '../data/animals';
@@ -17,8 +17,8 @@ const CALLED = 'llamado';
 const BUSY = 'gesto3d';
 /** Cuánto baja el suelo del dibujo respecto al punto del animal en el recinto (como los leones). */
 const PEN_FEET = 4;
-/** Alto del animal de pie, al comer y en la clínica, respecto al retrato de siempre. */
-const PORTRAIT_SIZE = 1.25;
+/** Ms que tarda, más o menos, en subir o bajar de un salto que se sale del dibujo. */
+const LIFT_MS = 70;
 
 let loader: { textures: Phaser.Textures.TextureManager; sheets: SheetLoader } | null = null;
 
@@ -72,6 +72,8 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
   const height = HEIGHT_3D[look];
   if (!def || !height) return;
   const life = new PenLife(def, look);
+  const lifts = def.lift?.[look];
+  let lift = 0;
   // La hoja de malito no se carga hasta que lo está; mientras llega, sigue como sano.
   let sickSheet: 'no' | 'pedida' | 'lista' = 'no';
   const isSick = (): boolean => {
@@ -92,11 +94,12 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
     (delta) => {
       const frame = life.update(delta, base.anims.isPlaying, facingOf(base), isSick(), base.getData(CALLED) === true || isTutorial(scene));
       base.setData(BUSY, life.busy);
+      lift += ((lifts?.[frame.name] ?? 0) - lift) * Math.min(1, delta / LIFT_MS);
       return frame;
     },
     (skin, info) => {
       const scale = scaleFor(info, height);
-      skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y + PEN_FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale);
+      skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y + (PEN_FEET - lift * height) * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale);
     },
   );
 }
@@ -106,11 +109,13 @@ const scaleFor = (info: Sheet3d, height: number): number => height / ((info.alto
 
 /** Con las patas donde las tiene el retrato de siempre, y siguiendo sus botes. */
 function placePortrait(base: Phaser.GameObjects.Sprite, skin: Phaser.GameObjects.Image, info: Sheet3d): void {
-  const flat = base.displayWidth / base.width;
+  const { feet, height } = portraitPlace(base);
+  // A lo ancho, la proporción que tenga en ese momento el de siempre (sus botes lo aplastan y lo estiran).
+  const flat = (base.scaleX / base.scaleY) * height;
   skin
     .setOrigin(0.5, info.suelo ?? 1)
-    .setPosition(base.x, base.y + base.displayHeight * (1 - base.originY))
-    .setScale(scaleFor(info, base.height * flat * PORTRAIT_SIZE), scaleFor(info, base.displayHeight * PORTRAIT_SIZE));
+    .setPosition(base.x, feet)
+    .setScale(scaleFor(info, flat), scaleFor(info, height));
 }
 
 /** Lo que la pantalla de comer le cuenta al animal; antes de que llegue su hoja, no hace nada. */

@@ -13,6 +13,9 @@ import { addEmoji, addUiText, fitText, type UiText } from '../ui/text';
 import { textStyle } from '../ui/theme';
 import { HUD_COIN, addCloseBadge, addPanel, addRibbonTitle, addTile, addVeil, restartOnResize } from '../ui/widgets';
 import { animalPortrait } from '../world/Actors';
+import { dressCareAnimal } from '../world/Animal3d';
+import { frame3d } from '../world/Leon3d';
+import type { CareLife } from '../core/animal3d';
 
 export interface CureSceneData {
   residentId: string;
@@ -32,6 +35,8 @@ export class CureScene extends Phaser.Scene {
   private doses = 0;
   private done = false;
   private animal!: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
+  /** El animal en 3D, con su cara de malito hasta que se cura (null si su especie no lo tiene todavía). */
+  private skin: CareLife | null = null;
   private sad!: Phaser.GameObjects.Text;
   private label!: UiText;
   private bar!: Phaser.GameObjects.Graphics;
@@ -68,8 +73,12 @@ export class CureScene extends Phaser.Scene {
     // Se ve que está malito: carita triste encima hasta que se cura.
     this.sad = addEmoji(this, this.animal.x + this.animal.displayWidth * 0.45, this.animal.y - this.animal.displayHeight * 0.45, '🤒', height * 0.07).setDepth(20);
     this.tweens.add({ targets: this.sad, scale: 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    // Malito: pálido y quieto, respirando despacio.
-    if (this.animal instanceof Phaser.GameObjects.Sprite) this.animal.setTint(0xd7e3d0);
+    // Malito: pálido y quieto, respirando despacio. En 3D no se tiñe: ya trae su cara pachucha.
+    this.skin = null;
+    if (this.animal instanceof Phaser.GameObjects.Sprite) {
+      this.animal.setTint(0xd7e3d0);
+      this.skin = dressCareAnimal(this, this.animal, found.resident.species, found.resident.look);
+    }
     this.tweens.add({ targets: this.animal, scaleY: this.animal.scaleY * 0.97, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
 
     addRibbonTitle(this, width / 2, top, Math.min(panelW * 0.6, 440), Phaser.Math.Clamp(height * 0.14, 40, 80), t(`book.page.${this.residentId}.title` as StringKey));
@@ -102,6 +111,11 @@ export class CureScene extends Phaser.Scene {
     bus.emit('cure-closed', { residentId: this.residentId, done: this.done, doses: this.doses });
     this.scene.stop();
     this.scene.resume('Clinic', { from: 'cure' });
+  }
+
+  /** El dibujo 3D que se ve, o null si va con el de siempre (para pruebas). */
+  animal3d(): string | null {
+    return frame3d(this.animal);
   }
 
   /** Dosis dadas (para pruebas). */
@@ -176,6 +190,7 @@ export class CureScene extends Phaser.Scene {
     this.done = true;
     const coins = await getSession().cureAnimal(this.residentId);
     sfx.play('especial');
+    this.skin?.cured();
     this.tweens.killTweensOf(this.sad);
     this.sad.setText('😊');
     if (this.animal instanceof Phaser.GameObjects.Sprite) this.animal.clearTint();

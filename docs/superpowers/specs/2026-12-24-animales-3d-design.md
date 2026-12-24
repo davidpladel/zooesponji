@@ -97,3 +97,20 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 - Al acabar las cabras, hasta el sí de David.
 - Si la semana de uso llega al 90 %, o un bloque pasa de 3 horas: se apunta lo que queda y se avisa.
 - El peso del arte 3D no pasa de 40 MB en total; si va camino de pasarse, se avisa antes de seguir.
+
+## Cómo quedó
+
+### Bloque 1 — Cabras (2026-12-24, a falta del sí de David)
+
+- Las cinco están en 3D en el recinto, al comer, en la clínica y en la cura. Lo investigado, con sus enlaces, en
+  `art-work/cabra-3d/COMPORTAMIENTO.md` (repo privado). Ni beben ni se bañan.
+- **Peso:** 1,8 MB las cinco, unos 0,36 MB por cabra (el tope era 0,8). El WebP a calidad 90 no se distingue del original a
+  tamaño de juego. Blender: unos 50 minutos con el PC ocupado, 540 dibujos.
+- El gesto propio de cada una es **el primero que hace**, para que se la reconozca pronto; después, al azar con 10–20 s de descanso.
+- Galleta sube de verdad: su salto no cabía en el cuadro del dibujo, así que el juego la levanta del suelo (`lift`).
+- A mitad de un gesto no echa a andar, y si la cuidadora va a verla lo deja.
+- En comida, clínica y cura mide de pie un 5 % más que el dibujo de siempre: con un 25 % los cuernos se metían bajo el cartel.
+- `pie-*` lleva un dibujo por lado, y no dos, para no pasar de 64 en la hoja del recinto.
+- Las hojas se cargan sin el cargador de la escena, para que cerrar la ventana a medias no deje nada colgado.
+
+**Pendiente:** ver cómo va en el móvil de David (aquí solo se ha probado en el PC).

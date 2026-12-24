@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '../../src/art/manifest';
-import { CareLife, MealLife, PenLife, type Species3d } from '../../src/core/animal3d';
+import { CareLife, MealLife, PenLife, portraitPlace, type Species3d } from '../../src/core/animal3d';
 import { SheetLoader } from '../../src/core/sheetLoader';
 import { ANIMAL_IDS, type AnimalId } from '../../src/data/animals';
 import { HEIGHT_3D, SPECIES_3D } from '../../src/data/looks3d';
@@ -47,6 +47,18 @@ describe.each(species)('%s en 3D: sus datos', (id, def) => {
       expect(HEIGHT_3D[look], look).toBeGreaterThan(0);
     }
   });
+});
+
+it('Galleta salta más alto que nadie: solo su salto sube del suelo más de lo que cabe en el dibujo', () => {
+  const lift = goat.lift!;
+  expect(Object.keys(lift)).toEqual(['cabra-galleta']);
+  const used = goat.own['cabra-galleta']!.map(([name]) => name);
+  for (const [name, share] of Object.entries(lift['cabra-galleta']!)) {
+    expect(used).toContain(name);
+    expect(share).toBeGreaterThan(0);
+  }
+  // Vuelve al suelo al acabar.
+  expect(lift['cabra-galleta']![used.at(-1)!]).toBeUndefined();
 });
 
 describe('animal en 3D: en el recinto', () => {
@@ -210,5 +222,17 @@ describe('cargar las hojas al hacer falta', () => {
     expect(await loader.ensure(['rota'])).toBe(false);
     works = true;
     expect(await loader.ensure(['a'])).toBe(true);
+  });
+});
+
+describe('retratos en 3D', () => {
+  // Medidas de la pantalla de comer y de la de curar, en alturas de pantalla (cartel del nombre: de 0,05 a 0,19).
+  it.each([
+    ['comida', 0.37, 0.3, 0.59],
+    ['cura', 0.42, 0.26, 0.61],
+  ])('%s: de pie cabe entre el cartel del nombre y el borde de su ventana', (_, y, displayHeight, floor) => {
+    const { feet, height } = portraitPlace({ y, displayHeight, originY: 0.5 });
+    expect(feet - height).toBeGreaterThan(0.21);
+    expect(feet).toBeLessThan(floor - 0.02);
   });
 });
