@@ -125,6 +125,25 @@ test('tocando el suelo, la cuidadora mira hacia donde anda', async ({ page }) =>
   expect(await wrong(page)).toEqual([]);
 });
 
+test('tocando el suelo en diagonal, la cuidadora va en diagonal y mira hacia allí', async ({ page }) => {
+  const art = await sheets(page);
+  const box = await start(page);
+  const tile = await toOpenGround(page);
+  await observe(page, art);
+  for (const [dx, dy, side] of [
+    [2, 2, 'anda bajando derecha'], [0, 0, 'anda subiendo'], [-2, 2, 'anda bajando'], [0, 0, 'anda subiendo derecha'],
+  ] as const) {
+    const at = (await page.evaluate(([x, y]) => window.__ZOO__!.tileToScreen(x, y), [tile.x + dx, tile.y + dy] as const))!;
+    await page.mouse.click(box.x + at.x, box.y + at.y);
+    await seenAtLeast(page, side, 5);
+    await page.waitForFunction(([x, y]) => {
+      const k = window.__ZOO__!.keeperTile()!;
+      return k.x === x && k.y === y && !window.__ZOO__!.keeper3d()!.startsWith('anda');
+    }, [tile.x + dx, tile.y + dy] as const);
+  }
+  expect(await wrong(page)).toEqual([]);
+});
+
 for (const [what, broken] of [
   ['las diagonales', (page: Page) => page.route('**/art/manifest.json*', async (route) => {
     const manifest = (await (await route.fetch()).json()) as { dibujos3d: Sheets };

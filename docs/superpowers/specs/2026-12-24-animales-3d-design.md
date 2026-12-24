@@ -147,9 +147,14 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 ### Diagonales de la cuidadora (2026-12-24)
 
 - Lo pidió David después de verlas en cabras y leones. Mira en ocho direcciones con el joystick y el teclado, y al parar se queda
-  así un momento antes de volverse. **Tocando el suelo no se ven:** el camino va de casilla en casilla, en horizontal y en vertical.
+  así un momento antes de volverse.
+- **Tocando el suelo también** (lo pidió David el mismo día): el camino a pie ataja en diagonal por donde hay sitio, sin rozar esquinas
+  (`withDiagonals` en `core/pathfinding.ts`), y las huellas de Luna van por ese mismo camino. A caballo, dentro de la tienda, el acuario
+  y la clínica, y los visitantes, como siempre: ahí se ve el dibujo de cuatro lados.
+- **Coleta con vida** (lo pidió David: como la cola de los leones, pero más pelo): se dobla por tramos, la punta llega más tarde que la goma y acaba en
+  tres mechones. Al andar se balancea mucho y parada, poco. Se sacaron de nuevo los 105 dibujos.
 - La derecha es la izquierda del revés: la coleta queda siempre por detrás y la chapa de la camisa cambia de lado, como ya pasaba de perfil.
-- 24 dibujos nuevos (105 en total), minuto y medio de Blender. La hoja pasa a WebP: de 1,3 MB a 0,3 MB con las diagonales incluidas.
+- 24 dibujos nuevos (105 en total). La hoja pasa a WebP: de 1,3 MB a 0,3 MB con las diagonales incluidas.
 - Travesuras, tamaño y sitio, igual. Si falta la hoja o una diagonal, sale la de siempre. Pruebas: `cuidadora3d.spec.ts`, sin azar.
 - **Otra prueba justa de tiempo:** «recinto: malita…» (`cabras3d.spec.ts`) da un segundo para ver curada a Gordi. Falló una vez en la tanda
   larga y pasó tres de tres repetida sola. No se ha cambiado; la de las diagonales de las cabras pasó.

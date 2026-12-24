@@ -8,7 +8,7 @@ import { facingFromDelta } from '../core/facing';
 import { approachTile } from '../core/interaction';
 import { inJoystickZone } from '../core/joystick';
 import { stepAlongPath, tileCenter, tryMove, worldToTile, type Vec } from '../core/movement';
-import { findPathOrNearest, isWalkable, type Point, type WalkGrid } from '../core/pathfinding';
+import { findPathOrNearest, isWalkable, withDiagonals, type Point, type WalkGrid } from '../core/pathfinding';
 import { withPenInteriors } from '../core/penGrid';
 import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
@@ -488,7 +488,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** Manda a la cuidadora hacia un punto del mundo. Devuelve false si no hay a dónde ir. */
   goTo(world: Vec): boolean {
-    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), worldToTile(world, TILE_SIZE));
+    const path = this.pathTo(worldToTile(world, TILE_SIZE));
     if (!path || path.length < 2) {
       this.route = [];
       this.marker.setVisible(false);
@@ -498,6 +498,12 @@ export class WorldScene extends Phaser.Scene {
     const last = this.route[this.route.length - 1]!;
     this.marker.setPosition(last.x, last.y).setVisible(true);
     return true;
+  }
+
+  /** El camino que andaría hasta esa casilla: a pie ataja en diagonal; a caballo (dibujo de cuatro lados), no. */
+  private pathTo(tile: Point): Point[] | null {
+    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), tile);
+    return path && this.keeper === this.onFoot ? withDiagonals(this.grid, path) : path;
   }
 
   goToTile(x: number, y: number): boolean {
@@ -558,7 +564,7 @@ export class WorldScene extends Phaser.Scene {
       this.trail.fadeOut();
       return 'apagar';
     }
-    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), door);
+    const path = this.pathTo(door);
     if (!path || path.length < 2) return null;
     this.trail.show(path, TRAIL_MS);
     this.trailFor = 'shop';
@@ -581,7 +587,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private guideTo(tile: Point): boolean {
-    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), tile);
+    const path = this.pathTo(tile);
     if (!path || path.length < 2) return false;
     this.trail.show(path, TRAIL_MS);
     if (!this.trail.active) return false;
@@ -617,7 +623,7 @@ export class WorldScene extends Phaser.Scene {
   /** Para pruebas: la ruta que andaría la cuidadora hasta la puerta de la tienda. */
   shopRoute(): Point[] {
     const door = this.shopDoorTile();
-    return door ? (findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), door) ?? []) : [];
+    return door ? (this.pathTo(door) ?? []) : [];
   }
 
   spawnTile(): Point {
