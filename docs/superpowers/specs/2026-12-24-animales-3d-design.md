@@ -98,7 +98,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 ## Lo decidido por David el 2026-12-24
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
-- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas → patos → ovejas → cerdos → caballos → gallinas y gallo →
+- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos → ovejas → cerdos → caballos → gallinas y gallo →
   pingüinos → jirafas → cebras → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie: tipos, unitarias enteras y una prueba de juego corta de esa
@@ -168,6 +168,24 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
   otros 20 entre muestras y la tanda descartada de las que parecían gatos.
 - **Pruebas:** `panteras3d.spec.ts` (11), sin azar. Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna. Beber y los gestos los hace el animal solo, sin que el niño toque nada; comer y curar ya tenían las suyas.
+
+### Bloque 4 — Pandas (2026-12-24)
+
+- Mochi, Pompón y Jose están en 3D en el recinto, al comer, en la clínica y en la cura, con las cinco vistas. Lo investigado, con sus
+  enlaces, en `art-work/panda-3d/COMPORTAMIENTO.md` (repo privado). **Falta que David los dé por buenos.**
+- **Se distinguen sin leer, también a 20 px:** Mochi, el más redondo y con los párpados a medio cerrar; Pompón, delgado, con una ceja levantada y un
+  mechón negro de punta; Jose, pequeño, cabezón y con las manchas grises.
+- **Descansan y comen sentados**, enseñando las plantas de los pies, y se llevan la comida a la boca con las manos (`coge` en vez de `agacha`).
+- **Su gesto:** Mochi muerde una caña de bambú y se queda dormido a medias, con su burbuja; Pompón da dos volteretas y acaba mareado, con
+  estrellas; Jose lo intenta, patalea, se cae de culete y le da la risa. Los tres se rascan la espalda contra una caña, ruedan panza arriba, bostezan,
+  guiñan un ojo y estornudan (a Jose el estornudo lo tumba).
+- **`panda-pompon` es solo del 3D**, como Sombra: el dibujo de siempre, el guardado y las estadísticas siguen con `panda`.
+- **Beber:** lo que se arriman a la charca y el sitio que se les deja son ya datos de la especie (`reach`, `snout` y `room` en `drinks`). La pantera sigue
+  con 7 y 17 px; los pandas, con 5 y 21, porque el hocico de Jose es más corto.
+- Sentados miden algo más que a cuatro patas (Mochi 30 px, Pompón 34 con el mechón, Jose 23); el alto de la tabla es de pie.
+- **Peso:** 1,1 MB los tres. **Blender:** 363 dibujos, 19 minutos, más unos pocos de muestras.
+- **Pruebas:** `pandas3d.spec.ts` (3), sin azar. Solo en el PC: GitHub no tiene los dibujos.
+- **Estadísticas:** ninguna, por lo mismo que las panteras.
 
 ### Diagonales de la cuidadora (2026-12-24)
 
