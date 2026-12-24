@@ -113,8 +113,8 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **Leones malitos:** `LION_3D` da sus datos a la pieza común; sanos siguen con `LionLife` y `LionMeal`. Su hoja `cuidado` se pide
   cuando enferman (`sickWatch`); si falta, van como sanos. La leona es la acompañante (`look3d` → `leona`) y las reglas del juego
   nunca la ponen malita: solo se la ve así en las pruebas.
-- **Hacia dónde mira:** al andar, ocho direcciones (`Heading` en `core/facing.ts`), también leones; el sprite de siempre sigue con cuatro.
-  Toda hoja del recinto trae las vistas de `WALK_VIEWS`, con las diagonales `bajando` y `subiendo`.
+- **Hacia dónde mira:** al andar, ocho direcciones (`Heading` en `core/facing.ts`), también leones y cuidadora; el sprite de siempre sigue con cuatro.
+  La cuidadora solo va en diagonal con joystick o teclado: tocando el suelo, el camino va por casillas. Toda hoja de andar trae las vistas de `WALK_VIEWS`, con las diagonales `bajando` y `subiendo`.
 - **Comportamiento:** `core/animal3d.ts`, sin Phaser: `PenLife` (recinto), `MealLife` (comida) y `CareLife` (clínica y cura).
 - **En pantalla:** `world/Animal3d.ts`. Las hojas se cargan al hacer falta (`ensure3d`); mientras llegan, o si falta un solo
   dibujo, ese animal sale con el de siempre. A mitad de un gesto no echa a andar; si la cuidadora va a verlo, lo deja.

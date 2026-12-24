@@ -1,5 +1,5 @@
-import type { Facing } from './facing';
-import { range, Strip, times, VIEW, type LionFrame, type Step } from './leon3d';
+import type { Facing8 } from './facing';
+import { range, Strip, times, toRight, VIEW, WALK_VIEWS, type LionFrame, type Step } from './leon3d';
 import type { Rng } from './wander';
 
 /** Prueba de la cuidadora en 3D: anda por el parque y, si nadie la mueve, hace cosas divertidas (sin Phaser). */
@@ -22,7 +22,8 @@ const ANTIC_IDS = Object.keys(ANTICS) as Antic[];
 
 export const KEEPER_FRAMES: readonly string[] = [
   ...range('quieta', 4), ...range('parpadeo', 2),
-  ...range('anda-abajo', 8), ...['lado', 'arriba'].flatMap((v) => [...range(`anda-${v}`, 8), ...range(`pie-${v}`, 4)]),
+  // De pie y de frente es `quieta`.
+  ...WALK_VIEWS.flatMap((v) => [...range(`anda-${v}`, 8), ...(v === 'abajo' ? [] : range(`pie-${v}`, 4))]),
   ...range('saluda', 3), ...range('gimnasia', 3), ...range('estira', 3), ...range('arbol', 3), ...range('loto', 4),
   ...range('salta', 3), ...range('libro', 6), ...range('baila', 6), ...range('malabares', 6), ...range('aro', 6),
 ];
@@ -59,9 +60,9 @@ export class KeeperLife {
   }
 
   /** `calm`: no es momento de travesuras (el tutorial está enseñando algo). */
-  update(delta: number, walking: boolean, facing: Facing, calm = false): LionFrame {
+  update(delta: number, walking: boolean, facing: Facing8, calm = false): LionFrame {
     this.clock += delta;
-    const flip = facing === 'right';
+    const flip = toRight(facing);
     if (walking) {
       this.stopped = 0;
       this.interrupt();

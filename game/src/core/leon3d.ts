@@ -42,7 +42,7 @@ export const VIEW: Record<Facing8, string> = {
   down: 'abajo', left: 'lado', right: 'lado', up: 'arriba',
   'down-left': 'bajando', 'down-right': 'bajando', 'up-left': 'subiendo', 'up-right': 'subiendo',
 };
-/** Las vistas que tiene que traer la hoja del recinto de un animal (la cuidadora todavía no tiene diagonales). */
+/** Las vistas que tiene que traer la hoja de andar de un animal o de la cuidadora. */
 export const WALK_VIEWS = ['abajo', 'lado', 'arriba', 'bajando', 'subiendo'] as const;
 /** Todas las vistas miran a la izquierda: hacia la derecha, el mismo dibujo del revés. */
 export const toRight = (facing: Facing8): boolean => facing.endsWith('right');

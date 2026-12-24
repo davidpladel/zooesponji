@@ -18,6 +18,24 @@ describe('cuidadora en 3D', () => {
     expect(life.update(16, true, 'left')).toMatchObject({ flip: false, name: expect.stringMatching(/^anda-lado/) });
   });
 
+  it.each([
+    ['down-left', 'bajando', false],
+    ['down-right', 'bajando', true],
+    ['up-left', 'subiendo', false],
+    ['up-right', 'subiendo', true],
+  ] as const)('en diagonal (%s) anda y se para con su vista, y a la derecha, del revés', (facing, view, flip) => {
+    const life = new KeeperLife(seeded(7));
+    const walked = new Set(run(650, (d) => life.update(d, true, facing)));
+    expect([...walked].sort()).toEqual(Array.from({ length: 8 }, (_, i) => `anda-${view}${i}`));
+    expect(life.update(16, true, facing).flip).toBe(flip);
+    const stood = life.update(16, false, facing);
+    expect(stood).toMatchObject({ flip, name: expect.stringMatching(new RegExp(`^pie-${view}`)) });
+    expect(KEEPER_FRAMES).toEqual(expect.arrayContaining([...walked, stood.name]));
+    // Luego se vuelve hacia el jugador, sin quedarse del revés.
+    run(700, (d) => life.update(d, false, facing));
+    expect(life.update(16, false, facing)).toMatchObject({ flip: false, name: expect.stringMatching(calmName) });
+  });
+
   it('al pararse mira un momento hacia donde iba, se vuelve y parpadea antes de hacer nada', () => {
     const life = new KeeperLife(seeded(7));
     life.update(16, true, 'right');

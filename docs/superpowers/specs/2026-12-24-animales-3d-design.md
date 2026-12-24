@@ -133,4 +133,14 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 - **Sasha no enferma nunca en una partida normal:** es la acompañante de Bills y las reglas de las enfermedades la dejan fuera
   (`core/care.ts`, con su prueba). Sus dibujos están listos y probados forzándolo. Que pueda enfermar es decisión de David.
 
-**Pendiente:** la cuidadora sigue con cuatro direcciones (con el joystick también va en diagonal), y ver cómo va en el móvil de David (aquí solo se ha probado en el PC).
+### Diagonales de la cuidadora (2026-12-24)
+
+- Lo pidió David después de verlas en cabras y leones. Mira en ocho direcciones con el joystick y el teclado, y al parar se queda
+  así un momento antes de volverse. **Tocando el suelo no se ven:** el camino va de casilla en casilla, en horizontal y en vertical.
+- La derecha es la izquierda del revés: la coleta queda siempre por detrás y la chapa de la camisa cambia de lado, como ya pasaba de perfil.
+- 24 dibujos nuevos (105 en total), minuto y medio de Blender. La hoja pasa a WebP: de 1,3 MB a 0,3 MB con las diagonales incluidas.
+- Travesuras, tamaño y sitio, igual. Si falta la hoja o una diagonal, sale la de siempre. Pruebas: `cuidadora3d.spec.ts`, sin azar.
+- **Otra prueba justa de tiempo:** «recinto: malita…» (`cabras3d.spec.ts`) da un segundo para ver curada a Gordi. Falló una vez en la tanda
+  larga y pasó tres de tres repetida sola. No se ha cambiado; la de las diagonales de las cabras pasó.
+
+**Pendiente:** ver cómo va en el móvil de David (aquí solo se ha probado en el PC).

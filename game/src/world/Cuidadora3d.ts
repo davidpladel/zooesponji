@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { KEEPER_FRAMES, KeeperLife } from '../core/cuidadora3d';
-import { dress, facingOf } from './Leon3d';
+import { dress, headingOf } from './Leon3d';
 
 /** Lado (px del mundo) del dibujo: de pie mide unos 36, para que el león (26) le llegue algo por encima de la cintura. */
 const SIZE = 54;
@@ -12,12 +12,13 @@ const FEET = 4;
 export function dressKeeper(scene: Phaser.Scene, base: Phaser.GameObjects.GameObject): void {
   if (!(base instanceof Phaser.GameObjects.Sprite)) return;
   const life = new KeeperLife();
+  const heading = headingOf(base);
   const dressed = dress(
     scene,
     base,
     'cuidadora-parque',
     KEEPER_FRAMES,
-    (delta) => life.update(delta, base.anims.isPlaying, facingOf(base), !base.visible || scene.scene.isActive('Tutorial')),
+    (delta) => life.update(delta, base.anims.isPlaying, heading(), !base.visible || scene.scene.isActive('Tutorial')),
     (skin) => {
       const scale = SIZE / skin.width;
       skin.setOrigin(0.5, GROUND).setPosition(base.x, base.y + FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale);
