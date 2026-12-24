@@ -95,9 +95,20 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
   cuidado, al abrir su pantalla. Mientras llegan, se ve el dibujo de siempre.
 - Una biblioteca común de Blender (luces, cámara, colores, ojos) para que todos parezcan de la misma película.
 
+## Lo decidido por David el 2026-12-24
+
+- **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
+- **Orden mandado:** leones malitos (hecho) → panteras → pandas → patos → ovejas, y **ahí se para**. Las demás especies, cuando él lo diga.
+- Parecidos al animal real, investigados, y graciosos; que se note quién es cada uno; tamaños proporcionales.
+- Diagonales en todas las especies y en la cuidadora (hecho). **Sasha también enferma** (hecho, aquí y en `feat/release-2.14.0`).
+- **Después de los animales, el parque** en el mismo estilo: cada jaula donde está hoy, caminos curvos, estanque con puente y arco, piezas
+  de Blender reutilizables y un parque vivo (agua, viento). Boceto aprobado; falta su diseño escrito, que David aprueba antes de construir.
+  Primero una muestra que prueba en su móvil, luego el exterior y una sesión por jaula.
+- **Después, en sesiones nuevas:** Luna y los interiores (tienda, clínica, acuario). **Los visitantes, lo último de todo.**
+
 ## Cuándo se para
 
-- Al acabar las cabras, hasta el sí de David.
+- Al acabar las cabras, hasta el sí de David (dado). Al acabar las ovejas, otra vez.
 - Si la semana de uso llega al 90 %, o un bloque pasa de 3 horas: se apunta lo que queda y se avisa.
 - El peso del arte 3D no pasa de 40 MB en total; si va camino de pasarse, se avisa antes de seguir.
 
