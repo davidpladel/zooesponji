@@ -66,7 +66,8 @@ export interface ArtConfig {
 /** Carpeta `game/`. */
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const config = JSON.parse(readFileSync(join(root, 'art/art.config.json'), 'utf8')) as ArtConfig;
-export const privateRepo = resolve(root, config.privateRepo);
+/** Repo privado del arte: junto a este, o donde diga `ZOO_PRIVATE_REPO` (desde un worktree no está al lado). */
+export const privateRepo = process.env.ZOO_PRIVATE_REPO ? resolve(process.env.ZOO_PRIVATE_REPO) : resolve(root, config.privateRepo);
 
 export function assertPrivateRepo(): void {
   if (!existsSync(join(privateRepo, 'packs'))) {

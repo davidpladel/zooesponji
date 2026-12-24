@@ -1,7 +1,7 @@
 // Extrae de los packs (repo privado) solo lo que usa el juego y lo deja en public/art/ (ignorado por git).
 // Uso: npm run art:import
 import { PNG } from 'pngjs';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { animatedStrip, composedStrip, characterSheet, crop, editSheet, erase, overlay, refill } from './art/pngTools.ts';
 import { buildLook, finished } from './art/looks.ts';
@@ -123,10 +123,12 @@ for (const [name, p] of Object.entries(config.parque ?? {})) {
   parque[name] = image(readSource({ zip: p.zip, file: p.file }), `parque-${name}.png`);
 }
 
-// Prueba: leones y cuidadora en 3D (dibujos propios sacados de Blender). Sin ellos, el juego usa los del pack.
-const dibujos3d: Record<string, { file: string; frameWidth: number; frameHeight: number; frames: string[] }> = {};
-for (const who of ['leon-3d', 'cuidadora-3d']) {
-  const dir = join(privateRepo, 'art-work', who, 'juego');
+// Animales y cuidadora en 3D (dibujos propios sacados de Blender): cada carpeta `art-work/*-3d` que tenga hojas. Sin
+// ellos, el juego usa los del pack.
+const dibujos3d: Record<string, { file: string; frameWidth: number; frameHeight: number; frames: string[]; alto?: number; suelo?: number }> = {};
+const artWork = join(privateRepo, 'art-work');
+for (const who of existsSync(artWork) ? readdirSync(artWork).filter((d) => d.endsWith('-3d')).sort() : []) {
+  const dir = join(artWork, who, 'juego');
   if (!existsSync(join(dir, 'hojas.json'))) continue;
   const sheets = JSON.parse(readFileSync(join(dir, 'hojas.json'), 'utf8')) as typeof dibujos3d;
   for (const [name, s] of Object.entries(sheets)) {

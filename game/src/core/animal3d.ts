@@ -1,0 +1,210 @@
+import type { Reaction } from '../data/animals';
+import type { Facing } from './facing';
+import { Strip, VIEW, type FoodLook, type LionFrame, type Step } from './leon3d';
+import type { Rng } from './wander';
+
+/**
+ * Animales en 3D: qué dibujo toca en cada momento (sin Phaser). Vale para todas las especies: lo que hace cada una son
+ * datos (`data/looks3d.ts`), con los nombres de los dibujos que saca Blender.
+ */
+export type Sheet3dKind = 'paseo' | 'comida' | 'cuidado';
+export type Steps3d = Readonly<Record<string, readonly Step[]>>;
+export interface Species3d {
+  /** Cómo descansa: sentado (de frente) o de pie (de medio lado, hacia donde iba). */
+  rest: 'sienta' | 'pie';
+  /** Los gestos de todos los de la especie. */
+  gestures: Steps3d;
+  /** El gesto propio de cada animal, por su aspecto (`cabra-gordi`). */
+  own: Steps3d;
+  reactions: Readonly<Record<Reaction, readonly Step[]>>;
+  /** Dibujos que tiene que traer cada hoja. */
+  sheets: Readonly<Record<Sheet3dKind, readonly string[]>>;
+}
+
+const WALK_MS = 80;
+const BREATHE_MS = 260;
+/** Un enfermo respira más despacio. */
+const SICK_MS = 480;
+/** Ms que sigue mirando hacia donde iba, antes de volverse. */
+const STAND_FIRST = 400;
+const BLINK_EVERY = 2700;
+/** Ms mínimos hasta el primer gesto y entre uno y otro (hasta el doble, al azar). */
+const PEN_FIRST = 2000;
+const PEN_BETWEEN = 10_000;
+const MEAL_BETWEEN = 4000;
+const SNEEZE_BETWEEN = 6000;
+
+const SNEEZE: readonly Step[] = [['estornuda0', 220], ['estornuda1', 420], ['estornuda2', 320], ['estornuda3', 420]];
+const CURED: readonly Step[] = [['feliz0', 110], ['feliz1', 100], ['feliz2', 170], ['feliz1', 100]];
+
+const pause = (rng: Rng, min: number): number => min * (1 + rng());
+
+/** Va sacando gestos con descansos: no repite ninguno hasta que han salido todos. */
+class Gestures {
+  private strip: Strip | null = null;
+  private wait: number;
+  private bag: string[] = [];
+  private last: string | null = null;
+  /** `opening`: el que sale primero (el suyo propio: es lo que le hace distinto). */
+  constructor(private readonly steps: Steps3d, private readonly rng: Rng, first: number, private readonly between: number, private readonly opening: string | null = null) {
+    this.wait = pause(rng, first);
+  }
+
+  get busy(): boolean {
+    return this.strip !== null;
+  }
+
+  /** Deja a medias el que esté haciendo. */
+  cut(): void {
+    if (!this.strip) return;
+    this.strip = null;
+    this.wait = pause(this.rng, this.between);
+  }
+
+  /** El dibujo del gesto, o null si toca descansar. */
+  play(delta: number): string | null {
+    if (!this.strip) {
+      this.wait -= delta;
+      if (this.wait > 0) return null;
+      this.last = this.pick();
+      this.strip = new Strip(this.steps[this.last]!);
+      delta = 0;
+    }
+    const frame = this.strip.advance(delta);
+    if (!frame) this.cut();
+    return frame;
+  }
+
+  private pick(): string {
+    if (this.last === null && this.opening !== null) {
+      this.bag = Object.keys(this.steps).filter((id) => id !== this.opening);
+      return this.opening;
+    }
+    if (this.bag.length === 0) {
+      const all = Object.keys(this.steps);
+      this.bag = all.length > 1 ? all.filter((id) => id !== this.last) : all;
+    }
+    return this.bag.splice(Math.min(this.bag.length - 1, Math.floor(this.rng() * this.bag.length)), 1)[0]!;
+  }
+}
+
+/** Quieto: respira y parpadea cada pocos segundos. */
+class Still {
+  private clock = 0;
+  frame(delta: number): string {
+    this.clock += delta;
+    const blink = this.clock % BLINK_EVERY;
+    if (this.clock > BLINK_EVERY && blink < 210) return blink < 60 || blink >= 150 ? 'parpadeo0' : 'parpadeo1';
+    return `quieto${Math.floor(this.clock / BREATHE_MS) % 4}`;
+  }
+}
+
+/** Malito: respira despacio y, de vez en cuando, estornuda. */
+class Ailing {
+  private clock = 0;
+  private readonly sneezes: Gestures;
+  constructor(rng: Rng) {
+    this.sneezes = new Gestures({ estornuda: SNEEZE }, rng, SNEEZE_BETWEEN / 2, SNEEZE_BETWEEN);
+  }
+  frame(delta: number): string {
+    this.clock += delta;
+    return this.sneezes.play(delta) ?? `enfermo${Math.floor(this.clock / SICK_MS) % 4}`;
+  }
+}
+
+/** En el recinto: anda; al pararse mira un momento hacia donde iba, descansa y hace gestos. */
+export class PenLife {
+  private clock = 0;
+  private stopped = 0;
+  private readonly still = new Still();
+  private readonly ailing: Ailing;
+  private readonly gestures: Gestures;
+  constructor(private readonly def: Species3d, look: string, rng: Rng = Math.random) {
+    const own = def.own[look];
+    this.ailing = new Ailing(rng);
+    this.gestures = new Gestures(own ? { ...def.gestures, propio: own } : def.gestures, rng, PEN_FIRST, PEN_BETWEEN, own ? 'propio' : null);
+  }
+
+  /** ¿A mitad de un gesto? El recinto espera a que lo acabe antes de llevarlo a otro sitio. */
+  get busy(): boolean {
+    return this.gestures.busy;
+  }
+
+  /** `calm`: no es momento de gestos (el tutorial, o la cuidadora viene a verlo). */
+  update(delta: number, walking: boolean, facing: Facing, sick: boolean, calm = false): LionFrame {
+    this.clock += delta;
+    const flip = facing === 'right';
+    if (walking || calm || sick) this.gestures.cut();
+    if (walking) {
+      this.stopped = 0;
+      return { name: `anda-${VIEW[facing]}${Math.floor(this.clock / WALK_MS) % 8}`, flip };
+    }
+    const restFlip = flip && this.def.rest === 'pie';
+    if (sick) return { name: this.ailing.frame(delta), flip: restFlip };
+    this.stopped += delta;
+    if (this.stopped < STAND_FIRST) return { name: `pie-${VIEW[facing]}0`, flip };
+    const gesture = calm ? null : this.gestures.play(delta);
+    return { name: gesture ?? this.still.frame(delta), flip: restFlip };
+  }
+}
+
+const SIDES = { [-1]: 'izq', 0: 'cen', 1: 'der' } as const;
+
+/** Comiendo: la reacción manda; si no, sigue la comida; si no, espera haciendo gestos. Malito, no le apetece nada. */
+export class MealLife {
+  private readonly still = new Still();
+  private readonly ailing: Ailing;
+  private readonly gestures: Gestures;
+  private reaction: Strip | null = null;
+  private food: FoodLook | null = null;
+  constructor(private readonly def: Species3d, rng: Rng = Math.random) {
+    this.ailing = new Ailing(rng);
+    // Con la comida delante, solo los gestos que trae su hoja.
+    const known = Object.entries(def.gestures).filter(([, steps]) => steps.every(([name]) => def.sheets.comida.includes(name)));
+    this.gestures = new Gestures(Object.fromEntries(known), rng, MEAL_BETWEEN / 2, MEAL_BETWEEN);
+  }
+
+  look(food: FoodLook | null): void {
+    this.food = food;
+  }
+
+  react(reaction: Reaction): void {
+    this.food = null;
+    this.reaction = new Strip(this.def.reactions[reaction]);
+  }
+
+  update(delta: number, sick: boolean, calm = false): LionFrame {
+    const at = (name: string): LionFrame => ({ name, flip: false });
+    const frame = this.reaction?.advance(delta) ?? null;
+    if (frame) return at(frame);
+    this.reaction = null;
+    if (sick) return at(this.ailing.frame(delta));
+    if (this.food) {
+      this.gestures.cut();
+      return at(`${this.food.near ? 'abre' : 'mira'}-${SIDES[this.food.side]}`);
+    }
+    if (calm) this.gestures.cut();
+    return at((calm ? null : this.gestures.play(delta)) ?? this.still.frame(delta));
+  }
+}
+
+/** En la clínica: malito hasta que se cura; después, de fiesta. */
+export class CareLife {
+  private readonly ailing: Ailing;
+  private party: Strip | null = null;
+  constructor(_def: Species3d, rng: Rng = Math.random) {
+    this.ailing = new Ailing(rng);
+  }
+
+  cured(): void {
+    this.party = new Strip(CURED);
+  }
+
+  update(delta: number): LionFrame {
+    if (!this.party) return { name: this.ailing.frame(delta), flip: false };
+    const frame = this.party.advance(delta);
+    if (frame) return { name: frame, flip: false };
+    this.cured();
+    return { name: CURED[0]![0], flip: false };
+  }
+}

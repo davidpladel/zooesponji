@@ -16,6 +16,9 @@ export interface ImageInfo {
 /** Hoja de un personaje en 3D (prueba): qué dibujo hay en cada fotograma. */
 export interface Sheet3d extends SheetInfo {
   frames: string[];
+  /** Parte del cuadro que ocupa el animal de pie, y altura de las patas (0 arriba, 1 abajo). Los leones no las traen. */
+  alto?: number;
+  suelo?: number;
 }
 
 /** Pieza de decoración; si es animada, `file` es una hoja horizontal de `frames` fotogramas de `width`. */
@@ -54,12 +57,14 @@ export interface ArtManifest {
   caballos: Record<string, ImageInfo>;
   /** Parque (2.13.0): el pavo real (3×5 de 32×32) y las ardillas del pack (3×4 de 16×16); vacío = emojis. */
   parque: Record<string, ImageInfo>;
-  /** Prueba: leones y cuidadora en 3D (`leon-paseo`, `cuidadora-parque`…); vacío = los del pack. */
+  /** Animales y cuidadora en 3D (`leon-paseo`, `cabra-gordi-comida`, `cuidadora-parque`…); vacío = los del pack. */
   dibujos3d: Record<string, Sheet3d>;
 }
 
 type Loose = Record<string, unknown>;
 const isObject = (v: unknown): v is Loose => typeof v === 'object' && v !== null && !Array.isArray(v);
+/** Una parte del cuadro: más que 0 y, como mucho, 1. */
+const isShare = (v: unknown): v is number => typeof v === 'number' && v > 0 && v <= 1;
 const isPositive = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0;
 
 function asSheet(v: unknown): SheetInfo | null {
@@ -200,7 +205,14 @@ export function parseManifest(value: unknown): ArtManifest | null {
       const s = asSheet(raw);
       const frames = isObject(raw) ? raw.frames : null;
       if (!s || !Array.isArray(frames) || frames.some((f) => typeof f !== 'string')) return null;
-      dibujos3d[name] = { ...s, frames: frames as string[] };
+      const sheet: Sheet3d = { ...s, frames: frames as string[] };
+      for (const key of ['alto', 'suelo'] as const) {
+        const share = (raw as Loose)[key];
+        if (share === undefined) continue;
+        if (!isShare(share)) return null;
+        sheet[key] = share;
+      }
+      dibujos3d[name] = sheet;
     }
   }
 

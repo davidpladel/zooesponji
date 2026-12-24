@@ -1,0 +1,145 @@
+import * as Phaser from 'phaser';
+import { artUrl, getArt, key3d } from '../art/art';
+import type { Sheet3d } from '../art/manifest';
+import { CareLife, MealLife, PenLife, type Sheet3dKind, type Species3d } from '../core/animal3d';
+import type { FoodLook } from '../core/leon3d';
+import { SheetLoader } from '../core/sheetLoader';
+import type { AnimalId, Reaction } from '../data/animals';
+import { HEIGHT_3D, SPECIES_3D } from '../data/looks3d';
+import { dress, facingOf } from './Leon3d';
+
+/**
+ * Animales en 3D encima del sprite de siempre, que sigue mandando (posición, toques, efectos). Sus hojas se cargan al hacer
+ * falta: mientras llegan, o si falta alguna, se ve el de siempre.
+ */
+const SICK = 'malito';
+const CALLED = 'llamado';
+const BUSY = 'gesto3d';
+/** Cuánto baja el suelo del dibujo respecto al punto del animal en el recinto (como los leones). */
+const PEN_FEET = 4;
+/** Alto del animal de pie, al comer y en la clínica, respecto al retrato de siempre. */
+const PORTRAIT_SIZE = 1.25;
+
+let loader: { textures: Phaser.Textures.TextureManager; sheets: SheetLoader } | null = null;
+
+/** La imagen se carga por su cuenta, sin el cargador de la escena: si la ventana se cierra a medias, no deja nada colgado. */
+async function loadSheet(textures: Phaser.Textures.TextureManager, name: string): Promise<boolean> {
+  const key = key3d(name);
+  if (textures.exists(key)) return true;
+  const info = getArt()?.dibujos3d[name];
+  if (!info) return false;
+  const image = new Image();
+  image.src = artUrl(info.file);
+  await image.decode();
+  if (!textures.exists(key)) textures.addSpriteSheet(key, image, { frameWidth: info.frameWidth, frameHeight: info.frameHeight });
+  return textures.exists(key);
+}
+
+/** Carga las hojas que falten; `false` si alguna no está en el arte o no se ha podido cargar. */
+export function ensure3d(scene: Phaser.Scene, sheets: readonly string[]): Promise<boolean> {
+  const { textures } = scene;
+  if (loader?.textures !== textures) loader = { textures, sheets: new SheetLoader((name) => loadSheet(textures, name)) };
+  return loader.sheets.ensure(sheets);
+}
+
+/** ¿Sigue en pantalla? Mientras se cargaba la hoja se ha podido cerrar la ventana. */
+const alive = (base: Phaser.GameObjects.GameObject): boolean => (base.scene as Phaser.Scene | undefined) !== undefined;
+const sheetName = (look: string, kind: Sheet3dKind): string => `${look}-${kind}`;
+const isTutorial = (scene: Phaser.Scene): boolean => scene.scene.isActive('Tutorial');
+
+/** Las hojas de este animal, listas y enteras; null si hay que dejar el dibujo de siempre. */
+async function ready(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string, kinds: readonly Sheet3dKind[]): Promise<Species3d | null> {
+  const def = SPECIES_3D[species];
+  const art = getArt();
+  if (!def || !art) return null;
+  const whole = kinds.every((kind) => {
+    const frames = art.dibujos3d[sheetName(look, kind)]?.frames;
+    return frames !== undefined && def.sheets[kind].every((name) => frames.includes(name));
+  });
+  if (!whole || !(await ensure3d(scene, kinds.map((kind) => sheetName(look, kind)))) || !alive(base)) return null;
+  return def;
+}
+
+/** Marca a un animal del recinto: malito, o que van a verlo (deja los gestos). */
+export const setSick3d = (base: Phaser.GameObjects.GameObject, sick: boolean): void => void base.setData(SICK, sick);
+export const setCalled3d = (base: Phaser.GameObjects.GameObject, called: boolean): void => void base.setData(CALLED, called);
+/** ¿A mitad de un gesto? El recinto espera a que lo acabe antes de llevarlo a otro sitio. */
+export const isBusy3d = (base: Phaser.GameObjects.GameObject): boolean => base.getData(BUSY) === true;
+
+/** En el recinto. Se pide al crear el animal y se viste cuando llega su hoja. */
+export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string): Promise<void> {
+  const def = await ready(scene, base, species, look, ['paseo']);
+  const height = HEIGHT_3D[look];
+  if (!def || !height) return;
+  const life = new PenLife(def, look);
+  // La hoja de malito no se carga hasta que lo está; mientras llega, sigue como sano.
+  let sickSheet: 'no' | 'pedida' | 'lista' = 'no';
+  const isSick = (): boolean => {
+    if (base.getData(SICK) !== true) return false;
+    if (sickSheet === 'no') {
+      sickSheet = 'pedida';
+      void ready(scene, base, species, look, ['cuidado']).then((ok) => {
+        if (ok) sickSheet = 'lista';
+      });
+    }
+    return sickSheet === 'lista';
+  };
+  dress(
+    scene,
+    base,
+    [sheetName(look, 'paseo'), sheetName(look, 'cuidado')],
+    def.sheets.paseo,
+    (delta) => {
+      const frame = life.update(delta, base.anims.isPlaying, facingOf(base), isSick(), base.getData(CALLED) === true || isTutorial(scene));
+      base.setData(BUSY, life.busy);
+      return frame;
+    },
+    (skin, info) => {
+      const scale = scaleFor(info, height);
+      skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y + PEN_FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale);
+    },
+  );
+}
+
+/** Escala para que, de pie, mida `height`. */
+const scaleFor = (info: Sheet3d, height: number): number => height / ((info.alto ?? 1) * info.frameHeight);
+
+/** Con las patas donde las tiene el retrato de siempre, y siguiendo sus botes. */
+function placePortrait(base: Phaser.GameObjects.Sprite, skin: Phaser.GameObjects.Image, info: Sheet3d): void {
+  const flat = base.displayWidth / base.width;
+  skin
+    .setOrigin(0.5, info.suelo ?? 1)
+    .setPosition(base.x, base.y + base.displayHeight * (1 - base.originY))
+    .setScale(scaleFor(info, base.height * flat * PORTRAIT_SIZE), scaleFor(info, base.displayHeight * PORTRAIT_SIZE));
+}
+
+/** Lo que la pantalla de comer le cuenta al animal; antes de que llegue su hoja, no hace nada. */
+export interface Meal3d {
+  look(food: FoodLook | null): void;
+  react(reaction: Reaction): void;
+}
+
+/** Al darle de comer. Devuelve quien decide la cara, o null si esa especie no tiene dibujos en 3D. */
+export function dressMealAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string, sick: boolean): Meal3d | null {
+  const def = SPECIES_3D[species];
+  if (!def) return null;
+  const life = new MealLife(def);
+  const kinds: Sheet3dKind[] = sick ? ['comida', 'cuidado'] : ['comida'];
+  void ready(scene, base, species, look, kinds).then((ok) => {
+    if (!ok) return;
+    const frames = kinds.flatMap((kind) => def.sheets[kind]);
+    dress(scene, base, kinds.map((kind) => sheetName(look, kind)), frames, (delta) => life.update(delta, sick, isTutorial(scene)), (skin, info) => placePortrait(base, skin, info));
+  });
+  return life;
+}
+
+/** Malito en la camilla o al curarlo. Devuelve su vida (para `cured()`), o null si no tiene dibujos en 3D. */
+export function dressCareAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string): CareLife | null {
+  const def = SPECIES_3D[species];
+  if (!def) return null;
+  const life = new CareLife(def);
+  void ready(scene, base, species, look, ['cuidado']).then((ok) => {
+    if (ok) dress(scene, base, [sheetName(look, 'cuidado')], def.sheets.cuidado, (delta) => life.update(delta), (skin, info) => placePortrait(base, skin, info));
+  });
+  return life;
+}

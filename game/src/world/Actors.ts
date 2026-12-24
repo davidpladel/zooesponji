@@ -1,6 +1,7 @@
 import { dolphinLookKey } from './tankArt';
 import * as Phaser from 'phaser';
 import { ART_KEYS, animalKey, animalSheet, companionKey, getArt, idleFrame, lookOr, petKey, visitorKey, walkAnimKey } from '../art/art';
+import { dressPenAnimal } from './Animal3d';
 import { dressPenLion } from './Leon3d';
 import { TEXTURES } from '../config';
 import { depthForY } from '../core/depth';
@@ -124,6 +125,7 @@ export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, 
     const key = animalKey(lookOr(look, species));
     const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75).setDepth(5);
     if (species === 'leon') dressPenLion(scene, sprite, 'leon');
+    else void dressPenAnimal(scene, sprite, species, look);
     return new SpriteWalker(sprite, key);
   }
   return new PlainWalker(

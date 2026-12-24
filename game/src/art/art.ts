@@ -34,7 +34,7 @@ export const walkAnimKey = (textureKey: string, facing: Facing): string => `${te
 /** Frame central de la fila: la pose "quieto". */
 export const idleFrame = (facing: Facing): number => FACING_ROWS[facing] * 3 + 1;
 
-const url = (file: string): string => withVersion(`art/${file}`);
+export const artUrl = (file: string): string => withVersion(`art/${file}`);
 
 /** Textura de una pieza de montar a caballo (`silla`). */
 export const horseArtKey = (piece: string): string => `caballos-${piece}`;
@@ -62,51 +62,52 @@ export const key3d = (sheetName: string): string => `3d-${sheetName}`;
 /** Encola en el loader todas las imágenes del manifiesto. */
 export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
   const sheet = (key: string, s: SheetInfo) =>
-    scene.load.spritesheet(key, url(s.file), { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
-  scene.load.image(ART_KEYS.terrain, url(m.terrain.file));
+    scene.load.spritesheet(key, artUrl(s.file), { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
+  scene.load.image(ART_KEYS.terrain, artUrl(m.terrain.file));
   sheet(ART_KEYS.keeper, m.keeper);
   sheet(ART_KEYS.shopkeeper, m.shopkeeper);
   m.visitors.forEach((v, i) => sheet(visitorKey(i), v));
   for (const [look, s] of Object.entries(m.animals)) sheet(animalKey(look), s);
-  for (const kind of DECOR_KINDS) scene.load.image(decorKey(kind), url(m.decor[kind].file));
+  for (const kind of DECOR_KINDS) scene.load.image(decorKey(kind), artUrl(m.decor[kind].file));
   for (const [name, p] of Object.entries(m.props)) {
-    if (p.frames && p.frames > 1) scene.load.spritesheet(propKey(name), url(p.file), { frameWidth: p.width, frameHeight: p.height });
-    else scene.load.image(propKey(name), url(p.file));
+    if (p.frames && p.frames > 1) scene.load.spritesheet(propKey(name), artUrl(p.file), { frameWidth: p.width, frameHeight: p.height });
+    else scene.load.image(propKey(name), artUrl(p.file));
   }
   for (const id of FOOD_IDS) {
     const food = m.foods[id];
-    if (food) scene.load.image(foodKey(id), url(food.file));
+    if (food) scene.load.image(foodKey(id), artUrl(food.file));
   }
   for (const id of ANIMAL_IDS) {
     const companion = m.companions[id];
     if (companion) sheet(companionKey(id), companion);
   }
-  for (const [name, s] of Object.entries(m.dibujos3d)) sheet(key3d(name), s);
+  // En 3D, solo leones y cuidadora; las hojas de los demás animales se cargan al hacer falta (`ensure3d`).
+  for (const [name, s] of Object.entries(m.dibujos3d)) if (/^(leon|leona|cuidadora)-/.test(name)) sheet(key3d(name), s);
   for (const [id, s] of Object.entries(m.pets)) sheet(petKey(id), s);
   m.vets.forEach((v, i) => sheet(vetKey(i), v));
-  for (const [piece, img] of Object.entries(m.interior)) scene.load.image(interiorKey(piece), url(img.file));
+  for (const [piece, img] of Object.entries(m.interior)) scene.load.image(interiorKey(piece), artUrl(img.file));
   // Acuario (2.13.0): los delfines en hojas de 4x4 fotogramas de 48x32 (las `-grande`, de 96x64); los juguetes, de 16x16.
   for (const [piece, img] of Object.entries(m.acuario ?? {})) {
-    if (piece.startsWith('delfin')) scene.load.spritesheet(aquariumKey(piece), url(img.file), { frameWidth: img.width / 4, frameHeight: img.height / 4 });
-    else if (piece === 'pecera-viva') scene.load.spritesheet(aquariumKey(piece), url(img.file), { frameWidth: img.width, frameHeight: img.height / 8 });
-    else if (piece === 'juguetes') scene.load.spritesheet(aquariumKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
-    else scene.load.image(aquariumKey(piece), url(img.file));
+    if (piece.startsWith('delfin')) scene.load.spritesheet(aquariumKey(piece), artUrl(img.file), { frameWidth: img.width / 4, frameHeight: img.height / 4 });
+    else if (piece === 'pecera-viva') scene.load.spritesheet(aquariumKey(piece), artUrl(img.file), { frameWidth: img.width, frameHeight: img.height / 8 });
+    else if (piece === 'juguetes') scene.load.spritesheet(aquariumKey(piece), artUrl(img.file), { frameWidth: img.height, frameHeight: img.height });
+    else scene.load.image(aquariumKey(piece), artUrl(img.file));
   }
   // Caballos (2.13.0): la silla, en 2 fotogramas cuadrados (sola y en la valla); la cuidadora y los visitantes
   // montados, 3×4 como el caballo.
   for (const [piece, img] of Object.entries(m.caballos ?? {})) {
-    if (piece === 'silla-tronco' || piece === 'silla-grande' || piece === 'aviso-montar') scene.load.image(horseArtKey(piece), url(img.file));
-    else if (piece.startsWith('montada') || piece.startsWith('visitante-')) scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.width / 3, frameHeight: img.height / 4 });
-    else scene.load.spritesheet(horseArtKey(piece), url(img.file), { frameWidth: img.height, frameHeight: img.height });
+    if (piece === 'silla-tronco' || piece === 'silla-grande' || piece === 'aviso-montar') scene.load.image(horseArtKey(piece), artUrl(img.file));
+    else if (piece.startsWith('montada') || piece.startsWith('visitante-')) scene.load.spritesheet(horseArtKey(piece), artUrl(img.file), { frameWidth: img.width / 3, frameHeight: img.height / 4 });
+    else scene.load.spritesheet(horseArtKey(piece), artUrl(img.file), { frameWidth: img.height, frameHeight: img.height });
   }
   // Parque (2.13.0): el pavo en 3×5 fotogramas (4 filas de andar y la de la cola); las ardillas, 3×4 como un animal.
   for (const [piece, img] of Object.entries(m.parque ?? {})) {
     if (piece === 'icono-mapa') {
-      scene.load.image(parkKey(piece), url(img.file));
+      scene.load.image(parkKey(piece), artUrl(img.file));
       continue;
     }
     const rows = piece === 'pavo' ? 5 : 4;
-    scene.load.spritesheet(parkKey(piece), url(img.file), { frameWidth: img.width / 3, frameHeight: img.height / rows });
+    scene.load.spritesheet(parkKey(piece), artUrl(img.file), { frameWidth: img.width / 3, frameHeight: img.height / rows });
   }
 }
 

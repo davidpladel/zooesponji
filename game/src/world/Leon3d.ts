@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { FACING_ROWS, getArt, key3d } from '../art/art';
+import type { Sheet3d } from '../art/manifest';
 import type { Facing } from '../core/facing';
 import { LION_FRAMES, LionLife, LionMeal, type LionFrame, type LionKind, type LionSheet } from '../core/leon3d';
 
@@ -18,27 +19,46 @@ const PEN_FEET = 4;
 /** Tamaño del dibujo al comer respecto al retrato de siempre. */
 const MEAL_SIZE = 1.35;
 
+/**
+ * Viste `base` con los dibujos de `sheets` (una hoja o varias: cada dibujo sale de la primera cargada que lo tenga). Si falta
+ * alguno de `frames`, no lo viste. Una hoja puede llegar más tarde: se empieza a usar en cuanto se pida un dibujo suyo.
+ */
 export function dress(
   scene: Phaser.Scene,
   base: Phaser.GameObjects.Sprite,
-  sheet: string,
+  sheets: string | readonly string[],
   frames: readonly string[],
   next: (delta: number) => LionFrame,
-  place: (skin: Phaser.GameObjects.Image) => void,
+  place: (skin: Phaser.GameObjects.Image, info: Sheet3d) => void,
 ): boolean {
-  const info = getArt()?.dibujos3d[sheet];
-  const key = key3d(sheet);
-  if (!info || !scene.textures.exists(key) || frames.some((name) => !info.frames.includes(name))) return false;
-  const index = new Map(info.frames.map((name, i) => [name, i]));
-  scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
-  const skin = scene.add.image(base.x, base.y, key, 0);
+  const found = new Map<string, { key: string; index: number; info: Sheet3d }>();
+  const find = (name: string): { key: string; index: number; info: Sheet3d } | null => {
+    const known = found.get(name);
+    if (known) return known;
+    for (const sheet of typeof sheets === 'string' ? [sheets] : sheets) {
+      const info = getArt()?.dibujos3d[sheet];
+      const key = key3d(sheet);
+      const index = info?.frames.indexOf(name) ?? -1;
+      if (!info || index < 0 || !scene.textures.exists(key)) continue;
+      scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
+      const at = { key, index, info };
+      found.set(name, at);
+      return at;
+    }
+    return null;
+  };
+  if (frames.some((name) => !find(name))) return false;
+  const skin = scene.add.image(base.x, base.y, find(frames[0]!)!.key, 0);
   base.willRender = () => false;
   const follow = (_time: number, delta: number): void => {
     const frame = next(delta);
     base.setData(DATA, frame.name);
-    skin.setFrame(index.get(frame.name)!).setFlipX(frame.flip);
+    const at = find(frame.name)!;
+    if (skin.texture.key !== at.key) skin.setTexture(at.key, at.index);
+    else skin.setFrame(at.index);
+    skin.setFlipX(frame.flip);
     skin.setVisible(base.visible).setAlpha(base.alpha).setAngle(base.angle).setDepth(base.depth);
-    place(skin);
+    place(skin, at.info);
   };
   follow(0, 0);
   const off = (): void => {

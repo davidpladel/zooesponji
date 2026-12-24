@@ -1,0 +1,214 @@
+import { describe, expect, it } from 'vitest';
+import { parseManifest } from '../../src/art/manifest';
+import { CareLife, MealLife, PenLife, type Species3d } from '../../src/core/animal3d';
+import { SheetLoader } from '../../src/core/sheetLoader';
+import { ANIMAL_IDS, type AnimalId } from '../../src/data/animals';
+import { HEIGHT_3D, SPECIES_3D } from '../../src/data/looks3d';
+import { PENS } from '../../src/data/pens';
+
+const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const run = (ms: number, step: (delta: number) => { name: string }): string[] => Array.from({ length: Math.ceil(ms / 16) }, () => step(16).name);
+/** El nombre sin el número: `rasca2` → `rasca`. */
+const kind = (name: string): string => name.replace(/\d+$/, '');
+const isCalm = (name: string): boolean => /^(quieto|parpadeo|pie-)/.test(name);
+/** Los gestos, en orden, y los ms de calma entre uno y otro. */
+function gesturesOf(frames: readonly string[]): { gestures: string[]; rests: number[] } {
+  const gestures: string[] = [];
+  const rests: number[] = [];
+  let rest = 0;
+  frames.forEach((name, i) => {
+    if (isCalm(name)) rest += 16;
+    else if (i === 0 || isCalm(frames[i - 1]!)) {
+      if (gestures.length > 0) rests.push(rest);
+      gestures.push(kind(name));
+      rest = 0;
+    }
+  });
+  return { gestures, rests };
+}
+
+const goat = SPECIES_3D.cabra!;
+const goats = PENS.cabra.residents.map((r) => r.look);
+const species = Object.entries(SPECIES_3D) as [AnimalId, Species3d][];
+
+describe.each(species)('%s en 3D: sus datos', (id, def) => {
+  const names = (steps: Record<string, readonly (readonly [string, number])[]>): string[] => Object.values(steps).flatMap((s) => s.map(([name]) => name));
+
+  it('todo dibujo que se pide está en su hoja, y no hay repetidos', () => {
+    for (const name of [...names(def.gestures), ...names(def.own)]) expect(def.sheets.paseo).toContain(name);
+    for (const name of names(def.reactions)) expect(def.sheets.comida).toContain(name);
+    for (const sheet of Object.values(def.sheets)) expect(new Set(sheet).size).toBe(sheet.length);
+  });
+
+  it('cada animal de la especie tiene su gesto propio y su altura', () => {
+    const looks = Object.values(PENS).flatMap((p) => p.residents).filter((r) => r.species === id).map((r) => r.look);
+    for (const look of looks) {
+      expect(def.own[look], look).toBeDefined();
+      expect(HEIGHT_3D[look], look).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('animal en 3D: en el recinto', () => {
+  it('anda hacia donde va con los 8 pasos; a la derecha, el perfil del revés', () => {
+    const life = new PenLife(goat, 'cabra', seeded(7));
+    expect(new Set(run(900, (d) => life.update(d, true, 'left', false))).size).toBe(8);
+    expect(life.update(16, true, 'right', false)).toMatchObject({ flip: true, name: expect.stringMatching(/^anda-lado/) });
+    expect(life.update(16, true, 'left', false).flip).toBe(false);
+    expect(life.update(16, true, 'up', false).name).toMatch(/^anda-arriba/);
+  });
+
+  it('al pararse se queda de pie un momento y luego se vuelve hacia el jugador, por su mismo lado', () => {
+    const life = new PenLife(goat, 'cabra', seeded(7));
+    life.update(16, true, 'right', false);
+    expect(life.update(16, false, 'right', false)).toMatchObject({ flip: true, name: 'pie-lado0' });
+    run(500, (d) => life.update(d, false, 'right', false));
+    expect(life.update(16, false, 'right', false)).toMatchObject({ flip: true, name: expect.stringMatching(/^(quieto|parpadeo)/) });
+  });
+
+  it('parpadea cada pocos segundos, aparte de los gestos', () => {
+    const life = new PenLife(goat, 'cabra', seeded(7));
+    const seen = run(60_000, (d) => life.update(d, false, 'down', false));
+    const blinks = seen.filter((n, i) => n === 'parpadeo1' && seen[i - 1] !== 'parpadeo1').length;
+    expect(blinks).toBeGreaterThan(8);
+  });
+
+  it('los gestos no se repiten hasta que han salido todos, con 10-20 s de descanso entre uno y otro', () => {
+    const life = new PenLife(goat, 'cabra', seeded(7));
+    const { gestures, rests } = gesturesOf(run(600_000, (d) => life.update(d, false, 'down', false)));
+    const all = Object.keys(goat.gestures).length + 1;
+    expect(new Set(gestures.slice(0, all)).size).toBe(all);
+    expect(Math.min(...rests)).toBeGreaterThanOrEqual(9_900);
+    expect(Math.max(...rests)).toBeLessThanOrEqual(20_100);
+  });
+
+  it.each(goats)('%s hace el gesto suyo, y ninguno de otra', (look) => {
+    const marked: Species3d = { ...goat, own: Object.fromEntries(goats.map((l) => [l, [[`propio-${l}`, 500] as const]])) };
+    const life = new PenLife(marked, look, seeded(3));
+    const own = new Set(run(400_000, (d) => life.update(d, false, 'down', false)).filter((n) => n.startsWith('propio')));
+    expect([...own]).toEqual([`propio-${look}`]);
+  });
+
+  const untilGesture = (life: PenLife): void => {
+    for (let i = 0; i < 3000; i++) if (!isCalm(life.update(16, false, 'down', false).name)) return;
+    throw new Error('No ha hecho ningún gesto');
+  };
+
+  it('andar corta el gesto en el siguiente dibujo', () => {
+    const life = new PenLife(goat, 'cabra-gordi', seeded(7));
+    untilGesture(life);
+    expect(life.busy).toBe(true);
+    expect(life.update(16, true, 'down', false).name).toMatch(/^anda-/);
+    expect(life.busy).toBe(false);
+  });
+
+  it('en calma (tutorial, o van a darle de comer) corta el gesto y no empieza otro', () => {
+    const life = new PenLife(goat, 'cabra-gordi', seeded(7));
+    untilGesture(life);
+    const seen = run(60_000, (d) => life.update(d, false, 'down', false, true));
+    expect(seen.every(isCalm)).toBe(true);
+  });
+
+  it('malito: parado, solo caras de enfermo y estornudos; al curarse, vuelve a lo normal al momento', () => {
+    const life = new PenLife(goat, 'cabra', seeded(7));
+    run(600, (d) => life.update(d, false, 'down', false));
+    const kinds = new Set(run(120_000, (d) => life.update(d, false, 'down', true)).map(kind));
+    expect(kinds).toEqual(new Set(['enfermo', 'estornuda']));
+    expect(life.update(16, false, 'down', false).name).toMatch(/^(quieto|parpadeo)/);
+  });
+});
+
+describe('animal en 3D: comiendo', () => {
+  const meal = (): MealLife => new MealLife(goat, seeded(7));
+  it('sigue la comida con la mirada y abre la boca cuando está cerca', () => {
+    const life = meal();
+    life.look({ side: -1, near: false });
+    expect(life.update(16, false).name).toBe('mira-izq');
+    life.look({ side: 0, near: true });
+    expect(life.update(16, false).name).toBe('abre-cen');
+    life.look(null);
+    expect(life.update(16, false).name).toMatch(/^(quieto|parpadeo)/);
+  });
+
+  it.each([
+    ['come', ['agacha1', 'mastica0', 'mastica2', 'feliz2'], ['asco0']],
+    ['especial', ['agacha1', 'mastica0', 'feliz2'], ['asco0']],
+    ['rechaza', ['asco0', 'asco2'], ['agacha0', 'mastica0', 'feliz0']],
+  ] as const)('%s: su cara, y después vuelve a esperar', (reaction, yes, no) => {
+    const life = meal();
+    life.react(reaction);
+    const seen = run(goat.reactions[reaction].reduce((sum, [, ms]) => sum + ms, 0), (d) => life.update(d, false));
+    for (const name of yes) expect(seen).toContain(name);
+    for (const name of no) expect(seen).not.toContain(name);
+    expect(life.update(16, false).name).toMatch(/^(quieto|parpadeo)/);
+  });
+
+  it('esperando hace gestos, pero solo los que trae la hoja de comida', () => {
+    const life = meal();
+    const seen = new Set(run(120_000, (d) => life.update(d, false)));
+    expect([...seen].some((n) => n.startsWith('rasca'))).toBe(true);
+    for (const name of seen) expect(goat.sheets.comida).toContain(name);
+  });
+
+  it('malito: cara pachucha aunque le acerquen comida, y asco si se la dan', () => {
+    const life = meal();
+    expect(life.update(16, true).name).toMatch(/^enfermo/);
+    life.look({ side: 0, near: true });
+    expect(life.update(16, true).name).toMatch(/^enfermo/);
+    life.react('rechaza');
+    expect(life.update(16, true).name).toMatch(/^asco/);
+  });
+});
+
+describe('animal en 3D: en la clínica', () => {
+  it('malito hasta que se cura; después, contento', () => {
+    const life = new CareLife(goat, seeded(7));
+    const seen = new Set(run(60_000, (d) => life.update(d)).map(kind));
+    expect(seen).toEqual(new Set(['enfermo', 'estornuda']));
+    life.cured();
+    expect(new Set(run(3000, (d) => life.update(d)).map(kind))).toEqual(new Set(['feliz']));
+  });
+});
+
+it('las alturas guardan el orden de los animales de verdad', () => {
+  const order = ['gallina', 'cabra', 'leona', 'leon', 'panda', 'cebra', 'elefante-africano', 'jirafa'].map((l) => HEIGHT_3D[l]!);
+  expect(order.every((h) => h > 0)).toBe(true);
+  expect(order).toEqual([...new Set(order)].sort((a, b) => a - b));
+  expect(HEIGHT_3D.pinguino).toBeLessThan(HEIGHT_3D.leon!);
+  expect(HEIGHT_3D['cabra-chispa']).toBe(15);
+});
+
+describe('las hojas en el manifiesto', () => {
+  const sheet = { file: 'x.png', frameWidth: 16, frameHeight: 16 };
+  const image = { file: 'd.png', width: 16, height: 16 };
+  const base = { version: 1, terrain: { file: 't.png', columns: 85 }, keeper: sheet, shopkeeper: sheet, visitors: [sheet], animals: Object.fromEntries(ANIMAL_IDS.map((id) => [id, sheet])), decor: { shop: image, fountain: image, tree: image, bush: image } };
+  const parsed = (extra: object) => parseManifest({ ...base, dibujos3d: { x: { ...sheet, frames: ['quieto0'], ...extra } } });
+
+  it('traen la altura y el suelo si los tienen; sin ellos (los leones), como siempre', () => {
+    expect(parsed({ alto: 0.6, suelo: 0.8 })?.dibujos3d.x).toMatchObject({ alto: 0.6, suelo: 0.8 });
+    expect(parsed({})?.dibujos3d.x).toEqual({ ...sheet, frames: ['quieto0'] });
+  });
+  it('con una medida imposible, el manifiesto no vale', () => {
+    for (const bad of [0, 1.5, 'x']) expect(parsed({ alto: bad, suelo: 0.8 })).toBeNull();
+  });
+});
+
+describe('cargar las hojas al hacer falta', () => {
+  it('dos peticiones a la vez de la misma hoja la cargan una sola vez', async () => {
+    const asked: string[] = [];
+    const loader = new SheetLoader(async (name) => asked.push(name) > 0);
+    expect(await Promise.all([loader.ensure(['a', 'b']), loader.ensure(['b'])])).toEqual([true, true]);
+    expect(asked).toEqual(['a', 'b']);
+  });
+  it('si una falla da false (también si revienta), y la próxima vez se vuelve a intentar', async () => {
+    let works = false;
+    const loader = new SheetLoader(async (name) => {
+      if (name === 'rota') throw new Error('sin red');
+      return works;
+    });
+    expect(await loader.ensure(['a'])).toBe(false);
+    expect(await loader.ensure(['rota'])).toBe(false);
+    works = true;
+    expect(await loader.ensure(['a'])).toBe(true);
+  });
+});
