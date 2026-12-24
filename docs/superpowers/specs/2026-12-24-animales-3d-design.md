@@ -38,8 +38,11 @@ cambiar el mapa, ni textos nuevos.
 6. **Barro y baño:** solo cerdos y elefantes se manchan. Sus dibujos de baño van de frente, por los dos lados y por el
    culete, con y sin barro; el barro se va al cepillar.
 7. **Diferencias:** color, forma, tamaño y un rasgo que se reconozca a 20 px de alto sin leer.
-8. **Sin dibujos 3D, todo sale como siempre.** Nada durante el tutorial. Al tocar o andar, el gesto se corta.
-9. **Estadísticas:** ninguna nueva; no hay nada nuevo que tocar ni comprar, y dar de comer, bañar y curar ya se cuentan.
+8. **El cuerpo mira hacia donde anda, también en diagonal** (lo pidió David el 2026-12-24). La hoja del recinto lleva cinco vistas
+   de andar y de pie: de frente, de lado, de espaldas, `bajando` (45°) y `subiendo` (135°); la derecha es la izquierda del revés.
+   Vale para **todas** las especies.
+9. **Sin dibujos 3D, todo sale como siempre.** Nada durante el tutorial. Al tocar o andar, el gesto se corta.
+10. **Estadísticas:** ninguna nueva; no hay nada nuevo que tocar ni comprar, y dar de comer, bañar y curar ya se cuentan.
 
 ## Tamaños
 
@@ -100,17 +103,19 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 
 ## Cómo quedó
 
-### Bloque 1 — Cabras (2026-12-24, a falta del sí de David)
+### Bloque 1 — Cabras (2026-12-24)
 
 - Las cinco están en 3D en el recinto, al comer, en la clínica y en la cura. Lo investigado, con sus enlaces, en
   `art-work/cabra-3d/COMPORTAMIENTO.md` (repo privado). Ni beben ni se bañan.
-- **Peso:** 1,8 MB las cinco, unos 0,36 MB por cabra (el tope era 0,8). El WebP a calidad 90 no se distingue del original a
-  tamaño de juego. Blender: unos 50 minutos con el PC ocupado, 540 dibujos.
+- **Peso:** 1,9 MB las cinco (con las diagonales), unos 0,4 MB por cabra (el tope era 0,8). El WebP a calidad 90 no se distingue del original a
+  tamaño de juego. Blender: unos 50 minutos con el PC ocupado, 540 dibujos; las diagonales, 90 más
+  en las cabras y 48 en los leones, 8 minutos.
 - El gesto propio de cada una es **el primero que hace**, para que se la reconozca pronto; después, al azar con 10–20 s de descanso.
 - Galleta sube de verdad: su salto no cabía en el cuadro del dibujo, así que el juego la levanta del suelo (`lift`).
 - A mitad de un gesto no echa a andar, y si la cuidadora va a verla lo deja.
 - En comida, clínica y cura mide de pie un 5 % más que el dibujo de siempre: con un 25 % los cuernos se metían bajo el cartel.
-- `pie-*` lleva un dibujo por lado, y no dos, para no pasar de 64 en la hoja del recinto.
+- `pie-*` lleva un dibujo por vista. Con las diagonales, la hoja del recinto pasa de 64 dibujos a 82 (77 en los leones).
+- David dio por buenos el diseño y los movimientos, y pidió que cabras y leones giraran el cuerpo en diagonal: hecho en los siete.
 - Las hojas se cargan sin el cargador de la escena, para que cerrar la ventana a medias no deje nada colgado.
 
-**Pendiente:** ver cómo va en el móvil de David (aquí solo se ha probado en el PC).
+**Pendiente:** la cuidadora sigue con cuatro direcciones (con el joystick también va en diagonal), y ver cómo va en el móvil de David (aquí solo se ha probado en el PC).

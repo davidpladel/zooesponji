@@ -1,4 +1,4 @@
-import type { Facing } from './facing';
+import type { Facing8 } from './facing';
 import type { Reaction } from '../data/animals';
 import type { Rng } from './wander';
 
@@ -38,7 +38,14 @@ export const REACTIONS: Record<Reaction, readonly Step[]> = {
 
 const WALK_MS = 80;
 const STAND_MS = 260;
-export const VIEW: Record<Facing, string> = { down: 'abajo', left: 'lado', right: 'lado', up: 'arriba' };
+export const VIEW: Record<Facing8, string> = {
+  down: 'abajo', left: 'lado', right: 'lado', up: 'arriba',
+  'down-left': 'bajando', 'down-right': 'bajando', 'up-left': 'subiendo', 'up-right': 'subiendo',
+};
+/** Las vistas que tiene que traer la hoja del recinto de un animal (la cuidadora todavía no tiene diagonales). */
+export const WALK_VIEWS = ['abajo', 'lado', 'arriba', 'bajando', 'subiendo'] as const;
+/** Todas las vistas miran a la izquierda: hacia la derecha, el mismo dibujo del revés. */
+export const toRight = (facing: Facing8): boolean => facing.endsWith('right');
 
 /** Toca una tira de dibujos y dice cuándo se acaba. */
 export class Strip {
@@ -99,9 +106,9 @@ export class LionLife {
   private sitting: Sitting | null = null;
   constructor(private readonly rng: Rng = Math.random) {}
 
-  update(delta: number, walking: boolean, facing: Facing): LionFrame {
+  update(delta: number, walking: boolean, facing: Facing8): LionFrame {
     this.clock += delta;
-    const flip = facing === 'right';
+    const flip = toRight(facing);
     if (walking) {
       this.stopped = 0;
       this.sitting = null;
@@ -152,7 +159,7 @@ export const range = (name: string, n: number): string[] => Array.from({ length:
 const SITTING = [...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('cara', 5), ...range('rasca', 4)];
 /** Los dibujos que tiene que traer cada hoja; si falta alguno, se usa el león de siempre. */
 export const LION_FRAMES = {
-  paseo: [...SITTING, ...['abajo', 'lado', 'arriba'].flatMap((v) => [...range(`anda-${v}`, 8), ...range(`pie-${v}`, 4)])],
+  paseo: [...SITTING, ...WALK_VIEWS.flatMap((v) => [...range(`anda-${v}`, 8), ...range(`pie-${v}`, 4)])],
   comida: [...SITTING, ...['izq', 'cen', 'der'].flatMap((v) => [`mira-${v}`, `abre-${v}`]), ...range('mastica', 4), ...range('relame', 3), ...range('asco', 3), ...range('feliz', 3)],
 } as const;
 export type LionSheet = keyof typeof LION_FRAMES;

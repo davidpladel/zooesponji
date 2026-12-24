@@ -110,6 +110,8 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
   privado: `$env:ZOO_PRIVATE_REPO = 'C:/Projects/games/zooesponji-private'` antes de importar.
 - **Datos:** `data/looks3d.ts`: `HEIGHT_3D` (alto en el recinto por aspecto) y `SPECIES_3D` (gestos de la especie, el propio de
   cada animal, reacciones y qué dibujos tiene que traer cada hoja). Una especie nueva es una entrada más, sin código.
+- **Hacia dónde mira:** al andar, ocho direcciones (`Heading` en `core/facing.ts`), también leones; el sprite de siempre sigue con cuatro.
+  Toda hoja del recinto trae las vistas de `WALK_VIEWS`, con las diagonales `bajando` y `subiendo`.
 - **Comportamiento:** `core/animal3d.ts`, sin Phaser: `PenLife` (recinto), `MealLife` (comida) y `CareLife` (clínica y cura).
 - **En pantalla:** `world/Animal3d.ts`. Las hojas se cargan al hacer falta (`ensure3d`); mientras llegan, o si falta un solo
   dibujo, ese animal sale con el de siempre. A mitad de un gesto no echa a andar; si la cuidadora va a verlo, lo deja.

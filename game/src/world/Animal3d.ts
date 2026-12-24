@@ -6,7 +6,7 @@ import type { FoodLook } from '../core/leon3d';
 import { SheetLoader } from '../core/sheetLoader';
 import type { AnimalId, Reaction } from '../data/animals';
 import { HEIGHT_3D, SPECIES_3D } from '../data/looks3d';
-import { dress, facingOf } from './Leon3d';
+import { dress, headingOf } from './Leon3d';
 
 /**
  * Animales en 3D encima del sprite de siempre, que sigue mandando (posición, toques, efectos). Sus hojas se cargan al hacer
@@ -72,6 +72,7 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
   const height = HEIGHT_3D[look];
   if (!def || !height) return;
   const life = new PenLife(def, look);
+  const heading = headingOf(base);
   const lifts = def.lift?.[look];
   let lift = 0;
   // La hoja de malito no se carga hasta que lo está; mientras llega, sigue como sano.
@@ -92,7 +93,7 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
     [sheetName(look, 'paseo'), sheetName(look, 'cuidado')],
     def.sheets.paseo,
     (delta) => {
-      const frame = life.update(delta, base.anims.isPlaying, facingOf(base), isSick(), base.getData(CALLED) === true || isTutorial(scene));
+      const frame = life.update(delta, base.anims.isPlaying, heading(), isSick(), base.getData(CALLED) === true || isTutorial(scene));
       base.setData(BUSY, life.busy);
       lift += ((lifts?.[frame.name] ?? 0) - lift) * Math.min(1, delta / LIFT_MS);
       return frame;

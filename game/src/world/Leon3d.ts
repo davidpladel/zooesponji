@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { FACING_ROWS, getArt, key3d } from '../art/art';
 import type { Sheet3d } from '../art/manifest';
-import type { Facing } from '../core/facing';
+import { Heading, type Facing, type Facing8 } from '../core/facing';
 import { LION_FRAMES, LionLife, LionMeal, type LionFrame, type LionKind, type LionSheet } from '../core/leon3d';
 
 /**
@@ -76,10 +76,23 @@ export function dress(
 /** Hacia dónde mira un sprite de andar (hojas 3×4), según el dibujo que lleva. */
 export const facingOf = (base: Phaser.GameObjects.Sprite): Facing => FACINGS[Math.floor(Number(base.frame.name) / 3)] ?? 'down';
 
+/** Lo mismo, con diagonales: mira cuánto se ha movido desde la última vez. Se pide una vez por fotograma. */
+export function headingOf(base: Phaser.GameObjects.Sprite): () => Facing8 {
+  const heading = new Heading();
+  let { x, y } = base;
+  return () => {
+    const walking = base.anims.isPlaying;
+    const at = heading.update(walking ? base.x - x : 0, walking ? base.y - y : 0, facingOf(base));
+    ({ x, y } = base);
+    return at;
+  };
+}
+
 /** En el recinto: anda, se sienta y hace gestos. */
 export function dressPenLion(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, kind: LionKind): void {
   const life = new LionLife();
-  dress(scene, base, ...sheetOf(kind, 'paseo'), (delta) => life.update(delta, base.anims.isPlaying, facingOf(base)), (skin) => {
+  const heading = headingOf(base);
+  dress(scene, base, ...sheetOf(kind, 'paseo'), (delta) => life.update(delta, base.anims.isPlaying, heading()), (skin) => {
     const scale = PEN_SIZE[kind] / skin.width;
     skin.setOrigin(0.5, PEN_GROUND).setPosition(base.x, base.y + PEN_FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale);
   });

@@ -70,6 +70,16 @@ describe('animal en 3D: en el recinto', () => {
     expect(life.update(16, true, 'up', false).name).toMatch(/^anda-arriba/);
   });
 
+  it('en diagonal, de medio lado; hacia la derecha, el mismo dibujo del revés, y al pararse también', () => {
+    const life = new PenLife(goat, 'cabra', seeded(7));
+    expect(new Set(run(900, (d) => life.update(d, true, 'down-left', false)))).toEqual(new Set([0, 1, 2, 3, 4, 5, 6, 7].map((i) => `anda-bajando${i}`)));
+    expect(life.update(16, true, 'down-left', false).flip).toBe(false);
+    expect(life.update(16, true, 'down-right', false)).toMatchObject({ flip: true, name: expect.stringMatching(/^anda-bajando/) });
+    expect(life.update(16, true, 'up-left', false)).toMatchObject({ flip: false, name: expect.stringMatching(/^anda-subiendo/) });
+    expect(life.update(16, true, 'up-right', false)).toMatchObject({ flip: true, name: expect.stringMatching(/^anda-subiendo/) });
+    expect(life.update(16, false, 'up-right', false)).toMatchObject({ flip: true, name: expect.stringMatching(/^pie-subiendo/) });
+  });
+
   it('al pararse se queda de pie un momento y luego se vuelve hacia el jugador, por su mismo lado', () => {
     const life = new PenLife(goat, 'cabra', seeded(7));
     life.update(16, true, 'right', false);

@@ -1,6 +1,6 @@
 import type { Reaction } from '../data/animals';
-import type { Facing } from './facing';
-import { Strip, VIEW, type FoodLook, type LionFrame, type Step } from './leon3d';
+import type { Facing8 } from './facing';
+import { Strip, toRight, VIEW, type FoodLook, type LionFrame, type Step } from './leon3d';
 import type { Rng } from './wander';
 
 /**
@@ -133,9 +133,9 @@ export class PenLife {
   }
 
   /** `calm`: no es momento de gestos (el tutorial, o la cuidadora viene a verlo). */
-  update(delta: number, walking: boolean, facing: Facing, sick: boolean, calm = false): LionFrame {
+  update(delta: number, walking: boolean, facing: Facing8, sick: boolean, calm = false): LionFrame {
     this.clock += delta;
-    const flip = facing === 'right';
+    const flip = toRight(facing);
     if (walking || calm || sick) this.gestures.cut();
     if (walking) {
       this.stopped = 0;

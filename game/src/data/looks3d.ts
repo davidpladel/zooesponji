@@ -1,5 +1,5 @@
 import type { Species3d } from '../core/animal3d';
-import { range, times, type Step } from '../core/leon3d';
+import { range, times, WALK_VIEWS, type Step } from '../core/leon3d';
 import type { AnimalId } from './animals';
 
 /**
@@ -49,7 +49,7 @@ const cabra: Species3d = {
   sheets: {
     paseo: [
       ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('rasca', 4), ...range('estornuda', 4), ...range('bosteza', 3),
-      ...['abajo', 'lado', 'arriba'].flatMap((v) => [...range(`anda-${v}`, 8), `pie-${v}0`]),
+      ...WALK_VIEWS.flatMap((v) => [...range(`anda-${v}`, 8), `pie-${v}0`]),
       ...range('brinco', 4), ...range('topetazo', 4), ...range('rumia', 2), ...range('labio', 2), ...range('bala', 2), ...range('propio', 4),
     ],
     comida: [

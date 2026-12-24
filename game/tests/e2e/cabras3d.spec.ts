@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type * as Phaser from 'phaser';
 
 /** Las cabras en 3D: solo con sus dibujos importados (GitHub no los tiene). */
 const GOATS = ['gordi', 'nube', 'galleta', 'tolon', 'chispa'];
@@ -81,6 +82,57 @@ test('recinto: las cinco en 3D (también las compradas a mitad de partida); anda
   await expect.poll(missing, { timeout: 40_000 }).toEqual([]);
   for (const [id, names] of Object.entries(await all())) expect(names, id).not.toContain('enfermo');
   expect(errors).toEqual([]);
+});
+
+test('cabras y leones miran hacia donde andan, también en diagonal', async ({ page }) => {
+  await start(page);
+  await skipWithoutArt(page);
+  await buyGoats(page);
+  for (const id of [...GOATS, 'bills']) await page.waitForFunction((who) => window.__ZOO__!.penLion3d(who) !== null, id);
+  const sheets = (await (await page.request.get('/art/manifest.json')).json()).dibujos3d as Record<string, { frames: string[] }>;
+  const result = await page.evaluate(
+    (art) =>
+      new Promise<{ seen: string[]; wrong: string[] }>((resolve) => {
+        const world = (window as unknown as { __GAME__: Phaser.Game }).__GAME__.scene.getScene('World');
+        // Solo se mueven los animales que se ven: los dos recintos, a la vez en pantalla.
+        const camera = world.cameras.main;
+        camera.stopFollow();
+        camera.setZoom(1.5);
+        const last = new Map<Phaser.GameObjects.Image, { x: number; y: number }>();
+        const seen = new Set<string>();
+        const wrong: string[] = [];
+        const check = (): void => {
+          camera.centerOn(825, 485);
+          for (const o of world.children.list as Phaser.GameObjects.Image[]) {
+            const sheet = /^3d-(leon|leona|cabra.*)-paseo$/.exec(o.texture?.key ?? '');
+            if (!sheet) continue;
+            const name = art[`${sheet[1]}-paseo`]!.frames[Number(o.frame.name)]!;
+            const before = last.get(o);
+            last.set(o, { x: o.x, y: o.y });
+            const view = /^anda-([a-z]+)/.exec(name)?.[1];
+            if (!before || !view || (o.x === before.x && o.y === before.y)) continue;
+            const deg = (Math.atan2(o.y - before.y, (o.x - before.x) * (o.flipX ? -1 : 1)) * 180) / Math.PI;
+            // Ya vuelto a la izquierda: de lado, 180°; bajando, 135°; subiendo, 225°.
+            const wants = { abajo: 90, arriba: 270, lado: 180, bajando: 135, subiendo: 225 }[view]!;
+            const off = Math.abs(((deg - wants + 900) % 360) - 180);
+            if (off > 32) wrong.push(`${sheet[1]} ${name} ${Math.round(off)}`);
+            seen.add(`${sheet[1]!.startsWith('leon') ? 'león' : 'cabra'} ${view}`);
+          }
+        };
+        const wanted = ['león', 'cabra'].flatMap((who) => ['bajando', 'subiendo'].map((v) => `${who} ${v}`));
+        world.events.on('postupdate', check);
+        const started = performance.now();
+        const timer = setInterval(() => {
+          if (!wanted.every((w) => seen.has(w)) && performance.now() - started < 60_000) return;
+          clearInterval(timer);
+          world.events.off('postupdate', check);
+          resolve({ seen: [...seen], wrong: wrong.slice(0, 10) });
+        }, 200);
+      }),
+    sheets,
+  );
+  expect(result.wrong).toEqual([]);
+  expect(result.seen).toEqual(expect.arrayContaining(['león bajando', 'león subiendo', 'cabra bajando', 'cabra subiendo']));
 });
 
 test('recinto: malita, cara pachucha; al curarse mientras se la mira, vuelve a lo normal', async ({ page }) => {
