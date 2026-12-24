@@ -1,6 +1,7 @@
 import type { Species3d } from '../core/animal3d';
-import { range, times, WALK_VIEWS, type Step } from '../core/leon3d';
+import { GESTURES, LION_FRAMES, range, REACTIONS, times, WALK_VIEWS, type Step } from '../core/leon3d';
 import type { AnimalId } from './animals';
+import type { ResidentDef } from './pens';
 
 /**
  * Alto de pie en el recinto (px del mundo), por aspecto: `26 × (metros / 1,2)^0,65`, con el león en 26. Las crías y los
@@ -14,6 +15,9 @@ export const HEIGHT_3D: Partial<Record<string, number>> = {
 };
 
 const loop = (name: string, order: readonly number[], ms: number): Step[] => order.map((i): Step => [`${name}${i}`, ms]);
+
+/** Estar malito y curarse: los mismos dibujos en todas las especies. */
+const CARE_FRAMES: readonly string[] = [...range('enfermo', 4), ...range('estornuda', 4), ...range('feliz', 3)];
 
 /** Cabras: de dónde sale cada gesto está en `art-work/cabra-3d/COMPORTAMIENTO.md` (repo privado). */
 const CHEW: readonly Step[] = loop('mastica', [0, 1, 2, 3], 110);
@@ -57,9 +61,25 @@ const cabra: Species3d = {
       ...['izq', 'cen', 'der'].flatMap((v) => [`mira-${v}`, `abre-${v}`]),
       ...range('agacha', 2), ...range('mastica', 4), ...range('relame', 3), ...range('asco', 3), ...range('feliz', 3),
     ],
-    cuidado: [...range('enfermo', 4), ...range('estornuda', 4), ...range('feliz', 3)],
+    cuidado: CARE_FRAMES,
   },
 };
 
 /** Las especies que ya tienen dibujos en 3D (los leones llevan su código propio: `core/leon3d.ts`). */
 export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra };
+
+/** Los leones, solo para estar malitos: sanos los llevan `LionLife` y `LionMeal`. */
+export const LION_3D: Species3d = {
+  rest: 'sienta',
+  gestures: GESTURES,
+  own: {},
+  reactions: REACTIONS,
+  sheets: { ...LION_FRAMES, cuidado: CARE_FRAMES },
+};
+export const species3d = (id: AnimalId): Species3d | undefined => (id === 'leon' ? LION_3D : SPECIES_3D[id]);
+
+/** El nombre de sus hojas: el de su aspecto, salvo la leona, que en los datos es la acompañante del león. */
+export const look3d = (found: { resident: ResidentDef; companion?: true }): string => (found.companion ? 'leona' : found.resident.look);
+
+/** Hojas que se cargan al arrancar (leones y cuidadora); las demás, al hacer falta (`ensure3d`). */
+export const atStart3d = (sheet: string): boolean => /^(leona?-(paseo|comida)|cuidadora-.+)$/.test(sheet);

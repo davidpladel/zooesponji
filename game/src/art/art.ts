@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import type { Facing } from '../core/facing';
 import { ANIMAL_IDS, type AnimalId } from '../data/animals';
 import { FOOD_IDS, type FoodId } from '../data/foods';
+import { atStart3d } from '../data/looks3d';
 import { withVersion } from '../core/cacheBust';
 import { DECOR_KINDS, resolveLook, type ArtManifest, type DecorKind, type SheetInfo } from './manifest';
 
@@ -81,8 +82,7 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
     const companion = m.companions[id];
     if (companion) sheet(companionKey(id), companion);
   }
-  // En 3D, solo leones y cuidadora; las hojas de los demás animales se cargan al hacer falta (`ensure3d`).
-  for (const [name, s] of Object.entries(m.dibujos3d)) if (/^(leon|leona|cuidadora)-/.test(name)) sheet(key3d(name), s);
+  for (const [name, s] of Object.entries(m.dibujos3d)) if (atStart3d(name)) sheet(key3d(name), s);
   for (const [id, s] of Object.entries(m.pets)) sheet(petKey(id), s);
   m.vets.forEach((v, i) => sheet(vetKey(i), v));
   for (const [piece, img] of Object.entries(m.interior)) scene.load.image(interiorKey(piece), artUrl(img.file));

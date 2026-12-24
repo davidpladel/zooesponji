@@ -3,8 +3,8 @@ import { parseManifest } from '../../src/art/manifest';
 import { CareLife, MealLife, PenLife, portraitPlace, type Species3d } from '../../src/core/animal3d';
 import { SheetLoader } from '../../src/core/sheetLoader';
 import { ANIMAL_IDS, type AnimalId } from '../../src/data/animals';
-import { HEIGHT_3D, SPECIES_3D } from '../../src/data/looks3d';
-import { PENS } from '../../src/data/pens';
+import { atStart3d, HEIGHT_3D, LION_3D, look3d, species3d, SPECIES_3D } from '../../src/data/looks3d';
+import { findResident, PENS } from '../../src/data/pens';
 
 const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const run = (ms: number, step: (delta: number) => { name: string }): string[] => Array.from({ length: Math.ceil(ms / 16) }, () => step(16).name);
@@ -245,4 +245,38 @@ describe('retratos en 3D', () => {
     expect(feet - height).toBeGreaterThan(0.21);
     expect(feet).toBeLessThan(floor - 0.02);
   });
+});
+
+describe('leones malitos en 3D (sanos, llevan su código propio)', () => {
+  it('toda cara de enfermo, de asco y de alegría está en sus hojas', () => {
+    expect(LION_3D.sheets.cuidado).toEqual(goat.sheets.cuidado);
+    for (const steps of Object.values(LION_3D.reactions)) for (const [name] of steps) expect(LION_3D.sheets.comida).toContain(name);
+    expect(species3d('leon')).toBe(LION_3D);
+    expect(species3d('cabra')).toBe(goat);
+  });
+
+  it('la leona es la acompañante: sus dibujos son los suyos, no los del león', () => {
+    expect(look3d(findResident('bills')!)).toBe('leon');
+    expect(look3d(findResident('sasha')!)).toBe('leona');
+    expect(look3d(findResident('gordi')!)).toBe('cabra-gordi');
+  });
+
+  it('en el recinto: parado, solo caras de enfermo y estornudos; si anda, anda', () => {
+    const life = new PenLife(LION_3D, 'leon', seeded(7));
+    expect(new Set(run(120_000, (d) => life.update(d, false, 'down', true)).map(kind))).toEqual(new Set(['enfermo', 'estornuda']));
+    expect(life.update(16, true, 'left', true).name).toMatch(/^anda-lado/);
+  });
+
+  it('comiendo: pachucho aunque le acerquen comida, y asco si se la dan', () => {
+    const life = new MealLife(LION_3D, seeded(7));
+    life.look({ side: 0, near: true });
+    expect(life.update(16, true).name).toMatch(/^enfermo/);
+    life.react('rechaza');
+    expect(life.update(16, true).name).toMatch(/^asco/);
+  });
+});
+
+it('al arrancar no se cargan las hojas de malito de los leones: se piden al hacer falta', () => {
+  expect(['leon-paseo', 'leona-comida', 'cuidadora-parque'].every(atStart3d)).toBe(true);
+  expect(['leon-cuidado', 'leona-cuidado', 'cabra-paseo', 'cabra-gordi-comida'].some(atStart3d)).toBe(false);
 });

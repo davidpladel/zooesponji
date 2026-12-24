@@ -14,7 +14,7 @@ import { getSession } from '../systems/session';
 import { foodKey, getArt } from '../art/art';
 import { animalPortrait } from '../world/Actors';
 import { dressMealLion, frame3d } from '../world/Leon3d';
-import { dressMealAnimal, type Meal3d } from '../world/Animal3d';
+import { dressMealAnimal, setSick3d, sickWatch, type Meal3d } from '../world/Animal3d';
 import { addHand } from '../ui/hand';
 import type { TutorialScene } from './TutorialScene';
 import { sceneryTexture } from '../ui/paint';
@@ -118,10 +118,12 @@ export class FeedScene extends Phaser.Scene {
     this.add.image(width / 2, height * 0.37, sceneryTexture(this, panelW * 0.9, height * 0.44));
     this.animal = animalPortrait(this, this.animalId, width / 2, height * 0.37, height * 0.3, this.look, this.companion);
     this.baseScale = this.animal.scaleX;
+    setSick3d(this.animal, this.sick);
+    const lion = this.companion ? 'leona' : 'leon';
     this.skin = !(this.animal instanceof Phaser.GameObjects.Sprite)
       ? null
       : this.animalId === 'leon'
-        ? dressMealLion(this, this.animal, this.companion ? 'leona' : 'leon')
+        ? dressMealLion(this, this.animal, lion, sickWatch(this, this.animal, 'leon', lion))
         : dressMealAnimal(this, this.animal, this.animalId, this.look, this.sick);
     const title = t(`book.page.${this.residentId}.title` as StringKey);
     addRibbonTitle(this, width / 2, top, Math.min(panelW * 0.6, 440), Phaser.Math.Clamp(height * 0.14, 40, 80), title);

@@ -102,7 +102,7 @@ los dibujos se salta con `test.skip(!artMode())` y su motivo, y se pasa en el PC
 
 El juego no pasa a 3D: Blender saca los dibujos y el juego los enseña **encima del sprite de siempre**, que deja de pintarse
 pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llevan su código (`core/leon3d.ts`,
-`core/cuidadora3d.ts`); los demás, una pieza común:
+`core/cuidadora3d.ts`), salvo para estar malitos; los demás, una pieza común:
 
 - **Dibujos:** `art-work/<especie>-3d/` del repo privado, con `PROTOCOLO-3D.md`. Hojas `<look>-paseo` (128 px), `<look>-comida`
   y `<look>-cuidado` (320 px) en WebP, con su `hojas.json` (`alto` y `suelo`: cuánto ocupa el animal de pie y dónde tiene las
@@ -110,6 +110,9 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
   privado: `$env:ZOO_PRIVATE_REPO = 'C:/Projects/games/zooesponji-private'` antes de importar.
 - **Datos:** `data/looks3d.ts`: `HEIGHT_3D` (alto en el recinto por aspecto) y `SPECIES_3D` (gestos de la especie, el propio de
   cada animal, reacciones y qué dibujos tiene que traer cada hoja). Una especie nueva es una entrada más, sin código.
+- **Leones malitos:** `LION_3D` da sus datos a la pieza común; sanos siguen con `LionLife` y `LionMeal`. Su hoja `cuidado` se pide
+  cuando enferman (`sickWatch`); si falta, van como sanos. La leona es la acompañante (`look3d` → `leona`) y las reglas del juego
+  nunca la ponen malita: solo se la ve así en las pruebas.
 - **Hacia dónde mira:** al andar, ocho direcciones (`Heading` en `core/facing.ts`), también leones; el sprite de siempre sigue con cuatro.
   Toda hoja del recinto trae las vistas de `WALK_VIEWS`, con las diagonales `bajando` y `subiendo`.
 - **Comportamiento:** `core/animal3d.ts`, sin Phaser: `PenLife` (recinto), `MealLife` (comida) y `CareLife` (clínica y cura).

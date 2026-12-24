@@ -1,23 +1,33 @@
 import * as Phaser from 'phaser';
 import { FACING_ROWS, getArt, key3d } from '../art/art';
 import type { Sheet3d } from '../art/manifest';
+import { MealLife, PenLife } from '../core/animal3d';
 import { Heading, type Facing, type Facing8 } from '../core/facing';
-import { LION_FRAMES, LionLife, LionMeal, type LionFrame, type LionKind, type LionSheet } from '../core/leon3d';
+import { LION_FRAMES, LionLife, LionMeal, type FoodLook, type LionFrame, type LionKind, type LionSheet } from '../core/leon3d';
+import type { Reaction } from '../data/animals';
+import { LION_3D } from '../data/looks3d';
 
 /**
  * Prueba: el león y la leona en 3D (dibujos sacados de Blender). El sprite de siempre sigue mandando (posición, toques,
  * zona de soltar la comida, efectos), pero no se pinta: encima va este, que lo copia en cada fotograma.
  */
 const DATA = 'dibujo3d';
-const sheetOf = (kind: LionKind, sheet: LionSheet): [string, readonly string[]] => [`${kind}-${sheet}`, LION_FRAMES[sheet]];
+/** Su hoja de sano, que tiene que estar entera, y la de malito, que puede llegar más tarde o faltar. */
+const sheetsOf = (kind: LionKind, sheet: LionSheet): [string[], readonly string[]] => [[`${kind}-${sheet}`, `${kind}-cuidado`], LION_FRAMES[sheet]];
 const FACINGS = Object.keys(FACING_ROWS) as Facing[];
 /** Lado (px del mundo) del dibujo en el recinto: el león de siempre mide 24, pero llena casi todo su cuadro. */
 const PEN_SIZE: Record<LionKind, number> = { leon: 36, leona: 34 };
 /** Altura del suelo dentro del dibujo del recinto (0 arriba, 1 abajo), y cuánto baja respecto al punto del animal. */
 const PEN_GROUND = 0.846;
 const PEN_FEET = 4;
+/** Malito va sentado, con la cámara de comer: lo que mide sentado en el recinto (px del mundo) y cuánto más bajas le quedan las patas. */
+const PEN_SEATED: Record<LionKind, number> = { leon: 32, leona: 27 };
+const PEN_SEATED_DROP = 2.7;
 /** Tamaño del dibujo al comer respecto al retrato de siempre. */
 const MEAL_SIZE = 1.35;
+
+/** Escala para que, sano y sin gestos, mida `height`. */
+export const scaleFor = (info: Sheet3d, height: number): number => height / ((info.alto ?? 1) * info.frameHeight);
 
 /**
  * Viste `base` con los dibujos de `sheets` (una hoja o varias: cada dibujo sale de la primera cargada que lo tenga). Si falta
@@ -88,23 +98,56 @@ export function headingOf(base: Phaser.GameObjects.Sprite): () => Facing8 {
   };
 }
 
-/** En el recinto: anda, se sienta y hace gestos. */
-export function dressPenLion(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, kind: LionKind): void {
-  const life = new LionLife();
+/** En el recinto: anda, se sienta y hace gestos; si `sick` dice que está malito, se queda pachucho cuando para. */
+export function dressPenLion(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, kind: LionKind, sick: () => boolean): void {
+  let life = new LionLife();
+  const ill = new PenLife(LION_3D, kind);
+  let wasSick = false;
   const heading = headingOf(base);
-  dress(scene, base, ...sheetOf(kind, 'paseo'), (delta) => life.update(delta, base.anims.isPlaying, heading()), (skin) => {
+  const next = (delta: number): LionFrame => {
+    const now = sick();
+    // Recién curado empieza de cero: no sigue con el gesto que dejó a medias al enfermar.
+    if (wasSick && !now) life = new LionLife();
+    wasSick = now;
+    return now ? ill.update(delta, base.anims.isPlaying, heading(), true) : life.update(delta, base.anims.isPlaying, heading());
+  };
+  dress(scene, base, ...sheetsOf(kind, 'paseo'), next, (skin, info) => {
+    if (info === getArt()?.dibujos3d[`${kind}-cuidado`]) {
+      const seated = scaleFor(info, PEN_SEATED[kind]);
+      skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y + (PEN_FEET + PEN_SEATED_DROP) * base.scaleY).setScale(base.scaleX * seated, base.scaleY * seated);
+      return;
+    }
     const scale = PEN_SIZE[kind] / skin.width;
     skin.setOrigin(0.5, PEN_GROUND).setPosition(base.x, base.y + PEN_FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale);
   });
 }
 
+/** Lo que la pantalla de comer le cuenta al león. */
+export interface LionTable {
+  look(food: FoodLook | null): void;
+  react(reaction: Reaction): void;
+}
+
 /** Al darle de comer. Devuelve quien decide la cara, o null si no hay dibujos 3D. */
-export function dressMealLion(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, kind: LionKind): LionMeal | null {
+export function dressMealLion(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, kind: LionKind, sick: () => boolean): LionTable | null {
   const meal = new LionMeal();
-  const dressed = dress(scene, base, ...sheetOf(kind, 'comida'), (delta) => meal.update(delta), (skin) => {
-    skin.setPosition(base.x, base.y).setScale((base.displayWidth * MEAL_SIZE) / skin.width, (base.displayHeight * MEAL_SIZE) / skin.height);
+  const ill = new MealLife(LION_3D);
+  const dressed = dress(scene, base, ...sheetsOf(kind, 'comida'), (delta) => (sick() ? ill.update(delta, true) : meal.update(delta)), (skin, info) => {
+    const usual = getArt()?.dibujos3d[`${kind}-comida`];
+    if (usual && info !== usual) {
+      // Malito: del mismo tamaño y con las patas en el mismo sitio que en su hoja de comer.
+      const size = (length: number): number => scaleFor(info, length * MEAL_SIZE * (usual.alto ?? 1));
+      const feet = base.y + base.displayHeight * MEAL_SIZE * ((usual.suelo ?? 1) - 0.5);
+      skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, feet).setScale(size(base.displayWidth), size(base.displayHeight));
+      return;
+    }
+    skin.setOrigin(0.5).setPosition(base.x, base.y).setScale((base.displayWidth * MEAL_SIZE) / skin.width, (base.displayHeight * MEAL_SIZE) / skin.height);
   });
-  return dressed ? meal : null;
+  if (!dressed) return null;
+  return {
+    look: (food) => [meal, ill].forEach((life) => life.look(food)),
+    react: (reaction) => [meal, ill].forEach((life) => life.react(reaction)),
+  };
 }
 
 /** El dibujo 3D que se ve ahora en vez de este sprite, o null si va con el de siempre. */

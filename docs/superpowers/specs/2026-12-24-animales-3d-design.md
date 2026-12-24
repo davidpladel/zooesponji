@@ -118,4 +118,19 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 - David dio por buenos el diseño y los movimientos, y pidió que cabras y leones giraran el cuerpo en diagonal: hecho en los siete.
 - Las hojas se cargan sin el cargador de la escena, para que cerrar la ventana a medias no deje nada colgado.
 
+### Bloque 2 — Leones malitos (2026-12-24)
+
+- Bills y Sasha se ven malitos en 3D en el recinto, al comer, en la clínica y en la cura, y contentos al curarse. Lo investigado, en
+  `art-work/leon-3d/COMPORTAMIENTO.md` (repo privado). **Falta que David los vea.**
+- Se reconoce sin leer: nariz colorada con su gota, párpados a media asta, orejas caídas, cabeza hundida y, en Bills, la melena lacia. El
+  estornudo se la deja de punta.
+- **Sanos siguen igual:** mismos dibujos, `LionLife`, `LionMeal`, tamaño y sitio. Para estar malitos usan la pieza común con `LION_3D`.
+- En el recinto y al comer, el malito mide lo mismo que sano; en la clínica y la cura, lo mismo que las cabras (`portraitPlace`).
+- **Peso:** las seis hojas de los dos, 1,4 MB en WebP (las cuatro de antes, en PNG, 6,4 MB). Las de malito, 0,2 MB, no se cargan al arrancar.
+  Blender: unos 5 minutos con las muestras, 24 dibujos.
+- **Pruebas:** la de las diagonales (`cabras3d.spec.ts`) depende del azar: espera 60 s a que alguna cabra y algún león anden en cada
+  diagonal. El 2026-12-24 falló una vez con el PC lento, porque ninguna cabra bajó en diagonal; la dirección nunca salió mal. No se ha cambiado.
+- **Sasha no enferma nunca en una partida normal:** es la acompañante de Bills y las reglas de las enfermedades la dejan fuera
+  (`core/care.ts`, con su prueba). Sus dibujos están listos y probados forzándolo. Que pueda enfermar es decisión de David.
+
 **Pendiente:** la cuidadora sigue con cuatro direcciones (con el joystick también va en diagonal), y ver cómo va en el móvil de David (aquí solo se ha probado en el PC).

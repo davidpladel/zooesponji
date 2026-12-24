@@ -396,7 +396,7 @@ export class Pens {
   /** Repinta charcos, manchas y caritas de enfermo con el estado nuevo. */
   setCare(care: CareState): void {
     this.care = care;
-    for (const pen of this.pens) for (const w of pen.animals) if (w.residentId) setSick3d(w.walker.object, isSick(care, w.residentId));
+    for (const pen of this.pens) for (const w of this.members(pen)) if (w.residentId) setSick3d(w.walker.object, isSick(care, w.residentId));
     for (const puddle of this.puddles) this.drawPuddle(puddle);
     for (const [id, mark] of this.mudMarks) {
       if (isDirty(care, id)) continue;
