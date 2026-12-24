@@ -47,14 +47,14 @@ interface Wanderer {
   thirst: number;
   /** La orilla a la que va, o en la que está bebiendo. */
   shore: WaterEdge | null;
+  /** Ha llegado a la orilla y está bebiendo. */
+  sipping: boolean;
 }
 
 /** Ms de más que descansa un animal en 3D cada vez que se para. */
 const EXTRA_REST_3D = 3000;
 /** Ms que espera para volver a intentarlo si no hay orilla libre o no ha podido llegar. */
 const THIRST_RETRY = 5000;
-/** Radio (px) de quien bebe: los demás pasan más lejos para no empujarlo. */
-const DRINK_RADIUS = 17;
 const nextThirst = (species: AnimalId | null): number => ((species && species3d(species)?.drinks?.every) || 0) * (1 + Math.random());
 
 interface Pen {
@@ -171,6 +171,7 @@ const wanderer = (walker: Walker, residentId: string | null, species: AnimalId |
   rideRest: 0,
   thirst: nextThirst(species),
   shore: null,
+  sipping: false,
 });
 
 const radiusOf = (species: AnimalId): number => ANIMALS[species].radius ?? BODY_RADIUS;
@@ -520,9 +521,11 @@ export class Pens {
    */
   private drink(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): boolean {
     const object = w.walker.object;
-    if (!w.species || !species3d(w.species)?.drinks || !frame3d(object)) return false;
+    const drinks = w.species && species3d(w.species)?.drinks;
+    if (!drinks || !frame3d(object)) return false;
     const leave = (thirst: number): void => {
       w.shore = null;
+      w.sipping = false;
       w.thirst = thirst;
       w.roam = { ...w.roam, radius: w.radius };
       setShore3d(object, null);
@@ -530,14 +533,16 @@ export class Pens {
     const sick = w.residentId !== null && isSick(this.care, w.residentId);
     if (w.shore) {
       if (sick) leave(nextThirst(w.species));
-      else if (w.roam.radius === DRINK_RADIUS) {
+      else if (w.sipping) {
         if (isDrinking3d(object)) return true;
         leave(nextThirst(w.species));
       } else if (w.roam.target === null) {
         const { at, side } = w.shore;
         if (w.roam.pos.x !== at.x || w.roam.pos.y !== at.y) leave(THIRST_RETRY);
         else {
-          w.roam = { ...w.roam, radius: DRINK_RADIUS };
+          w.sipping = true;
+          // Los demás pasan más lejos, para no empujarlo.
+          w.roam = { ...w.roam, radius: drinks.room };
           setShore3d(object, side);
           return true;
         }
@@ -547,7 +552,7 @@ export class Pens {
     w.thirst -= delta;
     if (w.thirst > 0 || sick || w.roam.target !== null || isBusy3d(object)) return false;
     const taken = all.filter((o) => o !== w).flatMap((o) => [o.roam.pos, ...(o.roam.target ? [o.roam.target] : []), ...(o.shore ? [o.shore.at] : [])]);
-    w.shore = waterEdge(pen.space, this.waters, w.roam.pos, taken);
+    w.shore = waterEdge(pen.space, this.waters, w.roam.pos, taken, drinks.reach);
     if (w.shore) w.roam = { ...w.roam, target: { ...w.shore.at }, rest: 0 };
     else w.thirst = THIRST_RETRY;
     return false;

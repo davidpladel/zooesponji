@@ -8,7 +8,7 @@ import type { ResidentDef } from './pens';
  * pequeños, un 75 %. El panda va a 28 a propósito: el oso se tiene que ver más grande que el león.
  */
 export const HEIGHT_3D: Partial<Record<string, number>> = {
-  jirafa: 66, 'elefante-africano': 49, 'elefante-asiatico': 45, caballo: 39, cebra: 35, panda: 28, 'panda-jose': 21,
+  jirafa: 66, 'elefante-africano': 49, 'elefante-asiatico': 45, caballo: 39, cebra: 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
   leon: 26, leona: 24, gacela: 21, 'gacela-pipa': 16, pantera: 20, 'pantera-sombra': 20, oveja: 20, cerdo: 18,
   cabra: 20, 'cabra-gordi': 20, 'cabra-galleta': 20, 'cabra-tolon': 20, 'cabra-chispa': 15,
   pinguino: 17, 'pinguino-hielo': 13, gallo: 15, gallina: 13, pato: 13, 'pato-pio': 9,
@@ -87,7 +87,7 @@ const pantera: Species3d = {
     // Sombra juega al escondite: se tapa los ojos, espía un poco y ¡cucú!
     'pantera-sombra': [['propio0', 160], ['propio1', 1000], ['propio2', 500], ['propio1', 600], ['propio2', 600], ['propio0', 120], ['propio3', 1200]],
   },
-  drinks: { steps: [['bebe0', 350], ...times(7, LAP), ['bebe0', 450], ...times(5, LAP), ['bebe3', 1100]], every: 40_000 },
+  drinks: { steps: [['bebe0', 350], ...times(7, LAP), ['bebe0', 450], ...times(5, LAP), ['bebe3', 1100]], every: 40_000, reach: 7, snout: 18, room: 17 },
   reactions: STOOP,
   sheets: {
     paseo: [
@@ -104,8 +104,50 @@ const pantera: Species3d = {
   },
 };
 
+/** Pandas: de dónde sale cada gesto está en `art-work/panda-3d/COMPORTAMIENTO.md` (repo privado). */
+const MUNCH: readonly Step[] = loop('mastica', [0, 1, 2, 3], 130);
+const panda: Species3d = {
+  rest: 'sienta',
+  gestures: {
+    guina: [['guino0', 80], ['guino1', 750], ['guino0', 80]],
+    estornuda: [['estornuda0', 220], ['estornuda1', 520], ['estornuda2', 320], ['estornuda3', 800]],
+    bosteza: [['bosteza0', 240], ['bosteza1', 1200], ['bosteza0', 160], ['bosteza2', 700]],
+    // La espalda, contra una caña gorda: arriba y abajo.
+    espalda: [['espalda1', 260], ...times(6, loop('espalda', [0, 1, 2, 3], 120)), ['espalda1', 400]],
+    // Panza arriba, cogiéndose los pies.
+    rueda: [['rueda1', 260], ...times(4, loop('rueda', [0, 1, 2, 3], 200)), ['rueda1', 300]],
+  },
+  own: {
+    // Mochi come una caña de bambú, le puede el sueño y se queda frito a medias.
+    panda: [['propio0', 350], ...times(5, loop('propio', [1, 2], 170)), ['propio0', 300], ...times(3, loop('propio', [2, 1], 260)), ['propio3', 800], ...times(4, loop('propio', [4, 5], 650)), ['propio3', 350]],
+    // Pompón da dos volteretas y acaba sentado y mareado.
+    'panda-pompon': [['propio0', 500], ...times(2, loop('propio', [1, 2, 3], 120)), ...times(6, loop('propio', [4, 5], 210))],
+    // Jose quiere hacer lo mismo: patalea, no llega, se cae de culete… y le da la risa.
+    'panda-jose': [['propio0', 450], ...times(4, loop('propio', [1, 0], 130)), ['propio2', 200], ['propio3', 220], ['propio4', 900], ['propio5', 1100]],
+  },
+  drinks: { steps: [['bebe0', 400], ...times(6, loop('bebe', [1, 2], 230)), ['bebe0', 450], ...times(4, loop('bebe', [1, 2], 230)), ['bebe3', 1100]], every: 40_000, reach: 5, snout: 15, room: 21 },
+  reactions: {
+    come: [['coge0', 160], ['coge1', 240], ...times(3, MUNCH), ...loop('relame', [0, 1, 2, 1], 110), ...CHEER],
+    especial: [['coge0', 130], ['coge1', 200], ...times(2, MUNCH), ...times(3, CHEER), ...loop('relame', [0, 1, 2, 1], 110)],
+    rechaza: STOOP.rechaza,
+  },
+  sheets: {
+    paseo: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('estornuda', 4), ...range('bosteza', 3),
+      ...WALK_VIEWS.flatMap((v) => [...range(`anda-${v}`, 8), `pie-${v}0`]),
+      ...range('espalda', 4), ...range('rueda', 4), ...range('bebe', 4), ...range('propio', 6),
+    ],
+    comida: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('bosteza', 3),
+      ...['izq', 'cen', 'der'].flatMap((v) => [`mira-${v}`, `abre-${v}`]),
+      ...range('coge', 2), ...range('mastica', 4), ...range('relame', 3), ...range('asco', 3), ...range('feliz', 3),
+    ],
+    cuidado: CARE_FRAMES,
+  },
+};
+
 /** Las especies que ya tienen dibujos en 3D (los leones llevan su código propio: `core/leon3d.ts`). */
-export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera };
+export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda };
 
 /** Los leones, solo para estar malitos: sanos los llevan `LionLife` y `LionMeal`. */
 export const LION_3D: Species3d = {
@@ -118,9 +160,9 @@ export const LION_3D: Species3d = {
 export const species3d = (id: AnimalId): Species3d | undefined => (id === 'leon' ? LION_3D : SPECIES_3D[id]);
 
 /** Quien en 3D tiene hojas propias aunque su dibujo de siempre sea el mismo que el de otro. */
-const OWN_LOOK_3D: Readonly<Record<string, string>> = { sombra: 'pantera-sombra' };
+const OWN_LOOK_3D: Readonly<Record<string, string>> = { sombra: 'pantera-sombra', pompon: 'panda-pompon' };
 
-/** El nombre de sus hojas: el de su aspecto, salvo la leona (en los datos, la acompañante del león) y Sombra. */
+/** El nombre de sus hojas: el de su aspecto, salvo la leona (en los datos, la acompañante del león), Sombra y Pompón. */
 export const look3d = (found: { resident: ResidentDef; companion?: true }): string => (found.companion ? 'leona' : (OWN_LOOK_3D[found.resident.id] ?? found.resident.look));
 
 /** Hojas que se cargan al arrancar (leones y cuidadora); las demás, al hacer falta (`ensure3d`). */

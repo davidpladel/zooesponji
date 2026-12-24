@@ -18,8 +18,12 @@ export interface Species3d {
   own: Steps3d;
   /** Dibujos que en el recinto suben del suelo más de lo que cabe en su cuadro: por aspecto, en partes de su altura. */
   lift?: Readonly<Record<string, Readonly<Record<string, number>>>>;
-  /** Los que beben en la orilla del agua de su recinto: sus dibujos (mirando a la izquierda) y los ms mínimos entre una vez y otra (hasta el doble, al azar). */
-  drinks?: { steps: readonly Step[]; every: number };
+  /**
+   * Los que beben en la orilla del agua de su recinto: sus dibujos (mirando a la izquierda) y los ms mínimos entre una vez y otra
+   * (hasta el doble, al azar). En px: `reach`, lo que se queda de la charca; `snout`, lo que asoma el hocico por delante de su
+   * centro (pasa los 8 de tierra pintados en el borde y toca el agua); `room`, su radio mientras bebe, para que no lo empujen.
+   */
+  drinks?: { steps: readonly Step[]; every: number; reach: number; snout: number; room: number };
   reactions: Readonly<Record<Reaction, readonly Step[]>>;
   /** Dibujos que tiene que traer cada hoja. */
   sheets: Readonly<Record<Sheet3dKind, readonly string[]>>;

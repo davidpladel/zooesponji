@@ -343,3 +343,35 @@ describe('panteras en 3D', () => {
     expect(life.sated).toBe(true);
   });
 });
+
+describe('pandas en 3D', () => {
+  const panda = SPECIES_3D.panda!;
+  it('Mochi, Pompón y Jose tienen cada uno sus dibujos y su gesto, sin cambiar el aspecto de siempre', () => {
+    expect(['mochi', 'pompon', 'jose'].map((id) => look3d(findResident(id)!))).toEqual(['panda', 'panda-pompon', 'panda-jose']);
+    expect(findResident('pompon')!.resident.look).toBe('panda');
+    expect(['panda', 'panda-pompon', 'panda-jose'].map((look) => HEIGHT_3D[look])).toEqual([28, 28, 21]);
+    expect(new Set(Object.values(panda.own).map((steps) => JSON.stringify(steps))).size).toBe(3);
+  });
+
+  it('descansan sentados, de frente, aunque vinieran de la derecha', () => {
+    const life = new PenLife(panda, 'panda', seeded(7));
+    life.update(16, true, 'right', false);
+    run(500, (d) => life.update(d, false, 'right', false));
+    expect(life.update(16, false, 'right', false)).toMatchObject({ flip: false, name: expect.stringMatching(/^(quieto|parpadeo)/) });
+  });
+
+  it('comen cogiendo la comida con las manos, no agachándose', () => {
+    for (const reaction of ['come', 'especial'] as const) {
+      const kinds = new Set(panda.reactions[reaction].map(([name]) => kind(name)));
+      expect([...kinds]).toEqual(expect.arrayContaining(['coge', 'mastica', 'feliz']));
+      expect(kinds).not.toContain('agacha');
+    }
+  });
+
+  it('beben en la orilla, con su sitio y sus dibujos; la pantera sigue con lo suyo', () => {
+    expect(panda.drinks!.every).toBe(40_000);
+    for (const [name] of panda.drinks!.steps) expect(panda.sheets.paseo).toContain(name);
+    expect(panda.drinks!.room).toBeGreaterThan(SPECIES_3D.pantera!.drinks!.room);
+    expect(SPECIES_3D.pantera!.drinks).toMatchObject({ reach: 7, room: 17 });
+  });
+});

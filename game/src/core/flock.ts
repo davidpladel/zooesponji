@@ -29,7 +29,7 @@ export function gapBetween(a: Pick<Roamer, 'radius'>, b: Pick<Roamer, 'radius'>)
 
 export const ROAM_SPEED = 14;
 
-/** Lo que se queda de la charca (px) un animal que bebe: el hocico pasa el borde de tierra pintado y toca el agua. */
+/** Lo que se queda de la charca (px) un animal que bebe, si su especie no dice otra cosa (`drinks.reach`). */
 const SHORE_REACH = 7;
 /** Cada cuántos px de orilla se mira si se puede beber. */
 const SHORE_STEP = 8;

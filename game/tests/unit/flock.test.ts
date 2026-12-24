@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { rectContains } from '../../src/core/interaction';
 import { MIN_GAP, pickWanderTarget } from '../../src/core/obstacles';
 import { BODY_RADIUS, fleeTarget, followTarget, gapBetween, penSpace, spreadPositions, stepRoamer, waterEdge, type Roamer } from '../../src/core/flock';
+import { SPECIES_3D } from '../../src/data/looks3d';
 import { readEnclosures, readProps, readWater, type TiledMap } from '../../src/core/tiledmap';
 
 const url = new URL('../../public/assets/maps/zoo.tmj', import.meta.url);
@@ -215,6 +216,29 @@ describe('beber en la orilla', () => {
       expect(edge.at.y).toBeLessThanOrEqual(space.inner.y + space.inner.height - 8);
     }
     expect(sides).toEqual(new Set(['left', 'right']));
+    expect(without).toBeLessThan(200);
+  });
+
+  it('en la jaula de los pandas de verdad: siempre en seco, y con sitio para que el hocico toque el agua', () => {
+    const { reach, snout } = SPECIES_3D.panda!.drinks!;
+    const enclosure = readEnclosures(map).find((e) => e.penId === 'panda')!;
+    const waters = readWater(map);
+    const space = penSpace(enclosure, readProps(map), 16, waters);
+    // El hocico pasa los 8 px de tierra pintados dentro de la charca.
+    expect(snout - reach).toBeGreaterThan(8);
+    const rng = seeded(4);
+    let without = 0;
+    for (let i = 0; i < 400; i++) {
+      const [from] = spreadPositions(space, 1, rng);
+      const edge = waterEdge(space, waters, from!, [], reach);
+      if (!edge) {
+        without++;
+        continue;
+      }
+      expect(space.obstacles.some((r) => rectContains(r, edge.at))).toBe(false);
+      expect(edge.at.x).toBeGreaterThanOrEqual(space.inner.x + 8);
+      expect(edge.at.x).toBeLessThanOrEqual(space.inner.x + space.inner.width - 8);
+    }
     expect(without).toBeLessThan(200);
   });
 });
