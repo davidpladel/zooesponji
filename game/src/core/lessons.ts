@@ -43,10 +43,7 @@ export interface PracticeTarget {
 
 export type Practice = { target: PracticeTarget; care: CareState };
 
-const penOf = (residentId: string): PenId | null => {
-  const found = findResident(residentId);
-  return found && !found.companion ? found.penId : null;
-};
+const penOf = (residentId: string): PenId | null => findResident(residentId)?.penId ?? null;
 
 /**
  * Limpieza: si ya hay uno sucio en un recinto abierto, ese. Si no, el primer recinto de barro abierto con un

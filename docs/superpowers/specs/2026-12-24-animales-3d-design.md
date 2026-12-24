@@ -130,8 +130,8 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
   Blender: unos 5 minutos con las muestras, 24 dibujos.
 - **Pruebas:** la de las diagonales (`cabras3d.spec.ts`) depende del azar: espera 60 s a que alguna cabra y algún león anden en cada
   diagonal. El 2026-12-24 falló una vez con el PC lento, porque ninguna cabra bajó en diagonal; la dirección nunca salió mal. No se ha cambiado.
-- **Sasha no enferma nunca en una partida normal:** es la acompañante de Bills y las reglas de las enfermedades la dejan fuera
-  (`core/care.ts`, con su prueba). Sus dibujos están listos y probados forzándolo. Que pueda enfermar es decisión de David.
+- **Sasha ya enferma en una partida normal** (lo decidió David el 2026-12-24): las reglas la dejaban fuera por ser la acompañante de
+  Bills. Nunca los dos a la vez. Arreglado también en `feat/release-2.14.0`, con los dibujos de siempre.
 
 ### Diagonales de la cuidadora (2026-12-24)
 
