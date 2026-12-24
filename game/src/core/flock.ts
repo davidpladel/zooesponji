@@ -29,6 +29,13 @@ export function gapBetween(a: Pick<Roamer, 'radius'>, b: Pick<Roamer, 'radius'>)
 
 export const ROAM_SPEED = 14;
 
+/** Lo que se queda de la charca (px) un animal que bebe: el hocico pasa el borde de tierra pintado y toca el agua. */
+const SHORE_REACH = 7;
+/** Cada cuántos px de orilla se mira si se puede beber. */
+const SHORE_STEP = 8;
+/** Separación (px) entre dos que beben, o entre quien bebe y quien está al lado. */
+const SHORE_GAP = 24;
+
 /** Interior del recinto y lo que no se pisa dentro: la base de los props que bloquean y el agua. */
 export function penSpace(
   enclosure: Rect,
@@ -141,4 +148,36 @@ export function followTarget(pos: Vec, to: Vec, space: PenSpace, keep = 20, marg
   const d = Math.hypot(dx, dy);
   if (d <= keep) return null;
   return reachable(pos, { x: pos.x + (dx / d) * (d - keep), y: pos.y + (dy / d) * (d - keep) }, space, margin);
+}
+
+/** Un sitio para beber: dónde se pone el animal y hacia qué lado tiene el agua. */
+export interface WaterEdge {
+  at: Vec;
+  side: 'left' | 'right';
+}
+
+/**
+ * La orilla libre más cercana con paso, a la izquierda o a la derecha del agua (se bebe de lado). Null si no hay agua en el
+ * recinto o no se llega. `taken`: donde ya hay alguien.
+ */
+export function waterEdge(space: PenSpace, waters: readonly WaterInfo[], from: Vec, taken: readonly Vec[] = [], reach = SHORE_REACH, margin = 8): WaterEdge | null {
+  let best: WaterEdge | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const w of waters) {
+    if (!rectContains(space.inner, { x: w.x + w.width / 2, y: w.y + w.height / 2 })) continue;
+    for (const side of ['right', 'left'] as const) {
+      const shore = side === 'right' ? w.x : w.x + w.width;
+      const out = side === 'right' ? -1 : 1;
+      for (let y = w.y + SHORE_STEP; y <= w.y + w.height - SHORE_STEP; y += SHORE_STEP) {
+        const at = { x: shore + out * reach, y };
+        const distance = Math.hypot(at.x - from.x, at.y - from.y);
+        if (distance >= bestDistance || tooClose(at, taken, SHORE_GAP)) continue;
+        // Que no haya nada entre él y el agua, ni por el camino.
+        if (!reachable(from, at, space, margin) || segmentHitsRects(at, { x: shore + out, y }, space.obstacles)) continue;
+        best = { at, side };
+        bestDistance = distance;
+      }
+    }
+  }
+  return best;
 }

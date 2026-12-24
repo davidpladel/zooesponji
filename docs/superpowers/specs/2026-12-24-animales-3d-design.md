@@ -72,7 +72,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 |---|---|---|
 | 1 Cabras | **Gordi** crema, redonda, saca un calcetín de la boca; **Nube** blanca, siesta al sol; **Galleta** canela, salta más alto; **Tolón** gris, barba y campanita que sacude; **Chispa** oscura y pequeña, saltitos sin parar | Brincos de lado, ponerse a dos patas y dar un topetazo al aire, rumiar de lado, levantar el labio, «beee» |
 | 2 Leones | Bills y Sasha | Solo lo que les falta: malitos |
-| 3 Panteras | **Noche** negra; **Sombra** se tapa y se asoma | Agazaparse, estirarse, lavarse con la pata, beber de su cascada a lengüetazos |
+| 3 Panteras | **Noche** negra, sale disparada; **Sombra** se tapa y se asoma; las dos, ojos verdes | Agazaparse, estirarse, lavarse con la pata, beber de su cascada a lengüetazos |
 | 4 Pandas | **Mochi** come bambú y duerme; **Pompón** volteretas; **Jose** cría de manchas grises | Comer sentado con las manos, rascarse la espalda, rodar |
 | 5 Patos | **Cuac** blanco; **Charco** cabeza verde; **Pluma**; **Remo** nada rápido; **Pío** pequeño, detrás de Cuac | Nadar, meter la cabeza con el culete arriba, sacudirse, andar a tumbos |
 | 6 Ovejas | **Lana**; **Bolita** redonda y tostada; **Trueno** negra y miedosa; **Algodón** suave; **Rizos** gris con caracoles | Pastar, seguirse, saltito, sacudir la lana |
@@ -98,7 +98,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 ## Lo decidido por David el 2026-12-24
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
-- **Orden mandado:** leones malitos (hecho) → panteras → pandas → patos → ovejas, y **ahí se para**. Las demás especies, cuando él lo diga.
+- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas → patos → ovejas, y **ahí se para**. Las demás especies, cuando él lo diga.
 - Parecidos al animal real, investigados, y graciosos; que se note quién es cada uno; tamaños proporcionales.
 - Diagonales en todas las especies y en la cuidadora (hecho). **Sasha también enferma** (hecho, aquí y en `feat/release-2.14.0`).
 - **Después de los animales, el parque** en el mismo estilo: cada jaula donde está hoy, caminos curvos, estanque con puente y arco, piezas
@@ -143,6 +143,27 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
   diagonal. El 2026-12-24 falló una vez con el PC lento, porque ninguna cabra bajó en diagonal; la dirección nunca salió mal. No se ha cambiado.
 - **Sasha ya enferma en una partida normal** (lo decidió David el 2026-12-24): las reglas la dejaban fuera por ser la acompañante de
   Bills. Nunca los dos a la vez. Arreglado también en `feat/release-2.14.0`, con los dibujos de siempre.
+
+### Bloque 3 — Panteras (2026-12-24)
+
+- Noche y Sombra están en 3D en el recinto, al comer, en la clínica y en la cura, con diagonales. Lo investigado, con sus enlaces, en
+  `art-work/pantera-3d/COMPORTAMIENTO.md` (repo privado). **Falta que David dé por buenas las definitivas.**
+- **Cambio de David a mitad de bloque:** las primeras parecían gatos, y quiso los ojos verdes. Ahora tienen la cabeza más pequeña y baja,
+  orejas pequeñas y muy separadas, hocico ancho, hombros y zarpas fuertes, y descansan de pie. Las dos con ojos verdes: Noche, negra y verde
+  esmeralda; Sombra, negro azulado, verde lima y la punta de una oreja doblada.
+- **Su gesto:** Noche sale disparada y deja una nubecita; Sombra se tapa los ojos y se asoma. Las dos se agazapan, se estiran, se lavan,
+  se rascan, bostezan, estornudan y guiñan un ojo.
+- **Dos aspectos, un solo animal:** `OWN_LOOK_3D` da `pantera-sombra` a Sombra solo en 3D. El dibujo de siempre, el guardado y las
+  estadísticas siguen con `pantera`.
+- **Beber es un dato de la especie** (`drinks`: con qué dibujos y cada cuánto, 40–80 s). Va a la orilla libre más cercana (`waterEdge`),
+  mira al agua y da lengüetazos con las patas en seco. La otra no la empuja ni le quita el sitio. Lo deja si se pone malita o si va a verla la
+  cuidadora. Cabras y leones no beben, igual que antes.
+- Se queda a 7 px de la charca, no a 14: el dibujo del agua lleva 8 px de tierra por dentro y la lengua no llegaba (visto en la foto).
+- La oreja doblada de Sombra cambia de lado al mirar a la derecha, porque el dibujo se da la vuelta. A 20 px no se nota.
+- **Peso:** 0,7 MB las dos. El WebP no se distingue del original a tamaño de juego. **Blender:** unos 21 minutos los 254 dibujos definitivos, más
+  otros 20 entre muestras y la tanda descartada de las que parecían gatos.
+- **Pruebas:** `panteras3d.spec.ts` (11), sin azar. Solo en el PC: GitHub no tiene los dibujos.
+- **Estadísticas:** ninguna. Beber y los gestos los hace el animal solo, sin que el niño toque nada; comer y curar ya tenían las suyas.
 
 ### Diagonales de la cuidadora (2026-12-24)
 

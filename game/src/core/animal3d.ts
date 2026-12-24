@@ -18,6 +18,8 @@ export interface Species3d {
   own: Steps3d;
   /** Dibujos que en el recinto suben del suelo más de lo que cabe en su cuadro: por aspecto, en partes de su altura. */
   lift?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /** Los que beben en la orilla del agua de su recinto: sus dibujos (mirando a la izquierda) y los ms mínimos entre una vez y otra (hasta el doble, al azar). */
+  drinks?: { steps: readonly Step[]; every: number };
   reactions: Readonly<Record<Reaction, readonly Step[]>>;
   /** Dibujos que tiene que traer cada hoja. */
   sheets: Readonly<Record<Sheet3dKind, readonly string[]>>;
@@ -121,6 +123,8 @@ export class PenLife {
   private readonly still = new Still();
   private readonly ailing: Ailing;
   private readonly gestures: Gestures;
+  private sip: Strip | null = null;
+  private full = false;
   constructor(private readonly def: Species3d, look: string, rng: Rng = Math.random) {
     const own = def.own[look];
     this.ailing = new Ailing(rng);
@@ -129,14 +133,25 @@ export class PenLife {
 
   /** ¿A mitad de un gesto? El recinto espera a que lo acabe antes de llevarlo a otro sitio. */
   get busy(): boolean {
-    return this.gestures.busy;
+    return this.gestures.busy || this.sip !== null;
   }
 
-  /** `calm`: no es momento de gestos (el tutorial, o la cuidadora viene a verlo). */
-  update(delta: number, walking: boolean, facing: Facing8, sick: boolean, calm = false): LionFrame {
+  /** ¿Ha acabado de beber, o lo ha dejado a medias? Hasta que se aparta de la orilla. */
+  get sated(): boolean {
+    return this.full;
+  }
+
+  /**
+   * `calm`: no es momento de gestos (el tutorial, o la cuidadora viene a verlo). `shore`: está en la orilla para beber, con
+   * el agua a ese lado.
+   */
+  update(delta: number, walking: boolean, facing: Facing8, sick: boolean, calm = false, shore: 'left' | 'right' | null = null): LionFrame {
     this.clock += delta;
     const flip = toRight(facing);
     if (walking || calm || sick) this.gestures.cut();
+    if (!shore) this.full = false;
+    else if (walking || calm || sick || !this.def.drinks) this.full = true;
+    if (!shore || this.full) this.sip = null;
     if (walking) {
       this.stopped = 0;
       return { name: `anda-${VIEW[facing]}${Math.floor(this.clock / WALK_MS) % 8}`, flip };
@@ -145,6 +160,13 @@ export class PenLife {
     if (sick) return { name: this.ailing.frame(delta), flip: restFlip };
     this.stopped += delta;
     if (this.stopped < STAND_FIRST) return { name: `pie-${VIEW[facing]}0`, flip };
+    if (shore && !this.full) {
+      this.gestures.cut();
+      const frame = (this.sip ??= new Strip(this.def.drinks!.steps)).advance(delta);
+      if (frame) return { name: frame, flip: shore === 'right' };
+      this.sip = null;
+      this.full = true;
+    }
     const gesture = calm ? null : this.gestures.play(delta);
     return { name: gesture ?? this.still.frame(delta), flip: restFlip };
   }

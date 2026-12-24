@@ -15,6 +15,7 @@ import { dress, headingOf, scaleFor } from './Leon3d';
 const SICK = 'malito';
 const CALLED = 'llamado';
 const BUSY = 'gesto3d';
+const SHORE = 'orilla';
 /** Cuánto baja el suelo del dibujo respecto al punto del animal en el recinto (como los leones). */
 const PEN_FEET = 4;
 /** Ms que tarda, más o menos, en subir o bajar de un salto que se sale del dibujo. */
@@ -63,6 +64,9 @@ async function ready(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, speci
 /** Marca a un animal: malito, o que van a verlo (deja los gestos). */
 export const setSick3d = (base: Phaser.GameObjects.GameObject, sick: boolean): void => void base.setData(SICK, sick);
 export const setCalled3d = (base: Phaser.GameObjects.GameObject, called: boolean): void => void base.setData(CALLED, called);
+/** Está en la orilla con el agua a ese lado: que beba. Se borra solo cuando acaba (o si lo deja a medias). */
+export const setShore3d = (base: Phaser.GameObjects.GameObject, side: 'left' | 'right' | null): void => void base.setData(SHORE, side);
+export const isDrinking3d = (base: Phaser.GameObjects.GameObject): boolean => (base.getData(SHORE) ?? null) !== null;
 /** ¿A mitad de un gesto? El recinto espera a que lo acabe antes de llevarlo a otro sitio. */
 export const isBusy3d = (base: Phaser.GameObjects.GameObject): boolean => base.getData(BUSY) === true;
 
@@ -99,7 +103,9 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
     [sheetName(look, 'paseo'), sheetName(look, 'cuidado')],
     def.sheets.paseo,
     (delta) => {
-      const frame = life.update(delta, base.anims.isPlaying, heading(), isSick(), base.getData(CALLED) === true || isTutorial(scene));
+      const shore = (base.getData(SHORE) as 'left' | 'right' | null | undefined) ?? null;
+      const frame = life.update(delta, base.anims.isPlaying, heading(), isSick(), base.getData(CALLED) === true || isTutorial(scene), shore);
+      if (life.sated) setShore3d(base, null);
       base.setData(BUSY, life.busy);
       lift += ((lifts?.[frame.name] ?? 0) - lift) * Math.min(1, delta / LIFT_MS);
       return frame;

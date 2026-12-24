@@ -14,6 +14,7 @@ import { getSession } from '../systems/session';
 import { foodKey, getArt } from '../art/art';
 import { animalPortrait } from '../world/Actors';
 import { dressMealLion, frame3d } from '../world/Leon3d';
+import { look3d } from '../data/looks3d';
 import { dressMealAnimal, setSick3d, sickWatch, type Meal3d } from '../world/Animal3d';
 import { addHand } from '../ui/hand';
 import type { TutorialScene } from './TutorialScene';
@@ -58,6 +59,8 @@ export class FeedScene extends Phaser.Scene {
   private residentId = 'bills';
   private animalId: AnimalId = 'leon';
   private look = 'leon';
+  /** El nombre de sus hojas en 3D. */
+  private look3d = 'leon';
   private companion = false;
   private animal!: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
   private baseScale = 1;
@@ -90,6 +93,7 @@ export class FeedScene extends Phaser.Scene {
     this.residentId = data.residentId;
     this.animalId = found.resident.species;
     this.look = found.resident.look;
+    this.look3d = look3d(found);
     this.companion = found.companion === true;
     this.foods.clear();
     this.homes.clear();
@@ -124,7 +128,7 @@ export class FeedScene extends Phaser.Scene {
       ? null
       : this.animalId === 'leon'
         ? dressMealLion(this, this.animal, lion, sickWatch(this, this.animal, 'leon', lion))
-        : dressMealAnimal(this, this.animal, this.animalId, this.look, this.sick);
+        : dressMealAnimal(this, this.animal, this.animalId, this.look3d, this.sick);
     const title = t(`book.page.${this.residentId}.title` as StringKey);
     addRibbonTitle(this, width / 2, top, Math.min(panelW * 0.6, 440), Phaser.Math.Clamp(height * 0.14, 40, 80), title);
     this.speech = addUiText(this, width / 2 + height * 0.22, height * 0.2, '', textStyle(Math.round(height * 0.06), '#ffffff', '#4e342e'))

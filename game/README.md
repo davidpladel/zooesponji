@@ -113,6 +113,9 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **Leones malitos:** `LION_3D` da sus datos a la pieza común; sanos siguen con `LionLife` y `LionMeal`. Su hoja `cuidado` se pide
   cuando enferman (`sickWatch`); si falta, van como sanos. La leona es la acompañante (`look3d` → `leona`) y enferma como
   los demás, nunca a la vez que Bills.
+- **Un aspecto propio solo en 3D:** `OWN_LOOK_3D` (`sombra` → `pantera-sombra`), para animales que con el dibujo de siempre son iguales.
+- **Beber:** `drinks` en la especie (dibujos y cada cuánto). `Pens` la lleva a la orilla libre más cercana (`waterEdge` en `core/flock.ts`), mirando
+  al agua y sin entrar, y mientras bebe no la mueve nadie. Los dibujos `bebe*` miran a la izquierda, con el hocico unos 18 px por delante del centro.
 - **Hacia dónde mira:** al andar, ocho direcciones (`Heading` en `core/facing.ts`), también leones y cuidadora; el sprite de siempre sigue con cuatro.
   Tocando el suelo, la cuidadora a pie ataja en diagonal (`withDiagonals`); a caballo y los visitantes van por casillas. Toda hoja de andar trae las vistas de `WALK_VIEWS`, con las diagonales `bajando` y `subiendo`.
 - **Comportamiento:** `core/animal3d.ts`, sin Phaser: `PenLife` (recinto), `MealLife` (comida) y `CareLife` (clínica y cura).

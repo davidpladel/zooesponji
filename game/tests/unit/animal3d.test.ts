@@ -280,3 +280,66 @@ it('al arrancar no se cargan las hojas de malito de los leones: se piden al hace
   expect(['leon-paseo', 'leona-comida', 'cuidadora-parque'].every(atStart3d)).toBe(true);
   expect(['leon-cuidado', 'leona-cuidado', 'cabra-paseo', 'cabra-gordi-comida'].some(atStart3d)).toBe(false);
 });
+
+describe('panteras en 3D', () => {
+  const panther = SPECIES_3D.pantera!;
+  const looks = ['pantera', 'pantera-sombra'];
+  const shore = (life: PenLife, ms: number, side: 'left' | 'right' = 'right', state = { walking: false, sick: false, calm: false }): { name: string; flip: boolean }[] =>
+    Array.from({ length: Math.ceil(ms / 16) }, () => life.update(16, state.walking, 'down', state.sick, state.calm, side));
+
+  it('Noche y Sombra tienen cada una sus dibujos en 3D, sin cambiar el aspecto de siempre', () => {
+    expect(look3d(findResident('noche')!)).toBe('pantera');
+    expect(look3d(findResident('sombra')!)).toBe('pantera-sombra');
+    expect(findResident('sombra')!.resident.look).toBe('pantera');
+    for (const look of looks) {
+      expect(HEIGHT_3D[look]).toBe(20);
+      expect(panther.own[look]).toBeDefined();
+    }
+    expect(panther.own.pantera).not.toEqual(panther.own['pantera-sombra']);
+  });
+
+  it('beben solo las especies que lo dicen en sus datos, cada 40-80 s; cabras y leones, no', () => {
+    expect(panther.drinks).toMatchObject({ every: 40_000 });
+    for (const [name] of panther.drinks!.steps) expect(panther.sheets.paseo).toContain(name);
+    expect(goat.drinks).toBeUndefined();
+    expect(LION_3D.drinks).toBeUndefined();
+  });
+
+  it('sin estar en la orilla no bebe nunca', () => {
+    const life = new PenLife(panther, 'pantera', seeded(7));
+    expect(run(300_000, (d) => life.update(d, false, 'down', false)).some((n) => n.startsWith('bebe'))).toBe(false);
+  });
+
+  it('en la orilla: se para, bebe mirando al agua y se relame; después está saciada y vuelve a lo suyo', () => {
+    const life = new PenLife(panther, 'pantera', seeded(7));
+    expect(life.update(16, true, 'right', false, false, 'right').name).toMatch(/^anda-/);
+    expect(life.sated).toBe(true);
+    life.update(16, false, 'right', false);
+    const seen = shore(life, 7_300);
+    const sips = seen.filter((f) => f.name.startsWith('bebe'));
+    expect(new Set(sips.map((f) => f.name))).toEqual(new Set(['bebe0', 'bebe1', 'bebe2', 'bebe3']));
+    expect(sips.every((f) => f.flip)).toBe(true);
+    expect(sips.at(-1)!.name).toBe('bebe3');
+    expect(life.sated).toBe(true);
+    expect(life.update(16, false, 'down', false).name).toMatch(/^(quieto|parpadeo)/);
+    expect(life.sated).toBe(false);
+  });
+
+  it('en la otra orilla mira a la izquierda', () => {
+    const life = new PenLife(panther, 'pantera', seeded(7));
+    expect(shore(life, 2000, 'left').filter((f) => f.name.startsWith('bebe')).every((f) => !f.flip)).toBe(true);
+  });
+
+  it.each([
+    ['echa a andar', { walking: true, sick: false, calm: false }, /^anda-/],
+    ['viene la cuidadora', { walking: false, sick: false, calm: true }, /^(quieto|parpadeo|pie-)/],
+    ['se pone malita', { walking: false, sick: true, calm: false }, /^enfermo/],
+  ])('deja de beber si %s', (_, state, then) => {
+    const life = new PenLife(panther, 'pantera', seeded(7));
+    expect(shore(life, 1500).at(-1)!.name).toMatch(/^bebe/);
+    expect(life.busy).toBe(true);
+    expect(shore(life, 16, 'right', state)[0]!.name).toMatch(then);
+    expect(life.busy).toBe(false);
+    expect(life.sated).toBe(true);
+  });
+});

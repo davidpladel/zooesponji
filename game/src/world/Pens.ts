@@ -3,7 +3,7 @@ import { getArt, propAnimKey, propKey } from '../art/art';
 import { TILE_SIZE } from '../config';
 import { emptyCare, insidePuddle, isDirty, isMudPen, isSick, puddleArt, puddleSpot, type CareState, type MudPenId } from '../core/care';
 import { penCount, isPenOpen, type GameState } from '../core/economy';
-import { BODY_RADIUS, fleeTarget, followTarget, penSpace, spreadPositions, stepRoamer, type PenSpace, type Roamer } from '../core/flock';
+import { BODY_RADIUS, fleeTarget, followTarget, penSpace, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
 import { gateAtDoorstep, nearestWithin, rectContains, rectsOverlap, tapDistance, type Rect } from '../core/interaction';
 import { MIN_GAP } from '../core/obstacles';
 import type { Vec } from '../core/movement';
@@ -11,12 +11,13 @@ import type { Point } from '../core/pathfinding';
 import type { EnclosureInfo, GateInfo, PropInfo, WaterInfo } from '../core/tiledmap';
 import { ANIMALS, type AnimalId, type Reaction } from '../data/animals';
 import { PENS, isPenId, residentsIn, type PenId, type ResidentDef } from '../data/pens';
+import { look3d, species3d } from '../data/looks3d';
 import { shopItemForPen } from '../data/shop';
 import { t } from '../data/strings';
 import { addPillButton } from '../ui/widgets';
 import { createAnimal, createCompanion, type Walker } from './Actors';
 import { frame3d } from './Leon3d';
-import { isBusy3d, setCalled3d, setSick3d } from './Animal3d';
+import { isBusy3d, isDrinking3d, setCalled3d, setShore3d, setSick3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
 import { Mount } from './Mount';
 import { visitorMountedPiece } from '../core/riding';
@@ -42,10 +43,19 @@ interface Wanderer {
   coming: Phaser.Tweens.Tween | null;
   /** Ms que descansa un caballo tras un paseo con un visitante antes de llevar a otro. */
   rideRest: number;
+  /** Ms hasta que le entre sed (solo las especies que beben: `drinks`). */
+  thirst: number;
+  /** La orilla a la que va, o en la que está bebiendo. */
+  shore: WaterEdge | null;
 }
 
 /** Ms de más que descansa un animal en 3D cada vez que se para. */
 const EXTRA_REST_3D = 3000;
+/** Ms que espera para volver a intentarlo si no hay orilla libre o no ha podido llegar. */
+const THIRST_RETRY = 5000;
+/** Radio (px) de quien bebe: los demás pasan más lejos para no empujarlo. */
+const DRINK_RADIUS = 17;
+const nextThirst = (species: AnimalId | null): number => ((species && species3d(species)?.drinks?.every) || 0) * (1 + Math.random());
 
 interface Pen {
   id: PenId;
@@ -159,6 +169,8 @@ const wanderer = (walker: Walker, residentId: string | null, species: AnimalId |
   lent: false,
   coming: null,
   rideRest: 0,
+  thirst: nextThirst(species),
+  shore: null,
 });
 
 const radiusOf = (species: AnimalId): number => ANIMALS[species].radius ?? BODY_RADIUS;
@@ -193,7 +205,7 @@ export class Pens {
     state: GameState,
     props: PropInfo[] = [],
     zoom = 1,
-    waters: WaterInfo[] = [],
+    private readonly waters: WaterInfo[] = [],
   ) {
     this.zoom = zoom;
     for (const enclosure of enclosures) {
@@ -224,7 +236,7 @@ export class Pens {
       const spot = (i: number): Vec => spots[i] ?? home;
       const animals = here.map((resident, i) => {
         const p = spot(i);
-        return wanderer(createAnimal(scene, resident.species, p.x, p.y, resident.look), resident.id, resident.species, radiusOf(resident.species));
+        return wanderer(createAnimal(scene, resident.species, p.x, p.y, resident.look, look3d({ resident })), resident.id, resident.species, radiusOf(resident.species));
       });
       const companionAt = spot(count);
       const companionWalker = hasCompanion ? createCompanion(scene, lead, companionAt.x, companionAt.y) : null;
@@ -502,7 +514,50 @@ export class Pens {
     return pen.companion ? [...pen.animals, pen.companion] : pen.animals;
   }
 
+  /**
+   * Sed: de vez en cuando va a la orilla y bebe. Cierto mientras está bebiendo (no se mueve de allí). Solo con sus dibujos
+   * en 3D, y nunca malito.
+   */
+  private drink(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): boolean {
+    const object = w.walker.object;
+    if (!w.species || !species3d(w.species)?.drinks || !frame3d(object)) return false;
+    const leave = (thirst: number): void => {
+      w.shore = null;
+      w.thirst = thirst;
+      w.roam = { ...w.roam, radius: w.radius };
+      setShore3d(object, null);
+    };
+    const sick = w.residentId !== null && isSick(this.care, w.residentId);
+    if (w.shore) {
+      if (sick) leave(nextThirst(w.species));
+      else if (w.roam.radius === DRINK_RADIUS) {
+        if (isDrinking3d(object)) return true;
+        leave(nextThirst(w.species));
+      } else if (w.roam.target === null) {
+        const { at, side } = w.shore;
+        if (w.roam.pos.x !== at.x || w.roam.pos.y !== at.y) leave(THIRST_RETRY);
+        else {
+          w.roam = { ...w.roam, radius: DRINK_RADIUS };
+          setShore3d(object, side);
+          return true;
+        }
+      }
+      return false;
+    }
+    w.thirst -= delta;
+    if (w.thirst > 0 || sick || w.roam.target !== null || isBusy3d(object)) return false;
+    const taken = all.filter((o) => o !== w).flatMap((o) => [o.roam.pos, ...(o.roam.target ? [o.roam.target] : []), ...(o.shore ? [o.shore.at] : [])]);
+    w.shore = waterEdge(pen.space, this.waters, w.roam.pos, taken);
+    if (w.shore) w.roam = { ...w.roam, target: { ...w.shore.at }, rest: 0 };
+    else w.thirst = THIRST_RETRY;
+    return false;
+  }
+
   private roam(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): void {
+    if (this.drink(pen, w, all, delta)) {
+      w.walker.stop();
+      return;
+    }
     // A mitad de un gesto (una siesta, un salto) no se va a ningún sitio.
     if (w.roam.target === null && isBusy3d(w.walker.object)) {
       w.walker.stop();
@@ -809,7 +864,7 @@ export class Pens {
     const entry = this.entryOf(pen);
     const resident = PENS[pen.id].residents[pen.animals.length];
     if (!resident) return;
-    const w = wanderer(createAnimal(this.scene, resident.species, entry.x, entry.y, resident.look), resident.id, resident.species, radiusOf(resident.species), 800);
+    const w = wanderer(createAnimal(this.scene, resident.species, entry.x, entry.y, resident.look, look3d({ resident })), resident.id, resident.species, radiusOf(resident.species), 800);
     pen.animals.push(w);
     w.walker.object.setScale(0);
     this.scene.tweens.add({ targets: w.walker.object, scale: 1, duration: 600, delay: 300, ease: 'Back.easeOut' });

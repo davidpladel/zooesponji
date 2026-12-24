@@ -119,13 +119,13 @@ export function createVisitor(scene: Phaser.Scene, index: number, x: number, y: 
   );
 }
 
-/** `look`: hoja de sprites de ese animal en concreto (por defecto, la de su especie). */
-export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, y: number, look: string = species): Walker {
+/** `look`: hoja de sprites de ese animal en concreto (por defecto, la de su especie). `skin`: el nombre de sus hojas en 3D, si es otro. */
+export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, y: number, look: string = species, skin: string = look): Walker {
   if (getArt()?.animals[lookOr(look, species)]) {
     const key = animalKey(lookOr(look, species));
     const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75).setDepth(5);
     if (species === 'leon') dressPenLion(scene, sprite, 'leon', sickWatch(scene, sprite, 'leon', 'leon'));
-    else void dressPenAnimal(scene, sprite, species, look);
+    else void dressPenAnimal(scene, sprite, species, skin);
     return new SpriteWalker(sprite, key);
   }
   return new PlainWalker(

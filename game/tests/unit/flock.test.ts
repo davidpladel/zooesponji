@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { rectContains } from '../../src/core/interaction';
 import { MIN_GAP, pickWanderTarget } from '../../src/core/obstacles';
-import { BODY_RADIUS, fleeTarget, followTarget, gapBetween, penSpace, spreadPositions, stepRoamer, type Roamer } from '../../src/core/flock';
-import { readEnclosures, readProps, type TiledMap } from '../../src/core/tiledmap';
+import { BODY_RADIUS, fleeTarget, followTarget, gapBetween, penSpace, spreadPositions, stepRoamer, waterEdge, type Roamer } from '../../src/core/flock';
+import { readEnclosures, readProps, readWater, type TiledMap } from '../../src/core/tiledmap';
 
 const url = new URL('../../public/assets/maps/zoo.tmj', import.meta.url);
 const map = JSON.parse(readFileSync(fileURLToPath(url), 'utf8')) as TiledMap;
@@ -144,5 +144,77 @@ describe('ovejas de la granja de contacto', () => {
   it('penSpace no cuenta el agua de fuera del recinto', () => {
     const s = penSpace({ x: 0, y: 0, width: 160, height: 160 }, [], 16, [{ kind: 'agua', x: 400, y: 32, width: 32, height: 32 }]);
     expect(s.obstacles).toEqual([]);
+  });
+});
+
+describe('beber en la orilla', () => {
+  const pond = { kind: 'agua' as const, x: 100, y: 40, width: 48, height: 60 };
+  const spaceWith = (...more: { x: number; y: number; width: number; height: number }[]) => ({ inner: { x: 0, y: 0, width: 200, height: 140 }, obstacles: [{ x: pond.x, y: pond.y, width: pond.width, height: pond.height }, ...more] });
+
+  it('desde la izquierda, la orilla izquierda, mirando a la derecha (hacia el agua); desde la derecha, al revés', () => {
+    const left = waterEdge(spaceWith(), [pond], { x: 40, y: 70 })!;
+    expect(left.side).toBe('right');
+    expect(left.at.x).toBeLessThan(pond.x);
+    expect(pond.x - left.at.x).toBeLessThan(20);
+    const right = waterEdge(spaceWith(), [pond], { x: 180, y: 70 })!;
+    expect(right.side).toBe('left');
+    expect(right.at.x).toBeGreaterThan(pond.x + pond.width);
+  });
+
+  it('tan cerca que el hocico (17 px por delante) pasa el borde de tierra (8 px, pintado dentro de la charca) y toca el agua', () => {
+    for (const x of [40, 180]) {
+      const { at, side } = waterEdge(spaceWith(), [pond], { x, y: 70 })!;
+      const gap = side === 'right' ? pond.x - at.x : at.x - (pond.x + pond.width);
+      expect(gap).toBeGreaterThan(0);
+      expect(17 - gap).toBeGreaterThan(8);
+    }
+  });
+
+  it('la más cercana: a la altura a la que está, si hay orilla', () => {
+    expect(Math.abs(waterEdge(spaceWith(), [pond], { x: 60, y: 60 })!.at.y - 60)).toBeLessThanOrEqual(8);
+    expect(waterEdge(spaceWith(), [pond], { x: 60, y: 90 })!.at.y).toBeGreaterThan(waterEdge(spaceWith(), [pond], { x: 60, y: 50 })!.at.y);
+  });
+
+  it('sin agua, con el agua fuera de la jaula o sin paso, no hay orilla', () => {
+    expect(waterEdge(spaceWith(), [], { x: 40, y: 70 })).toBeNull();
+    expect(waterEdge(spaceWith(), [{ ...pond, x: 500 }], { x: 40, y: 70 })).toBeNull();
+    expect(waterEdge(spaceWith({ x: 60, y: 0, width: 10, height: 140 }), [pond], { x: 40, y: 70 })).toBeNull();
+  });
+
+  it('un adorno pegado al agua no deja beber ahí: ni encima de él ni por encima de él', () => {
+    const bush = { x: 80, y: 40, width: 18, height: 40 };
+    const { at } = waterEdge(spaceWith(bush), [pond], { x: 40, y: 60 })!;
+    expect(at.y).toBeGreaterThan(bush.y + bush.height);
+  });
+
+  it('no va al sitio donde ya está otra', () => {
+    const first = waterEdge(spaceWith(), [pond], { x: 40, y: 70 })!;
+    const second = waterEdge(spaceWith(), [pond], { x: 40, y: 70 }, [first.at])!;
+    expect(distance(first.at, second.at)).toBeGreaterThanOrEqual(24);
+  });
+
+  it('en la jaula de las panteras de verdad: nunca en el agua, en un adorno ni fuera; y se llega a las dos orillas', () => {
+    const enclosure = readEnclosures(map).find((e) => e.penId === 'pantera')!;
+    const waters = readWater(map);
+    const space = penSpace(enclosure, readProps(map), 16, waters);
+    const sides = new Set<string>();
+    let without = 0;
+    const rng = seeded(4);
+    for (let i = 0; i < 400; i++) {
+      const [from] = spreadPositions(space, 1, rng);
+      const edge = waterEdge(space, waters, from!);
+      if (!edge) {
+        without++;
+        continue;
+      }
+      sides.add(edge.side);
+      expect(space.obstacles.some((r) => rectContains(r, edge.at))).toBe(false);
+      expect(edge.at.x).toBeGreaterThanOrEqual(space.inner.x + 8);
+      expect(edge.at.x).toBeLessThanOrEqual(space.inner.x + space.inner.width - 8);
+      expect(edge.at.y).toBeGreaterThanOrEqual(space.inner.y + 8);
+      expect(edge.at.y).toBeLessThanOrEqual(space.inner.y + space.inner.height - 8);
+    }
+    expect(sides).toEqual(new Set(['left', 'right']));
+    expect(without).toBeLessThan(200);
   });
 });
