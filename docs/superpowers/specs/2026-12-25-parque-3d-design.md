@@ -115,7 +115,7 @@ Regla: **moverse sin dibujos nuevos siempre que se pueda**, y solo lo que se ve 
 
 ## Estadísticas (Matomo)
 
-Ningún evento nuevo por la decoración: no hay nada nuevo que tocar ni que comprar. Los tableros del mapa, que ha pedido David, sí se tocan: llevan los suyos, en su propio trabajo. Los de jaulas, edificios, tablón y mapa del zoo siguen igual. Si la cascada o los bichitos se pudieran tocar algún día, llevarían los suyos.
+Ningún evento nuevo por la decoración: no hay nada nuevo que tocar ni que comprar. Los tableros del mapa sí se tocan: `plano-abre` pasa a decir si se abrió por el botón o por qué tablero (tabla en el inventario). Los de jaulas, edificios, tablón y mapa del zoo siguen igual. Si la cascada o los bichitos se pudieran tocar algún día, llevarían los suyos.
 
 ## Peso y memoria
 
@@ -172,6 +172,8 @@ dibujos nuevos: sale el de siempre.
 5. **Río y cascada nueva, sí.** Solo para mirar.
 6. **En el arco, el nombre del juego, igual en todos los idiomas:** «Zoo Esponji». Ya es así en los 18, de modo que basta un solo letrero.
 7. **Mariposas y bichitos, solo decoración,** igual que las ardillas. Lo único suelto por el parque que se toca es el pavo real.
+8. **Cuatro tableros con el mapa,** que abren el mismo mapa que el botón, sin «estás aquí» ni nada añadido. Ese mapa se pone al día con el parque nuevo y lleva a la **cuidadora 3D en
+   pequeño** donde está el niño. Sitios, casos y estadísticas, en el inventario.
 
 ## Dudas para David
 

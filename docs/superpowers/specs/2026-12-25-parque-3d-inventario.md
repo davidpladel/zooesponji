@@ -247,6 +247,53 @@ El este de arriba (x de 1560 a 1810) queda libre de piezas porque es el sitio de
 
 **La regla del paseo:** rincón, claro, rincón. De un rincón se ve asomar el siguiente, nunca dos enteros a la vez.
 
+## Los tableros del mapa (decidido por David el 2026-12-25)
+
+Para el niño que no ve el icono de arriba. Al tocar un tablero sale **exactamente el mismo mapa que con el botón** (`PlanScene`): ni marca «estás aquí», ni mapa distinto, ni nada nuevo dentro.
+
+**Dónde:** cuatro, uno en cada punta del parque y lejos del tablón de votar, que está en la plaza. Sitios comprobados con el programa del reparto.
+
+| Tablero | Punto de apoyo | Nombre en las estadísticas |
+|---|---|---|
+| Entrada, pasado el puente | (820,1100) | `tablero/entrada` |
+| Cascada, arriba a la derecha | (1590,266) | `tablero/cascada` |
+| Rincón del mar, cerca del acuario | (376,752) | `tablero/mar` |
+| Granja, abajo a la derecha | (1550,1036) | `tablero/granja` |
+
+**Cómo es:** 28×34 px, un cartel con tejadillo verde y un mapa dibujado: hierba, camino, río y tres caritas de animal. Sin letras ni marcas. No se confunde con el de votar, que es de madera, sin tejado y
+con papeles clavados. **Para que se vea que se toca**, el mapa del cartel lleva los colores del botón de arriba y da un saltito cada pocos segundos cuando la cuidadora está cerca. Es el único mueble que
+se mueve así. La zona de toque, de 44 px de pantalla como poco.
+
+| Caso | Qué pasa (propuesta) |
+|---|---|
+| Tocarlo, de lejos o de cerca | El mapa sale al momento, sin tener que ir andando |
+| Pasar por delante | Nada: solo se abre al tocarlo |
+| A caballo | Se abre y sigue montada, como con el botón |
+| El caballo está volviendo solo al establo | No se abre, igual que hoy con el botón |
+| Cerrar | Sigue donde estaba. Elegir un sitio la lleva allí, como hoy |
+| Tutorial o lección | No se abre: manda la mano guía |
+| Pantalla baja | El mapa ya se adapta; comprobar que el tablero no queda bajo los botones |
+| Partida vieja | Nada que guardar. Abrirlo desde un tablero también apaga el latido del botón |
+
+**Estadísticas (Matomo).** Se sigue usando `plano-abre`, ahora con nombre, siguiendo los 7 pasos de `game/README.md`:
+
+| Acción | Nombre | Cuándo |
+|---|---|---|
+| `plano-abre` | `boton` o `tablero/<zona>` | Se abre el mapa. Sin nombre: versiones anteriores |
+
+El aviso `plan-opened` lleva de dónde viene; cambian su traducción y su prueba, y el apartado del mapa en `resumen.mjs`. `plano-va` y `plano-cierra`, igual.
+
+**Pruebas:** una por cada caso de la tabla y una por cada tablero, con su nombre en las estadísticas.
+
+### El mapa, al día con el parque
+
+- **El dibujo se rehace con el parque nuevo:** caminos en curva, río, puente, setos, recinto grande de los pingüinos y edificios. Hoy sale solo de las casillas, así que las jaulas y el agua se ponen al día
+  al cambiar el mapa; las curvas, el puente y los colores hay que dibujarlos. Tocar un sitio o un camino sigue funcionando igual.
+- **La cuidadora 3D, en pequeño, en el sitio exacto donde está.** Hoy se pinta el muñequito de siempre, con un aro amarillo que late y, a caballo, el caballo de lado debajo.
+- **Propuesta:** cabeza y hombros con el sombrero, de unos 40 px de pantalla (los iconos miden 36 como poco), con borde claro para que destaque. Se queda el aro. A caballo, la misma cabeza sobre el
+  caballo 3D de lado, con el aspecto del que monta.
+- **Sin tapar iconos:** los iconos ya se separan entre sí; se añade la cuidadora como sitio fijo y se apartan ellos. Ella nunca se mueve de su punto ni recibe toques.
+
 ## Más verde
 
 David pide «mucha más vegetación». En los zoos mirados, el verde no está suelto en la hierba: **tapa los bordes, da sombra al camino y hace de fondo de las jaulas** (setos y árboles detrás de los
