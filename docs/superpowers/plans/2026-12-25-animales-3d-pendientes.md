@@ -1,4 +1,4 @@
-# Animales en 3D y parque: lista de pendientes
+# Lista de pendientes de Zoo Esponji
 
 Todo lo que David ha pedido o hay que mirar, en un solo sitio, para que no se pase nada. Se marca al acabarlo. Lo decidido y las dudas
 de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dudas para David»).
@@ -12,11 +12,20 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Pingüinos:** charca más grande, para que naden los cinco, al rehacer su recinto. La jaula, en su sitio y del mismo tamaño.
 - [ ] **Originales de Blender:** script y `.blend` de cada animal (hechos los 53) y de cada pieza del parque. Volver a sacar los de lo que cambie.
 
-## Después de los animales
+## Después de los animales, por orden
 
-- [ ] Memoria: medir con el zoo completo y soltar las hojas que no se usan.
-- [ ] Parque nuevo: exterior (caminos, árboles, farolas) y luego los recintos.
-- [ ] Luna, interiores, atardecer y, lo último, los visitantes. Delfines: hablarlo con David.
+- [ ] **Memoria:** medir con el zoo completo y soltar las hojas que no se usan.
+- [ ] **Parque nuevo, exterior:** caminos curvos, estanque con puente, arco de entrada, árboles, farolas, papeleras, fachadas, carteles y mapa. Vivo: agua, viento,
+      flores y bichitos. Cada jaula, en su sitio de hoy.
+- [ ] **Parque nuevo, recintos:** todas las jaulas con el mismo estilo. En el establo, que los caballos no tapen a las gallinas en la puerta.
+- [ ] Foto del zoo entero para el histórico del mapa, al acabar el parque.
+- [ ] **Luna, la perrita, en 3D:** lo más parecida posible a la perra de verdad. Primero, imágenes quietas para que David diga si se parece.
+- [ ] **Interiores:** tienda, clínica y acuario, cada uno en su sesión.
+- [ ] **Delfines y acuario:** hablarlo con David antes de empezar.
+- [ ] **Monta en 3D:** el caballo montado sigue con el dibujo de siempre y se ve encoger.
+- [ ] Ardillas y pavos reales del parque: siguen con el dibujo de siempre; preguntar a David si pasan a 3D.
+- [ ] Atardecer y luciérnagas.
+- [ ] **Visitantes en 3D:** lo último de todo.
 
 ## Para las pruebas finales
 
@@ -30,5 +39,54 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 ## Gustos que David todavía no ha dicho
 
 - [ ] Kiko: ¿que se oiga su canto?
-- [ ] Caballos: al montarlos sale el dibujo de siempre y se ven encoger. ¿Vale hasta hacer la monta en 3D?
+- [ ] Caballos: ¿vale que se vean encoger al montarlos hasta hacer la monta en 3D?
 - [ ] Colores y detalles inventados, y tamaños de pandas, Pío y panteras: en la spec.
+- [ ] Parque, cinco dudas que se construyen con lo recomendado si no dice otra cosa (spec `2026-12-25-parque-3d-design.md`): curva suave de los caminos, setos en vez del
+      muro gris, cascada y río solo para mirar, nombre del juego en el arco y bichitos que no se tocan.
+- [ ] En qué móvil lo va a probar, y si hay a mano uno viejo o barato.
+
+## Versión 2.14.0 (apuntado antes del 3D)
+
+El detalle de cada cosa está en `2026-12-23-version-2-14.md` y en `2026-12-23-arreglos-2-14.md`; aquí, solo para no olvidarlas.
+
+**Con prisa**
+- [ ] **Cambiar la cuenta de AdMob:** Google revisa la cuenta y la app antes de servir todos los anuncios. El primer paso es de David: preguntar al soporte.
+- [ ] **Año del copyright:** «© 2026-2027» en los 18 idiomas, la privacidad y la web.
+- [ ] Visto bueno de David al plan de los arreglos.
+
+**Novedad**
+- [ ] **Carteles de los recintos y de zona:** al tocarlos se abren las páginas del libro de sus animales, con su recuento. Falta también el cartel del acuario.
+
+**Fallos**
+- [x] Sasha no se ponía malita nunca. Falta que David la vea.
+- [ ] Los visitantes pueden montar un caballo malito.
+- [ ] Si un caballo se pone malito en la lección de montar, la lección se queda parada.
+- [ ] Al cambiar el tamaño de la ventana, la cura y la limpieza empiezan de cero.
+- [ ] Tres avisos de estadísticas no salen si se cierra la app con el plano, la tienda o el libro abiertos.
+- [ ] Pruebas que a veces fallan: `zoo-grande` («sin comprar las ovejas…») y `cuidados` («comer con un malito…»): repetirlas con el PC libre.
+
+**Manejo, para quien no lee**
+- [ ] La mano sigue señalando el botón de la tienda cuando ya hay huellas.
+- [ ] Animales que se paran al acercarse la cuidadora, para poder tocarlos.
+- [ ] El acuario no sale en la tienda hasta casi el final.
+- [ ] El tablón no se entiende sin leer.
+- [ ] El «Tienes 1 de 5» de la tienda no se entiende sin leer.
+- [ ] No se ve adónde va el animal recién comprado.
+- [ ] El contador de monedas se confunde con lo que tiene detrás.
+
+**Para sacarla:** los pasos están en su lista. Decidir antes si el 3D entra en la 2.14.0 o en otra versión.
+
+## Ideas para más adelante (David elige)
+
+- [ ] Animales que se escapan (votación, idea de Jose).
+- [ ] Heladería para los visitantes (votación, idea de Susana).
+- [ ] Entrada con taquilla: spec escrita, sin aprobar.
+- [ ] Día y noche.
+
+## Mantenimiento y fuera del juego
+
+- [ ] Capacitor 9 y AGP 9, en un bloque propio y con prueba en el móvil.
+- [ ] Descarga más pequeña: imágenes en WebP sin pérdida y quitar `music.mp3`. Medir antes, contando los dibujos en 3D.
+- [ ] Tráileres de la web y del kit de prensa: son de la 2.6.0.
+- [ ] Ficha de Play: capturas nuevas. Mejor esperar al parque en 3D.
+- [ ] Próxima votación de la comunidad.
