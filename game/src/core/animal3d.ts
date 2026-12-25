@@ -55,6 +55,9 @@ export interface Species3d {
   cuddle?: readonly Step[];
   /** De 0 a 1: cuántas veces, al ir a algún sitio, va detrás de las demás. */
   herd?: number;
+  /** Los que andan por tierra, por aspecto: cuántas veces más rápido que los demás, y quién va siempre detrás de quién (los que nadan, en `swims`). */
+  walk?: Readonly<Record<string, number>>;
+  follows?: Readonly<Record<string, string>>;
   reactions: Readonly<Record<Reaction, readonly Step[]>>;
   /** Dibujos que tiene que traer cada hoja. */
   sheets: Readonly<Record<Exclude<Sheet3dKind, 'barro'>, readonly string[]>> & { readonly barro?: readonly string[] };

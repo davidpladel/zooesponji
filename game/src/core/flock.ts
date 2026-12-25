@@ -174,6 +174,34 @@ export function herdTarget(pos: Vec, others: readonly Roamer[], space: PenSpace,
   return null;
 }
 
+/** Dónde se pone quien va detrás de otro mucho más alto: a un lado y algo por detrás, para que no lo tape entero ni le quite el toque. */
+const BEHIND: readonly Vec[] = [{ x: 23, y: -15 }, { x: 26, y: -10 }, { x: 28, y: -3 }];
+/** Hasta aquí (px) sigue estando con él. */
+const BEHIND_NEAR = 42;
+/** Más cerca que esto (px) la tapa: se tiene que apartar. */
+const BEHIND_CLOSE = 22;
+
+/** ¿Está ya con `leader`: cerca, sin meterse debajo, y no por delante? */
+export function isBehind(pos: Vec, leader: Vec): boolean {
+  const away = Math.hypot(leader.x - pos.x, leader.y - pos.y);
+  return away >= BEHIND_CLOSE && away <= BEHIND_NEAR && pos.y <= leader.y;
+}
+
+/** Lo que se puede alejar de él (px) al dar un rodeo. */
+const DETOUR_SLACK = 20;
+/** Sin sitio detrás de `leader`, ¿vale ir a `target`? Solo si lo acerca o es un rodeo corto: no se va a la otra punta. */
+export const keepsNear = (pos: Vec, target: Vec, leader: Vec): boolean =>
+  Math.hypot(leader.x - target.x, leader.y - target.y) < Math.hypot(leader.x - pos.x, leader.y - pos.y) + DETOUR_SLACK;
+
+/** El sitio libre más cercano detrás de `leader` (de donde va, si anda). Null si no cabe o no hay paso. `others`, sin él. */
+export function behindTarget(pos: Vec, leader: Roamer, others: readonly Roamer[], space: PenSpace, margin = 8): Vec | null {
+  const to = leader.target ?? leader.pos;
+  const occupied = others.flatMap((o) => (o.target ? [o.pos, o.target] : [o.pos]));
+  const spots = BEHIND.flatMap(({ x, y }) => [{ x: to.x + x, y: to.y + y }, { x: to.x - x, y: to.y + y }]);
+  const far = (p: Vec): number => Math.hypot(p.x - pos.x, p.y - pos.y);
+  return spots.sort((a, b) => far(a) - far(b)).find((p) => !tooClose(p, occupied) && reachable(pos, p, space, margin) !== null) ?? null;
+}
+
 /** Un sitio para beber: dónde se pone el animal y hacia qué lado tiene el agua. */
 export interface WaterEdge {
   at: Vec;
@@ -182,9 +210,9 @@ export interface WaterEdge {
 
 /**
  * La orilla libre más cercana con paso, a la izquierda o a la derecha del agua (se bebe de lado). Null si no hay agua en el
- * recinto o no se llega. `taken`: donde ya hay alguien.
+ * recinto o no se llega. `taken`: donde ya hay alguien, y cuánto hay que apartarse de él si es más de lo normal (`gap`: los grandes, bebiendo).
  */
-export function waterEdge(space: PenSpace, waters: readonly WaterInfo[], from: Vec, taken: readonly Vec[] = [], reach = SHORE_REACH, margin = 8): WaterEdge | null {
+export function waterEdge(space: PenSpace, waters: readonly WaterInfo[], from: Vec, taken: readonly (Vec & { gap?: number })[] = [], reach = SHORE_REACH, margin = 8): WaterEdge | null {
   let best: WaterEdge | null = null;
   let bestDistance = Number.POSITIVE_INFINITY;
   for (const w of waters) {
@@ -195,7 +223,7 @@ export function waterEdge(space: PenSpace, waters: readonly WaterInfo[], from: V
       for (let y = w.y + SHORE_STEP; y <= w.y + w.height - SHORE_STEP; y += SHORE_STEP) {
         const at = { x: shore + out * reach, y };
         const distance = Math.hypot(at.x - from.x, at.y - from.y);
-        if (distance >= bestDistance || tooClose(at, taken, SHORE_GAP)) continue;
+        if (distance >= bestDistance || taken.some((o) => Math.hypot(o.x - at.x, o.y - at.y) < Math.max(SHORE_GAP, o.gap ?? 0))) continue;
         // Que no haya nada entre él y el agua, ni por el camino.
         if (!reachable(from, at, space, margin) || segmentHitsRects(at, { x: shore + out, y }, space.obstacles)) continue;
         best = { at, side };

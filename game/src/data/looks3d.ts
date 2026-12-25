@@ -10,7 +10,7 @@ import type { ResidentDef } from './pens';
  */
 export const HEIGHT_3D: Partial<Record<string, number>> = {
   jirafa: 66, 'jirafa-pecas': 66, 'elefante-africano': 49, 'elefante-asiatico': 45, caballo: 39, 'caballo-lucero': 39, 'caballo-tizon': 39, 'caballo-mancha': 39, cebra: 35, 'cebra-zigzag': 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
-  leon: 26, leona: 24, gacela: 21, 'gacela-pipa': 16, pantera: 23, 'pantera-sombra': 23,
+  leon: 26, leona: 24, gacela: 21, 'gacela-salto': 21, 'gacela-miel': 20, 'gacela-pipa': 16, pantera: 23, 'pantera-sombra': 23,
   cerdo: 18, 'cerdo-morrito': 18, 'cerdo-trufa': 17, 'cerdo-bellota': 18, 'cerdo-churro': 19,
   oveja: 20, 'oveja-bolita': 19, 'oveja-trueno': 20, 'oveja-algodon': 21, 'oveja-rizos': 20,
   cabra: 20, 'cabra-gordi': 20, 'cabra-galleta': 20, 'cabra-tolon': 20, 'cabra-chispa': 15,
@@ -28,6 +28,8 @@ export const SIZE_3D: Partial<Record<string, Size3d>> = {
   panda: { seat: 0.9, portrait: 0.85 }, 'panda-pompon': { seat: 0.85, portrait: 0.85 }, 'panda-jose': { seat: 0.85, portrait: 0.6 },
   // A las jirafas, el cuello les deja la cara pequeña.
   jirafa: { seat: 1, portrait: 1.05 }, 'jirafa-pecas': { seat: 1, portrait: 1.05 },
+  // A las gacelas les cuentan los cuernos; Pipa es la pequeña.
+  gacela: { seat: 1, portrait: 1.1 }, 'gacela-salto': { seat: 1, portrait: 1.15 }, 'gacela-miel': { seat: 1, portrait: 1.08 }, 'gacela-pipa': { seat: 1, portrait: 0.8 },
   'pato-pio': { seat: 1, portrait: 0.7 }, 'pinguino-hielo': { seat: 1, portrait: 0.8 }, 'pinguino-copito': { seat: 1, portrait: 1.12 }, 'pinguino-tobogan': { seat: 1, portrait: 1.12 },
 };
 
@@ -573,8 +575,64 @@ const cebra: Species3d = {
   },
 };
 
+/** Gacelas: de dónde sale cada gesto está en `art-work/gacela-3d/COMPORTAMIENTO.md` (repo privado). */
+const GAZELLE_SIP: readonly Step[] = [['bebe1', 180], ['bebe2', 170]];
+/** Salto no anda: bota con las cuatro patas a la vez. Entre lo dibujado y esto, menos de 8 px: con más parecería que vuela. */
+const HOPS = [0, 0.12, 0.25, 0.3, 0.3, 0.22, 0.08, 0];
+const gacela: Species3d = {
+  rest: 'pie',
+  gestures: {
+    guina: [['guino0', 80], ['guino1', 650], ['guino0', 80]],
+    estornuda: [['estornuda0', 220], ['estornuda1', 480], ['estornuda2', 320], ['estornuda3', 600]],
+    bosteza: [['bosteza0', 220], ['bosteza1', 1000], ['bosteza0', 160], ['bosteza2', 600]],
+    // ¡Boing, boing!, con las cuatro patas tiesas a la vez.
+    bota: times(3, [['bota0', 190], ['bota1', 110], ['bota2', 260], ['bota1', 90], ['bota3', 170]]),
+    // De piedra, con las orejas tiesas: ¿qué ha sido eso? Nada.
+    alerta: [['alerta0', 1100], ['alerta1', 1000], ['alerta0', 700]],
+    pasta: [['pasta0', 260], ...times(6, loop('pasta', [1, 2], 130)), ['pasta0', 220]],
+    rasca: [['rasca0', 260], ...times(7, loop('rasca', [1, 2], 65)), ['rasca0', 160], ['rasca3', 900]],
+  },
+  own: {
+    // Brisa corre en el sitio, tan deprisa que las patas son un borrón, y frena derrapando.
+    gacela: [['propio0', 500], ...times(7, loop('propio', [1, 2, 3], 60)), ['propio4', 700], ['propio5', 1100]],
+    // Salto bota altísimo, cae, se comprime como un muelle, rebota… y se marea.
+    'gacela-salto': [...times(3, [['propio0', 260], ['propio1', 120], ['propio2', 420], ['propio1', 110], ['propio3', 200]]), ...times(4, loop('propio', [4, 5], 240))],
+    // Miel sueña con maíz, se relame y suspira.
+    'gacela-miel': [['propio0', 500], ['propio1', 800], ...times(3, loop('propio', [2, 3], 330)), ['propio4', 700], ['propio5', 1200]],
+    // Pipa se tapa los ojos y cree que nadie la ve; asoma uno, se vuelve a esconder, asoma el otro… ¡y aquí está!
+    'gacela-pipa': [['propio0', 450], ['propio1', 900], ['propio2', 650], ['propio1', 600], ['propio3', 650], ['propio1', 700], ['propio4', 400], ['propio5', 900]],
+  },
+  lift: {
+    gacela: { bota1: 0.3, bota2: 0.6 },
+    'gacela-salto': { bota1: 0.45, bota2: 0.9, propio1: 0.6, propio2: 1.2, ...Object.fromEntries(WALK_VIEWS.flatMap((v) => HOPS.map((up, i) => [`anda-${v}${i}`, up]))) },
+    'gacela-miel': { bota1: 0.3, bota2: 0.6 },
+    'gacela-pipa': { bota1: 0.3, bota2: 0.6 },
+  },
+  walk: { gacela: 1.6, 'gacela-pipa': 1.3 },
+  // Pipa se esconde detrás de Lola, la jirafa.
+  follows: { 'gacela-pipa': 'jirafa' },
+  drinks: { steps: [['bebe0', 350], ...times(7, GAZELLE_SIP), ['bebe0', 450], ...times(5, GAZELLE_SIP), ['bebe0', 220], ['bebe3', 1000]], every: 40_000, reach: 2, snout: 11, room: 16 },
+  reactions: {
+    ...STOOP,
+    // El maíz es lo único que sale dibujado en su boca.
+    especial: [['agacha0', 100], ['agacha2', 420], ['agacha0', 90], ...times(2, CHEW), ...times(3, CHEER), ...loop('relame', [0, 1, 2, 1], 100)],
+  },
+  sheets: {
+    paseo: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('estornuda', 4), ...range('bosteza', 3), ...WALK_FRAMES,
+      ...range('bota', 4), ...range('alerta', 2), ...range('pasta', 3), ...range('rasca', 4), ...range('bebe', 4), ...range('propio', 6),
+    ],
+    comida: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2),
+      ...['izq', 'cen', 'der'].flatMap((v) => [`mira-${v}`, `abre-${v}`]),
+      ...range('agacha', 3), ...range('mastica', 4), ...range('relame', 3), ...range('asco', 3), ...range('feliz', 3),
+    ],
+    cuidado: CARE_FRAMES,
+  },
+};
+
 /** Las especies que ya tienen dibujos en 3D (los leones llevan su código propio: `core/leon3d.ts`). */
-export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo, gallina, gallo, pinguino, jirafa, cebra };
+export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo, gallina, gallo, pinguino, jirafa, cebra, gacela };
 
 /** Los leones, solo para estar malitos: sanos los llevan `LionLife` y `LionMeal`. */
 export const LION_3D: Species3d = {

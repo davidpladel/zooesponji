@@ -119,6 +119,7 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
   `atMost`: cuántos caben a la vez en una charca pequeña; los demás la rodean. Una catarata (`*waterfall*`) no cuenta como charca.
 - **Los que resbalan de barriga:** `slides` en la especie (pingüinos; solo los que nadan): cuántas veces, desde qué distancia y a qué velocidad. Es andar con otros dibujos (`desliza-<vista>0-1`), no un gesto.
 - **Granja de contacto:** `cuddle` en la especie (ovejas): la cara de gusto al acariciarla un visitante. `Pens` avisa con `setPetted3d` cuando salen los corazones.
+- **Ir detrás de uno:** `follows` y `walk` en la especie (gacelas), por aspecto: quién va siempre detrás de quién (`behindTarget` en `core/flock.ts`: a un lado y algo por detrás, para que se le vea y se le pueda tocar) y cuántas veces más rápido anda. Los que nadan llevan los suyos en `swims`.
 - **Ir en rebaño:** `herd` en la especie (ovejas), de 0 a 1: cuántas veces, al echar a andar, va hacia las demás (`herdTarget` en `core/flock.ts`). Sin sus dibujos en 3D, pasean como siempre.
 - **Barro:** `wallows` (se revuelcan en el charco: dibujos, cada cuánto, quién va más y sitio que se le deja) y `soiled` (gestos de estar sucio), con la hoja `<look>-barro`, cuyos
   dibujos empiezan por `barro-` y que solo se pide al ensuciarse. Hoy, los cerdos; valdrá para los elefantes. Sin esa hoja, los cuadraditos de siempre.

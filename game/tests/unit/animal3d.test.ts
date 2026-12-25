@@ -688,6 +688,35 @@ describe('cebras en 3D', () => {
   });
 });
 
+describe('gacelas en 3D', () => {
+  const gazelle = SPECIES_3D.gacela!;
+  const looks = ['brisa', 'salto', 'miel', 'pipa'].map((id) => look3d(findResident(id)!));
+  it('las cuatro, más bajas que la cebra, con Pipa la más pequeña, y cada una con su gesto', () => {
+    expect(looks).toEqual(Object.keys(gazelle.own));
+    expect(looks.map((look) => HEIGHT_3D[look])).toEqual([21, 21, 20, 16]);
+  });
+  it('el maíz dibujado en su boca, solo con el maíz', () => {
+    const corn = (food: 'maiz' | 'lechuga' | 'zanahoria' | 'carne' | 'huevo'): boolean => gazelle.reactions[ANIMALS.gacela.reactions[food]!].some(([name]) => name === 'agacha2');
+    expect([corn('maiz'), corn('lechuga'), corn('zanahoria'), corn('carne'), corn('huevo')]).toEqual([true, false, false, false, false]);
+  });
+  it('solo Salto bota al andar, en las cinco vistas, y sin llegar a 8 px', () => {
+    const walked = (look: string): [string, number][] => Object.entries(gazelle.lift![look]!).filter(([name]) => name.startsWith('anda-'));
+    expect(looks.filter((look) => walked(look).length > 0)).toEqual(['gacela-salto']);
+    const hops = walked('gacela-salto');
+    expect(hops).toHaveLength(40);
+    for (const [name] of hops) expect(gazelle.sheets.paseo).toContain(name);
+    const top = Math.max(...hops.map(([, up]) => up)) * HEIGHT_3D['gacela-salto']!;
+    expect(top).toBeGreaterThan(4);
+    expect(top).toBeLessThan(7);
+  });
+  it('Brisa es la más rápida, y Pipa, y solo ella, va detrás de Lola', () => {
+    expect(gazelle.walk!.gacela).toBe(1.6);
+    expect(Math.max(...Object.values(gazelle.walk!))).toBe(1.6);
+    expect(gazelle.follows).toEqual({ [look3d(findResident('pipa')!)]: look3d(findResident('lola')!) });
+    expect(Object.entries(SPECIES_3D).filter(([, def]) => def.walk || def.follows).map(([id]) => id)).toEqual(['gacela']);
+  });
+});
+
 describe('el baño en 3D', () => {
   const at = (step: CleaningState['step'], face: CleaningState['face'] = 'frente', progress = 0): CleaningState => ({ step, face, progress });
   it('con el cacahuete, de frente y con todo el barro', () => {

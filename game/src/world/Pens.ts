@@ -4,7 +4,7 @@ import { TILE_SIZE } from '../config';
 import { showsMud } from '../core/animal3d';
 import { emptyCare, insidePuddle, isDirty, isMudPen, isSick, puddleArt, puddleSpot, type CareState, type MudPenId } from '../core/care';
 import { penCount, isPenOpen, type GameState } from '../core/economy';
-import { BODY_RADIUS, fleeTarget, followTarget, herdTarget, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
+import { behindTarget, BODY_RADIUS, fleeTarget, followTarget, herdTarget, isBehind, keepsNear, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
 import { isAfloat, isAshore, landing, padInFront, poolOf, slidesTo, stepSwimmer, type Pool } from '../core/swim';
 import { FLAT_DEPTH } from '../core/depth';
 import { gateAtDoorstep, nearestWithin, rectContains, rectsOverlap, tappedBody, type Rect } from '../core/interaction';
@@ -68,6 +68,9 @@ interface Wanderer {
 const EXTRA_REST_3D = 3000;
 /** Ms que tardan las demás, como mucho, en echar a andar detrás de la que va por su cuenta. */
 const HERD_DELAY = 1500;
+/** Quien va siempre detrás de otro: ms que tarda, como mucho, en ir tras él, y cuántas veces va derecho a su sitio. */
+const FOLLOW_REST = 700;
+const FOLLOW_SHARE = 0.85;
 /** Cuántas veces más rápido que paseando sale del agua el animal al que va a ver la cuidadora. */
 const CALLED_SPEED = 2.4;
 /** Entre el agua (`FLAT_DEPTH`) y los nenúfares (dos más arriba): por aquí pasa por detrás de ellos. */
@@ -597,7 +600,7 @@ export class Pens {
     }
     w.thirst -= delta;
     if (w.thirst > 0 || sick || w.roam.target !== null || isBusy3d(object)) return false;
-    const taken = all.filter((o) => o !== w).flatMap((o) => [o.roam.pos, ...(o.roam.target ? [o.roam.target] : []), ...(o.shore ? [o.shore.at] : [])]);
+    const taken = all.filter((o) => o !== w).flatMap((o) => [o.roam.pos, ...(o.roam.target ? [o.roam.target] : []), ...(o.shore ? [{ ...o.shore.at, gap: w.radius + this.roomOf(o) }] : [])]);
     w.shore = waterEdge(pen.space, this.waters, w.roam.pos, taken, drinks.reach);
     if (w.shore) w.roam = { ...w.roam, target: { ...w.shore.at }, rest: 0 };
     else w.thirst = THIRST_RETRY;
@@ -756,6 +759,35 @@ export class Pens {
     return pen && w && pool ? { pen, w, pool } : null;
   }
 
+  /** Su radio mientras bebe: a menos de eso no deja acercarse a nadie. */
+  private roomOf(w: Wanderer): number {
+    return (w.species && species3d(w.species)?.drinks?.room) || w.radius;
+  }
+
+  /** Detrás de quién va ahora por tierra (su aspecto); null si de nadie, sin sus dibujos en 3D o malito. */
+  private leaderLook(w: Wanderer): string | null {
+    const leads = w.species && w.look !== null ? species3d(w.species)?.follows?.[w.look] : undefined;
+    return leads === undefined || !frame3d(w.walker.object) || (w.residentId !== null && isSick(this.care, w.residentId)) ? null : leads;
+  }
+
+  /**
+   * Quien va siempre detrás de otro (`follows`, solo con sus dibujos en 3D): si está lejos o por delante, va a ponerse detrás; si ya está con él,
+   * se queda. Malito, o si el otro no está en el recinto, va a su aire.
+   */
+  private following(pen: Pen, w: Wanderer, all: Wanderer[], next: Roamer): Roamer {
+    const leads = this.leaderLook(w);
+    if (leads === null || w.roam.target !== null) return next;
+    const leader = all.find((o) => o.look === leads && !o.lent);
+    if (!leader) return next;
+    const settled = leader.roam.target === null && isBehind(w.roam.pos, leader.roam.pos);
+    if (next.target === null) return settled ? next : { ...next, rest: Math.min(next.rest, FOLLOW_REST) };
+    if (settled) return { ...next, target: null, rest: FOLLOW_REST };
+    // De vez en cuando da un rodeo: si alguien le corta el paso, no se queda empujando.
+    const spot = Math.random() < FOLLOW_SHARE ? behindTarget(w.roam.pos, leader.roam, all.filter((o) => o !== w && o !== leader && !o.lent).map((o) => o.roam), pen.space) : null;
+    if (spot) return { ...next, target: spot };
+    return keepsNear(w.roam.pos, next.target, leader.roam.pos) ? next : { ...next, target: null, rest: FOLLOW_REST };
+  }
+
   /** En rebaño (`herd`, solo con sus dibujos en 3D): al echar a andar va detrás de las demás o, si va por su cuenta, las demás detrás. */
   private inHerd(pen: Pen, w: Wanderer, all: Wanderer[], next: Roamer): Roamer {
     const share = w.species && species3d(w.species)?.herd;
@@ -783,8 +815,10 @@ export class Pens {
       w.walker.stop();
       return;
     }
-    const others = all.filter((o) => o !== w && !o.lent).map((o) => o.roam);
-    const next = this.inHerd(pen, w, all, stepRoamer(w.roam, others, pen.space, delta, Math.random));
+    // A quien siguen no le corta el paso el que va detrás: se aparta él. Si no, se quedaría clavado minutos entre él y los demás.
+    const others = all.filter((o) => o !== w && !o.lent && !(w.look !== null && this.leaderLook(o) === w.look)).map((o) => o.roam);
+    const pace = frame3d(w.walker.object) && w.species && w.look !== null ? species3d(w.species)?.walk?.[w.look] : undefined;
+    const next = this.following(pen, w, all, this.inHerd(pen, w, all, stepRoamer(w.roam, others, pen.space, delta, Math.random, ROAM_SPEED * (pace ?? 1))));
     const moved = next.pos.x !== w.roam.pos.x || next.pos.y !== w.roam.pos.y;
     // Los animales en 3D descansan más al llegar: les da tiempo a hacer algún gesto.
     const arrived = w.roam.target !== null && next.target === null;

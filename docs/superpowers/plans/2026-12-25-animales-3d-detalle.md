@@ -276,7 +276,7 @@ decide una vez, aquí, y los otros dos bloques solo ponen sus números:
 |---|---|---|---|
 | Jirafa | 14 (hecho) | 30 (hecho) | 80 000 |
 | Cebra | 6 (hecho) | 20 (hecho) | 40 000 |
-| Gacela | unos 5 | unos 14 | 40 000 |
+| Gacela | 2 (hecho) | 11 (hecho) | 40 000 |
 
 Son orientativos: se miden sobre el dibujo ya sacado. La prueba de `tests/unit/flock.test.ts:223` obliga a que `snout - reach` pase de 8, para que nadie pise el agua.
 
@@ -347,22 +347,22 @@ las gacelas. Se esconde detrás de Lola».
 
 ### Tarea 1: Dibujar
 
-- [ ] Leer `gacela-3d/COMPORTAMIENTO.md`. Patas finas, pero no de alambre: a 21 px desaparecen. Raya negra del costado gruesa.
-- [ ] Las comunes, más en `paseo`: `bota0-3`, `alerta0-1`, `pasta0-2`, `rasca0-3`, `bebe0-3` y `propio0-5`. Salto lleva además **otro andar**: sus `anda-*` son botes con las patas tiesas.
+- [x] Leer `gacela-3d/COMPORTAMIENTO.md`. Patas finas, pero no de alambre: a 21 px desaparecen. Raya negra del costado gruesa.
+- [x] Las comunes, más en `paseo`: `bota0-3`, `alerta0-1`, `pasta0-2`, `rasca0-3`, `bebe0-3` y `propio0-5`. Salto lleva además **otro andar**: sus `anda-*` son botes con las patas tiesas.
 
 ### Tarea 2: En el juego
 
-- [ ] **Salto bota al andar:** números de `lift` para sus `anda-*`, que hoy ya se pueden poner por nombre de dibujo y aspecto. No debe subir más de 8 px, o parecerá que vuela. Prueba unitaria.
-- [ ] **Brisa corre:** hoy solo los que nadan pueden ir más deprisa (`walk`, dentro de `swims`). Sacar ese dato fuera, para cualquiera que ande, con 1,6 para Brisa. Los patos, igual que antes.
-- [ ] **Pipa sigue a Lola:** `follows` también está solo dentro de `swims` (`core/animal3d.ts:35`). Se saca fuera junto con el anterior, en la misma tarea. Pipa se queda a unos 20 px de Lola y
+- [x] **Salto bota al andar:** números de `lift` para sus `anda-*`, que hoy ya se pueden poner por nombre de dibujo y aspecto. No debe subir más de 8 px, o parecerá que vuela. Prueba unitaria.
+- [x] **Brisa corre:** hoy solo los que nadan pueden ir más deprisa (`walk`, dentro de `swims`). Sacar ese dato fuera, para cualquiera que ande, con 1,6 para Brisa. Los patos, igual que antes.
+- [x] **Pipa sigue a Lola:** `follows` también está solo dentro de `swims` (`core/animal3d.ts:35`). Se saca fuera junto con el anterior, en la misma tarea. **Hecho con datos nuevos** (`walk` y `follows` de la especie); los de los patos se quedan en `swims`, para no cambiar sus pruebas. Pipa se queda a unos 20 px de Lola y
   por detrás (más arriba en pantalla), no debajo de las patas. Cuidado: así Lola la tapa a medias, que es la gracia, pero **nunca entera**, y se tiene que poder tocar.
   - Casos con prueba: Pipa aún sin comprar; Lola bebiendo; Lola malita y quieta (Pipa se queda cerca); Pipa malita (no sigue a nadie).
   - Si se complica (dos intentos), Pipa se queda solo con su gesto de esconderse.
 
 ### Tarea 3: Pruebas y enseñar
 
-- [ ] `tests/e2e/gacelas3d.spec.ts`: las cuatro con su hoja, Salto bota y Pipa acaba junto a Lola; maíz, `especial`, y huevo, `asco`; malita y curada.
-- [ ] Tira, GIF y foto de la sabana entera, los ocho juntos. Es buena foto para que David mire si los tamaños se ven bien entre ellos.
+- [x] `tests/e2e/gacelas3d.spec.ts`: las cuatro con su hoja, Salto bota y Pipa acaba junto a Lola; maíz, `especial`, y huevo, `asco`; malita y curada.
+- [x] Tira, GIF y foto de la sabana entera, los ocho juntos. Es buena foto para que David mire si los tamaños se ven bien entre ellos.
 
 **Puede fallar:** que parezcan las cabras de al lado. Cuello y patas largos, cuernos hacia atrás con anillos y raya negra.
 

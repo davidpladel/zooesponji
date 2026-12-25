@@ -99,7 +99,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
 - **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos (hecho) → caballos (hecho) → gallinas y gallo (hecho) →
-  pingüinos (hecho) → jirafas (hecho) → cebras (hecho) → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
+  pingüinos (hecho) → jirafas (hecho) → cebras (hecho) → gacelas (hecho) → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie, lo mínimo: tipos, unitarias de lo tocado y una prueba de juego de esa
   especie, de 3 casos como mucho; ninguna de otros animales. No se quita ni se cambia ninguna; las que quedan, en la «Tanda final» del plan.
@@ -144,6 +144,8 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Cebras:** Raya tiene pocas rayas y gruesas, aunque el libro diga que nadie ha podido contarlas: con más, a su tamaño se volvían grises. En las fotos del juego se leen bien; falta ver
   en su móvil que no parpadeen al andar.
 - **Cebras:** la crin es lisa y oscura, sin rayas, para que se distinga del cuello. ¿La prefiere a rayas, como la de verdad?
+- **Gacelas (2026-12-25):** Pipa lleva manchitas claras, como un cervatillo, aunque las crías de verdad no las tienen: es para que se lea que es la pequeña. ¿Le gusta?
+- **Gacelas:** Pipa va casi siempre con Lola, a un lado y por detrás, así que pasea menos por su cuenta. ¿Demasiado pegada?
 - **Prueba cambiada:** la que decía «nadan solo los patos» (`animal3d.test.ts`) ahora dice «los patos y los pingüinos», porque es lo que se ha pedido.
 
 ## Cómo quedó
@@ -376,6 +378,25 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Peso:** 1,2 MB las dos. **Blender:** 256 dibujos, 13 minutos en dos procesos, más las muestras.
 - **Pruebas:** `cebras3d.spec.ts` (3) y unitarias de sus datos y de la charca. Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna nueva: beben solas, y dar de comer y curar ya tenían las suyas.
+
+### Bloque 13 — Gacelas (2026-12-25)
+
+- Brisa, Salto, Miel y Pipa están en 3D en la sabana, al comer, en la clínica y en la cura, con las cinco vistas. **Con ellas, los ocho de la sabana.** Lo investigado, en
+  `art-work/gacela-3d/COMPORTAMIENTO.md` (repo privado), con la tira, el GIF y la foto. **Falta que David las dé por buenas.**
+- **Se distinguen sin leer:** Brisa, canela con un mechón echado hacia atrás; Salto, rojiza, de patas y cuernos largos; Miel, dorada y mofletuda; Pipa, la pequeña, sin cuernos y con manchitas. De
+  las cabras las separan la raya negra del costado, el cuello y las patas largas, los cuernos con anillos y el culete blanco.
+- **Su gesto:** Brisa corre en el sitio hasta que las patas son un borrón y frena derrapando; Salto bota altísimo y se marea; Miel sueña con una mazorca, se relame y suspira; Pipa se tapa los ojos y asoma
+  uno. Todas botan con las cuatro patas a la vez, se quedan de piedra con las orejas tiesas, pastan, se rascan, bostezan, estornudan y guiñan, y la colita no para.
+- **Salto no anda, bota** (`lift`): menos de 8 px en total. **Brisa** anda 1,6 veces más rápido (`walk`).
+- **Pipa va detrás de Lola** (`follows`), a un lado para que no la tape entera y se la pueda tocar. Malita, o sin Lola en el recinto, va a su aire. A Lola no le corta el paso (una simulación
+  daba hasta 142 s clavada): se aparta Pipa, y por eso a ratos Lola la tapa.
+- **La charca, con alturas tan distintas:** quien va a beber se aparta de quien ya bebe lo que ese necesite (`gap` en `waterEdge`). Antes elegía sitios a los que luego no le dejaban llegar. Junto a una
+  jirafa que bebe no cabe nadie más por ese lado: espera o va por el otro.
+- **El maíz** solo se dibuja en su boca cuando come maíz (`agacha2`).
+- **Alto:** 21 px Brisa y Salto, 20 Miel y 16 Pipa.
+- **Peso:** 1,5 MB las cuatro. **Blender:** 496 dibujos, 15 minutos en dos procesos, más las muestras. El cuerpo fino son datos nuevos de `comun-3d/equino.py`; las cebras y los caballos salen igual (tres dibujos repetidos y comparados).
+- **Pruebas:** `gacelas3d.spec.ts` (3) y unitarias de sus datos, de la charca y de ir detrás. Solo en el PC: GitHub no tiene los dibujos.
+- **Estadísticas:** ninguna nueva: beben y se siguen solas, y dar de comer y curar ya tenían las suyas.
 
 ### Diagonales de la cuidadora (2026-12-24)
 

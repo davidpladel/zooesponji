@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { rectContains } from '../../src/core/interaction';
 import { MIN_GAP, pickWanderTarget } from '../../src/core/obstacles';
-import { BODY_RADIUS, fleeTarget, followTarget, gapBetween, herdTarget, penSpace, spreadPositions, stepRoamer, waterEdge, type Roamer } from '../../src/core/flock';
+import { behindTarget, BODY_RADIUS, fleeTarget, followTarget, gapBetween, herdTarget, isBehind, keepsNear, penSpace, spreadPositions, stepRoamer, waterEdge, type Roamer } from '../../src/core/flock';
 import { SPECIES_3D } from '../../src/data/looks3d';
 import { readEnclosures, readProps, readWater, type TiledMap } from '../../src/core/tiledmap';
 
@@ -286,6 +286,81 @@ describe('beber en la orilla', () => {
     // Aunque la acacia pequeña tapa un trozo de la orilla izquierda, se bebe por las dos.
     expect(Math.min(sides.left, sides.right)).toBeGreaterThan(20);
     expect(sides.none).toBeLessThan(200);
+  });
+
+  it('en la sabana de verdad, con los otros siete dentro: la gacela casi siempre tiene sitio, en seco, y el hocico toca el agua', () => {
+    const { reach, snout } = SPECIES_3D.gacela!.drinks!;
+    expect(snout - reach).toBeGreaterThan(8);
+    const enclosure = readEnclosures(map).find((e) => e.penId === 'sabana')!;
+    const waters = readWater(map);
+    const space = penSpace(enclosure, readProps(map), 16, waters);
+    const rng = seeded(6);
+    const sides = { left: 0, right: 0, none: 0 };
+    for (let i = 0; i < 400; i++) {
+      const [from, ...others] = spreadPositions(space, 8, rng);
+      const edge = waterEdge(space, waters, from!, others, reach);
+      sides[edge?.side ?? 'none']++;
+      if (!edge) continue;
+      expect(space.obstacles.some((r) => rectContains(r, edge.at))).toBe(false);
+      expect(edge.at.x).toBeGreaterThanOrEqual(space.inner.x + 8);
+      expect(edge.at.x).toBeLessThanOrEqual(space.inner.x + space.inner.width - 8);
+      for (const o of others) expect(distance(edge.at, o)).toBeGreaterThanOrEqual(24);
+    }
+    // Aunque la acacia pequeña tapa un trozo de la orilla izquierda, se bebe por las dos.
+    expect(Math.min(sides.left, sides.right)).toBeGreaterThan(20);
+    expect(sides.none).toBeLessThan(200);
+  });
+
+  it('se aparta más de un grande que bebe: la gacela no va a un sitio al que no la dejaría llegar', () => {
+    const enclosure = readEnclosures(map).find((e) => e.penId === 'sabana')!;
+    const waters = readWater(map);
+    const space = penSpace(enclosure, readProps(map), 16, waters);
+    const pond = { x: 480, y: 160 };
+    const from = { x: pond.x + 48 + 20, y: pond.y + 40 };
+    const giraffe = { x: pond.x + 48 + 14, y: pond.y + 8 };
+    const { reach } = SPECIES_3D.gacela!.drinks!;
+    const beside = (id: 'jirafa' | 'cebra') => waterEdge(space, waters, from, [{ ...giraffe, gap: BODY_RADIUS + SPECIES_3D[id]!.drinks!.room }], reach);
+    expect(distance(beside('cebra')!.at, giraffe)).toBeGreaterThanOrEqual(BODY_RADIUS + SPECIES_3D.cebra!.drinks!.room);
+    // Con una jirafa no cabe nadie más por ese lado: espera a que acabe, en vez de ir a empujarla.
+    expect(beside('jirafa')).toBeNull();
+    // Sin decir cuánto, como siempre.
+    expect(distance(waterEdge(space, waters, { ...from, y: pond.y + 20 }, [giraffe], reach)!.at, giraffe)).toBeGreaterThanOrEqual(24);
+  });
+});
+
+describe('ir detrás de uno más alto', () => {
+  const space = { inner: { x: 0, y: 0, width: 300, height: 200 }, obstacles: [{ x: 60, y: 60, width: 40, height: 40 }] };
+  const lola = { pos: { x: 200, y: 120 }, target: null, rest: 1000, radius: 16 };
+  const gap = gapBetween(lola, {});
+  it('se pone a un lado y por detrás: sin pisarla y con más de medio cuerpo a la vista', () => {
+    for (const from of [{ x: 280, y: 30 }, { x: 120, y: 180 }, { x: 200, y: 180 }]) {
+      const to = behindTarget(from, lola, [], space)!;
+      expect(distance(to, lola.pos)).toBeGreaterThan(gap);
+      expect(to.y).toBeLessThan(lola.pos.y);
+      expect(Math.abs(to.x - lola.pos.x)).toBeGreaterThan(lola.radius);
+      expect(isBehind(to, lola.pos)).toBe(true);
+    }
+  });
+  it('si anda, va a donde ella va; lejos o por delante, todavía no está con ella', () => {
+    const to = behindTarget({ x: 280, y: 100 }, { ...lola, target: { x: 250, y: 150 } }, [], space)!;
+    expect(distance(to, { x: 250, y: 150 })).toBeLessThan(30);
+    expect(isBehind({ x: 280, y: 100 }, lola.pos)).toBe(false);
+    expect(isBehind({ x: 210, y: 145 }, lola.pos)).toBe(false);
+    // Ni debajo de ella: Lola le ha pasado por encima y se tiene que apartar.
+    expect(isBehind({ x: 208, y: 112 }, lola.pos)).toBe(false);
+  });
+  it('sin sitio, da un rodeo hacia ella, pero no se va a la otra punta', () => {
+    const from = { x: 120, y: 120 };
+    expect(keepsNear(from, { x: 150, y: 60 }, lola.pos)).toBe(true);
+    expect(keepsNear(from, { x: 110, y: 150 }, lola.pos)).toBe(true);
+    expect(keepsNear(from, { x: 20, y: 120 }, lola.pos)).toBe(false);
+  });
+  it('busca otro lado si el suyo está cogido, y null si no cabe o no hay paso', () => {
+    const free = behindTarget({ x: 280, y: 100 }, lola, [], space)!;
+    const other = behindTarget({ x: 280, y: 100 }, lola, [{ pos: free, target: null, rest: 0 }], space)!;
+    expect(distance(other, free)).toBeGreaterThanOrEqual(MIN_GAP);
+    expect(behindTarget({ x: 10, y: 10 }, { ...lola, pos: { x: 12, y: 12 } }, [], { inner: { x: 0, y: 0, width: 24, height: 24 }, obstacles: [] })).toBeNull();
+    expect(behindTarget({ x: 40, y: 80 }, { ...lola, pos: { x: 135, y: 92 } }, [], { ...space, obstacles: [{ x: 60, y: 0, width: 20, height: 200 }] })).toBeNull();
   });
 });
 
