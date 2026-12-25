@@ -67,3 +67,58 @@ visitantes no quieren dejar de acariciarlo»; Rizos, «la lana gris y llena de c
 - [ ] Tira, GIF y foto con un visitante dentro. Para la tanda final: `recintos` y lo que haya de la granja de contacto.
 
 **Puede fallar:** que parezcan cabras; que Trueno sea una mancha negra; que Rizos a 20 px sea solo una oveja gris (caracoles grandes y pocos, no muchos y finos).
+
+---
+
+## Bloque 7 — Cerdos (una sesión, la más larga: trae el baño y el barro)
+
+Rosita, Morrito, Trufa, Bellota y Churro (`PENS.cerdos`, especie `cerdo`; aspectos `cerdo`, `cerdo-morrito`, `cerdo-trufa`, `cerdo-bellota` y `cerdo-churro`). En el
+libro (`es.ts:242-250`): Rosita, «le encanta revolcarse en el charco de barro»; Morrito, «lo huele todo con su morro. Siempre encuentra la comida antes que
+nadie»; Trufa, «color melocotón y muy presumida. Después del baño se pasea para que todos la vean»; Bellota, «el que más rápido se ensucia de la
+granja»; Churro, «negro y muy dormilón. Ronca tan fuerte que despierta a las gallinas».
+
+- **Comidas** (`animals.ts:173`): zanahoria y maíz, `come`; manzana, `especial`; carne y calcetín, `rechaza`.
+- **Altos:** `cerdo` 18 (ya está), `cerdo-morrito` 18, `cerdo-trufa` 17, `cerdo-bellota` 18 y `cerdo-churro` 19.
+- **Recinto:** 256×176 px. Sin charca en el mapa: el charco lo pone el juego en el hueco libre más céntrico (`puddleSpot`, `core/care.ts:150`; `addPuddle` en
+  `Pens.ts`). Por los adornos de hoy sale en el centro justo: 48×48 px de dibujo y una elipse de unos 18 px de radio que se pisa. Estorban el refugio,
+  el comedero, el barril, las calabazas y el arbusto.
+- **Reutiliza:** la pieza común y `bola` de `pandas_juego.py` para revolcarse. **Trae dos piezas nuevas**, el baño y el barro en el recinto, que usarán los elefantes.
+- **Cómo funciona hoy:** el charco se pone de barro cada 2–5 minutos. Quien lo pisa tiene un 30 % por segundo de mancharse (`SOIL_CHANCE`, `Pens.ts:109`;
+  `puddleSteps`, `:500`). Las manchas son cuadraditos encima del sprite (`drawMudMarks`, `:456`). Al tocar a un sucio se abre `CleanScene`, que usa el
+  dibujo de siempre y cambia de cara con `showFace`; las manchas las pinta `drawSpots` (`CleanScene.ts:318`).
+
+### Tarea 1: Dibujar
+
+- [ ] Leer `cerdo-3d/COMPORTAMIENTO.md`. Modelo liso de una pieza, morro en disco, orejas caídas hacia delante y rabito de muelle. Imagen quieta de los cinco, también a 18 px.
+- [ ] Las comunes, más en `paseo`: `hoza0-3`, `rasca0-3`, `revuelca0-5` y `propio0-5`. En `comida`, `mastica` con la boca abierta y migas.
+- [ ] En `cuidado`, seis dibujos de **baño**: `bano-frente`, `bano-lado` y `bano-culete`, y los mismos con `-barro`. El otro lado es el mismo dado la vuelta. Más `bano-risa0-1`.
+- [ ] Hoja nueva `<look>-barro`, que solo se pide si se ensucia: las cinco vistas de andar, `pie-*`, `quieto`, `parpadeo` y `sacude0-3`, con barro (51 dibujos y los 4 de sacudirse).
+  Sucio no hace más gestos que ese: así no hay que sacar dos veces la hoja entera. Medir su peso y anotarlo.
+
+### Tarea 2: El baño en 3D
+
+- [ ] Prueba unitaria primero: qué dibujo toca en cada paso. Con cacahuete, frente con barro; con el cepillo, la cara que toque; con jabón, agua y toalla, frente limpio.
+- [ ] `dressCleanAnimal` en `world/Animal3d.ts`, al estilo de `dressCareAnimal`: el limpio debajo y el de barro encima, que se borra según avanza el cepillo **en esa cara**.
+  Con 3D, ni `drawSpots` ni `showFace` pintan nada. Sin hojas, todo como hoy.
+- [ ] No tocar `core/cleaning.ts`, el esfuerzo de cada paso, los sonidos ni las estadísticas. `onDrag` mide sobre `this.animal.getBounds()`: el sprite de siempre sigue
+  ahí, sin pintarse, y vale. Comprobar que el muñeco no se sale mucho de esa caja: si sobresale, frotarle la oreja no contaría.
+- [ ] La piscina (`drawPool`) se ve por delante de las patas y detrás del cuerpo: mirarlo, porque el muñeco pisa más abajo que el dibujo de siempre.
+
+### Tarea 3: El barro en el recinto
+
+- [ ] Sucio y con su hoja lista, se ven los dibujos con barro y se quitan los cuadraditos. Mientras llega la hoja, los cuadraditos, como hoy.
+- [ ] **Revolcarse** como dato de la especie (`wallows`), copiando la forma de `drinks`: si el charco está de barro y él está limpio, sano y sin nadie dentro, cada
+  60–120 s va al centro, se revuelca y sale sucio. Usa la misma regla de ensuciarse (`soil`), para que cuente igual en las estadísticas.
+- [ ] **Cuidado con el ritmo del juego:** hoy se ensucian por azar. Si se revuelcan seguido, los cinco estarán sucios casi siempre y será una tarea sin fin para el niño.
+  Probar que, sin limpiar a nadie, no hay más de dos revolcones por minuto en total. Bellota puede ir el doble que los demás: es lo que dice su página.
+- [ ] El charco está en el camino de todos: mientras uno se revuelca, los demás lo rodean con `room`, como al beber.
+
+### Tarea 4: Pruebas y enseñar
+
+- [ ] `tests/e2e/cerdos3d.spec.ts`: los cinco con su hoja y uno que se revuelca, sale con barro y se le nota; el baño entero, con las cuatro caras y limpio al final;
+  malito y curado (un malito no está sucio: `fallSick` lo limpia).
+- [ ] Tira, GIF, foto del charco y las cuatro caras del baño en una imagen. Para la tanda final: las de limpieza y la lección de limpiar del tutorial.
+
+**Puede fallar:** que el baño salte de tamaño al pasar de cara; que Churro, tan oscuro, no se note sucio (su barro, más claro que él); y el tutorial, que enseña a limpiar
+con un cerdo: durante la lección no hay gestos.
+**Ficha de Play:** en los países de mayoría musulmana va sin cerdos. Las imágenes de este bloque no se usan ahí.
