@@ -18,12 +18,18 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Parque nuevo, diseño** (lo que más le preocupa a David, 2026-12-25: que quede «chulo y bonito»): mirar qué decoración tienen por dentro los zoos y
       parques de verdad, inventario completo (bancos, papeleras, fuentes, quioscos, señales…) y guía de estilo en `2026-12-25-parque-3d-inventario.md`.
 - [ ] **Parque nuevo, tres láminas para David antes de construir:** entrada con arco y puente, plaza y una jaula con su rincón.
+- [ ] **Tableros con el mapa** (idea de David, 2026-12-25): repartidos por caminos alejados entre sí; al tocarlos se abre el mapa del zoo, para el niño que no ve
+      el icono de arriba. Que se entiendan sin leer, con «estás aquí», y con sus estadísticas.
 - [ ] **Parque nuevo, exterior:** caminos curvos, estanque con puente, arco de entrada, árboles, farolas, papeleras, fachadas, carteles y mapa. Vivo: agua, viento,
       flores y bichitos. Cada jaula, en su sitio de hoy.
 - [ ] **Parque nuevo, recintos:** todas las jaulas con el mismo estilo. En el establo, que los caballos no tapen a las gallinas en la puerta.
 - [ ] Foto del zoo entero para el histórico del mapa, al acabar el parque.
 - [ ] **Luna, la perrita, en 3D:** lo más parecida posible a la perra de verdad. Primero, imágenes quietas para que David diga si se parece.
-- [ ] **Interiores:** tienda, clínica y acuario, cada uno en su sesión.
+- [ ] **Interiores:** tienda, clínica y acuario, cada uno en su sesión. Decoración nueva, toda con Blender (David, 2026-12-25). Spec: `2026-12-25-interiores-3d-design.md`.
+  - [ ] Mirar cómo son las tiendas de verdad: recuerdos, estanterías y cartelería.
+  - [ ] Pósters de los animales que ya se tienen: la tienda va creciendo con el zoo.
+  - [ ] Animaciones pequeñas dentro.
+  - [ ] Muy visual: muchos niños no leen. Texto, solo de adorno y nunca necesario.
 - [ ] **Delfines y acuario:** hablarlo con David antes de empezar.
 - [ ] **Monta en 3D:** el caballo montado sigue con el dibujo de siempre y se ve encoger.
 - [ ] Ardillas y pavos reales del parque: siguen con el dibujo de siempre; preguntar a David si pasan a 3D.
