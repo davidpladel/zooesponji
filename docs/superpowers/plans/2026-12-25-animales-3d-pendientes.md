@@ -15,6 +15,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       Al trazarlo con caminos y río en curva, paseo hasta la cascada, y tienda y clínica sin tapar a las cabras, queda en 184×111 casillas.
 - [ ] **La cuidadora corre cuando va lejos** (David), con su movimiento de correr. Lejos es tocar cerca de los bordes de lo que se ve, o elegir en el mapa un sitio fuera de la pantalla.
       A caballo, mucho más rápido y trotando. Spec `2026-12-25-correr-y-trotar-design.md` y su plan, escritos; láminas, cuando le toque Blender.
+- [ ] **Que la cascada grande se vea andando por el parque** (David, 2026-12-25): «parece espectacular», pero hoy queda muy lejos del camino y la cuidadora no la ve.
+      En el mapa grande hay un paseo hasta ella; comprobar jugando que se ve entera desde el paseo, también en móvil apaisado.
+- [ ] **Suelo equivocado al entrar** (visto en la copia de prueba el 2026-12-25): una de dos veces, la entrada salió con el suelo de otra zona, sin río ni puente. Buscar la causa.
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
       Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Falta jugarlo con el mapa puesto.
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
@@ -44,7 +47,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
   - [ ] Mirar en pantalla la mano del tutorial y los corazones con la B.
 - [ ] **Los bancos y todo lo que tenga frente, junto al camino y mirándolo** (lo corrige David el 2026-12-25). Hecho en las láminas; al construir, comprobarlo en el mapa entero con `mirar.py` (repo privado).
 - [x] **Estilo aprobado por David para todo el parque** (2026-12-25), viendo la entrada, la plaza y la sabana. Con la vista B: tres láminas y dos muestras en movimiento, entrada y cascada (repo privado, `estilo-b-*`).
-- [ ] **Cada cosa, junto a su camino y mirando hacia él** (David, 2026-12-25): bancos, carritos, papeleras, tableros… Quien se siente mira al camino. Ninguno suelto en mitad del césped.
+- [x] **Cada cosa, junto a su camino y mirando hacia él** (David, 2026-12-25): bancos, carritos, papeleras, tableros… Quien se siente mira al camino. Ninguno suelto en mitad del césped.
 - [ ] **La cascada, con más fuerza** (David, 2026-12-25): el agua que cae se ve plana; el resto, «espectacular». Lo mismo en las otras cascadas del parque.
 - [ ] **El río y el parque, con vida propia** (lo pide David): que el río lleve corriente, no solo brillos; viento, cascada, fuente y bichitos. El viento, en el mismo sentido para árboles, flores y todo lo
       demás; los animalitos del agua nadan o flotan de verdad; la cascada cae sin parar, con espuma. Muestras hechas el 2026-12-25; falta que David las vea y medirlo en el móvil.
@@ -54,8 +57,11 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       **el mismo mapa que con el botón**, sin añadirle nada. Con sus estadísticas.
 - [ ] **El mapa, con el diseño nuevo del parque**, y en él la cuidadora nueva en pequeño (la cabeza o algo de cuerpo) en vez de la muñequita de ahora, para saber
       dónde está el niño.
-- [ ] **Parque nuevo, exterior:** caminos curvos, estanque con puente, arco de entrada, árboles, farolas, papeleras, fachadas, carteles y mapa. Vivo: agua, viento,
-      flores y bichitos. Cada jaula, en su sitio de hoy.
+- [x] **Parque nuevo, exterior:** caminos curvos, estanque con puente, arco de entrada, árboles, farolas, papeleras, fachadas, carteles y mapa. Vivo: agua, viento,
+      flores y bichitos. Cada jaula, en su sitio de hoy. En el juego desde el 2026-12-25, apagado (`?vista=b`); «El exterior en el juego» en la spec del parque.
+  - [ ] Que David lo vea, y medirlo en su móvil.
+  - [ ] Volver a colocarlo todo cuando entre el mapa del zoo grande: el código vale, los sitios no.
+  - [ ] Encenderlo para todos (`GROUND_RATIO` en `core/vista.ts`), con los interiores ya puestos.
 - [ ] **Parque nuevo, recintos:** todas las jaulas con el mismo estilo. En el establo, que los caballos no tapen a las gallinas en la puerta.
   - [x] Dibujadas y montadas las doce por dentro (2026-12-25), fuera del juego. Falta que David las vea.
   - [ ] Elefantes: que se bañen en la charca grande, de uno en uno. Chapotear y revolcarse ya están dibujados; falta que usen esa charca y el agua de delante que les tape las patas.
