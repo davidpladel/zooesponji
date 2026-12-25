@@ -26,6 +26,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       parques de verdad, inventario completo (bancos, papeleras, fuentes, quioscos, señales…) y guía de estilo en `2026-12-25-parque-3d-inventario.md`.
 - [x] **La vista del parque:** David elige el 2026-12-25 la **B, la más tumbada** (suelo al 68 %), viendo la misma escena de tres formas.
 - [x] **Estilo aprobado por David para todo el parque** (2026-12-25), viendo la entrada, la plaza y la sabana. Faltan las mismas láminas con la vista B.
+- [ ] **Cada cosa, junto a su camino y mirando hacia él** (David, 2026-12-25): bancos, carritos, papeleras, tableros… Quien se siente mira al camino. Ninguno suelto en mitad del césped.
 - [ ] **El río y el parque, con vida propia** (lo pide David): que el río lleve corriente, no solo brillos; viento, cascada, fuente y bichitos. El viento, en el mismo sentido para árboles, flores y todo lo
       demás; los animalitos del agua nadan o flotan de verdad; la cascada cae sin parar, con espuma. Enseñarle antes una muestra en movimiento de la entrada y otra de la cascada.
 - [ ] **Pasar el juego a la vista B, antes de poner piezas:** posiciones, toques, joystick, cámara y pruebas. Las partidas viejas siguen valiendo. El cómo, en `2026-12-25-parque-3d-design.md`.
@@ -47,10 +48,10 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
   - [ ] Animaciones pequeñas dentro.
   - [ ] Muy visual: muchos niños no leen. Texto, solo de adorno y nunca necesario.
 - [ ] **Delfines y acuario:** hablarlo con David antes de empezar.
-- [ ] **Monta en 3D:** el caballo montado sigue con el dibujo de siempre y se ve encoger.
+- [ ] **Monta en 3D** (David la pide el 2026-12-25; spec en marcha): el caballo montado sigue con el dibujo de siempre y se ve encoger.
 - [ ] Ardillas y pavos reales del parque: siguen con el dibujo de siempre; preguntar a David si pasan a 3D.
 - [ ] Atardecer y luciérnagas.
-- [ ] **Visitantes en 3D:** lo último de todo.
+- [ ] **Visitantes en 3D:** David pide el 2026-12-25 empezarlos ya. En marcha su spec; los dibujos, cuando les toque Blender.
 
 ## Para las pruebas finales
 
