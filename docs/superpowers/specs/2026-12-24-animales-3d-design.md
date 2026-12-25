@@ -98,7 +98,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 ## Lo decidido por David el 2026-12-24
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
-- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos → ovejas → cerdos → caballos → gallinas y gallo →
+- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas → cerdos → caballos → gallinas y gallo →
   pingüinos → jirafas → cebras → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie, lo mínimo: tipos, unitarias de lo tocado y una prueba de juego de esa
@@ -190,6 +190,30 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 - **Peso:** 1,1 MB los tres. **Blender:** 363 dibujos, 19 minutos, más unos pocos de muestras.
 - **Pruebas:** `pandas3d.spec.ts` (3), sin azar. Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna, por lo mismo que las panteras.
+
+### Bloque 5 — Patos (2026-12-25)
+
+- Cuac, Charco, Pluma, Remo y Pío están en 3D en el estanque, al comer, en la clínica y en la cura, con las cinco vistas andando y nadando. Lo
+  investigado, con sus enlaces, en `art-work/pato-3d/COMPORTAMIENTO.md` (repo privado). **Falta que David los dé por buenos.**
+- **Se distinguen sin leer, también a 13 px:** Cuac, blanco y con la cola rizada; Charco, cabeza verde y collar blanco; Pluma, marrón con motas y una
+  pluma de punta azul en la cabeza; Remo, un pato corredor: alto, erguido, color canela y de pies grandes; Pío, amarillo, diminuto y cabezón.
+- **Nadar es un dato de la especie** (`swims`: cuánto les gusta el agua, lo rápido que va cada uno, a quién sigue y qué hacen a flote). Solo para ella el
+  agua deja de ser obstáculo (`core/swim.ts`). Nadan con el cuerpo entero dentro del agua y no se paran en la tierra de la orilla.
+- Pasan más rato nadando que en tierra. Remo va más rápido y Pío sigue a Cuac, dentro y fuera, a unos 20 px y rodeando a quien se cruce.
+- **Siempre se les puede tocar:** el que está en el agua sale por la orilla libre más cercana, y la cuidadora lo espera allí. El malito también sale, y no vuelve
+  a entrar hasta que se cura.
+- **La línea del agua va en el dibujo:** el cuerpo sale ya cortado por ahí, con sus ondas, así que el juego no recoloca nada. Los nenúfares los tapan si
+  están por delante.
+- **Su gesto:** Cuac grazna hasta quedarse sin aire; Charco salta y cae salpicando; Pluma se atusa, mira de reojo y guiña un ojo; Remo pedalea a toda prisa; Pío
+  salta y aletea sin despegar, y acaba de culete. Todos meten la cabeza con las patitas al aire, beben, se arreglan las plumas y se sacuden.
+- **Altos:** Remo 16 px, por ser de una raza alta, y Pluma 16 porque cuenta la pluma de la cabeza (sin ella, 13). Los demás, los de la tabla.
+- **Pío, al comer, en la clínica y en la cura, al 70 %** (`SIZE_3D`), como pidió David con la cría de los pandas.
+- **Fallo encontrado y arreglado, de todos los animales en 3D:** el suavizado se pedía a la gráfica por cada dibujo y no por cada hoja. En este PC son 0,2 s cada vez:
+  entrar al parque pasaba de 80 s o se caía la página; ahora, 3,5 s (`smoothOnce`). En un móvil flojo también se notaría.
+- **Las hojas del recinto van a 96 px** y no a 128: llevan muchos más dibujos y un pato mide la mitad que una cabra.
+- **Peso:** 2,0 MB los cinco. **Blender:** 810 dibujos, 25 minutos, más las muestras.
+- **Pruebas:** `patos3d.spec.ts` (3), sin azar. Solo en el PC: GitHub no tiene los dibujos.
+- **Estadísticas:** ninguna: nadan solos, y dar de comer y curar ya tenían las suyas.
 
 ### Diagonales de la cuidadora (2026-12-24)
 
