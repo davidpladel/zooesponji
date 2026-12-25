@@ -328,3 +328,37 @@ Raya y Zigzag (en `PENS.sabana`, especie `cebra`; aspectos `cebra` y `cebra-zigz
 
 - [ ] `tests/e2e/cebras3d.spec.ts`: las dos con su hoja y una bebe; manzana, `especial`, y piedra, `asco`; malita y curada.
 - [ ] Tira, GIF y foto con las jirafas. Ponerla al lado de un caballo: no puede ser «un caballo pintado».
+
+---
+
+## Bloque 13 — Gacelas (una sesión)
+
+Brisa, Salto, Miel y Pipa (en `PENS.sabana`, especie `gacela`; aspectos `gacela`, `gacela-salto`, `gacela-miel` y `gacela-pipa`). En el libro (`es.ts:282`): Brisa, «corre tan deprisa que
+solo notas el aire cuando pasa»; Salto, «no anda: bota. ¡Boing, boing, boing por toda la sabana!»; Miel, «clarita y muy dulce. Lo que más le gusta es el maíz»; Pipa, «la más pequeña de
+las gacelas. Se esconde detrás de Lola».
+
+- **Comidas** (`animals.ts:89`): lechuga y zanahoria, `come`; maíz, `especial`; carne y huevo, `rechaza`.
+- **Altos:** `gacela` 21 y `gacela-pipa` 16 (ya están); `gacela-salto` 21 y `gacela-miel` 20. Pipa, hoja a 96 px.
+- **Recinto:** la sabana. La charca, con los números y el reparto del bloque 11. Con este bloque quedan los ocho en 3D.
+- **Reutiliza:** el cuerpo de `cabra_juego.py`, más fino y con cuello largo; `drinks`; y `lift` (`core/animal3d.ts:20`) para los botes, que ya levanta el dibujo sin mover la sombra.
+
+### Tarea 1: Dibujar
+
+- [ ] Leer `gacela-3d/COMPORTAMIENTO.md`. Patas finas, pero no de alambre: a 21 px desaparecen. Raya negra del costado gruesa.
+- [ ] Las comunes, más en `paseo`: `bota0-3`, `alerta0-1`, `pasta0-2`, `rasca0-3`, `bebe0-3` y `propio0-5`. Salto lleva además **otro andar**: sus `anda-*` son botes con las patas tiesas.
+
+### Tarea 2: En el juego
+
+- [ ] **Salto bota al andar:** números de `lift` para sus `anda-*`, que hoy ya se pueden poner por nombre de dibujo y aspecto. No debe subir más de 8 px, o parecerá que vuela. Prueba unitaria.
+- [ ] **Brisa corre:** hoy solo los que nadan pueden ir más deprisa (`walk`, dentro de `swims`). Sacar ese dato fuera, para cualquiera que ande, con 1,6 para Brisa. Los patos, igual que antes.
+- [ ] **Pipa sigue a Lola:** `follows` también está solo dentro de `swims` (`core/animal3d.ts:35`). Se saca fuera junto con el anterior, en la misma tarea. Pipa se queda a unos 20 px de Lola y
+  por detrás (más arriba en pantalla), no debajo de las patas. Cuidado: así Lola la tapa a medias, que es la gracia, pero **nunca entera**, y se tiene que poder tocar.
+  - Casos con prueba: Pipa aún sin comprar; Lola bebiendo; Lola malita y quieta (Pipa se queda cerca); Pipa malita (no sigue a nadie).
+  - Si se complica (dos intentos), Pipa se queda solo con su gesto de esconderse.
+
+### Tarea 3: Pruebas y enseñar
+
+- [ ] `tests/e2e/gacelas3d.spec.ts`: las cuatro con su hoja, Salto bota y Pipa acaba junto a Lola; maíz, `especial`, y huevo, `asco`; malita y curada.
+- [ ] Tira, GIF y foto de la sabana entera, los ocho juntos. Es buena foto para que David mire si los tamaños se ven bien entre ellos.
+
+**Puede fallar:** que parezcan las cabras de al lado. Cuello y patas largos, cuernos hacia atrás con anillos y raya negra.
