@@ -99,7 +99,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
 - **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos (hecho) → caballos (hecho) → gallinas y gallo (hecho) →
-  pingüinos (hecho) → jirafas (hecho) → cebras → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
+  pingüinos (hecho) → jirafas (hecho) → cebras (hecho) → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie, lo mínimo: tipos, unitarias de lo tocado y una prueba de juego de esa
   especie, de 3 casos como mucho; ninguna de otros animales. No se quita ni se cambia ninguna; las que quedan, en la «Tanda final» del plan.
@@ -140,6 +140,10 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Jirafas:** al comer, en la clínica y en la cura salen de cuerpo entero con el cuello algo más corto, no solo cabeza y hombros como decía el plan: cortadas por abajo quedarían
   a medias en la camilla (no se ha llegado a probar). ¿Las prefiere más de cerca?
 - **Jirafas:** la hoja del recinto va a 192 px, para que no se vean borrosas; ocupa más memoria. Falta verla en su móvil y decidir si basta con 160.
+- **Cebras (2026-12-25):** Zigzag lleva los ojos verdes y las rayas quebradas de verdad; el libro solo dice que son de color chocolate. ¿Le gusta?
+- **Cebras:** Raya tiene pocas rayas y gruesas, aunque el libro diga que nadie ha podido contarlas: con más, a su tamaño se volvían grises. En las fotos del juego se leen bien; falta ver
+  en su móvil que no parpadeen al andar.
+- **Cebras:** la crin es lisa y oscura, sin rayas, para que se distinga del cuello. ¿La prefiere a rayas, como la de verdad?
 - **Prueba cambiada:** la que decía «nadan solo los patos» (`animal3d.test.ts`) ahora dice «los patos y los pingüinos», porque es lo que se ha pedido.
 
 ## Cómo quedó
@@ -354,6 +358,23 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Alto:** 66 px las dos, el mayor del zoo. La hoja del recinto, a 192 px por dibujo.
 - **Peso:** 1,2 MB las dos. **Blender:** 244 dibujos, 11 minutos en dos procesos, más las muestras.
 - **Pruebas:** `jirafas3d.spec.ts` (3) y unitarias de sus datos y de la charca. Solo en el PC: GitHub no tiene los dibujos.
+- **Estadísticas:** ninguna nueva: beben solas, y dar de comer y curar ya tenían las suyas.
+
+### Bloque 12 — Cebras (2026-12-25)
+
+- Raya y Zigzag están en 3D en la sabana, al comer, en la clínica y en la cura, con las cinco vistas. Lo investigado, con sus enlaces, en `art-work/cebra-3d/COMPORTAMIENTO.md` (repo
+  privado), con la tira, el GIF y la foto. **Falta que David las dé por buenas.**
+- **Se distinguen sin leer:** Raya, rayas negras y ojos marrones; Zigzag, rayas de color chocolate en zigzag y ojos verdes. Del caballo las separan las rayas, la crin corta de punta, las orejas
+  grandes, el morro oscuro, el cuello corto y la cola fina con borla.
+- **Las rayas** van pintadas por el sitio del cuerpo y se doblan con el cuello y las patas (`dobla`, en `comun-3d/equino.py`). Los caballos salen igual: tres dibujos repetidos y comparados.
+- **Su gesto:** Raya se mira el costado, cuenta las rayas con la cabeza, se lía y se marea; Zigzag va de lado, se cruza de patas y acaba sentada, tan digna. Las dos se revuelcan en el polvo, se rascan el
+  lomo con los dientes, marean a una mosca, gritan «¡cua-já!», dan una cabezada, bostezan, estornudan y guiñan.
+- **Zigzag nunca anda recto:** se balancea y cruza las patas. Es solo el dibujo; su camino no cambia.
+- **Beben en la charca de la sabana** (`drinks`), tanto como las panteras: a 6 px del agua, con el hocico a 20, medido sobre el dibujo.
+- **La manzana** solo se dibuja en su boca cuando come manzana (`agacha2`).
+- **Alto:** 35 px las dos. La hoja del recinto, a 160 px por dibujo.
+- **Peso:** 1,2 MB las dos. **Blender:** 256 dibujos, 13 minutos en dos procesos, más las muestras.
+- **Pruebas:** `cebras3d.spec.ts` (3) y unitarias de sus datos y de la charca. Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna nueva: beben solas, y dar de comer y curar ya tenían las suyas.
 
 ### Diagonales de la cuidadora (2026-12-24)

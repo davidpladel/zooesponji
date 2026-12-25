@@ -275,7 +275,7 @@ decide una vez, aquí, y los otros dos bloques solo ponen sus números:
 | Especie | `reach` (a cuánto del agua se planta) | `snout` (del centro al hocico, bebiendo) | `every` |
 |---|---|---|---|
 | Jirafa | 14 (hecho) | 30 (hecho) | 80 000 |
-| Cebra | unos 8 | unos 20 | 40 000 |
+| Cebra | 6 (hecho) | 20 (hecho) | 40 000 |
 | Gacela | unos 5 | unos 14 | 40 000 |
 
 Son orientativos: se miden sobre el dibujo ya sacado. La prueba de `tests/unit/flock.test.ts:223` obliga a que `snout - reach` pase de 8, para que nadie pise el agua.
@@ -317,20 +317,20 @@ Raya y Zigzag (en `PENS.sabana`, especie `cebra`; aspectos `cebra` y `cebra-zigz
 
 ### Tarea 1: Dibujar
 
-- [ ] Leer `cebra-3d/COMPORTAMIENTO.md`. **Las rayas son lo difícil.** Van pintadas sobre el cuerpo según su forma, sin seguir a la cámara. Primero solo ocho dibujos de andar de lado, reducidos
+- [x] Leer `cebra-3d/COMPORTAMIENTO.md`. **Las rayas son lo difícil.** Van pintadas sobre el cuerpo según su forma, sin seguir a la cámara. Primero solo ocho dibujos de andar de lado, reducidos
   a 35 px, en un GIF: si las rayas bailan o parpadean, menos y más gruesas. Con eso bien, lo demás.
-- [ ] Las comunes, más en `paseo`: `polvo0-3`, `rasca0-3`, `mosca0-3`, `ladra0-1`, `cabezada0-2`, `bebe0-3` y `propio0-4`.
+- [x] Las comunes, más en `paseo`: `polvo0-3`, `rasca0-3`, `mosca0-3`, `ladra0-1`, `cabezada0-2`, `bebe0-3` y `propio0-5`.
 
 ### Tarea 2: En el juego
 
-- [ ] «Nunca anda recto»: hacer que Zigzag vaya en zigzag de verdad cambiaría los caminos y los choques. **Se hace con el dibujo:** sus `anda-*` se balancean a un lado y a otro y cruza
+- [x] «Nunca anda recto»: hacer que Zigzag vaya en zigzag de verdad cambiaría los caminos y los choques. **Se hace con el dibujo:** sus `anda-*` se balancean a un lado y a otro y cruza
   las patas. La posición no cambia, y no hay que tocar `flock.ts`.
-- [ ] Beber con los números del bloque 11, medidos sobre su dibujo.
+- [x] Beber con los números del bloque 11, medidos sobre su dibujo.
 
 ### Tarea 3: Pruebas y enseñar
 
-- [ ] `tests/e2e/cebras3d.spec.ts`: las dos con su hoja y una bebe; manzana, `especial`, y piedra, `asco`; malita y curada.
-- [ ] Tira, GIF y foto con las jirafas. Ponerla al lado de un caballo: no puede ser «un caballo pintado».
+- [x] `tests/e2e/cebras3d.spec.ts`: las dos con su hoja y una bebe; manzana, `especial`, y piedra, `asco`; malita y curada.
+- [x] Tira, GIF y foto con las jirafas. Ponerla al lado de un caballo: no puede ser «un caballo pintado».
 
 ---
 

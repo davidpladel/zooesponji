@@ -264,6 +264,29 @@ describe('beber en la orilla', () => {
     expect(Math.min(sides.left, sides.right)).toBeGreaterThan(20);
     expect(sides.none).toBeLessThan(200);
   });
+
+  it('en la sabana de verdad, con los otros siete dentro: la cebra casi siempre tiene sitio, en seco, y el hocico toca el agua', () => {
+    const { reach, snout } = SPECIES_3D.cebra!.drinks!;
+    expect(snout - reach).toBeGreaterThan(8);
+    const enclosure = readEnclosures(map).find((e) => e.penId === 'sabana')!;
+    const waters = readWater(map);
+    const space = penSpace(enclosure, readProps(map), 16, waters);
+    const rng = seeded(4);
+    const sides = { left: 0, right: 0, none: 0 };
+    for (let i = 0; i < 400; i++) {
+      const [from, ...others] = spreadPositions(space, 8, rng);
+      const edge = waterEdge(space, waters, from!, others, reach);
+      sides[edge?.side ?? 'none']++;
+      if (!edge) continue;
+      expect(space.obstacles.some((r) => rectContains(r, edge.at))).toBe(false);
+      expect(edge.at.x).toBeGreaterThanOrEqual(space.inner.x + 8);
+      expect(edge.at.x).toBeLessThanOrEqual(space.inner.x + space.inner.width - 8);
+      for (const o of others) expect(distance(edge.at, o)).toBeGreaterThanOrEqual(24);
+    }
+    // Aunque la acacia pequeña tapa un trozo de la orilla izquierda, se bebe por las dos.
+    expect(Math.min(sides.left, sides.right)).toBeGreaterThan(20);
+    expect(sides.none).toBeLessThan(200);
+  });
 });
 
 describe('ir en rebaño', () => {

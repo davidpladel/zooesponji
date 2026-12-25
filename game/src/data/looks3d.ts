@@ -9,7 +9,7 @@ import type { ResidentDef } from './pens';
  * pequeños, un 75 %. El panda va a 28 a propósito: el oso se tiene que ver más grande que el león.
  */
 export const HEIGHT_3D: Partial<Record<string, number>> = {
-  jirafa: 66, 'jirafa-pecas': 66, 'elefante-africano': 49, 'elefante-asiatico': 45, caballo: 39, 'caballo-lucero': 39, 'caballo-tizon': 39, 'caballo-mancha': 39, cebra: 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
+  jirafa: 66, 'jirafa-pecas': 66, 'elefante-africano': 49, 'elefante-asiatico': 45, caballo: 39, 'caballo-lucero': 39, 'caballo-tizon': 39, 'caballo-mancha': 39, cebra: 35, 'cebra-zigzag': 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
   leon: 26, leona: 24, gacela: 21, 'gacela-pipa': 16, pantera: 23, 'pantera-sombra': 23,
   cerdo: 18, 'cerdo-morrito': 18, 'cerdo-trufa': 17, 'cerdo-bellota': 18, 'cerdo-churro': 19,
   oveja: 20, 'oveja-bolita': 19, 'oveja-trueno': 20, 'oveja-algodon': 21, 'oveja-rizos': 20,
@@ -529,8 +529,52 @@ const jirafa: Species3d = {
   },
 };
 
+/** Cebras: de dónde sale cada gesto está en `art-work/cebra-3d/COMPORTAMIENTO.md` (repo privado). */
+const ZEBRA_SIP: readonly Step[] = [['bebe1', 230], ['bebe2', 210]];
+const cebra: Species3d = {
+  rest: 'pie',
+  gestures: {
+    guina: [['guino0', 80], ['guino1', 650], ['guino0', 80]],
+    estornuda: [['estornuda0', 220], ['estornuda1', 480], ['estornuda2', 320], ['estornuda3', 600]],
+    bosteza: [['bosteza0', 220], ['bosteza1', 1000], ['bosteza0', 160], ['bosteza2', 600]],
+    // Se revuelca en el polvo y se levanta en una nubecita.
+    polvo: [['polvo0', 600], ...times(5, loop('polvo', [1, 2], 230)), ['polvo0', 420], ['polvo3', 1200]],
+    // Se rasca el lomo con los dientes: ¡qué gusto!
+    rasca: [['rasca0', 380], ...times(5, loop('rasca', [1, 2], 130)), ['rasca1', 400], ['rasca0', 200], ['rasca3', 1100]],
+    // Una mosca se acerca, se marea con tantas rayas y se va haciendo eses.
+    mosca: [['mosca0', 600], ...times(4, loop('mosca', [1, 2], 220)), ['mosca3', 1500]],
+    // Ni relincha ni ladra: «¡cua-já, cua-já!».
+    ladra: [['ladra0', 260], ...times(4, [['ladra1', 230], ['ladra0', 130]])],
+    cabezada: [['cabezada0', 900], ['cabezada1', 1300], ['cabezada0', 350], ['cabezada1', 1100], ['cabezada2', 800]],
+  },
+  own: {
+    // Raya se mira el costado, cuenta las rayas con la cabeza, se lía y se marea.
+    cebra: [['propio0', 700], ...times(4, loop('propio', [1, 2], 260)), ['propio0', 500], ...times(5, loop('propio', [3, 4], 230)), ['propio5', 1200]],
+    // Zigzag va de lado, se cruza de patas… y acaba sentada, tan digna.
+    'cebra-zigzag': [...times(3, loop('propio', [0, 1], 320)), ['propio2', 700], ['propio3', 900], ['propio4', 1400], ['propio5', 1200]],
+  },
+  drinks: { steps: [['bebe0', 400], ...times(7, ZEBRA_SIP), ['bebe0', 450], ...times(5, ZEBRA_SIP), ['bebe0', 220], ['bebe3', 1100]], every: 40_000, reach: 6, snout: 20, room: 22 },
+  reactions: {
+    ...STOOP,
+    // La manzana es la única que sale dibujada en su boca.
+    especial: [['agacha0', 100], ['agacha2', 420], ['agacha0', 90], ...times(2, CHEW), ...times(3, CHEER), ...loop('relame', [0, 1, 2, 1], 100)],
+  },
+  sheets: {
+    paseo: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('estornuda', 4), ...range('bosteza', 3), ...WALK_FRAMES,
+      ...range('polvo', 4), ...range('rasca', 4), ...range('mosca', 4), ...range('ladra', 2), ...range('cabezada', 3), ...range('bebe', 4), ...range('propio', 6),
+    ],
+    comida: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2),
+      ...['izq', 'cen', 'der'].flatMap((v) => [`mira-${v}`, `abre-${v}`]),
+      ...range('agacha', 3), ...range('mastica', 4), ...range('relame', 3), ...range('asco', 3), ...range('feliz', 3),
+    ],
+    cuidado: CARE_FRAMES,
+  },
+};
+
 /** Las especies que ya tienen dibujos en 3D (los leones llevan su código propio: `core/leon3d.ts`). */
-export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo, gallina, gallo, pinguino, jirafa };
+export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo, gallina, gallo, pinguino, jirafa, cebra };
 
 /** Los leones, solo para estar malitos: sanos los llevan `LionLife` y `LionMeal`. */
 export const LION_3D: Species3d = {

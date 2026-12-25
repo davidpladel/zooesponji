@@ -671,6 +671,23 @@ describe('jirafas en 3D', () => {
   });
 });
 
+describe('cebras en 3D', () => {
+  const zebra = SPECIES_3D.cebra!;
+  it('Raya y Zigzag, igual de altas y algo menos que un caballo, cada una con su gesto', () => {
+    expect([HEIGHT_3D.cebra, HEIGHT_3D['cebra-zigzag']]).toEqual([35, 35]);
+    expect(HEIGHT_3D.cebra!).toBeLessThan(HEIGHT_3D.caballo!);
+    expect(['raya', 'zigzag'].map((id) => look3d(findResident(id)!))).toEqual(Object.keys(zebra.own));
+  });
+  it('la manzana dibujada en su boca, solo con la manzana', () => {
+    const apple = (food: 'manzana' | 'lechuga' | 'zanahoria' | 'piedra' | 'pescado'): boolean => zebra.reactions[ANIMALS.cebra.reactions[food]!].some(([name]) => name === 'agacha2');
+    expect([apple('manzana'), apple('lechuga'), apple('zanahoria'), apple('piedra'), apple('pescado')]).toEqual([true, false, false, false, false]);
+  });
+  it('van a beber tanto como las panteras, y acaban contentas', () => {
+    expect(zebra.drinks!.every).toBe(SPECIES_3D.pantera!.drinks!.every);
+    expect(zebra.drinks!.steps.at(-1)![0]).toBe('bebe3');
+  });
+});
+
 describe('el baño en 3D', () => {
   const at = (step: CleaningState['step'], face: CleaningState['face'] = 'frente', progress = 0): CleaningState => ({ step, face, progress });
   it('con el cacahuete, de frente y con todo el barro', () => {
