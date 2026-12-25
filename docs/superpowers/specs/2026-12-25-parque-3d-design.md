@@ -290,8 +290,8 @@ dibujos nuevos: sale el de siempre.
 ## Lo que ha decidido David (2026-12-25)
 
 1. **Caminos de curva suave.** Los de ahora, tan rectos, no le gustan. Se anda por las mismas casillas.
-2. **Pingüinos: charca más grande y recinto más grande,** como en los zoos de verdad. Medidas y dibujo, en el inventario («Los pingüinos, a lo grande»). Es la **única jaula que cambia de
-   tamaño**; ninguna se mueve de sitio.
+2. **Pingüinos: charca más grande y recinto más grande,** como en los zoos de verdad. Medidas y dibujo, en el inventario («Los pingüinos, a lo grande»). Era la única jaula que
+   crecía; desde la tarde del 2026-12-25 **crecen todas** («El zoo grande»).
 3. **El muro gris, fuera:** setos y árboles.
 4. **Mucha más vegetación y decoración,** mirando zoos de verdad. En el inventario («Más verde»).
 5. **Río y cascada nueva, sí.** Solo para mirar.
@@ -307,7 +307,7 @@ dibujos nuevos: sale el de siempre.
 - **Mismos pasos:** cada adorno de hoy se cambia por su pieza nueva en el mismo punto y con el mismo bloqueo. Lo añadido no bloquea y mide 20 px como mucho. Lo comprueba un programa contra `zoo.tmj`: nada pisa
   el agua, tapa la puerta o el cartel, ni se mete en la valla.
 - **Con su carácter:** cascada y selva (panteras), acacias y roca (leones), cueva y losas (cabras), bambú (pandas), lago con juncos (patos), charco de barro (cerdos), caseta de paja (establo y cerdos).
-- **Pingüinos, decidido por David:** recinto de 320×224 y charca de 144×128. Detrás de la charca va una franja de rocas de 144×48 que no se pisa, con los nidos, la cascada de hielo y el tobogán.
+- **Pingüinos, primera medida (ya no vale; ver «El zoo grande»):** recinto de 320×224 y charca de 144×128. Detrás de la charca va una franja de rocas de 144×48 que no se pisa, con los nidos, la cascada de hielo y el tobogán.
   Simulado con el código del juego, tres veces 15 minutos, con `share` 0,5 y tope de cinco: hay tres o más nadando cerca de la mitad del rato (48–60 %) y los cinco a la vez, el 4–6 %; ninguno se pisa ni sube a las rocas, y siempre hay orilla para salir.
 - **Peso:** 41 dibujos para 207 adornos: 1,1 MB de memoria al doble de tamaño (calculado de sus medidas), sin contar suelos ni agua.
 
@@ -320,16 +320,62 @@ dibujos nuevos: sale el de siempre.
 - Establo: que los caballos no tapen a las gallinas en la puerta. Es de cómo se colocan los animales, no de los dibujos. Sin resolver.
 - Los adornos de la última fila se dibujan 12 px más adentro que su punto del mapa, dentro de su bloqueo. La charca de las panteras se pinta 6 px más ancha por cada lado que su zona de agua.
 
-**Charca de los elefantes, propuesta sin aplicar:** de 48×48 a **96×80** en las dos jaulas, pegada a la derecha (a 144 y 32 px de la esquina). Probado con el código del juego:
+## El zoo grande (David, 2026-12-25)
 
-- Siguen cabiendo el charco de barro (se corre 8 px) y un sitio para beber, y siempre hay orilla para salir. El suelo libre baja del 77–78 % al 59–62 %. La puerta y los caminos no cambian.
-- El hondo queda en 70×62: cabe un elefante dentro, y el otro espera fuera. En asiáticos hay que correr una palmera.
-- Las partidas guardadas no llevan la posición de nadie: no se rompen.
-- **Cuesta:** en el mapa y las pruebas, poco (`make-zoo-map.mjs`, foto del zoo, adornos). Para que se bañen hacen falta dibujos nuevos de los cuatro elefantes en el agua, con Blender, y el gesto con sus pruebas. Solo agrandarla no hace que entren: seguirían bebiendo desde la orilla.
+**Plano aprobado por David:** de 117×75 a **175×109 casillas**. Sustituye a «solo crece la de los pingüinos» y a la charca de elefantes de 96×80. Cada jaula sigue en su zona y con las mismas vecinas.
+Borrador y programas, en el repo privado (`art-work/parque-3d/mapa-nuevo/`). `make-zoo-map.mjs` y `zoo.tmj` del juego, sin tocar.
+
+| Jaula | Animales | Suelo por dentro, en casillas | Agua, en casillas |
+|---|---|---|---|
+| Jirafas, cebras y gacelas | 8 | 20×10 → 40×20 | 11×7 |
+| Caballos y gallinas | 8 | 14×9 → 26×18 | — |
+| Pingüinos | 5 | 14×9 → 26×17 | 17×11 |
+| Elefantes, cada una | 2 | 14×9 → 26×17 | 13×9 |
+| Cabras | 5 | 14×9 → 24×16 | — |
+| Pandas | 3 | 14×9 → 22×15 | 6×5 |
+| Patos | 5 | 14×11 → 24×17 | 15×11 |
+| Panteras | 2 | 14×10 → 22×16 | poza de 8×4 y río con vado |
+| Ovejas | 5 | 14×9 → 22×14 | — |
+| Cerdos | 5 | 14×9 → 20×14 | charco de barro |
+| Leones | 2 | 14×9 → 18×12 | — |
+
+- **Caminos:** anillo y avenidas, de 2 a 3 casillas; la cruz, de 3 a 5.
+- **Tiempo andando a la velocidad de hoy** (rutas del juego): el viaje más largo pasa de 31 a 45 s; el medio, de 15 a 21 s. Se compensa corriendo cuando va lejos (`2026-12-25-correr-y-trotar-design.md`).
+- **Comprobado con el código del juego, en el borrador:** se llega a todas las puertas y a todo el suelo libre de cada jaula; los que tienen charca encuentran sitio para beber; pingüinos, patos y elefantes nadan sin pisarse y siempre tienen orilla para salir.
+- **Los elefantes caben los dos en su charca,** pero para que se bañen faltan sus dibujos en el agua y el gesto. Agrandarla no basta.
+
+### Nadie pierde sus avances
+
+David: «los niños no deben perder sus avances, monedas, animales, jaulas abiertas, etc.».
+
+1. **Todo lo guardado se conserva** (`core/save.ts`): monedas, animales de cada jaula, tienda abierta, Luna y clínica; ajustes (música, sonidos, mando, estadísticas, idioma); libro; tutoriales ofrecidos; visitas a la tienda y a la clínica; animales sucios o malitos y charcos de barro; aviso de la silla y mapa abierto. **Los nombres internos de jaulas y animales no cambian.**
+2. **Nada de lo guardado depende del mapa:** no se guarda ninguna posición. La cuidadora sale siempre de la entrada y los animales se reparten dentro de su jaula al abrir. Hay que comprobar que el reparto del mapa nuevo no pone a nadie en una valla, en el agua o en una roca.
+3. **Pruebas antes que el código:** partidas de versiones publicadas (vacía, a medias, con todo y a mitad del tutorial). Cada una se abre, lo conserva todo y se puede jugar. Guardar y volver a abrir no cambia nada.
+4. **No hace falta convertir nada** ni subir la versión del guardado, así que no puede convertirse dos veces. Si algún día se guarda un sitio, llevará su versión de mapa.
+
+### Recintos por dentro, a la medida nueva
+
+Colocados los doce en el borrador (`recintos_grandes.py`). Las piezas nuevas están programadas y **sin dibujar en Blender**.
+
+- **Cabras:** risco de seis repisas a cuatro alturas, cueva honda con techo que vuela y tronco puente. Idea: [ibex de Jerusalén](https://www.jpost.com/in-jerusalem/features/between-a-rock-and-a-high-place), con montículo, repisas, rocas y cuevas pequeñas; [cabras del zoo Smithsonian](https://www.nationalzoo.si.edu/node/15780), con tocones y puente.
+- **Pandas:** bosquecillo de bambú, dos tarimas con rampa, columpio de tronco, pelota de cañas y tronco. Idea: [Berlín](https://www.zoo-berlin.de/en/latest/news/detail/plans-unveiled-for-our-panda-paradise), con columpios y sitios para trepar; [Smithsonian](https://nationalzoo.si.edu/node/17413), con estructuras de madera; [Pekín](https://www.globaltimes.cn/page/202607/1366048.shtml), con pelotas de bambú.
+- **Panteras:** arroyo entre rocas, dos saltos con repisa, poza y río que cruza la jaula, con un vado para pasar.
+- **Pingüinos:** el agua sale de una boca en el hielo, corre por un canal y cae.
+- **El agua que cae, rehecha** (`salto.py`): un solo cauce desde que asoma hasta el pie. Avanza por tiempo de bajada: despacio en lo llano, y se estira al caer. Bocetos en movimiento con las rocas ya dibujadas; falta que David los vea.
+
+**Gestos.** Ya hay, en cabras, `brinco`, `topetazo`, `rasca` y `rumia`; en pandas, `rueda`, `espalda` y el gesto propio (la voltereta de Pompón, entre otros). Las cabras pueden subir con `brinco`, de repisa en repisa. **Faltan por dibujar:** panda trepando, sentado en el columpio y empujando la pelota; cabra tumbada en lo alto, si se quiere. Subirse a una repisa es código nuevo: hoy nadie se pone a otra altura, y las repisas van bloqueadas en el borrador.
+
+### Qué arrastra en el juego
+
+- Suelo, río, plantas, tableros, farolas y vallas del exterior: van por coordenadas del mapa y hay que recolocarlos.
+- Suelo por trozos cercanos: entero pesaría 2,2 veces más. Sin medir en móvil.
+- Mapa del botón: sale solo del mapa, pero todo se ve un tercio más pequeño. Mirar que los iconos no se pisen.
+- Pruebas: en una copia aparte, 20 unitarias que hoy pasan fallan con el mapa nuevo (17 de `swim.test.ts`, y una de `caminos`, `flock` y `park`). `zoomap.test.ts` y `recintos.test.ts` no arrancaron en la copia, así que faltan por mirar. Se cambian las medidas, no lo que comprueban.
+- Sin mirar todavía: el tutorial paso a paso y cuántos visitantes hacen falta.
+- La sabana es tan ancha que no se ve entera en la pantalla.
 
 ## Dudas para David
 
-- **Elefantes:** ¿charca de 96×80 y que se metan de uno en uno? Propuesta: sí, en «Los recintos por dentro».
 - **Cartel de la sabana:** hoy sale solo una jirafa. ¿Con jirafa, cebra y gacela? Propuesta: sí; en pequeño la gacela se ve menos que las otras dos.
 - **Andar hacia arriba y hacia abajo:** la cuidadora irá igual de rápido en pantalla en todas las direcciones. Como el suelo se ve más corto, cruzar el zoo de arriba abajo durará un tercio menos que hoy.
   Propuesta: así, para que no parezca lenta.

@@ -11,15 +11,18 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] (2026-12-25, falta que David lo vea) **Mali:** que pele el plátano también cuando se lo dan para comer (ahora solo cuando pasea).
 - [ ] **Jaulas más grandes** (David, 2026-12-25, tras ver las doce láminas; sustituye a «solo crece la de los pingüinos»): sobre todo las de más de dos animales, «quedan muy muy pequeñas».
       David da permiso para agrandar el zoo entero lo que haga falta. La de las jirafas, cebras y gacelas, mucho más grande. El agua donde nadan los animales, más grande todavía.
-- [ ] **Plano del zoo grande, aprobado por David** (2026-12-25): 175×109 casillas, cada jaula en su zona. Falta ponerlo en el juego.
+- [ ] **Plano del zoo grande, aprobado por David** (2026-12-25): 175×109 casillas, cada jaula en su zona. Medidas en la spec del parque, «El zoo grande»; mapa en borrador, sin poner en el juego.
 - [ ] **La cuidadora corre cuando va lejos** (David), con su movimiento de correr. Lejos es tocar cerca de los bordes de lo que se ve, o elegir en el mapa un sitio fuera de la pantalla.
       A caballo, mucho más rápido y trotando. Spec `2026-12-25-correr-y-trotar-design.md` y su plan, escritos; láminas, cuando le toque Blender.
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
 - [ ] **Ojos de los elefantes** (David): no gustan. Enseñarle dos propuestas antes de volver a dibujar las hojas.
 - [ ] **Cabras** (David): relieve de montaña para que suban, mirando cómo es en los zoos, y una cueva que parezca una cueva.
+      Piezas programadas; falta dibujarlas en Blender y el código para subirse a las repisas.
 - [ ] **Pandas** (David): bambú y cosas para jugar y subirse, mirando cómo son sus jaulas en los zoos.
+      Piezas programadas; falta dibujarlas, y los gestos de trepar, columpiarse y empujar la pelota.
 - [ ] **Cascadas de panteras y pingüinos** (David): quedan feas; mejor agua. La de las panteras acaba en un río, no en un charquito; la de los pingüinos empieza raro por arriba.
+      Agua rehecha y dos bocetos en movimiento (2026-12-25); falta que David los vea y dibujar los riscos.
       La puerta y el cartel, donde están. Dibujado y simulado con los cinco el 2026-12-25; falta ponerlo en el juego.
 - [ ] **Originales de Blender:** script y `.blend` de cada animal (hechos los 53) y de cada pieza del parque. Volver a sacar los de lo que cambie.
 
@@ -53,7 +56,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       flores y bichitos. Cada jaula, en su sitio de hoy.
 - [ ] **Parque nuevo, recintos:** todas las jaulas con el mismo estilo. En el establo, que los caballos no tapen a las gallinas en la puerta.
   - [x] Dibujadas y montadas las doce por dentro (2026-12-25), fuera del juego. Falta que David las vea.
-  - [ ] Elefantes: charca de 96×80 y que se bañen (propuesta en la misma spec; falta el sí de David). Lleva dibujos nuevos.
+  - [ ] Elefantes: que se bañen los dos en la charca grande. Faltan sus dibujos en el agua y el gesto.
   - [ ] Cartel de la sabana con jirafa, cebra y gacela (propuesta; falta el sí de David).
   - [ ] Ponerlas en el juego, después de la vista B («Los recintos por dentro» en `2026-12-25-parque-3d-design.md`).
 - [ ] Foto del zoo entero para el histórico del mapa, al acabar el parque.
