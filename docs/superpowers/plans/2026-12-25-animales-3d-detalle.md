@@ -250,3 +250,52 @@ hacia arriba por el hielo.
 - [ ] Tira, GIF, foto del recinto y otra nadando. Mirar que la caja de «ven a la orilla» (`isComing`, `meetingPoint`) funciona con una charca tan pequeña.
 
 **Puede fallar:** los cinco son blancos y negros a 17 px. El color no basta: collar, copete, pajarita, barriga y tamaño. Si dos se confunden, exagerar la forma.
+
+---
+
+## Bloque 11 — Jirafas (una sesión)
+
+Lola y Pecas (en `PENS.sabana`, especie `jirafa`; aspectos `jirafa` y `jirafa-pecas`). En el libro (`es.ts:278`): Lola, «tan alta que ve todo el zoo. Avisa a todos cuando llega la
+comida»; Pecas, «las manchas más oscuras. Su lengua es larguísima… ¡y azul!».
+
+- **Comidas** (`animals.ts:69`): lechuga y manzana, `come`; plátano, `especial`; carne y calcetín, `rechaza`.
+- **Altos:** `jirafa` 66 (ya está) y `jirafa-pecas` 66. Radio, 16.
+- **Recinto:** la sabana, 352×192 px en (224,48), con cebras y gacelas. Una charca de 48×48 en (256,112), `agua-84`. La acacia pequeña bloquea justo la orilla izquierda (224–240 × 112–128) y a la
+  derecha quedan 32 px de hierba.
+- **Reutiliza:** la pieza común y `drinks` de las panteras.
+
+### La charca de la sabana (vale para los bloques 11, 12 y 13)
+
+Dos jirafas, dos cebras y cuatro gacelas, en una sola charca. `waterEdge` (`core/flock.ts:163`) busca sitio a la izquierda o a la derecha, y deja 24 px entre los que beben. Se
+decide una vez, aquí, y los otros dos bloques solo ponen sus números:
+
+| Especie | `reach` (a cuánto del agua se planta) | `snout` (del centro al hocico, bebiendo) | `every` |
+|---|---|---|---|
+| Jirafa | unos 18 | unos 28 | 80 000 |
+| Cebra | unos 8 | unos 20 | 40 000 |
+| Gacela | unos 5 | unos 14 | 40 000 |
+
+Son orientativos: se miden sobre el dibujo ya sacado. La prueba de `tests/unit/flock.test.ts:223` obliga a que `snout - reach` pase de 8, para que nadie pise el agua.
+
+- [ ] Prueba unitaria con la sabana del mapa: cada especie encuentra al menos un sitio para beber con los ocho dentro. Si la jirafa solo cabe por la derecha, vale. Si no cabe por ninguna,
+  no se mueve la acacia: se avisa y se apunta para su jaula nueva.
+
+### Tarea 1: Dibujar
+
+- [ ] Leer `jirafa-3d/COMPORTAMIENTO.md`. Manchas lisas y grandes, pocas: a 66 px las pequeñas hacen ruido.
+- [ ] **El cuadro.** Es el animal más alto: a 128 px por dibujo, y con un móvil que amplía 3 o 4 veces, se verá más borroso que los demás. Sacar una prueba a 128 y otra a 192 px antes de sacarlo
+  todo, mirarlas en el móvil de David y elegir. A 192, la hoja ocupa más del doble de memoria, pero solo son dos animales.
+- [ ] Las comunes, más en `paseo`: `lengua0-3`, `cabezada0-2`, `vigila0-2`, `bebe0-4` (abre las patas en dos tiempos) y `propio0-4`.
+- [ ] `comida` y `cuidado` son **retratos**: cabeza, cuello y hombros, no el cuerpo entero, o la cara saldrá diminuta. Comparar con cómo se ve el retrato de hoy en `FeedScene` y `CureScene`.
+
+### Tarea 2: En el juego
+
+- [ ] La zona de toque y la carita (puntos 2 y 3), si no las dejó hechas el bloque 8. Aquí es donde más se nota: hoy la cabeza no se puede tocar y los corazones salen en el pecho.
+- [ ] `FeedScene`: que la bandeja y el cartel de arriba no tapen la cabeza. Los botes de alegría (`delight`) la suben más todavía.
+- [ ] Tapa a las gacelas que tiene detrás. Es normal, pero no debe tapar **el toque**: si tocas una gacela que se ve entre las patas, se elige la gacela.
+- [ ] Que la jirafa no se corte por arriba del recinto ni tape el cartel redondo de la entrada más de un momento.
+
+### Tarea 3: Pruebas y enseñar
+
+- [ ] `tests/e2e/jirafas3d.spec.ts`: las dos con su hoja, tocar la cabeza abre su ficha y una bebe sin pisar el agua; plátano, `especial`, con la cabeza entera en pantalla; malita y curada.
+- [ ] Tira, GIF y foto de la sabana con los demás animales de siempre al lado: durante dos bloques conviven los dos estilos.
