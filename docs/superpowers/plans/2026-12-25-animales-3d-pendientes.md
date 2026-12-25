@@ -15,6 +15,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 ## Después de los animales, por orden
 
 - [ ] **Memoria:** medir con el zoo completo y soltar las hojas que no se usan.
+- [ ] **Parque nuevo, diseño** (lo que más le preocupa a David, 2026-12-25: que quede «chulo y bonito»): mirar qué decoración tienen por dentro los zoos y
+      parques de verdad, inventario completo (bancos, papeleras, fuentes, quioscos, señales…) y guía de estilo en `2026-12-25-parque-3d-inventario.md`.
+- [ ] **Parque nuevo, tres láminas para David antes de construir:** entrada con arco y puente, plaza y una jaula con su rincón.
 - [ ] **Parque nuevo, exterior:** caminos curvos, estanque con puente, arco de entrada, árboles, farolas, papeleras, fachadas, carteles y mapa. Vivo: agua, viento,
       flores y bichitos. Cada jaula, en su sitio de hoy.
 - [ ] **Parque nuevo, recintos:** todas las jaulas con el mismo estilo. En el establo, que los caballos no tapen a las gallinas en la puerta.
@@ -48,6 +51,8 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 ## Versión 2.14.0 (apuntado antes del 3D)
 
 El detalle de cada cosa está en `2026-12-23-version-2-14.md` y en `2026-12-23-arreglos-2-14.md`; aquí, solo para no olvidarlas.
+
+En marcha desde el 2026-12-25, en su propia sesión: specs y planes de carteles y mejoras para quien no lee, repaso de los arreglos y año del copyright.
 
 **Con prisa**
 - [ ] **Cambiar la cuenta de AdMob:** Google revisa la cuenta y la app antes de servir todos los anuncios. El primer paso es de David: preguntar al soporte.
