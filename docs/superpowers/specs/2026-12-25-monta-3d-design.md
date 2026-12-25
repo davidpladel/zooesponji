@@ -66,10 +66,13 @@ En unidades del caballo, que mira a -y, con el suelo en z = 0. Se mueven con el 
 | Tobillos | (±1,10, 0,20, 2,50) |
 | Manos, con las riendas | (±0,72, -0,20, 4,25) |
 
-- Espalda recta y cabeza al frente. Con las piernas cortas: misma cadera, mismas manos, y el pie hasta donde llegue.
-- Un visitante entra a escala (px del mundo por unidad de su modelo) / 6,667.
+- Espalda recta y cabeza al frente. Con las piernas cortas: misma cadera, y manos y pies hasta donde lleguen.
+- Los visitantes también se dibujan a 7,5 px por unidad, cada uno ya a su tamaño: escala **1,125 para todos**, niños incluidos.
 - Cada modelo ofrece una función que lo coloca con cadera, manos, rodillas y pies dados, sin escena ni cámara. El asiento, la silla, las riendas y el recorte están una sola
   vez, en `comun-3d/montar.py` (repo privado).
+- **Lo que llevan:** bastón, abanico y peluche no salen montados (las manos van en las riendas). Se quedan la mochila de `hugo`, el sombrero de ala ancha y la trenza de
+  `maia`, los moños, el gorro de `sofi`, y los vestidos de `laila`, `carmen` y `amara`, abiertos a los lados de la silla. Mirar que no atraviesen ni la silla ni el caballo.
+- La función que coloca a los visitantes **todavía no existe**: la hace su sesión en `art-work/visitantes-3d/`. `montar.py` empieza solo con la cuidadora.
 - **Los más bajos** (`sofi`, 22 px) y el más alto (`kofi`, 40) se miran en su lámina: son los que peor pueden caer en la silla.
 - `iker` también monta: su silla de ruedas lo espera junto a la valla, y al bajar aparece otra vez en ella (lo dice su spec).
 - **Estado:** aceptado por su sesión el 2026-12-25 (puntos, escala y función que lo coloca). Lo que se afine en la lámina se apunta aquí.
@@ -79,7 +82,8 @@ distinguen. La silla de la valla y la del botón siguen como están.
 
 ## Dibujos
 
-`monta-cuidadora`, a 120 px. Los visitantes, `monta-visitante-<nombre>` (`monta-visitante-hugo`…), solo con los cinco `pie-*`:
+`monta-cuidadora`, a 120 px. Los visitantes, `monta-visitante-<nombre>` (`monta-visitante-hugo`…), solo con los cinco `pie-*`. Si con `kofi` o el sombrero de
+`maia` no queda margen, todos los visitantes a 144 px (0,4 MB cada uno); que no se corte nada en ninguna vista:
 
 | Dibujos | Cuántos | Para qué |
 |---|---|---|
