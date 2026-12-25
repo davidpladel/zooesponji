@@ -11,6 +11,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] (2026-12-25, falta que David lo vea) **Mali:** que pele el plátano también cuando se lo dan para comer (ahora solo cuando pasea).
 - [ ] **Jaulas más grandes** (David, 2026-12-25, tras ver las doce láminas; sustituye a «solo crece la de los pingüinos»): sobre todo las de más de dos animales, «quedan muy muy pequeñas».
       David da permiso para agrandar el zoo entero lo que haga falta. La de las jirafas, cebras y gacelas, mucho más grande. El agua donde nadan los animales, más grande todavía.
+- [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
 - [ ] **Ojos de los elefantes** (David): no gustan. Enseñarle dos propuestas antes de volver a dibujar las hojas.
 - [ ] **Cabras** (David): relieve de montaña para que suban, mirando cómo es en los zoos, y una cueva que parezca una cueva.
