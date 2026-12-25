@@ -100,7 +100,8 @@ export function signName(ref: SignRef): string; // 'recinto/cabra' | 'zona/granj
 
 - [ ] Unitarias: con `Sign` abierta el HUD no se ve y no es momento de avisar de una versión.
 - [ ] En `BookScene`, separar sin cambiar nada lo que solo es del libro, en métodos `protected`: `openedOnce()` (`markBookOpened`),
-  `shown(page)` (`setBookPage`, aviso, ✨ y leídas) y `closed()` (aviso y `resume('Shop')`). `book.spec.ts` tiene que seguir en verde.
+  `shown(page)` (`setBookPage`, aviso, ✨ y leídas) y `closed()` (aviso y `resume('Shop')`). Las pruebas del libro
+  (`shop.spec.ts`, `polish.spec.ts` y `zoo-grande.spec.ts` con `-g libro`, y `book.test.ts`) tienen que seguir en verde.
 - [ ] `SignScene extends BookScene`: `init({ sign, page?, resized? })`, hojas de `signPages`, esos tres métodos con los avisos `sign-*`, y
   `resume('World', { from: 'sign' })` al cerrar. `restartOnResize` pasa `{ sign, page, resized: true }` y no repite `sign-opened`.
   Número de página: solo en los de zona.
@@ -124,7 +125,7 @@ export function signName(ref: SignRef): string; // 'recinto/cabra' | 'zona/granj
 - [ ] De juego: tocar el cartel de las cabras desde lejos abre y la posición no cambia al cerrar; panda cerrado no lanza `locked-tap`;
   acuario; durante el tutorial anda y no abre; montada abre y sigue montada; dos toques, una ventana; un animal junto al cartel se
   sigue pudiendo tocar; al cerrar no hay anuncio con `adsFake('visto')` y el tiempo cumplido.
-- [ ] Repetir `mapa.spec.ts`, `book.spec.ts` y `caballos.spec.ts`. Commit `feat(carteles): tocar un cartel abre sus animales`.
+- [ ] Repetir `mapa.spec.ts` y `caballos.spec.ts`. Commit `feat(carteles): tocar un cartel abre sus animales`.
 
 ### Tarea 6: cierre
 
