@@ -1,6 +1,7 @@
 # El parque en 3D: estilo e inventario (propuesta)
 
-> Escrito el 2026-12-25, sin Blender y sin tocar el juego. **David no lo ha aprobado.** Completa a `2026-12-25-parque-3d-design.md` (cómo se construye). Aquí está
+> Escrito el 2026-12-25, sin Blender y sin tocar el juego. **David ha contestado a las dudas grandes el mismo día** (están en el borrador): curvas suaves,
+> setos y árboles en vez de muro, mucha más vegetación, río y cascada, y los pingüinos a lo grande. El estilo y las piezas los verá en las láminas. Completa a `2026-12-25-parque-3d-design.md` (cómo se construye). Aquí está
 > **qué hay dentro del parque y cómo se ve**. No se construye hasta que David elija la vista y vea las tres láminas del final.
 > Los sitios están calculados con la vista de hoy; si elige otra, se vuelven a comprobar.
 
@@ -95,7 +96,7 @@ con sitio libre alrededor. Nada mide como un animal de al lado: así no compite.
 ## Inventario
 
 **Prioridad:** 1 imprescindible, 2 bonita, 3 extra. **Tamaño:** ancho × alto en px. «Cuántas» son las nuevas del reparto; las de prioridad 3 sin número no tienen sitio todavía.
-Todo es de adorno salvo el tablero del mapa, que lo ha pedido David.
+Todo es de adorno salvo el tablero del mapa, que lo ha pedido David. Los bichitos tampoco se tocan (decidido por él).
 
 ### Descanso
 
@@ -130,7 +131,7 @@ Todo es de adorno salvo el tablero del mapa, que lo ha pedido David.
 |---|---|---|---|---|---|---|
 | **Poste de flechas** | Tablas torcidas; en cada una, un dibujo tallado: acacia, copo, pez, cerdito, bambú | 26×38 | Entrada | 1 | No | 1 |
 | **Huellas en el camino** | Pisadas de cada animal hundidas en la tierra, que llevan **desde el camino grande hasta su puerta**. Se siguen sin leer | 8×8 | Los 12 ramales | 6 por jaula | No | 1 |
-| **Tablero del mapa** | Tejadillo y mapa dibujado, con una huella roja: «estás aquí» | 28×34 | Entrada, cascada, mar y granja | 4 | No | 1 |
+| **Tablero del mapa** | Tejadillo y el mismo mapa del botón, sin añadirle nada (David no quiere un «estás aquí») | 28×34 | Entrada, cascada, mar y granja | 4 | No | 1 |
 | Banderola | Tela del color de la zona con la silueta de su animal | 12×40 | Plaza, sabana y mar | 6 | Ondea | 2 |
 | Carteles de zona | Los tres de hoy, con su texto, más un dibujo grande: acacia, copo o espiga | 24×26 | Donde están | 3, los de hoy | No | 1 |
 | Cuánto mides | Tabla con las alturas de pingüino, panda, elefante y jirafa | 18×62 | Sabana | — | No | 3 |
@@ -223,7 +224,7 @@ Entre paréntesis, el punto de apoyo (x,y) en el mapa.
 | **Cerezos** | El sitio más romántico | **El columpio** entre cerezos, bajo farolillos y pétalos | Columpio (712,216), en el sitio de dos flores rosas; guirnalda (712,176); manta (712,252); arco de flores (640,268); banco (838,256); papelera (598,250); casita (836,140); mata (606,120) |
 | **Sabana y elefantes** | Una expedición | **El campamento:** tienda, jeep cebra y prismáticos | Tienda (120,170); jeep (84,240); banderola (160,238); prismáticos (200,240); seto jirafa (100,104); piedra (52,190); fuente de beber (448,266); papeleras (528,270) y (1178,268); seto elefante (1080,350); banco (1150,268); maceta (900,268); matas (200,120), (60,110) y (826,180) |
 | **Cascada** | El final del paseo | **El mirador** frente a la cascada, con un trocito de arcoíris en la espuma | Mirador (1500,262); prismáticos (1540,262); mapa (1590,266); puentecito (1640,264); papelera (1710,262); banco (1740,262); setas (1440,240); hotel de bichos (1440,190); piedra (1420,140); matas (1450,262) y (1800,262) |
-| **Bosque y polo** | Un secreto entre árboles | **La casa del árbol** y su pueblo de casitas de pájaros | Casa (250,440); casitas (190,420), (206,436) y (310,430); setas (220,452) y (282,452); tobogán (300,360); muelle (340,384); banco (160,350); papelera (188,350); fuente de beber (392,370); trineo (372,600); mata (392,470) |
+| **Bosque y polo** | Un secreto entre árboles | **La casa del árbol** y su pueblo de casitas de pájaros, detrás de los pingüinos | Casa (250,424); casitas (190,420), (206,430) y (300,428); setas (134,428) y (286,430); tobogán (344,424); muelle (96,428); banco (160,350); papelera (188,350); fuente de beber (392,360); trineo (160,420); mata (386,428) |
 | **Rincón del mar** | Vacaciones | **La ballena** que echa un corazón de agua | Ballena (232,770); concha (180,772); banderola (290,772); papelera (156,772); mapa (376,752); macetas (204,940) y (276,940), a los lados de la entrada; banco (300,960); mesa (376,1006) y sombrilla (376,1018); prismáticos (150,1020); piedra (100,860); mata (380,740) |
 | **Selva y bambú** | Fresco y callado | **El banco que abraza al árbol,** con farolillos y setas de luz | Banco abrazo (840,990), que lleva su propio árbol; guirnalda (850,940); setas (872,1010) y (832,1004); papeleras (880,850) y (470,800); casita (900,1020); bancos (500,800) y (1140,806); fuente de beber (1100,804); macetas (560,810) y (536,812); piedra (500,1030); matas (700,1030) y (1140,1030) |
 | **Leones, cabras y tienda** | El mercadillo | **El carrito de flores** con la abeja dormida | Carrito (844,504); palomitas (850,546); maceta (752,480) |
@@ -232,7 +233,8 @@ Entre paréntesis, el punto de apoyo (x,y) en el mapa.
 
 ### Ritmo: dónde no se pone nada
 
-En una pantalla de móvil (unos 400×180 px del mundo) caen **5 piezas nuevas de media y 18 como mucho**, en la entrada. En 409 de los 5.952 encuadres probados no cae ninguna: es a propósito.
+En una pantalla de móvil (unos 400×180 px del mundo) caen **5 piezas nuevas de media y 18 como mucho**, en la entrada. En 498 de los 5.952 encuadres probados no cae ninguna: es a propósito. A eso se suman los
+árboles y arbustos de «Más verde».
 Se dejan libres, solo con hierba y viento:
 
 - el lado de la ribera de x 1160 a 1560, con el río delante;
@@ -244,6 +246,55 @@ Se dejan libres, solo con hierba y viento:
 El este de arriba (x de 1560 a 1810) queda libre de piezas porque es el sitio de la cascada.
 
 **La regla del paseo:** rincón, claro, rincón. De un rincón se ve asomar el siguiente, nunca dos enteros a la vez.
+
+## Más verde
+
+David pide «mucha más vegetación». En los zoos mirados, el verde no está suelto en la hierba: **tapa los bordes, da sombra al camino y hace de fondo de las jaulas** (setos y árboles detrás de los
+pingüinos de [Colonia](https://commons.wikimedia.org/wiki/File:Zoo_Koeln_Pinguinanlage_Spheniscus_humboldti.jpg), sendas estrechas entre plantas en San Diego).
+
+| Pieza | Hoy | Nuevas | Dónde |
+|---|---|---|---|
+| Árboles altos y medianos | 41 | **49** | Junto al borde del parque y en grupos de 2 o 3 en el césped |
+| Arbustos redondos | 14 | **97** | Al pie de los árboles y delante del seto |
+| Hierba alta y helechos | — | **28** | Entre arbustos |
+| Juncos | — | **25** | Las dos orillas del río |
+| Seto del borde | 256 tramos de muro | Los mismos tramos, en seto | Todo el contorno, con flores sueltas |
+
+- **199 plantas nuevas**, además de las matas y macetas del reparto. Una pantalla lleva unas 5 de media y 22 como mucho, en el borde y junto al río.
+- **Por zonas:** acacias y hierba seca en la sabana; pinos en el bosque y el polo; bambú y hoja grande en la selva; cerezos en su jardín; frutales y girasoles en la granja; sauces y juncos en el río.
+- **Tres alturas siempre juntas:** árbol, arbusto y flor. Un árbol solo parece olvidado.
+- Los claros siguen libres. Ningún árbol tapa puerta, cartel, rincón ni más de 10 px de camino, comprobado con el mismo programa.
+- Son los modelos de árbol, arbusto y junco del borrador, repetidos, volteados y con dos tonos: casi no suben la memoria. Lo que hay que medir es la fluidez con tantas copas moviéndose.
+
+Las 199 posiciones y el programa están en la carpeta de notas de estas sesiones (`verde.json`, `sitios.cjs`, `reparto.cjs`), fuera del repo. Son un punto de partida: se retocan a ojo.
+
+## Los pingüinos, a lo grande
+
+**Visto en fotos:**
+
+- [Edimburgo](https://commons.wikimedia.org/wiki/File:Edinburgh_Zoo_-_penguins_-_geograph.org.uk_-_2371279.jpg): el agua ocupa media foto, con muchos nadando a la vez; una playa curva en rampa por
+  la que entran y salen andando; rocas detrás y árboles al fondo. La cuidadora, en medio de todos.
+- [Colonia](https://commons.wikimedia.org/wiki/File:Zoo_Koeln_Pinguinanlage_Spheniscus_humboldti.jpg): agua turquesa, una roca grande dentro, playa de arena y un muro de piedras **lleno de huecos para los nidos**.
+- [Loro Parque](https://commons.wikimedia.org/wiki/File:Pinguinanlage_im_Loro_Park.jpg): nieve con el borde redondeado sobre el agua y rocas en escalones, con pingüinos en cada altura.
+
+**Leído:** la charca de la [playa de los pingüinos de Londres](https://londonzoo.org/chill-out-penguin-beach-summer) tiene unos 1.200 m², y la nueva se hizo
+[cuatro veces mayor](https://www.tntmagazine.com/archive/new-penguin-pool-at-london-zoo) que la anterior (datos del buscador).
+
+| | Hoy | Propuesta |
+|---|---|---|
+| Recinto | 256×176 px (x 80–336, y 480–656) | **320×224 px** (x 80–400, y 432–656): crece hacia arriba y hacia la derecha |
+| Por dentro | 14×9 casillas | 18×12: **un 70 % más de sitio** |
+| Charca para nadar | 48×48 px | **144×128 px** (x 224–368, y 496–624): **8 veces más agua**, un tercio del recinto |
+| Nadan a la vez | Dos, por turnos | Los que quieran, hasta los cinco |
+
+- **La puerta, el cartel y el camino se quedan donde están.** El sitio nuevo es césped libre; solo hay que quitar un árbol (376,544). El bosque se ha recolocado encima.
+- **Cómo es:** a la izquierda y delante, playa de nieve en curva; a la derecha, el agua, con una placa de hielo flotando para subirse; al fondo, rocas nevadas en escalones con tres huecos de nido, la
+  cascada de hielo cayendo a la charca y pinos. Un **tobogán de hielo** de las rocas al agua, de adorno: les pega a los que ya resbalan de barriga.
+- **Simulado con el código del juego** (15 minutos de juego, tres veces, solo con el agua nueva y sin las rocas): con tope de cinco, hay tres o más nadando dos tercios del rato, y los cinco a la vez entre
+  un 6 y un 11 %. No se pisan y siempre encuentran orilla para salir.
+- **Al construirlo:** cambian el mapa (`make-zoo-map.mjs`), `share` y `atMost` en `looks3d.ts`, el dibujo del plano y la charca. **Las cuatro pruebas de «la charca de los pingüinos» (`swim.test.ts`) tienen escritas las medidas de hoy y el tope de dos:** hay
+  que ponerlas al día porque David ha cambiado la regla, no para que pasen; decírselo entonces. Mirar también una partida guardada antes: la cuidadora no puede aparecer encima de la valla nueva.
+- Es algo más alto que la pantalla (se ven de 160 a 206 px), como ya pasa con el estanque de los patos (208).
 
 ## Cuántas piezas y cuánto pesan
 
@@ -277,13 +328,12 @@ Imágenes quietas, sin tocar el juego, **antes de construir nada**. Van solo al 
 | Lámina | Encuadre en el mapa | Qué sale | Qué tiene que decidir David |
 |---|---|---|---|
 | **1. La entrada** | x 584–984, y 1020–1200 | Abajo, el arco con flores y el nombre; el puente y la cuidadora cruzándolo; el río con la barquita y el pato dormido; bancos, papelera de león, macetas; setos de elefante y de pato; patitos de piedra; flechas y mapa al otro lado | Si da ganas de entrar; formas, madera y color |
-| **2. La plaza** | x 592–992, y 640–820 | La fuente del león en el centro; los cuatro bancos con orejas distintas; papeleras de panda y cerdito; carrito de helados; mesa bajo el girasol; fuente trompita; farolas campanilla; dos visitantes de hoy y la cuidadora | **La cantidad de cosas:** si está alegre o recargada. Y la vista |
+| **2. La plaza** | x 592–992, y 640–820 | La fuente del león en el centro; los cuatro bancos con orejas distintas; papeleras de panda y cerdito; carrito de helados; mesa bajo el girasol; fuente trompita; farolas campanilla; dos visitantes de hoy y la cuidadora | La vista, y si con tanto adorno y verde sigue estando limpia |
 | **3. La sabana y su campamento** | x 30–430, y 80–260 | A la derecha, media jaula con valla nueva, acacia, puerta y cartel redondo; dentro, jirafa, cebra y gacela; a la izquierda, la tienda, el jeep cebra, la banderola y los prismáticos | Si la jaula y lo de fuera son del mismo sitio, y si **al animal se le sigue viendo lo primero** |
 
 La sabana y no los leones porque enseña más: tres especies de alturas muy distintas y el rincón con más carácter. La primera jaula que se construye puede seguir siendo la de los leones.
 
 **Cada lámina está bien si:** entornando los ojos se ve antes al animal o a la cuidadora que los adornos; se sabe qué es cada cosa sin explicarla; y a tamaño de móvil no hay ninguna mancha rara.
-Una segunda versión de la 2, **con la mitad de cosas**, ayuda a David a elegir la cantidad.
 
 ## Ideas de tocar, para que David elija
 
@@ -303,8 +353,7 @@ El **tablero del mapa** ya está pedido y se hace aparte, con sus pruebas y esta
 
 Con recomendación; ninguna frena las láminas.
 
-1. **¿Cuánta decoración?** Recomiendo la del reparto; se ve en las dos versiones de la lámina 2.
-2. **¿Papeleras con cara?** Recomiendo que sí: es la pieza con más gracia y la que más se repite.
-3. **¿Bancos con orejas de cada animal,** o todos iguales? Recomiendo cuatro distintos.
-4. **¿Helados y palomitas?** Recomiendo helados y flores; las palomitas, solo si le gustan.
-5. **¿Una estatua de Luna?** No está en el reparto. Podría ir junto a la fuente trompita, cuando esté hecha en 3D.
+1. **¿Papeleras con cara?** Recomiendo que sí: es la pieza con más gracia y la que más se repite.
+2. **¿Bancos con orejas de cada animal,** o todos iguales? Recomiendo cuatro distintos.
+3. **¿Helados y palomitas?** Recomiendo helados y flores; las palomitas, solo si le gustan.
+4. **¿Una estatua de Luna?** No está en el reparto. Podría ir junto a la fuente trompita, cuando esté hecha en 3D.

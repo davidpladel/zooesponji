@@ -9,7 +9,8 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] **Gacelas:** al saltar, la quijada se sale de la cara; repasar todos los gestos con la boca abierta. Hecho; **David lo da por bueno** el 2026-12-25.
 - [ ] **Elefantes:** ver en vídeos cómo se meten en las charcas y el lodo y cómo se rebozan, y hacerlo a su manera, no como los cerdos.
 - [ ] **Mali:** que pele el plátano también cuando se lo dan para comer (ahora solo cuando pasea).
-- [ ] **Pingüinos:** charca más grande, para que naden los cinco, al rehacer su recinto. La jaula, en su sitio y del mismo tamaño.
+- [ ] **Pingüinos:** charca **y recinto** más grandes, como en los zoos de verdad, para que naden los cinco. Medidas en `2026-12-25-parque-3d-inventario.md`.
+      La puerta y el cartel, donde están.
 - [ ] **Originales de Blender:** script y `.blend` de cada animal (hechos los 53) y de cada pieza del parque. Volver a sacar los de lo que cambie.
 
 ## Después de los animales, por orden
@@ -58,8 +59,8 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] Kiko: ¿que se oiga su canto?
 - [ ] Caballos: ¿vale que se vean encoger al montarlos hasta hacer la monta en 3D?
 - [ ] Colores y detalles inventados, y tamaños de pandas, Pío y panteras: en la spec.
-- [ ] Parque, cinco dudas que se construyen con lo recomendado si no dice otra cosa (spec `2026-12-25-parque-3d-design.md`): curva suave de los caminos, setos en vez del
-      muro gris, cascada y río solo para mirar, nombre del juego en el arco y bichitos que no se tocan.
+- [x] Parque: David contestó el 2026-12-25. Curvas suaves, setos y árboles en vez de muro, mucha más vegetación, río y cascada solo para mirar, «Zoo Esponji» en el arco
+      igual en todos los idiomas y bichitos que no se tocan (spec `2026-12-25-parque-3d-design.md`).
 - [ ] En qué móvil lo va a probar, y si hay a mano uno viejo o barato.
 
 ## Versión 2.14.0 (apuntado antes del 3D)

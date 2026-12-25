@@ -107,7 +107,7 @@ Regla: **moverse sin dibujos nuevos siempre que se pueda**, y solo lo que se ve 
   y quedan a la entrada del puente. Comprobado con los datos del mapa: ningún camino se queda sin farola cerca. Es de lo poco que se mueve.
 - **Río y cascada nueva, solo adorno.** No se apuntan en el mapa como `agua`, porque ese tipo lo usan los animales para beber y nadar. Llevan un tipo propio.
 - **Cartel redondo de cada jaula** (`Medallion`): mismo sitio, poste y disco nuevos y, dentro, la cara 3D del animal. Obligatorio en las 12.
-- **Título del arco:** el de siempre, `t('title.name')`, ajustado al ancho en todos los idiomas, árabe incluido. Ningún texto nuevo.
+- **Título del arco:** el de siempre, `t('title.name')`: «Zoo Esponji», igual en los 18 idiomas (decidido por David). Ningún texto nuevo.
 - **Mapa del zoo** (`core/zooPlan.ts:33`, `PlanScene`): hoy pinta casillas de colores. Pasa a usar el suelo nuevo en pequeño, con los mismos iconos y las mismas zonas de tocar.
 - **Libro:** su página del portón usa `park-gate` (`BookScene.ts:361`). Sigue con el dibujo de siempre, o quedará distinto del arco nuevo: decidirlo al llegar.
 - **Guardados:** nada cambia. Ni campos nuevos ni sitios distintos.
@@ -162,15 +162,18 @@ Si se acaba el tiempo, se corta después del 4: es el primer punto en que no se 
 **Pruebas mínimas** de cada paso: tipos, unitarias de lo tocado con las del mapa y una de juego que entra en el zoo, cruza el puente, anda por un camino y llega a una jaula. Más una unitaria con el parque sin
 dibujos nuevos: sale el de siempre.
 
+## Lo que ha decidido David (2026-12-25)
+
+1. **Caminos de curva suave.** Los de ahora, tan rectos, no le gustan. Se anda por las mismas casillas.
+2. **Pingüinos: charca más grande y recinto más grande,** como en los zoos de verdad. Medidas y dibujo, en el inventario («Los pingüinos, a lo grande»). Es la **única jaula que cambia de
+   tamaño**; ninguna se mueve de sitio.
+3. **El muro gris, fuera:** setos y árboles.
+4. **Mucha más vegetación y decoración,** mirando zoos de verdad. En el inventario («Más verde»).
+5. **Río y cascada nueva, sí.** Solo para mirar.
+6. **En el arco, el nombre del juego, igual en todos los idiomas:** «Zoo Esponji». Ya es así en los 18, de modo que basta un solo letrero.
+7. **Mariposas y bichitos, solo decoración,** igual que las ardillas. Lo único suelto por el parque que se toca es el pavo real.
+
 ## Dudas para David
 
-Una vez elegidas la vista y las láminas, se construye con la recomendación; cambiar cualquiera después es barato, salvo la 1 y la 2.
-
-1. **¿Caminos de curva suave o muy curvos, como en el boceto?** Recomiendo suave: no cambia por dónde se anda. Muy curvos obliga a rehacer rutas y pruebas.
-2. **¿La charca de los pingüinos, más grande?** Recomiendo que sí, cuando se haga su jaula: hoy caben dos nadando de cinco. Obliga a mover adornos dentro de esa jaula, y lo pactado es que las charcas no cambien: por eso
-   **no se hace sin su sí**. En la lista de pendientes figura ya como pedido por él el 2026-12-25: confirmarlo al llegar.
-3. **¿El muro gris, fuera?** Recomiendo que sí: setos y bosque alrededor.
-4. **¿La cascada nueva y el río, solo para mirar?** Recomiendo que sí por ahora.
-5. **¿Qué pone en el arco?** Recomiendo el nombre del juego en el idioma de cada niño, como hoy en el portón.
-6. **¿Bichitos que se puedan tocar?** Recomiendo que no, para no distraer de los animales.
-7. **¿Qué móvil manda?** Hace falta saber en cuál lo va a probar, y si hay a mano uno viejo o barato.
+- **¿Qué vista?** La elige viendo la misma escena de tres formas.
+- **¿Qué móvil manda?** Hace falta saber en cuál lo va a probar, y si hay a mano uno viejo o barato.
