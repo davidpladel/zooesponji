@@ -9,7 +9,8 @@ import type { ResidentDef } from './pens';
  */
 export const HEIGHT_3D: Partial<Record<string, number>> = {
   jirafa: 66, 'elefante-africano': 49, 'elefante-asiatico': 45, caballo: 39, cebra: 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
-  leon: 26, leona: 24, gacela: 21, 'gacela-pipa': 16, pantera: 23, 'pantera-sombra': 23, oveja: 20, cerdo: 18,
+  leon: 26, leona: 24, gacela: 21, 'gacela-pipa': 16, pantera: 23, 'pantera-sombra': 23, cerdo: 18,
+  oveja: 20, 'oveja-bolita': 19, 'oveja-trueno': 20, 'oveja-algodon': 21, 'oveja-rizos': 20,
   cabra: 20, 'cabra-gordi': 20, 'cabra-galleta': 20, 'cabra-tolon': 20, 'cabra-chispa': 15,
   pinguino: 17, 'pinguino-hielo': 13, gallo: 15, gallina: 13,
   // Remo es un pato corredor, más alto y tieso; a Pluma, la pluma de la cabeza le cuenta en el alto (sin ella mide 13).
@@ -217,8 +218,58 @@ const pato: Species3d = {
   },
 };
 
+/** Ovejas: de dónde sale cada gesto está en `art-work/oveja-3d/COMPORTAMIENTO.md` (repo privado). */
+const GRAZE: readonly Step[] = [['pasta0', 260], ...times(5, loop('pasta', [1, 2], 170))];
+const oveja: Species3d = {
+  rest: 'pie',
+  gestures: {
+    guina: [['guino0', 80], ['guino1', 650], ['guino0', 80]],
+    estornuda: [['estornuda0', 220], ['estornuda1', 480], ['estornuda2', 320], ['estornuda3', 600]],
+    bosteza: [['bosteza0', 220], ['bosteza1', 1000], ['bosteza0', 160], ['bosteza2', 600]],
+    // Pasta, levanta la cabeza para ver dónde están las demás y sigue.
+    pasta: [...GRAZE, ['pasta3', 1100], ...GRAZE, ['pasta0', 200]],
+    rumia: times(5, loop('rumia', [0, 1], 260)),
+    bala: [['bala0', 140], ...times(2, [['bala1', 460], ['bala0', 110]])],
+    sacude: times(5, loop('sacude', [0, 1, 2, 3], 70)),
+    estira: [['estira0', 260], ['estira1', 1300], ['estira0', 260]],
+    brinca: times(2, [['brinca0', 160], ['brinca1', 140], ['brinca2', 230], ['brinca1', 90], ['brinca3', 220]]),
+  },
+  own: {
+    // A Lana se le sube a la cabeza su amiga la gallina, y se echa con cuidado para no tirarla.
+    oveja: [['propio0', 500], ['propio1', 900], ...times(3, loop('propio', [2, 3], 520)), ['propio4', 1300]],
+    // Bolita rueda como una pelota de lana, en su sitio, y acaba sentada.
+    'oveja-bolita': [['propio0', 450], ...times(4, loop('propio', [1, 2, 3], 95)), ['propio4', 1500]],
+    // Trueno da un respingo, se tapa los ojos con las orejas, tiembla y se asoma.
+    'oveja-trueno': [['propio0', 420], ...times(5, loop('propio', [1, 2], 90)), ['propio3', 900], ...times(3, loop('propio', [1, 2], 90)), ['propio3', 600], ['propio4', 1000]],
+    // Algodón se infla como una nube y se frota contra el aire.
+    'oveja-algodon': [['propio0', 350], ['propio1', 260], ['propio2', 700], ...times(3, loop('propio', [3, 4], 320)), ['propio2', 500], ['propio1', 200]],
+    // Rizos sopla el caracol que le cae en el ojo; vuelve a caer, y otra vez.
+    'oveja-rizos': [...times(2, [['propio0', 700], ['propio1', 180], ['propio2', 500], ['propio3', 200]]), ['propio4', 1300]],
+  },
+  cuddle: [...times(3, loop('gusto', [0, 1, 2, 1], 210)), ['gusto0', 400]],
+  herd: 0.8,
+  reactions: {
+    ...STOOP,
+    // La gallina es su amiga: se frota la cara con ella. No se la come.
+    especial: [...times(3, loop('mimo', [0, 1, 2, 1], 190)), ...times(3, CHEER)],
+  },
+  sheets: {
+    paseo: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('estornuda', 4), ...range('bosteza', 3),
+      ...WALK_VIEWS.flatMap((v) => [...range(`anda-${v}`, 8), `pie-${v}0`]),
+      ...range('pasta', 4), ...range('rumia', 2), ...range('bala', 2), ...range('sacude', 4), ...range('estira', 2), ...range('brinca', 4), ...range('gusto', 3), ...range('propio', 5),
+    ],
+    comida: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2),
+      ...['izq', 'cen', 'der'].flatMap((v) => [`mira-${v}`, `abre-${v}`]),
+      ...range('agacha', 2), ...range('mastica', 4), ...range('relame', 3), ...range('asco', 3), ...range('mimo', 3), ...range('feliz', 3),
+    ],
+    cuidado: CARE_FRAMES,
+  },
+};
+
 /** Las especies que ya tienen dibujos en 3D (los leones llevan su código propio: `core/leon3d.ts`). */
-export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato };
+export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja };
 
 /** Los leones, solo para estar malitos: sanos los llevan `LionLife` y `LionMeal`. */
 export const LION_3D: Species3d = {

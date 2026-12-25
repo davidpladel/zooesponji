@@ -17,6 +17,7 @@ const CALLED = 'llamado';
 const BUSY = 'gesto3d';
 const AFLOAT = 'nadando';
 const SHORE = 'orilla';
+const PETTED = 'caricia';
 /** Cuánto baja el suelo del dibujo respecto al punto del animal en el recinto (como los leones). */
 const PEN_FEET = 4;
 /** Ms que tarda, más o menos, en subir o bajar de un salto que se sale del dibujo. */
@@ -68,6 +69,8 @@ export const setCalled3d = (base: Phaser.GameObjects.GameObject, called: boolean
 /** Está en la orilla con el agua a ese lado: que beba. Se borra solo cuando acaba (o si lo deja a medias). */
 export const setShore3d = (base: Phaser.GameObjects.GameObject, side: 'left' | 'right' | null): void => void base.setData(SHORE, side);
 export const isDrinking3d = (base: Phaser.GameObjects.GameObject): boolean => (base.getData(SHORE) ?? null) !== null;
+/** Un visitante la está acariciando. */
+export const setPetted3d = (base: Phaser.GameObjects.GameObject): void => void base.setData(PETTED, true);
 /** Está en el agua, nadando. */
 export const setAfloat3d = (base: Phaser.GameObjects.GameObject, afloat: boolean): void => void base.setData(AFLOAT, afloat);
 /** ¿A mitad de un gesto? El recinto espera a que lo acabe antes de llevarlo a otro sitio. */
@@ -111,6 +114,10 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
     def.sheets.paseo,
     (delta) => {
       const shore = (base.getData(SHORE) as 'left' | 'right' | null | undefined) ?? null;
+      if (base.getData(PETTED) === true) {
+        base.setData(PETTED, false);
+        life.petted();
+      }
       const frame = life.update(delta, base.anims.isPlaying, heading(), isSick(), base.getData(CALLED) === true || isTutorial(scene), shore, base.getData(AFLOAT) === true);
       if (life.sated) setShore3d(base, null);
       base.setData(BUSY, life.busy);

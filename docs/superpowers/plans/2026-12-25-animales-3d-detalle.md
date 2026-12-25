@@ -49,25 +49,25 @@ visitantes no quieren dejar de acariciarlo»; Rizos, «la lana gris y llena de c
 
 ### Tarea 1: Dibujar
 
-- [ ] Leer `oveja-3d/COMPORTAMIENTO.md`. Modelo de una pieza: el cuerpo es una nube lisa con bultos suaves, **no bolas pegadas**. Cara sin lana y ojos grandes con brillo.
+- [x] Leer `oveja-3d/COMPORTAMIENTO.md`. Modelo de una pieza: el cuerpo es una nube lisa con bultos suaves, **no bolas pegadas**. Cara sin lana y ojos grandes con brillo.
   Blancos en crema, no puros (protocolo). Trueno, con bordes algo más claros, como las panteras.
-- [ ] Imagen quieta de las cinco, también a 20 px, junto a Nube (la cabra blanca) y Bills. Si Lana y Nube se confunden, retocar: a las cabras ya les pasó al revés.
-- [ ] Las comunes, más en `paseo`: `pasta0-3`, `rumia0-1`, `bala0-1`, `sacude0-3`, `estira0-1`, `brinca0-3` y `propio0-4`; en `comida`, `mimo0-2` (frota la cara contra la gallina).
+- [x] Imagen quieta de las cinco, también a 20 px, junto a Nube (la cabra blanca) y Bills. Si Lana y Nube se confunden, retocar: a las cabras ya les pasó al revés.
+- [x] Las comunes, más en `paseo`: `pasta0-3`, `rumia0-1`, `bala0-1`, `sacude0-3`, `estira0-1`, `brinca0-3` y `propio0-4`; en `comida`, `mimo0-2` (frota la cara contra la gallina).
   `propio`: Lana, la gallinita en la cabeza; Bolita, rueda y acaba sentada; Trueno, respingo y se asoma; Algodón, se infla; Rizos, sopla el rizo.
 
 ### Tarea 2: En el juego
 
-- [ ] `especial` propio: `mimo` y `feliz`, sin `agacha` ni `mastica` (punto 4 de arriba). Prueba unitaria: en ese gesto no sale ningún dibujo de comer.
-- [ ] **No romper las caricias.** `pet` (`Pens.ts:875`) las aparta de quien pasa a menos de 14 px, las lleva hacia el visitante parado y hace que sigan 5 s a la
+- [x] `especial` propio: `mimo` y `feliz`, sin `agacha` ni `mastica` (punto 4 de arriba). Prueba unitaria: en ese gesto no sale ningún dibujo de comer.
+- [x] **No romper las caricias.** `pet` (`Pens.ts:875`) las aparta de quien pasa a menos de 14 px, las lleva hacia el visitante parado y hace que sigan 5 s a la
   cuidadora. Pone un destino aunque estén a mitad de un gesto, y el gesto se corta: está bien así, pero hay que verlo. Los corazones, según el punto 3.
-- [ ] Que Bolita no ruede de verdad por el recinto: gira en su sitio. Moverse durante un gesto se saltaría los choques de `core/flock.ts`.
-- [ ] Ir en rebaño: **no se hace**. Lo de verdad sería seguirse, pero `follows` solo existe para los que nadan (`core/animal3d.ts:35`) y las caricias ya las juntan.
+- [x] Que Bolita no ruede de verdad por el recinto: gira en su sitio. Moverse durante un gesto se saltaría los choques de `core/flock.ts`.
+- [x] Ir en rebaño: **se hizo al final** (`herd`), porque el encargo de la noche lo pedía. Lo que decía esto: Lo de verdad sería seguirse, pero `follows` solo existe para los que nadan (`core/animal3d.ts:35`) y las caricias ya las juntan.
 
 ### Tarea 3: Pruebas y enseñar
 
-- [ ] `tests/e2e/ovejas3d.spec.ts`, sin azar y que falle antes: las cinco con su hoja y un visitante que acaricia a una, con corazones; lechuga, `come`, gallina, `mimo` sin
+- [x] `tests/e2e/ovejas3d.spec.ts`, sin azar y que falle antes: las cinco con su hoja y un visitante que acaricia a una, con corazones; lechuga, `come`, gallina, `mimo` sin
   masticar, y carne, `asco`; malita y curada.
-- [ ] Tira, GIF y foto con un visitante dentro. Para la tanda final: `recintos` y lo que haya de la granja de contacto.
+- [x] Tira, GIF y foto con un visitante dentro. Para la tanda final: `recintos` y lo que haya de la granja de contacto.
 
 **Puede fallar:** que parezcan cabras; que Trueno sea una mancha negra; que Rizos a 20 px sea solo una oveja gris (caracoles grandes y pocos, no muchos y finos).
 

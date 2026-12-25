@@ -35,7 +35,7 @@ describe.each(species)('%s en 3D: sus datos', (id, def) => {
   const names = (steps: Record<string, readonly (readonly [string, number])[]>): string[] => Object.values(steps).flatMap((s) => s.map(([name]) => name));
 
   it('todo dibujo que se pide está en su hoja, y no hay repetidos', () => {
-    for (const name of [...names(def.gestures), ...names(def.own)]) expect(def.sheets.paseo).toContain(name);
+    for (const name of [...names(def.gestures), ...names(def.own), ...names({ cuddle: def.cuddle ?? [] })]) expect(def.sheets.paseo).toContain(name);
     for (const name of names(def.reactions)) expect(def.sheets.comida).toContain(name);
     for (const sheet of Object.values(def.sheets)) expect(new Set(sheet).size).toBe(sheet.length);
   });
@@ -454,5 +454,54 @@ describe('patos en 3D', () => {
     expect(SIZE_3D['pato-pio']!.portrait).toBeLessThan(0.8);
     for (const name of ['quieto0', 'flota1', 'nada-lado2']) expect(sizeOf(name, SIZE_3D['pato-pio'])).toBe(1);
     for (const look of ['pato', 'pato-charco', 'pato-pluma', 'pato-remo']) expect(SIZE_3D[look]).toBeUndefined();
+  });
+});
+
+describe('ovejas en 3D', () => {
+  const sheep = SPECIES_3D.oveja!;
+  it('la gallina es su amiga: se frotan la cara con ella y no sale ningún dibujo de comer', () => {
+    const names = sheep.reactions.especial.map(([name]) => kind(name));
+    expect(names).toEqual(expect.arrayContaining(['mimo', 'feliz']));
+    for (const eating of ['agacha', 'mastica', 'relame']) expect(names).not.toContain(eating);
+    expect(sheep.reactions.come.map(([name]) => kind(name))).toEqual(expect.arrayContaining(['agacha', 'mastica']));
+  });
+
+  it('al acariciarla pone cara de gusto, aunque esté a mitad de un gesto, y luego sigue a lo suyo', () => {
+    const life = new PenLife(sheep, 'oveja', seeded(7));
+    for (let i = 0; i < 3000 && !life.busy; i++) life.update(16, false, 'down', false);
+    expect(life.busy).toBe(true);
+    life.petted();
+    const seen = run(sheep.cuddle!.reduce((sum, [, ms]) => sum + ms, 0) - 32, (d) => life.update(d, false, 'down', false));
+    expect(new Set(seen.map(kind))).toEqual(new Set(['gusto']));
+    expect(life.busy).toBe(true);
+    run(64, (d) => life.update(d, false, 'down', false));
+    expect(life.busy).toBe(false);
+    expect(life.update(16, false, 'down', false).name).toMatch(/^(quieto|parpadeo)/);
+  });
+
+  it('si la acarician llegando, espera a pararse; si se va lejos, se le pasa', () => {
+    const near = new PenLife(sheep, 'oveja', seeded(7));
+    near.petted();
+    expect(new Set(run(600, (d) => near.update(d, true, 'left', false)).map((n) => n.slice(0, 4)))).toEqual(new Set(['anda']));
+    expect(run(600, (d) => near.update(d, false, 'left', false))).toContain('gusto0');
+    const far = new PenLife(sheep, 'oveja', seeded(7));
+    far.petted();
+    run(3000, (d) => far.update(d, true, 'left', false));
+    expect(run(1500, (d) => far.update(d, false, 'left', false)).some((n) => n.startsWith('gusto'))).toBe(false);
+  });
+
+  it('echar a andar corta el gusto; malita, o si van a verla, no lo pone; y quien no tiene ese dibujo, ni caso', () => {
+    const life = new PenLife(sheep, 'oveja', seeded(7));
+    run(600, (d) => life.update(d, false, 'down', false));
+    life.petted();
+    expect(life.update(16, false, 'down', false).name).toBe('gusto0');
+    expect(life.update(16, true, 'down', false).name).toMatch(/^anda-/);
+    for (const [sick, calm] of [[true, false], [false, true]] as const) {
+      life.petted();
+      expect(run(1500, (d) => life.update(d, false, 'down', sick, calm)).some((n) => n.startsWith('gusto'))).toBe(false);
+    }
+    const other = new PenLife(goat, 'cabra', seeded(7));
+    other.petted();
+    expect(run(1500, (d) => other.update(d, false, 'down', false)).some((n) => n.startsWith('gusto'))).toBe(false);
   });
 });

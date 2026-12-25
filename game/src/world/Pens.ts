@@ -3,7 +3,7 @@ import { getArt, propAnimKey, propKey } from '../art/art';
 import { TILE_SIZE } from '../config';
 import { emptyCare, insidePuddle, isDirty, isMudPen, isSick, puddleArt, puddleSpot, type CareState, type MudPenId } from '../core/care';
 import { penCount, isPenOpen, type GameState } from '../core/economy';
-import { BODY_RADIUS, fleeTarget, followTarget, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
+import { BODY_RADIUS, fleeTarget, followTarget, herdTarget, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
 import { isAfloat, isAshore, landing, padInFront, poolOf, stepSwimmer, type Pool } from '../core/swim';
 import { FLAT_DEPTH } from '../core/depth';
 import { gateAtDoorstep, nearestWithin, rectContains, rectsOverlap, tapDistance, type Rect } from '../core/interaction';
@@ -19,7 +19,7 @@ import { t } from '../data/strings';
 import { addPillButton } from '../ui/widgets';
 import { createAnimal, createCompanion, type Walker } from './Actors';
 import { frame3d } from './Leon3d';
-import { isBusy3d, isDrinking3d, setAfloat3d, setCalled3d, setShore3d, setSick3d } from './Animal3d';
+import { isBusy3d, isDrinking3d, setAfloat3d, setCalled3d, setPetted3d, setShore3d, setSick3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
 import { Mount } from './Mount';
 import { visitorMountedPiece } from '../core/riding';
@@ -60,6 +60,8 @@ interface Wanderer {
 
 /** Ms de más que descansa un animal en 3D cada vez que se para. */
 const EXTRA_REST_3D = 3000;
+/** Ms que tardan las demás, como mucho, en echar a andar detrás de la que va por su cuenta. */
+const HERD_DELAY = 1500;
 /** Cuántas veces más rápido que paseando sale del agua el animal al que va a ver la cuidadora. */
 const CALLED_SPEED = 2.4;
 /** Entre el agua (`FLAT_DEPTH`) y los nenúfares (dos más arriba): por aquí pasa por detrás de ellos. */
@@ -665,6 +667,22 @@ export class Pens {
     return pen && w && pool ? { pen, w, pool } : null;
   }
 
+  /** En rebaño (`herd`, solo con sus dibujos en 3D): al echar a andar va detrás de las demás o, si va por su cuenta, las demás detrás. */
+  private inHerd(pen: Pen, w: Wanderer, all: Wanderer[], next: Roamer): Roamer {
+    const share = w.species && species3d(w.species)?.herd;
+    if (!share || w.roam.target !== null || next.target === null || !frame3d(w.walker.object)) return next;
+    const others = all.filter((o) => o !== w && !o.lent);
+    if (Math.random() < share) {
+      const target = herdTarget(w.roam.pos, others.map((o) => o.roam), pen.space, Math.random);
+      return target ? { ...next, target } : next;
+    }
+    for (const o of others) {
+      const free = o.roam.target === null && o.residentId !== this.held && !(o.residentId !== null && isSick(this.care, o.residentId));
+      if (free) o.roam = { ...o.roam, rest: Math.min(o.roam.rest, 300 + Math.random() * HERD_DELAY) };
+    }
+    return next;
+  }
+
   private roam(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): void {
     if (this.swim(pen, w, all, delta)) return;
     if (this.drink(pen, w, all, delta)) {
@@ -677,7 +695,7 @@ export class Pens {
       return;
     }
     const others = all.filter((o) => o !== w && !o.lent).map((o) => o.roam);
-    const next = stepRoamer(w.roam, others, pen.space, delta, Math.random);
+    const next = this.inHerd(pen, w, all, stepRoamer(w.roam, others, pen.space, delta, Math.random));
     const moved = next.pos.x !== w.roam.pos.x || next.pos.y !== w.roam.pos.y;
     // Los animales en 3D descansan más al llegar: les da tiempo a hacer algún gesto.
     const arrived = w.roam.target !== null && next.target === null;
@@ -904,6 +922,7 @@ export class Pens {
       if (time - w.heartAt < HEART_EVERY) continue;
       w.heartAt = time;
       this.heartsShown++;
+      setPetted3d(w.walker.object);
       this.hearts({ x: w.walker.x, y: w.walker.y });
       this.hearts(visitor);
     }

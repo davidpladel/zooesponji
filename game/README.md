@@ -116,6 +116,8 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **Los que nadan:** `swims` en `SPECIES_3D` (patos; valdrá para los pingüinos). El agua de su recinto deja de ser obstáculo solo para ellos y solo si ya
   tienen sus dibujos. Reglas en `core/swim.ts` (`stepSwimmer`, `landing`); dibujos `nada-<vista>` y `flota`, ya cortados por la línea del agua.
   Si la cuidadora va a ver a uno que nada, sale a la orilla y ella lo espera (`meetingPoint` e `isComing` en `Pens.ts`).
+- **Granja de contacto:** `cuddle` en la especie (ovejas): la cara de gusto al acariciarla un visitante. `Pens` avisa con `setPetted3d` cuando salen los corazones.
+- **Ir en rebaño:** `herd` en la especie (ovejas), de 0 a 1: cuántas veces, al echar a andar, va hacia las demás (`herdTarget` en `core/flock.ts`). Sin sus dibujos en 3D, pasean como siempre.
 - **Un aspecto propio solo en 3D:** `OWN_LOOK_3D` (`sombra` → `pantera-sombra`), para animales que con el dibujo de siempre son iguales (Sombra y Pompón).
 - **Beber:** `drinks` en la especie: dibujos, cada cuánto y, en px, lo que se queda de la charca (`reach`), lo que asoma el hocico (`snout`) y el sitio que se le deja (`room`). `Pens` la lleva a la orilla libre más cercana (`waterEdge` en `core/flock.ts`), mirando
   al agua y sin entrar, y mientras bebe no la mueve nadie. Los dibujos `bebe*` miran a la izquierda; `snout` se mide en ellos y tiene que pasar los 8 px de tierra pintados en el borde.

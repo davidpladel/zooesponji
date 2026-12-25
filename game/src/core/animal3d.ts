@@ -37,6 +37,10 @@ export interface Species3d {
     gestures: Steps3d;
     own: Steps3d;
   };
+  /** La cara de gusto cuando un visitante la acaricia (granja de contacto). */
+  cuddle?: readonly Step[];
+  /** De 0 a 1: cuántas veces, al ir a algún sitio, va detrás de las demás. */
+  herd?: number;
   reactions: Readonly<Record<Reaction, readonly Step[]>>;
   /** Dibujos que tiene que traer cada hoja. */
   sheets: Readonly<Record<Sheet3dKind, readonly string[]>>;
@@ -64,6 +68,8 @@ const PEN_FIRST = 2000;
 const PEN_BETWEEN = 10_000;
 const MEAL_BETWEEN = 4000;
 const SNEEZE_BETWEEN = 6000;
+/** Ms que una caricia espera a que acabe de llegar. */
+const CUDDLE_WAIT = 2000;
 
 const SNEEZE: readonly Step[] = [['estornuda0', 220], ['estornuda1', 420], ['estornuda2', 320], ['estornuda3', 420]];
 const CURED: readonly Step[] = [['feliz0', 110], ['feliz1', 100], ['feliz2', 170], ['feliz1', 100]];
@@ -156,6 +162,9 @@ export class PenLife {
   private readonly splashes: Gestures | null;
   private afloat = false;
   private sip: Strip | null = null;
+  private cuddle: Strip | null = null;
+  /** Ms que le quedan a una caricia que la ha pillado andando. */
+  private cuddleWait = 0;
   private full = false;
   constructor(private readonly def: Species3d, look: string, rng: Rng = Math.random) {
     const own = def.own[look];
@@ -168,7 +177,12 @@ export class PenLife {
 
   /** ¿A mitad de un gesto? El recinto espera a que lo acabe antes de llevarlo a otro sitio. */
   get busy(): boolean {
-    return this.gestures.busy || this.splashes?.busy === true || this.sip !== null;
+    return this.gestures.busy || this.splashes?.busy === true || this.sip !== null || this.cuddle !== null;
+  }
+
+  /** La acarician: en cuanto esté parada, cara de gusto. */
+  petted(): void {
+    if (this.def.cuddle && !this.cuddle) this.cuddleWait = CUDDLE_WAIT;
   }
 
   /** ¿Ha acabado de beber, o lo ha dejado a medias? Hasta que se aparta de la orilla. */
@@ -190,6 +204,9 @@ export class PenLife {
     }
     if (afloat && this.splashes) return this.swim(delta, this.splashes, walking, facing, calm || sick);
     if (walking || calm || sick) this.gestures.cut();
+    if (calm || sick) this.cuddleWait = 0;
+    if (walking || calm || sick) this.cuddle = null;
+    this.cuddleWait = Math.max(0, this.cuddleWait - delta);
     if (!shore) this.full = false;
     else if (walking || calm || sick || !this.def.drinks) this.full = true;
     if (!shore || this.full) this.sip = null;
@@ -207,6 +224,17 @@ export class PenLife {
       if (frame) return { name: frame, flip: shore === 'right' };
       this.sip = null;
       this.full = true;
+    }
+    if (this.cuddleWait > 0 && !this.cuddle) {
+      this.cuddleWait = 0;
+      this.gestures.cut();
+      this.cuddle = new Strip(this.def.cuddle!);
+      delta = 0;
+    }
+    if (this.cuddle) {
+      const frame = this.cuddle.advance(delta);
+      if (frame) return { name: frame, flip: restFlip };
+      this.cuddle = null;
     }
     const gesture = calm ? null : this.gestures.play(delta);
     return { name: gesture ?? this.still.frame(delta), flip: restFlip };

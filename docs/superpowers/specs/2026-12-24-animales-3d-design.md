@@ -98,7 +98,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 ## Lo decidido por David el 2026-12-24
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
-- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas → cerdos → caballos → gallinas y gallo →
+- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos → caballos → gallinas y gallo →
   pingüinos → jirafas → cebras → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie, lo mínimo: tipos, unitarias de lo tocado y una prueba de juego de esa
@@ -125,6 +125,8 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Patos (2026-12-25):** Remo es un pato corredor, alto y canela: el libro solo dice que es rápido y la raza se eligió aquí. ¿Le gusta?
 - **Patos:** Pío, al comer y curarse, va al 70 % de los mayores, por lo que pidió con Jose. ¿Está bien ese tamaño?
 - **Panteras (2026-12-25):** miden 23 px y no 20, casi como la leona (24), porque con la cabeza tan grande el cuerpo quedaba pequeño. ¿Le vale ese tamaño?
+- **Ovejas (2026-12-25):** Algodón lleva la cara y las patas marrones, para que de lejos no se confunda con Lana; el libro no dice de qué color las tiene. ¿Le gusta?
+- **Ovejas:** van en rebaño: 8 de cada 10 veces, la que echa a andar va hacia donde están las demás. ¿Se ven demasiado juntas?
 
 ## Cómo quedó
 
@@ -224,6 +226,25 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Peso:** 2,0 MB los cinco. **Blender:** 810 dibujos, 25 minutos, más las muestras.
 - **Pruebas:** `patos3d.spec.ts` (3), sin azar. Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna: nadan solos, y dar de comer y curar ya tenían las suyas.
+
+### Bloque 6 — Ovejas (2026-12-25)
+
+- Lana, Bolita, Trueno, Algodón y Rizos están en 3D en el recinto, al comer, en la clínica y en la cura, con las cinco vistas. Lo investigado, con sus
+  enlaces, en `art-work/oveja-3d/COMPORTAMIENTO.md` (repo privado). **Falta que David las dé por buenas.**
+- **La lana es una sola pieza** con bultos suaves (`nube`, en `comun-3d/piel.py`), no bolas pegadas. La cara y las patas van sin lana.
+- **Se distinguen sin leer, también a 20 px:** Lana, crema y con la cara rosada; Bolita, tostada, redonda y de patas cortas; Trueno, negra, con la cara lila más
+  clara y los ojos dorados; Algodón, la más grande y esponjosa, con la cara marrón; Rizos, gris, con caracoles y uno que le cae en el ojo.
+- **Su gesto:** a Lana se le sube la gallina a la cabeza y se echa sin tirarla; Bolita rueda en su sitio y acaba sentada; Trueno da un respingo, se tapa los ojos con
+  las orejas y se asoma; Algodón se infla y se frota contra el aire; Rizos sopla el caracol, que vuelve a caer. Todas pastan, rumian, balan, brincan, se
+  sacuden la lana, se estiran, bostezan, estornudan y guiñan un ojo. No beben: no hay agua en su recinto.
+- **Caricias, igual que siempre** (se apartan de quien pasa, van con quien se para y siguen a la cuidadora), y ahora con cara de gusto: `cuddle` en la especie.
+  Sale con los corazones; si la pillan llegando, espera a pararse. Malita o si van a darle de comer, no.
+- **Se siguen unas a otras** (`herd` en la especie, `herdTarget` en `core/flock.ts`): la que echa a andar va casi siempre hacia las demás; si va por su cuenta, las que
+  descansan la siguen enseguida. El detalle proponía no hacerlo; el encargo de la noche lo pedía. Nunca cortan un gesto ni pisan un obstáculo.
+- **La gallina es su amiga:** con ella se frotan la cara (`mimo`) y no sale ningún dibujo de comer.
+- **Peso:** 1,9 MB las cinco. **Blender:** 645 dibujos, 20 minutos en dos procesos, más las muestras.
+- **Pruebas:** `ovejas3d.spec.ts` (3), sin azar. Solo en el PC: GitHub no tiene los dibujos.
+- **Estadísticas:** ninguna: acariciar lo hacen los visitantes solos, y dar de comer y curar ya tenían las suyas.
 
 ### Diagonales de la cuidadora (2026-12-24)
 

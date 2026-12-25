@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { rectContains } from '../../src/core/interaction';
 import { MIN_GAP, pickWanderTarget } from '../../src/core/obstacles';
-import { BODY_RADIUS, fleeTarget, followTarget, gapBetween, penSpace, spreadPositions, stepRoamer, waterEdge, type Roamer } from '../../src/core/flock';
+import { BODY_RADIUS, fleeTarget, followTarget, gapBetween, herdTarget, penSpace, spreadPositions, stepRoamer, waterEdge, type Roamer } from '../../src/core/flock';
 import { SPECIES_3D } from '../../src/data/looks3d';
 import { readEnclosures, readProps, readWater, type TiledMap } from '../../src/core/tiledmap';
 
@@ -240,5 +240,32 @@ describe('beber en la orilla', () => {
       expect(edge.at.x).toBeLessThanOrEqual(space.inner.x + space.inner.width - 8);
     }
     expect(without).toBeLessThan(200);
+  });
+});
+
+describe('ir en rebaño', () => {
+  const space = { inner: { x: 0, y: 0, width: 224, height: 144 }, obstacles: [{ x: 100, y: 60, width: 32, height: 16 }] };
+  const walker: Roamer = { pos: { x: 180, y: 110 }, target: { x: 60, y: 40 }, rest: 0 };
+  const idle: Roamer = { pos: { x: 200, y: 20 }, target: null, rest: 500 };
+
+  it('va a donde va la que está andando: cerca, sin pisar a nadie ni los obstáculos', () => {
+    const rng = seeded(5);
+    let found = 0;
+    for (let i = 0; i < 200; i++) {
+      const to = herdTarget({ x: 20, y: 100 }, [idle, walker], space, rng);
+      if (!to) continue;
+      found++;
+      expect(distance(to, walker.target!)).toBeLessThanOrEqual(36);
+      for (const p of [walker.target!, walker.pos, idle.pos]) expect(distance(to, p)).toBeGreaterThanOrEqual(MIN_GAP);
+      expect(space.obstacles.some((r) => rectContains(r, to))).toBe(false);
+    }
+    expect(found).toBeGreaterThan(150);
+  });
+
+  it('si ninguna anda, se arrima a la más cercana; sola, o si no cabe, null', () => {
+    const to = herdTarget({ x: 150, y: 30 }, [idle, { ...walker, target: null }], space, seeded(5));
+    expect(distance(to!, idle.pos)).toBeLessThanOrEqual(36);
+    expect(herdTarget({ x: 20, y: 100 }, [], space, seeded(5))).toBeNull();
+    expect(herdTarget({ x: 5, y: 5 }, [{ ...idle, pos: { x: 10, y: 10 } }], { inner: { x: 0, y: 0, width: 20, height: 20 }, obstacles: [] }, seeded(5))).toBeNull();
   });
 });

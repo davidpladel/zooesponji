@@ -150,6 +150,30 @@ export function followTarget(pos: Vec, to: Vec, space: PenSpace, keep = 20, marg
   return reachable(pos, { x: pos.x + (dx / d) * (d - keep), y: pos.y + (dy / d) * (d - keep) }, space, margin);
 }
 
+/** Lo cerca (px) que se queda de otra la que va detrás de ella. */
+const HERD_NEAR = 22;
+const HERD_FAR = 36;
+
+/**
+ * Ir en rebaño: un sitio libre junto a la más cercana de las que andan (a donde va) o, si no anda ninguna, junto a la más
+ * cercana. Null si está sola o no cabe.
+ */
+export function herdTarget(pos: Vec, others: readonly Roamer[], space: PenSpace, rng: Rng, margin = 8): Vec | null {
+  const walking = others.filter((o) => o.target !== null);
+  const group = walking.length > 0 ? walking : others;
+  const lead = [...group].sort((a, b) => Math.hypot(a.pos.x - pos.x, a.pos.y - pos.y) - Math.hypot(b.pos.x - pos.x, b.pos.y - pos.y))[0];
+  if (!lead) return null;
+  const to = lead.target ?? lead.pos;
+  const occupied = others.flatMap((o) => (o.target ? [o.pos, o.target] : [o.pos]));
+  for (let i = 0; i < 12; i++) {
+    const angle = rng() * Math.PI * 2;
+    const far = HERD_NEAR + rng() * (HERD_FAR - HERD_NEAR);
+    const p = { x: to.x + Math.cos(angle) * far, y: to.y + Math.sin(angle) * far };
+    if (!tooClose(p, occupied) && reachable(pos, p, space, margin)) return p;
+  }
+  return null;
+}
+
 /** Un sitio para beber: dónde se pone el animal y hacia qué lado tiene el agua. */
 export interface WaterEdge {
   at: Vec;
