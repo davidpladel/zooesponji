@@ -39,17 +39,17 @@ cuidadora, o que el móvil vaya a tirones.
 
 ## El reparto (propuesta)
 
-Catorce, para que **no se repita ninguno**. Todos inventados. Ropa de calle de hoy, nunca disfraces de un país. Los nombres son solo para los archivos: no salen en el juego.
+Catorce, para que **no se repita ninguno**. Son muñecos, no retratos. Ropa de calle de hoy, nunca disfraces de un país. Los nombres son solo para los archivos: no salen en el juego.
 **Nadie lleva camisa verde con pantalón beige**: eso es de la cuidadora y el niño tiene que encontrarla enseguida.
 
 | Archivo | Quién | Por lo que se le reconoce de lejos | Gesto propio | Alto (px) |
 |---|---|---|---|---|
 | `nora` | Niña, piel oliva, media melena negra | **Gafas rojas redondas** y peto amarillo | Se sube las gafas | 28 |
-| `hugo` | Niño pelirrojo con pecas | Camiseta de rayas azules y **mochila de rana** | Da saltitos y la rana bota | 28 |
+| `par-alto` | **Dos niños que van juntos** (David): el mayor, delgado, pelo castaño oscuro liso | **Flequillo recto**, sonrisa grande, **sudadera granate** con capucha; pantalón y zapatillas negros | Choca la mano con el otro | 30 |
 | `amara` | Niña de piel muy oscura | **Dos moños redondos** con lazos y vestido naranja | Gira y le vuela el vestido | 27 |
-| `kenji` | Niño de rasgos asiáticos, pelo a tazón | Chubasquero rojo y **prismáticos** | Mira con los prismáticos | 27 |
+| `par-bajo` | El pequeño de los dos, **una cabeza más bajo**, pelo castaño corto | Pelo **levantado por delante**, sonrisa tranquila, **jersey azul marino con muñecos de jengibre**; pantalón y zapatillas negros | Choca la mano con el otro | 24 |
 | `iker` | Niño de piel clara, rizos castaños | **Silla de ruedas** con ruedas amarillas; jersey turquesa | Levanta los brazos, contento | 26 |
-| `sofi` | La más pequeña, rubia | Gorro con orejas de oso y **un peluche** más grande que su cabeza | Abraza al peluche | 22 |
+| `sofi` | La más pequeña, de rasgos asiáticos, pelo negro | Gorro con orejas de oso y **un peluche** más grande que su cabeza | Abraza al peluche | 22 |
 | `samir` | Papá de piel morena | **Barba negra** y camisa azul de cuadros | Se rasca la barba pensando | 39 |
 | `laila` | Mamá de piel morena | **Pañuelo lila** en la cabeza y vestido largo malva | Saluda con las dos manos | 37 |
 | `maia` | Joven de piel tostada | **Sombrero de paja** y trenza larguísima | Se abanica con el sombrero | 37 |
@@ -59,8 +59,9 @@ Catorce, para que **no se repita ninguno**. Todos inventados. Ropa de calle de h
 | `wen` | Abuelo de rasgos asiáticos | **Bastón**, chaleco granate y barbita blanca | Señala con el bastón | 33 |
 | `ravi` | Abuelo de piel morena | **Bigote blanco enorme** y boina azul | Se atusa el bigote | 34 |
 
+- **En la ropa, ni letras ni marcas.** Los muñecos de jengibre del jersey, tres o cuatro y grandes: a este tamaño, muchos pequeños se ven como manchas.
 - Siete mujeres y niñas, siete hombres y niños. Cada rasgo se tiene que ver con el muñeco a su tamaño de juego: el que no se vea, se agranda o se cambia.
-- **De espaldas también se les distingue:** moños, mochila, sombrero, pañuelo, trenza, silla.
+- **De espaldas también se les distingue:** moños, capucha, sombrero, pañuelo, trenza, silla.
 - La cuidadora mide 36; los niños, unas tres cuartas partes. El sombrero, el moño y los moñitos no cuentan en el alto.
 
 ## El cuerpo común
@@ -94,6 +95,34 @@ Siempre **uno a uno y tranquilos**: la mirada tiene que ir a los animales.
 - `iker` no se agacha: se inclina desde la silla. Tiene los mismos nombres de dibujo que los demás.
 - Durante el tutorial, solo andan y se paran, como ahora.
 - Los corazones de acariciar siguen igual. Bocadillos, ninguno.
+
+## Los dos niños que van juntos
+
+**Decidido por David:** `par-alto` y `par-bajo` van siempre juntos: andan uno al lado del otro, o uno detrás donde no caben; se paran ante la misma jaula, se esperan y se van a la vez. El cómo es propuesta.
+
+**La idea:** uno guía (`par-alto`) y el otro acompaña. Solo el guía elige adónde ir; el acompañante no tiene paseo propio. Los otros doce no cambian en nada.
+
+- **Lado a lado:** a 14 px. Medido en el mapa: **ningún camino tiene menos de dos casillas de ancho** (1.122 de las 1.589 casillas son de caminos de dos), así que caben en todos. Si el sitio de al lado
+  no se pisa (puertas, esquinas, junto a un adorno), el pequeño se pone **detrás**, a 14 px, por donde ha pasado el otro, y vuelve a su lado cuando hay sitio. Pasa de un sitio a otro andando, nunca de golpe.
+- **El pequeño, siempre delante para quien mira:** si andan de lado, va por el lado de abajo de la pantalla; así el alto no lo tapa.
+- **Se esperan:** si el pequeño queda a más de 28 px, el guía se para hasta que llega. El pequeño puede ir un poco más deprisa (36 px/s) para alcanzarlo, sin salirse de lo que se pisa.
+- **Pararse y salir:** se paran a la vez, miran a la misma jaula y echan a andar a la vez, con un solo rato de espera para los dos. Señalan los dos, o señala uno y ríe el otro.
+- **Entrar e irse:** hoy nadie entra ni sale del parque: los 14 están desde el principio y no paran de pasear. Los dos aparecen juntos y siguen juntos. Entrar e irse a la vez vale para las ovejas y el
+  establo y, cuando se haga en 3D, para la sala del acuario, donde ocuparán dos sitios.
+- **Chocar la mano:** cada uno tiene sus tres dibujos, de lado; salen a la vez, uno mirando a la derecha y otro a la izquierda. Solo parados y uno al lado del otro.
+
+| Dónde | Qué hacen |
+|---|---|
+| **Ovejas y establo** | Entran solo si caben los dos: caben 3, así que tiene que haber sitio para 2. Al entrar cuentan los dos desde que echan a andar. Si no caben, otro paseo |
+| **Montar** | Sube uno si hay un caballo libre; el otro se queda parado donde está, mirándolo, y no se va. Si queda otro caballo libre a su lado, puede subir también. Al bajar el último se juntan andando y salen. Vale con cualquiera de los dos |
+| **Banco** | Solo uno con **los dos sitios libres**; los reservan a la vez. Se sientan y se levantan juntos. Si no hay ninguno, no se sientan. Nadie ocupa el segundo sitio aunque uno tarde |
+| **Tope de visitantes** | Siguen siendo 14: ellos son dos de los 14, no dos más |
+| **Falta el dibujo de uno** | Las dos hojas se piden y se sueltan juntas. Hasta que estén **las dos**, los dos salen con el dibujo de siempre, y siguen yendo juntos: nunca uno en 3D y otro no |
+| **No encuentran cómo juntarse** | Si a los 10 s de bajar del caballo no hay camino, el pequeño aparece al lado del guía cuando ninguno de los dos se ve en pantalla |
+| **Tutorial** | Andan juntos; sin gestos, como los demás |
+
+En el código: la regla de dónde va el acompañante, en `core/pair.ts`, sin Phaser y con sus pruebas; `VisitorCrowd` solo la usa. Ocupan los sitios 2 y 10 de los 14, que comparten dibujo de siempre
+y dejan libre el primero, el que usan las pruebas de hoy.
 
 ## Los bancos
 
@@ -130,7 +159,7 @@ Cuando esté la monta (`2026-12-25-monta-3d-design.md`), el visitante es una hoj
 - Son **14 personas y no 8**, así que la hoja se llama por la persona (`monta-nora`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
 - `iker` también monta: su silla lo espera junto a la valla.
 - Todos se modelan a **7,5 px por unidad, como la cuidadora**, y cada figura ya con su tamaño: la escala sobre el caballo es 1,125 para todos, niños incluidos.
-- Montados llevan las dos manos en las riendas. Bastón, abanico y peluche no se ven; los prismáticos y la cámara cuelgan del cuello; mochila, sombrero, trenza y moños se quedan. Los vestidos largos (`laila`,
+- Montados llevan las dos manos en las riendas. Bastón, abanico y peluche no se ven; la cámara cuelga del cuello; sombrero, trenza y moños se quedan. Los vestidos largos (`laila`,
   `carmen`, `amara`) se abren a los lados de la silla, con pantalón o mallas debajo.
 
 **El acuario** sigue con los de siempre hasta que se rehaga por dentro, igual que la cuidadora. La spec de interiores los deja fuera a propósito; cuando le toque,
@@ -163,6 +192,13 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Echa a andar a mitad de un gesto | Lo deja al instante | Unitaria |
 | Banco libre, ocupado, medio lleno o lejos del camino | Solo se usa un sitio libre y cercano; nunca dos en el mismo | Unitaria |
 | Banco que mira a cada lado | La postura y el orden de delante y detrás que tocan | Unitaria |
+| Los dos juntos: camino ancho, puerta, esquina | Al lado, detrás y otra vez al lado; nunca encima uno del otro ni por el césped | Unitaria |
+| Los dos: uno se retrasa | El guía lo espera; al salir, los dos a la vez | Unitaria |
+| Los dos: ovejas con 0, 1, 2 y 3 dentro | Entran con 0 y 1; con 2 y 3, no. Nunca más de 3 | Unitaria |
+| Los dos: monta el alto, monta el pequeño, montan los dos | El que no monta espera; no se van hasta bajar el último | Unitaria |
+| Los dos: banco vacío, con uno sentado, ocupado a la vez por otro | Solo el vacío; se sientan y se levantan juntos | Unitaria |
+| Los dos: falta una hoja, o llega tarde | Los dos con el dibujo de siempre hasta tener ambas | Unitaria |
+| Son 14 y no 16 | Los dos cuentan dentro del tope | Unitaria |
 | La silla | No se sienta en el banco ni se agacha | Unitaria |
 | Acaricia una oveja | Corazones como hoy y 3 dentro como mucho | Las de hoy: `ovejas3d`, `zoo-grande` |
 | Monta a caballo y se baja | No aparecen dos a la vez: el muñeco se esconde mientras se ve la hoja montada | Unitaria; `caballos`, en la tanda final |
@@ -170,7 +206,7 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | La hoja se suelta y vuelve | De siempre, y otra vez en 3D; sin huecos | Unitaria de `SheetUse`, que ya está |
 | Partida vieja | Igual que una nueva: no se guarda nada de los visitantes | No hace falta |
 
-**Pruebas mínimas al construir:** tipos; unitarias de lo tocado; y una de juego, `visitantes3d.spec.ts`, de tres casos y con `--workers=1`: los 14 salen distintos y andan mirando hacia donde van; uno va a
+**Pruebas mínimas al construir:** tipos; unitarias de lo tocado; y una de juego, `visitantes3d.spec.ts`, de tres casos y con `--workers=1`: los 14 salen distintos, andan mirando hacia donde van y, durante 20 s, los dos niños no se separan; uno va a
 un banco, se sienta mirando al camino y se levanta; y sin las hojas sale todo como siempre. Si aún no hay bancos nuevos, el segundo caso se apunta como pendiente y no se escribe a medias.
 **Para la tanda final:** `caballos`, `repaso-213`, `retoques-213`, `revision-213`, `acuario`, `zoo-grande` y `ovejas3d`. Ninguna se cambia.
 
@@ -182,13 +218,14 @@ un banco, se sienta mirando al camino y se levanta; y sin las hojas sale todo co
 
 Cuando le toque Blender, y por partes que funcionan solas:
 
-1. **Lámina con los 14 quietos**, `art-work/visitantes-3d/visitantes.png` (repo privado): en grande y a tamaño de juego, junto a la cuidadora y un león. Se enseña a David y se sigue sin esperar.
+1. **Lámina con los 14 quietos**, `art-work/visitantes-3d/visitantes.png` (repo privado): en grande y a tamaño de juego, junto a la cuidadora y un león. Los dos niños que van juntos, **uno al lado del otro**. Se enseña a David y se sigue sin esperar.
 2. Muestra de andar de uno de cada figura y de la silla. Se corrige una vez.
 3. Hojas, tira, GIF, script y un `.blend` por muñeco.
 4. En el juego: andar, pararse y gestos, con el repuesto. Commit.
 5. Acariciar, señalar y saludar. Commit.
-6. Bancos, cuando estén los del parque. Commit.
-7. Medir memoria y fluidez con el zoo completo, y poner al día esta spec, los pendientes y los dos README.
+6. Los dos niños juntos. Commit.
+7. Bancos, cuando estén los del parque. Commit.
+8. Medir memoria y fluidez con el zoo completo, y poner al día esta spec, los pendientes y los dos README.
 
 ## Dudas para David
 
