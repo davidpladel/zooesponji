@@ -341,7 +341,8 @@ dibujos nuevos: sale el de siempre.
 ## El zoo grande (David, 2026-12-25)
 
 **Plano aprobado por David:** de 117×75 a **184×111 casillas** (David vio 175×109; las jaulas miden lo mismo). Las casillas de más son para que tienda y clínica no tapen a las cabras y para el arroyo de la derecha. Sustituye a «solo crece la de los pingüinos» y a la charca de elefantes de 96×80. Cada jaula sigue en su zona y con las mismas vecinas.
-Borrador y programas, en el repo privado (`art-work/parque-3d/mapa-nuevo/`). `make-zoo-map.mjs` y `zoo.tmj` del juego, sin tocar.
+**Puesto en el juego, apagado:** `?vista=b&mapa=grande`, solo en desarrollo; el de hoy no cambia. Va al lado y no en su lugar porque lleva piezas que solo existen en Blender: sin el parque en 3D saldrían huecos.
+Por ahora se ve con el suelo de siempre. **Falta** el parque dibujado para este mapa (exterior), y al cambiar uno por otro, `share: .5, atMost: 5` en los pingüinos (`looks3d.ts`).
 
 | Jaula | Animales | Suelo por dentro, en casillas | Agua, en casillas |
 |---|---|---|---|
@@ -358,7 +359,7 @@ Borrador y programas, en el repo privado (`art-work/parque-3d/mapa-nuevo/`). `ma
 | Leones | 2 | 14×9 → 18×12 | — |
 
 - **Caminos:** anillo y avenidas, de 2 a 3 casillas; la cruz, de 3 a 5. **En curva, como el río** (David); el suelo se pinta con las curvas, no con las casillas (`rutas.json`, `rio.json`).
-- **La cascada grande, desde el camino** (David: «está muy lejos del camino»): el anillo pasa por delante. Al llegar, la cámara se aleja y sube para que quepa entera con la cuidadora (en 844×390, de 2 a 1,75) y vuelve sola. Probado en cálculo con tres móviles y una tableta; falta ponerlo en el juego y mirar que los botones no la tapen.
+- **La cascada grande, desde el camino** (David: «está muy lejos del camino»): el anillo pasa por delante. Al llegar, la cámara se aleja y sube para que quepa entera con la cuidadora (en 844×390, de 2 a 1,75) y vuelve sola. Puesto en el juego y probado (`mapa-grande.spec.ts`).
 - **Tiempo andando a la velocidad de hoy** (rutas del juego): atajando en diagonal, el viaje más largo pasa de 27 a 40 s; el medio, de 12 a 17 s. Se compensa corriendo cuando va lejos (`2026-12-25-correr-y-trotar-design.md`).
 - **Comprobado con el código del juego, en el borrador:** se llega a todas las puertas y a todo el suelo libre de cada jaula; los que tienen charca encuentran sitio para beber; pingüinos, patos y elefantes nadan sin pisarse y siempre tienen orilla para salir.
 - **Los elefantes caben en su charca:** mide 208×144 px y necesitan 84×36 de agua útil (ideal, 100×44), medido en sus dibujos por la sesión de los elefantes. Ya tienen dibujos de chapotear y de revolcarse. Juega uno cada vez.
@@ -392,7 +393,7 @@ David: «los niños no deben perder sus avances, monedas, animales, jaulas abier
 - Suelo, río, plantas, tableros, farolas y vallas del exterior: van por coordenadas del mapa y hay que recolocarlos.
 - Suelo por trozos cercanos: entero pesaría 2,2 veces más. Sin medir en móvil.
 - Mapa del botón: sale solo del mapa, pero todo se ve un tercio más pequeño. Mirar que los iconos no se pisen.
-- Pruebas: en una copia aparte, 20 unitarias que hoy pasan fallan con el mapa nuevo (17 de `swim.test.ts`, y una de `caminos`, `flock` y `park`). `zoomap.test.ts` y `recintos.test.ts` no arrancaron en la copia, así que faltan por mirar. Se cambian las medidas, no lo que comprueban.
+- Pruebas: mientras convivan los dos mapas no cambia ninguna de las de hoy. Al quitar el de hoy, cambian por medidas 17 de `swim.test.ts` y una de `caminos`, `flock` y `park`; faltan por mirar `zoomap`, `recintos` y unas doce de juego con sitios fijos.
 - Sin mirar todavía: el tutorial paso a paso y cuántos visitantes hacen falta.
 - La sabana es tan ancha que no se ve entera en la pantalla.
 

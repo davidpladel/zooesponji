@@ -184,6 +184,10 @@ siguiente de la lista del recinto al precio de su especie. Las especies grandes 
 ## Mapa del zoo
 
 Todo el mapa sale de `scripts/make-zoo-map.mjs` (`npm run make:zoo-map` → `public/assets/maps/zoo.tmj`, 117×75 casillas).
+
+**El zoo grande** (184×111, David 2026-12-25) va al lado: `make-zoo-map-grande.mjs` → `zoo-grande.tmj`. Solo se carga en desarrollo, con `?vista=b&mapa=grande`; al encender el parque en 3D sustituye al de hoy.
+Sus objetos `mirador` dicen qué se mira desde el camino: allí la cámara se aleja y vuelve sola (`core/lookout.ts`). Pruebas: `zoo-grande.test.ts`, `lookout.test.ts`, `mapa-grande.spec.ts`.
+
 Plaza de la fuente de 15×13 con la fuente sobre una isla de su tamaño, caminos de 3 de ancho que llegan a la plaza,
 recintos de al menos 14×9 por dentro con el paisaje de cada especie y farolas repartidas solas por los caminos.
 

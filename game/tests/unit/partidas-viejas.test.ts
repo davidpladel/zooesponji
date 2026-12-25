@@ -15,7 +15,8 @@ import { isPenId, PENS, residentsIn } from '../../src/data/pens';
  */
 const leer = (ruta: string): unknown => JSON.parse(readFileSync(fileURLToPath(new URL(ruta, import.meta.url)), 'utf8'));
 const partidas = leer('./data/partidas-viejas.json') as { version: string; caso: string; guardado: Record<string, any> }[];
-const map = leer('../../public/assets/maps/zoo.tmj') as TiledMap;
+/** El de hoy y el grande: mientras convivan, las partidas valen para los dos. */
+const mapas = (['zoo', 'zoo-grande'] as const).map((mapa) => ({ mapa, map: leer(`../../public/assets/maps/${mapa}.tmj`) as TiledMap }));
 
 function almacen(inicial: Record<string, string>): KeyValueStore & { datos: Record<string, string> } {
   const datos = { ...inicial };
@@ -57,7 +58,7 @@ describe.each(partidas)('partida de la $version, $caso', ({ guardado }) => {
     expect(Object.keys(s.datos)).toEqual([SAVE_KEY]); // sin copia de «partida rota»
   });
 
-  it('se puede jugar: cada animal cae dentro de su jaula, fuera del agua y de las rocas', async () => {
+  it.each(mapas)('se puede jugar en $mapa: cada animal cae dentro de su jaula, fuera del agua y de las rocas', async ({ map }) => {
     const abierta = await abrir(guardado);
     const props = readProps(map);
     const waters = readWater(map);
@@ -101,7 +102,7 @@ describe('partidas de antes de la 2.0 y sitio de salida', () => {
     }
   });
 
-  it('desde la entrada se llega a la puerta de todas las jaulas', () => {
+  it.each(mapas)('en $mapa, desde la entrada se llega a la puerta de todas las jaulas', ({ map }) => {
     const grid = withSolidProps(buildWalkGrid(map), readProps(map), map.tilewidth);
     const inicio = readSpawn(map);
     expect(isWalkable(grid, inicio.x, inicio.y)).toBe(true);

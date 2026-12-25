@@ -5,7 +5,7 @@ import { FOOD_IDS, type FoodId } from '../data/foods';
 import { atStart3d } from '../data/looks3d';
 import { withVersion } from '../core/cacheBust';
 import type { Park3dArt } from '../core/park3d';
-import { groundRatio } from '../core/vista';
+import { groundRatio, zooMapFile } from '../core/vista';
 import { DECOR_KINDS, resolveLook, type ArtManifest, type DecorKind, type SheetInfo } from './manifest';
 
 export type { Facing };
@@ -67,7 +67,10 @@ export const park3dKey = (name: string | number): string => `parque3d-${name}`;
 
 /** El parque en 3D, si está importado y se ve con la vista tumbada: sus dibujos están hechos para ella. Null, el de siempre. */
 export function park3d(m: ArtManifest | null = current): Park3dArt | null {
-  return groundRatio(window.location.search, import.meta.env.DEV) < 1 ? (m?.parque3d ?? null) : null;
+  const { search } = window.location;
+  // El dibujado es el del mapa de hoy: encima del zoo grande no vale.
+  if (zooMapFile(search, import.meta.env.DEV) !== 'zoo') return null;
+  return groundRatio(search, import.meta.env.DEV) < 1 ? (m?.parque3d ?? null) : null;
 }
 
 /** Encola en el loader todas las imágenes del manifiesto. */

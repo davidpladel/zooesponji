@@ -13,6 +13,14 @@ export function groundRatio(search: string, dev: boolean): number {
   return asked === 'b' ? RATIO_B : asked === 'a' ? 1 : GROUND_RATIO;
 }
 
+/**
+ * El mapa de esta partida. El zoo grande lleva dentro piezas que solo existen dibujadas en Blender: mientras el parque en 3D esté
+ * apagado se prueba en desarrollo con `?vista=b&mapa=grande`. Nada de lo guardado depende de cuál sea.
+ */
+export function zooMapFile(search: string, dev: boolean): 'zoo' | 'zoo-grande' {
+  return dev && new URLSearchParams(search).get('mapa') === 'grande' ? 'zoo-grande' : 'zoo';
+}
+
 export interface MapView {
   x: number;
   y: number;

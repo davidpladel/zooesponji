@@ -8,6 +8,7 @@ import { facingFromDelta } from '../core/facing';
 import { approachTile, rectContains } from '../core/interaction';
 import { inJoystickZone } from '../core/joystick';
 import { stepAlongPath, tileCenter, walkBy, worldToTile, type Vec } from '../core/movement';
+import { lookoutView, readLookouts, type Lookout } from '../core/lookout';
 import { besideStanding, groundRatio, mapToScreen, stepOnMap } from '../core/vista';
 import { layFlat, ratioOf, standUp, undeclared } from '../world/standing';
 import { findPathOrNearest, isWalkable, withDiagonals, type Point, type WalkGrid } from '../core/pathfinding';
@@ -127,6 +128,9 @@ export class WorldScene extends Phaser.Scene {
   private fenceSaddle: Phaser.GameObjects.Image | null = null;
   private toSaddle = false;
   private marker!: Phaser.GameObjects.Image;
+  /** Lo que se mira desde el camino, y si ahora la cámara está mirándolo. */
+  private lookouts: Lookout[] = [];
+  private looking = false;
   private route: Vec[] = [];
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd?: WasdKeys;
@@ -220,6 +224,8 @@ export class WorldScene extends Phaser.Scene {
     const camera = this.cameras.main;
     camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     camera.startFollow(this.keeper.object, true);
+    this.lookouts = readLookouts(this.mapData);
+    this.looking = false;
     this.applyZoom();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
 
@@ -296,6 +302,7 @@ export class WorldScene extends Phaser.Scene {
     this.parkLife.update(delta, this.cameras.main.worldView);
     this.park?.update(time, this.cameras.main.worldView, this.keeperPosition(), (pen) => getSession().state.counts[pen] > 0);
     this.moveKeeper(delta);
+    this.lookAround();
     this.watchPeacock();
     this.updatePet(delta);
     const pos = this.keeperPosition();
@@ -1607,6 +1614,26 @@ export class WorldScene extends Phaser.Scene {
   /** Para pruebas: los caballos que están en el establo. */
   horsesInStable(): string[] {
     return this.pens.horsesIn(HORSE_PEN).map((h) => h.id);
+  }
+
+  /** Delante de algo grande que ver (la cascada), la cámara se aleja y sube para que quepa entero; al irse, vuelve. */
+  private lookAround(): void {
+    if (this.lookouts.length === 0) return;
+    const { width, height } = this.scale;
+    const ratio = groundRatio(window.location.search, import.meta.env.DEV);
+    const at = this.keeperPosition();
+    const camera = this.cameras.main;
+    for (const spot of this.lookouts) {
+      const view = lookoutView(at, spot, { width, height }, computeZoom(width, height), ratio);
+      if (!view) continue;
+      this.looking = true;
+      camera.setZoom(view.zoom, view.zoom * ratio).setFollowOffset(at.x - view.x, at.y - view.y);
+      return;
+    }
+    if (!this.looking) return;
+    this.looking = false;
+    camera.setFollowOffset(0, 0);
+    this.applyZoom();
   }
 
   private applyZoom(): void {

@@ -1,3 +1,4 @@
+import { zooMapFile } from '../core/vista';
 import * as Phaser from 'phaser';
 import { queueArt, registerArtAnims, setArt } from '../art/art';
 import { parseManifest } from '../art/manifest';
@@ -48,7 +49,7 @@ export class PreloadScene extends Phaser.Scene {
     this.phase = 0;
     this.showProgress(0);
     this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => this.showProgress(this.phase === 0 ? value * 0.4 : 0.4 + value * 0.6));
-    this.load.tilemapTiledJSON(MAPS.zoo, withVersion('assets/maps/zoo.tmj'));
+    this.load.tilemapTiledJSON(MAPS.zoo, withVersion(`assets/maps/${zooMapFile(window.location.search, import.meta.env.DEV)}.tmj`));
     this.load.tilemapTiledJSON(MAPS.shop, withVersion('assets/maps/tienda.tmj'));
     this.load.tilemapTiledJSON(MAPS.clinic, withVersion('assets/maps/clinica.tmj'));
     this.load.tilemapTiledJSON(MAPS.aquarium, withVersion('assets/maps/acuario.tmj'));

@@ -82,11 +82,11 @@ export function getProperty(properties: TiledProperty[] | undefined, name: strin
   return properties?.find((p) => p.name === name)?.value;
 }
 
-function objectKind(object: TiledObject): string | undefined {
+export function objectKind(object: TiledObject): string | undefined {
   return object.type || object.class;
 }
 
-function objectsOf(map: TiledMap): TiledObject[] {
+export function objectsOf(map: TiledMap): TiledObject[] {
   const layer = map.layers.find(
     (l): l is TiledObjectLayer => l.type === 'objectgroup' && l.name === OBJECTS_LAYER,
   );

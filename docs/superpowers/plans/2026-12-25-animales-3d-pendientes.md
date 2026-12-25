@@ -11,12 +11,12 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] (2026-12-25, falta que David lo vea) **Mali:** que pele el plátano también cuando se lo dan para comer (ahora solo cuando pasea).
 - [ ] **Jaulas más grandes** (David, 2026-12-25, tras ver las doce láminas; sustituye a «solo crece la de los pingüinos»): sobre todo las de más de dos animales, «quedan muy muy pequeñas».
       David da permiso para agrandar el zoo entero lo que haga falta. La de las jirafas, cebras y gacelas, mucho más grande. El agua donde nadan los animales, más grande todavía.
-- [ ] **Plano del zoo grande, aprobado por David** (2026-12-25): 175×109 casillas, cada jaula en su zona. Medidas en la spec del parque, «El zoo grande»; mapa en borrador, sin poner en el juego.
+- [ ] **Plano del zoo grande, aprobado por David** (2026-12-25): 175×109 casillas, cada jaula en su zona. Medidas en la spec del parque, «El zoo grande»; mapa puesto en el juego, apagado (`?vista=b&mapa=grande`); falta el parque dibujado para él.
       Al trazarlo con caminos y río en curva, paseo hasta la cascada, y tienda y clínica sin tapar a las cabras, queda en 184×111 casillas.
 - [ ] **La cuidadora corre cuando va lejos** (David), con su movimiento de correr. Lejos es tocar cerca de los bordes de lo que se ve, o elegir en el mapa un sitio fuera de la pantalla.
       A caballo, mucho más rápido y trotando. Spec `2026-12-25-correr-y-trotar-design.md` y su plan, escritos; láminas, cuando le toque Blender.
 - [ ] **Que la cascada grande se vea andando por el parque** (David, 2026-12-25): «parece espectacular», pero hoy queda muy lejos del camino y la cuidadora no la ve.
-      En el mapa grande hay un paseo hasta ella; comprobar jugando que se ve entera desde el paseo, también en móvil apaisado.
+      En el mapa grande hay un paseo hasta ella; la cámara se aleja delante de ella para que quepa entera, también en móvil apaisado. Falta verla con su dibujo.
 - [ ] **Suelo equivocado al entrar** (visto en la copia de prueba el 2026-12-25): una de dos veces, la entrada salió con el suelo de otra zona, sin río ni puente. Buscar la causa.
       Encontrados y arreglados tres fallos en la carga del suelo, cada uno con su prueba: si el parque empezaba otra vez a media carga, el viejo pintaba trozos que nadie quitaba; lo que
       llegaba con el parque en pausa no se pintaba nunca; y un trozo que fallaba no se volvía a pedir. **La imagen exacta que se vio no se ha conseguido repetir:** volver a mirarlo en la próxima copia.
@@ -42,15 +42,15 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       - [ ] Botones de tienda y mapa: siguen en píxeles.
       - [ ] La cruz roja ya está dibujada en la fachada nueva de la clínica; la decide David.
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
-      Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Falta jugarlo con el mapa puesto.
+      Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Abiertas también dentro del juego con el mapa grande (`mapa-grande.spec.ts`).
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
 - [ ] **Ojos de los elefantes** (David): elige los A, pequeños y dulces. Falta rehacer las hojas de los cuatro y el cartel.
 - [ ] **Cabras** (David): relieve de montaña para que suban, mirando cómo es en los zoos, y una cueva que parezca una cueva.
-      Piezas programadas; falta dibujarlas en Blender y el código para subirse a las repisas.
+      Dibujadas y montadas en su jaula. Falta el código para que suban: spec `2026-12-25-trepar-y-jugar-design.md`.
 - [ ] **Pandas** (David): bambú y cosas para jugar y subirse, mirando cómo son sus jaulas en los zoos.
-      Piezas programadas; falta dibujarlas, y los gestos de trepar, columpiarse y empujar la pelota.
+      Dibujadas y montadas en su jaula. Falta el código para que jueguen, con los gestos que ya hay; columpio y pelota que se muevan, en Blender. Misma spec.
 - [ ] **Cascadas de panteras y pingüinos** (David): quedan feas; mejor agua. La de las panteras acaba en un río, no en un charquito; la de los pingüinos empieza raro por arriba.
-      Agua rehecha y dos bocetos en movimiento (2026-12-25); falta que David los vea y dibujar los riscos.
+      Agua rehecha y dos bocetos en movimiento (2026-12-25); riscos dibujados y agua con espuma. Falta retocar en Blender el final del río de las panteras y el tobogán de los pingüinos.
       La puerta y el cartel, donde están. Dibujado y simulado con los cinco el 2026-12-25; falta ponerlo en el juego.
 - [ ] **Originales de Blender:** script y `.blend` de cada animal (hechos los 53) y de cada pieza del parque. Volver a sacar los de lo que cambie.
 

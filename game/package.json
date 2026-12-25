@@ -19,6 +19,7 @@
     "make:test-map": "node scripts/make-test-map.mjs",
     "art:import": "node scripts/import-art.ts",
     "make:zoo-map": "node scripts/make-zoo-map.mjs",
+    "make:zoo-map-grande": "node scripts/make-zoo-map-grande.mjs",
     "make:shop-map": "node scripts/make-shop-map.mjs",
     "make:clinic-map": "node scripts/make-clinic-map.mjs",
     "make:aquarium-map": "node scripts/make-aquarium-map.mjs",
