@@ -53,7 +53,7 @@ Los metros son el alto que se ve (cabeza incluida) y son aproximados: cada sesi�
 | Animal | Metros | Px | | Animal | Metros | Px |
 |---|---|---|---|---|---|---|
 | Jirafa | 5,0 | 66 | | Gacela | 0,85 | 21 |
-| Elefante africano | 3,2 | 49 | | Pantera | 0,8 | 20 |
+| Elefante africano | 3,2 | 49 | | Pantera | 0,8 | 23 |
 | Elefante asiático | 2,75 | 45 | | Cabra | 0,8 | 20 |
 | Caballo | 2,2 | 39 | | Oveja | 0,8 | 20 |
 | Cuidadora (ya hecha) | 1,65 | 36 | | Cerdo | 0,7 | 18 |
@@ -103,7 +103,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie, lo mínimo: tipos, unitarias de lo tocado y una prueba de juego de esa
   especie, de 3 casos como mucho; ninguna de otros animales. No se quita ni se cambia ninguna; las que quedan, en la «Tanda final» del plan.
-- **Pandas, aprobados. Panteras, a rehacer** (2026-12-25): eligió la propuesta «cachorrona», de cabeza grande, ojos enormes y cuerpo liso.
+- **Pandas, aprobados. Panteras, rehechas** (2026-12-25): eligió la propuesta «cachorrona», de cabeza grande, ojos enormes y cuerpo liso.
 - Parecidos al animal real, investigados, y graciosos; que se note quién es cada uno; tamaños proporcionales.
 - Diagonales en todas las especies y en la cuidadora (hecho). **Sasha también enferma** (hecho, aquí y en `feat/release-2.14.0`).
 - **Después de los animales, el parque** en el mismo estilo: cada jaula donde está hoy, caminos curvos, estanque con puente y arco, piezas
@@ -124,6 +124,7 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Pandas (2026-12-25):** más pequeños, como pidió: al comer y curarse, los adultos al 85 % y Jose al 60 %; sentados, 27, 29 y 20 px. ¿Le valen esos tamaños?
 - **Patos (2026-12-25):** Remo es un pato corredor, alto y canela: el libro solo dice que es rápido y la raza se eligió aquí. ¿Le gusta?
 - **Patos:** Pío, al comer y curarse, va al 70 % de los mayores, por lo que pidió con Jose. ¿Está bien ese tamaño?
+- **Panteras (2026-12-25):** miden 23 px y no 20, casi como la leona (24), porque con la cabeza tan grande el cuerpo quedaba pequeño. ¿Le vale ese tamaño?
 
 ## Cómo quedó
 
@@ -157,13 +158,13 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Sasha ya enferma en una partida normal** (lo decidió David el 2026-12-24): las reglas la dejaban fuera por ser la acompañante de
   Bills. Nunca los dos a la vez. Arreglado también en `feat/release-2.14.0`, con los dibujos de siempre.
 
-### Bloque 3 — Panteras (2026-12-24)
+### Bloque 3 — Panteras (2026-12-24, rehechas el 2026-12-25)
 
 - Noche y Sombra están en 3D en el recinto, al comer, en la clínica y en la cura, con diagonales. Lo investigado, con sus enlaces, en
-  `art-work/pantera-3d/COMPORTAMIENTO.md` (repo privado). **Falta que David dé por buenas las definitivas.**
-- **Cambio de David a mitad de bloque:** las primeras parecían gatos, y quiso los ojos verdes. Ahora tienen la cabeza más pequeña y baja,
-  orejas pequeñas y muy separadas, hocico ancho, hombros y zarpas fuertes, y descansan de pie. Las dos con ojos verdes: Noche, negra y verde
-  esmeralda; Sombra, negro azulado, verde lima y la punta de una oreja doblada.
+  `art-work/pantera-3d/COMPORTAMIENTO.md` (repo privado). **Falta que David las vea en el juego.**
+- **Diseño:** David descartó dos (parecían gatos; luego, cuerpo de bolas y cabeza pequeña) y eligió la «cachorrona»: cabeza grande y redonda, ojos
+  verdes enormes, cara más clara que el cuerpo, hocico ancho, orejas pequeñas y separadas, zarpas gordas y una sola piel mate con manchas
+  suaves. Noche, negra y verde esmeralda; Sombra, azul noche, verde lima y la punta de una oreja doblada. Descansan de pie.
 - **Su gesto:** Noche sale disparada y deja una nubecita; Sombra se tapa los ojos y se asoma. Las dos se agazapan, se estiran, se lavan,
   se rascan, bostezan, estornudan y guiñan un ojo.
 - **Dos aspectos, un solo animal:** `OWN_LOOK_3D` da `pantera-sombra` a Sombra solo en 3D. El dibujo de siempre, el guardado y las
@@ -171,11 +172,12 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Beber es un dato de la especie** (`drinks`: con qué dibujos y cada cuánto, 40–80 s). Va a la orilla libre más cercana (`waterEdge`),
   mira al agua y da lengüetazos con las patas en seco. La otra no la empuja ni le quita el sitio. Lo deja si se pone malita o si va a verla la
   cuidadora. Cabras y leones no beben, igual que antes.
-- Se queda a 7 px de la charca, no a 14: el dibujo del agua lleva 8 px de tierra por dentro y la lengua no llegaba (visto en la foto).
+- Se queda a 4 px de la charca: el dibujo del agua lleva 8 px de tierra por dentro y el hocico asoma 13. Comprobado en la foto: la lengua toca el agua.
 - La oreja doblada de Sombra cambia de lado al mirar a la derecha, porque el dibujo se da la vuelta. A 20 px no se nota.
-- **Peso:** 0,7 MB las dos. El WebP no se distingue del original a tamaño de juego. **Blender:** unos 21 minutos los 254 dibujos definitivos, más
-  otros 20 entre muestras y la tanda descartada de las que parecían gatos.
-- **Pruebas:** `panteras3d.spec.ts` (11), sin azar. Solo en el PC: GitHub no tiene los dibujos.
+- **Peso:** 0,7 MB las dos. El WebP no se distingue del original a tamaño de juego. **Blender:** 69 minutos los 254 dibujos definitivos, con
+  dos hilos y el PC ocupado (los primeros, 21 con el PC libre).
+- **Pruebas:** `panteras3d.spec.ts` (11), sin azar. Solo en el PC: GitHub no tiene los dibujos. Con las nuevas se han pasado dos (las hojas y beber),
+  los tipos y todas las unitarias; las otras nueve, en la tanda final.
 - **Estadísticas:** ninguna. Beber y los gestos los hace el animal solo, sin que el niño toque nada; comer y curar ya tenían las suyas.
 
 ### Bloque 4 — Pandas (2026-12-24)

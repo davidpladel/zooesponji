@@ -292,7 +292,7 @@ describe('panteras en 3D', () => {
     expect(look3d(findResident('sombra')!)).toBe('pantera-sombra');
     expect(findResident('sombra')!.resident.look).toBe('pantera');
     for (const look of looks) {
-      expect(HEIGHT_3D[look]).toBe(20);
+      expect(HEIGHT_3D[look]).toBe(23);
       expect(panther.own[look]).toBeDefined();
     }
     expect(panther.own.pantera).not.toEqual(panther.own['pantera-sombra']);
@@ -388,7 +388,10 @@ describe('pandas en 3D', () => {
     expect(panda.drinks!.every).toBe(40_000);
     for (const [name] of panda.drinks!.steps) expect(panda.sheets.paseo).toContain(name);
     expect(panda.drinks!.room).toBeGreaterThan(SPECIES_3D.pantera!.drinks!.room);
-    expect(SPECIES_3D.pantera!.drinks).toMatchObject({ reach: 7, room: 17 });
+    const { reach, snout, room } = SPECIES_3D.pantera!.drinks!;
+    expect([reach, room]).toEqual([4, 17]);
+    // El hocico pasa los 8 px de tierra pintados dentro de la charca.
+    expect(snout - reach).toBeGreaterThan(8);
   });
 });
 

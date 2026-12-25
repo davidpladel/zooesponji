@@ -9,7 +9,7 @@ import type { ResidentDef } from './pens';
  */
 export const HEIGHT_3D: Partial<Record<string, number>> = {
   jirafa: 66, 'elefante-africano': 49, 'elefante-asiatico': 45, caballo: 39, cebra: 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
-  leon: 26, leona: 24, gacela: 21, 'gacela-pipa': 16, pantera: 20, 'pantera-sombra': 20, oveja: 20, cerdo: 18,
+  leon: 26, leona: 24, gacela: 21, 'gacela-pipa': 16, pantera: 23, 'pantera-sombra': 23, oveja: 20, cerdo: 18,
   cabra: 20, 'cabra-gordi': 20, 'cabra-galleta': 20, 'cabra-tolon': 20, 'cabra-chispa': 15,
   pinguino: 17, 'pinguino-hielo': 13, gallo: 15, gallina: 13,
   // Remo es un pato corredor, más alto y tieso; a Pluma, la pluma de la cabeza le cuenta en el alto (sin ella mide 13).
@@ -98,7 +98,7 @@ const pantera: Species3d = {
     // Sombra juega al escondite: se tapa los ojos, espía un poco y ¡cucú!
     'pantera-sombra': [['propio0', 160], ['propio1', 1000], ['propio2', 500], ['propio1', 600], ['propio2', 600], ['propio0', 120], ['propio3', 1200]],
   },
-  drinks: { steps: [['bebe0', 350], ...times(7, LAP), ['bebe0', 450], ...times(5, LAP), ['bebe3', 1100]], every: 40_000, reach: 7, snout: 18, room: 17 },
+  drinks: { steps: [['bebe0', 350], ...times(7, LAP), ['bebe0', 450], ...times(5, LAP), ['bebe3', 1100]], every: 40_000, reach: 4, snout: 13, room: 17 },
   reactions: STOOP,
   sheets: {
     paseo: [
