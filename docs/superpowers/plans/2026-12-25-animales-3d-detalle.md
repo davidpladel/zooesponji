@@ -223,34 +223,34 @@ de blanco y negro. Parece que va a una boda»; Tobogán, «se tira por la nieve 
 
 ### Tarea 1: Dibujar
 
-- [ ] Leer `pinguino-3d/COMPORTAMIENTO.md`. Imagen quieta de los cinco, también a 17 px. Negros con el borde algo más claro y barriga crema.
-- [ ] Las comunes, más en `paseo`: `salta0-2`, `desliza0-3`, `sacude0-3`, `atusa0-2`, `propio0-4`, y para el agua, `nada-*0-3` en las cinco vistas, `flota0-1` y `zambulle0-2`.
+- [x] Leer `pinguino-3d/COMPORTAMIENTO.md`. Imagen quieta de los cinco, también a 17 px. Negros con el borde algo más claro y barriga crema.
+- [x] Las comunes, más en `paseo`: `salta0-2`, `desliza0-3`, `sacude0-3`, `atusa0-2`, `propio0-4`, y para el agua, `nada-*0-3` en las cinco vistas, `flota0-1` y `zambulle0-2`.
   Unos 125 dibujos: como los patos, los que más llevan; medir el peso.
-- [ ] En `comida`, `regalo0-3`: coge la piedra, la mira y la deja. `mastica` es tragar el pescado entero.
+- [x] En `comida`, `regalo0-3`: coge la piedra, la mira y la deja. `mastica` es tragar el pescado entero.
 
 ### Tarea 2: Nadar en su charca
 
 **Con el código de hoy no nadarían bien.** `poolOf` (`core/swim.ts:35`) se queda con la **primera** agua que encuentra dentro del recinto. Aquí es la catarata: nadarían
 hacia arriba por el hielo.
 
-- [ ] Prueba que falla primero, con los datos reales del mapa: la charca de los pingüinos es `agua-112`. Arreglarlo eligiendo el agua que no sea la catarata (por su dibujo o con un
+- [x] Prueba que falla primero, con los datos reales del mapa: la charca de los pingüinos es `agua-112`. Arreglarlo eligiendo el agua que no sea la catarata (por su dibujo o con un
   dato en `swims`), sin que cambie nada en los patos.
-- [ ] La charca es pequeña: 48×48, y quitando orillas (`BANK`) quedan **22×30 px** para nadar. Caben dos pingüinos de 17 px. Hace falta un tope (`atMost: 2`) y `share` bajo (0,3), con turnos:
+- [x] La charca es pequeña: 48×48, y quitando orillas (`BANK`) quedan **22×30 px** para nadar. Caben dos pingüinos de 17 px. Hace falta un tope (`atMost: 2`) y `share` bajo (0,3), con turnos:
   quien sale deja sitio. Prueba: con cinco, nunca más de dos dentro.
-- [ ] Pingu, «un cohete»: `speed` 2, como Remo. En 22 px se le verá dar vueltas; es gracioso, pero hay que mirarlo.
-- [ ] **No unir la catarata con la charca** en este bloque. Cuando se rehaga su jaula en el parque, charca grande: entonces nadarán todos. Va en el borrador del parque.
+- [x] Pingu, «un cohete»: `speed` 2, como Remo. En 22 px se le verá dar vueltas; es gracioso, pero hay que mirarlo.
+- [x] **No unir la catarata con la charca** en este bloque. Cuando se rehaga su jaula en el parque, charca grande: entonces nadarán todos. Va en el borrador del parque.
 
 ### Tarea 3: Deslizarse por la nieve
 
-- [ ] Lo más propio del animal, y hoy ningún gesto se mueve del sitio. Hacerlo como **otra manera de andar**, no como gesto: a veces, al ir a un sitio lejano y en línea recta, usa los
+- [x] Lo más propio del animal, y hoy ningún gesto se mueve del sitio. Hacerlo como **otra manera de andar**, no como gesto: a veces, al ir a un sitio lejano y en línea recta, usa los
   dibujos `desliza` y va al doble. Así los choques, el agua y los demás animales siguen igual, porque sigue siendo un paseo.
-- [ ] Solo por nieve, no al entrar al agua, y nunca malito. Tobogán, la mitad de las veces; los demás, una de cada seis. Prueba unitaria con azar fijo.
-- [ ] Si a los dos intentos no queda bien, se deja solo el gesto en el sitio y se apunta.
+- [x] Solo por nieve, no al entrar al agua, y nunca malito. Tobogán, la mitad de las veces; los demás, una de cada seis. Prueba unitaria con azar fijo.
+- [x] (No hizo falta.) Si a los dos intentos no queda bien, se deja solo el gesto en el sitio y se apunta.
 
 ### Tarea 4: Pruebas y enseñar
 
-- [ ] `tests/e2e/pinguinos3d.spec.ts`: los cinco con su hoja, uno nada en la charca y otro se desliza; pescado, y piedra sin masticar; malito, que sale del agua, y curado.
-- [ ] Tira, GIF, foto del recinto y otra nadando. Mirar que la caja de «ven a la orilla» (`isComing`, `meetingPoint`) funciona con una charca tan pequeña.
+- [x] `tests/e2e/pinguinos3d.spec.ts`: los cinco con su hoja, uno nada en la charca y otro se desliza; pescado, y piedra sin masticar; malito, que sale del agua, y curado.
+- [x] Tira, GIF, foto del recinto y otra nadando. Mirar que la caja de «ven a la orilla» (`isComing`, `meetingPoint`) funciona con una charca tan pequeña.
 
 **Puede fallar:** los cinco son blancos y negros a 17 px. El color no basta: collar, copete, pajarita, barriga y tamaño. Si dos se confunden, exagerar la forma.
 

@@ -1,7 +1,7 @@
 import { freeSpot, penSpace, ROAM_SPEED, stepRoamer, tooClose, type PenSpace, type Roamer } from './flock';
 import { rectContains, type Rect } from './interaction';
 import type { Vec } from './movement';
-import { MIN_GAP, pickWanderTarget } from './obstacles';
+import { MIN_GAP, pickWanderTarget, segmentHitsRects } from './obstacles';
 import type { PropInfo, WaterInfo } from './tiledmap';
 import type { Rng } from './wander';
 
@@ -32,10 +32,17 @@ const PAD = { up: 9, half: 8 };
 const FEET = 4;
 const HALF_BODY = 6;
 
+/** ¿Es una catarata? Su dibujo cae justo hasta el borde de abajo de esa agua: por ahí no se nada. */
+const isWaterfall = (w: WaterInfo, props: readonly PropInfo[]): boolean =>
+  props.some((p) => p.prop.includes('waterfall') && p.x >= w.x && p.x <= w.x + w.width && p.y === w.y + w.height);
+
 export function poolOf(enclosure: Rect, props: readonly PropInfo[], tile: number, waters: readonly WaterInfo[]): Pool | null {
-  const open = penSpace(enclosure, props, tile);
-  const w = waters.find((o) => o.kind === 'agua' && rectContains(open.inner, { x: o.x + o.width / 2, y: o.y + o.height / 2 }));
+  const { inner } = penSpace(enclosure, props, tile);
+  const inside = waters.filter((o) => o.kind === 'agua' && rectContains(inner, { x: o.x + o.width / 2, y: o.y + o.height / 2 }));
+  const falls = inside.filter((o) => isWaterfall(o, props));
+  const w = inside.find((o) => !falls.includes(o));
   if (!w) return null;
+  const open = penSpace(enclosure, props, tile, falls);
   const water = { x: w.x, y: w.y, width: w.width, height: w.height };
   const deep = { x: w.x + BANK.side, y: w.y + BANK.top, width: w.width - 2 * BANK.side, height: w.height - BANK.top - BANK.bottom };
   return { open, water, deep, pads: props.filter((p) => p.flat && p.walk && rectContains(water, p)).map(({ x, y }) => ({ x, y })) };
@@ -59,17 +66,28 @@ export interface SwimStyle {
   leader?: Vec | null;
   /** Ms de más que descansa cada vez que llega a un sitio. */
   extraRest?: number;
+  /** Cuántos caben en el agua a la vez (charcas pequeñas): los demás esperan fuera y no la cruzan. */
+  atMost?: number;
 }
 export interface Swimmer extends Roamer {
   /** Va dando un rodeo para llegar a quien sigue. */
   detour?: boolean;
 }
 
-function swimTarget(pool: Pool, from: Vec, wet: boolean, rng: Rng, occupied: readonly Vec[], margin: number): Vec | null {
+/** ¿Ya no cabe nadie más en el agua? Cuentan los que están dentro y los que van para allá. */
+export const isFull = (pool: Pool, others: readonly Roamer[], atMost: number): boolean => others.filter((o) => !isAshore(pool, o.pos) || (o.target && !isAshore(pool, o.target))).length >= atMost;
+
+/** Al ir de un sitio a otro, ¿se tira de barriga? Solo en trechos largos y en seco. */
+export function slidesTo(pool: Pool, from: Vec, to: Vec, slides: { share: number; far: number }, rng: Rng): boolean {
+  if (Math.hypot(to.x - from.x, to.y - from.y) < slides.far || !isAshore(pool, from) || !isAshore(pool, to) || segmentHitsRects(from, to, [pool.water])) return false;
+  return rng() < slides.share;
+}
+
+function swimTarget(pool: Pool, from: Vec, wet: boolean, rng: Rng, occupied: readonly Vec[], margin: number, around = false): Vec | null {
   if (wet) return pickWanderTarget(pool.deep, from, pool.open.obstacles, rng, 1, 12, occupied);
   for (let i = 0; i < 24; i++) {
     const p = pickWanderTarget(pool.open.inner, from, pool.open.obstacles, rng, margin, 1, occupied);
-    if (p && isAshore(pool, p)) return p;
+    if (p && isAshore(pool, p) && !(around && isAshore(pool, from) && segmentHitsRects(from, p, [pool.water]))) return p;
   }
   return null;
 }
@@ -121,7 +139,8 @@ export function stepSwimmer(swimmer: Swimmer, others: readonly Roamer[], pool: P
   if (!target) {
     const rest = swimmer.rest - delta;
     if (rest > 0) return { ...swimmer, rest };
-    const to = swimTarget(pool, pos, rng() < style.share, rng, occupied, Math.max(8, swimmer.radius ?? 0));
+    const wet = rng() < style.share && !(style.atMost !== undefined && isFull(pool, others, style.atMost));
+    const to = swimTarget(pool, pos, wet, rng, occupied, Math.max(8, swimmer.radius ?? 0), style.atMost !== undefined);
     return { ...swimmer, target: to, rest: to ? 0 : 500 };
   }
   const next = go(target);

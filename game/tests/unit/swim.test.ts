@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { rectContains } from '../../src/core/interaction';
 import { gapBetween, penSpace, ROAM_SPEED, type Roamer } from '../../src/core/flock';
-import { followSpot, isAfloat, isAshore, isSpot, landing, padInFront, poolOf, stepSwimmer, type SwimStyle } from '../../src/core/swim';
+import { followSpot, isAfloat, isAshore, isSpot, landing, padInFront, poolOf, slidesTo, stepSwimmer, type SwimStyle } from '../../src/core/swim';
 import { readEnclosures, readProps, readWater, type TiledMap } from '../../src/core/tiledmap';
 import { SPECIES_3D } from '../../src/data/looks3d';
 
@@ -191,5 +191,66 @@ describe('salir a la orilla cuando va la cuidadora', () => {
     expect(far(first, landing(pool, MIDDLE, [first]))).toBeGreaterThanOrEqual(14);
     const all = Array.from({ length: 40 }, (_, i) => Array.from({ length: 40 }, (_, j) => ({ x: 1552 + i * 6, y: 464 + j * 5 }))).flat();
     expect(isAshore(pool, landing(pool, MIDDLE, all))).toBe(true);
+  });
+});
+
+describe('la charca de los pingüinos', () => {
+  const props = readProps(map);
+  const ice = poolOf(enclosure('pinguinos'), props, 16, waters)!;
+  const FALL = { x: 280, y: 530 };
+  const swims = SPECIES_3D.pinguino!.swims!;
+  const LOOKS = ['pinguino', 'pinguino-copito', 'pinguino-frac', 'pinguino-tobogan', 'pinguino-hielo'];
+
+  it('es la charca, no la catarata de hielo, que sigue sin poderse pisar', () => {
+    expect(ice.water).toEqual({ x: 256, y: 576, width: 48, height: 48 });
+    expect(ice.open.obstacles.some((r) => rectContains(r, FALL))).toBe(true);
+    expect(isAfloat(ice, { x: 280, y: 599 })).toBe(true);
+  });
+
+  it.each([3, 11, 42])('nadan por turnos: nunca más de dos dentro, todos entran, y nadie sube por la catarata (semilla %i)', (seed) => {
+    const rng = seeded(seed);
+    let birds = [at(110, 510), at(150, 600), at(190, 520), at(200, 620), at(230, 560)];
+    const wet = birds.map(() => 0);
+    let most = 0;
+    let climbed = 0;
+    for (let t = 0; t < 900_000; t += 33) {
+      birds = birds.map((bird, i) =>
+        stepSwimmer(bird, birds.filter((_, j) => j !== i), ice, 33, rng, { share: swims.share, atMost: swims.atMost, speed: swims.speed[LOOKS[i]!], extraRest: 3000 }),
+      );
+      const inside = birds.filter((b) => !isAshore(ice, b.pos));
+      most = Math.max(most, inside.length);
+      birds.forEach((b, i) => {
+        if (isAfloat(ice, b.pos)) wet[i]!++;
+        if (rectContains({ x: 256, y: 496, width: 48, height: 79 }, b.pos)) climbed++;
+      });
+    }
+    expect(most).toBe(2);
+    expect(climbed).toBe(0);
+    for (const frames of wet) expect(frames).toBeGreaterThan(0);
+  });
+
+  it('desde cualquier sitio de la charca hay orilla para salir cuando va la cuidadora', () => {
+    const walk = penSpace(enclosure('pinguinos'), props, 16, waters);
+    for (let x = 256; x <= 304; x += 4) {
+      for (let y = 576; y <= 624; y += 4) {
+        const to = landing(ice, { x, y });
+        expect(isAshore(ice, to)).toBe(true);
+        expect(rectContains(walk.inner, to) && !walk.obstacles.some((r) => rectContains(r, to))).toBe(true);
+      }
+    }
+  });
+
+  it('resbalan de barriga solo si van lejos y por la nieve; Tobogán, la mitad de las veces', () => {
+    const { usual, share, far: away } = SPECIES_3D.pinguino!.slides!;
+    const often = (part: number, from: { x: number; y: number }, to: { x: number; y: number }): number => {
+      const rng = seeded(8);
+      return Array.from({ length: 2000 }, () => slidesTo(ice, from, to, { share: part, far: away }, rng)).filter(Boolean).length / 2000;
+    };
+    const [a, b] = [{ x: 110, y: 620 }, { x: 230, y: 620 }];
+    expect(often(share['pinguino-tobogan']!, a, b)).toBeCloseTo(0.5, 1);
+    expect(often(usual, a, b)).toBeCloseTo(1 / 6, 1);
+    expect(often(1, a, { x: 140, y: 620 })).toBe(0);
+    expect(often(1, b, { x: 280, y: 600 })).toBe(0);
+    expect(often(1, { x: 230, y: 600 }, { x: 312, y: 600 })).toBe(0);
   });
 });

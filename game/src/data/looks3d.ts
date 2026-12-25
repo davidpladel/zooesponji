@@ -14,18 +14,19 @@ export const HEIGHT_3D: Partial<Record<string, number>> = {
   cerdo: 18, 'cerdo-morrito': 18, 'cerdo-trufa': 17, 'cerdo-bellota': 18, 'cerdo-churro': 19,
   oveja: 20, 'oveja-bolita': 19, 'oveja-trueno': 20, 'oveja-algodon': 21, 'oveja-rizos': 20,
   cabra: 20, 'cabra-gordi': 20, 'cabra-galleta': 20, 'cabra-tolon': 20, 'cabra-chispa': 15,
-  pinguino: 17, 'pinguino-hielo': 13, gallo: 15, gallina: 13, 'gallina-clo': 13, 'gallina-miga': 13,
+  pinguino: 17, 'pinguino-copito': 19, 'pinguino-frac': 17, 'pinguino-tobogan': 19, 'pinguino-hielo': 13, gallo: 15, gallina: 13, 'gallina-clo': 13, 'gallina-miga': 13,
+  // A Copito y a Tobogán, el copete les cuenta en el alto; sin él, como Pingu.
   // Remo es un pato corredor, más alto y tieso; a Pluma, la pluma de la cabeza le cuenta en el alto (sin ella mide 13).
   pato: 13, 'pato-charco': 13, 'pato-pluma': 16, 'pato-remo': 16, 'pato-pio': 9,
 };
 
 /**
  * Quien no va a su tamaño de siempre: `seat`, cuánto encoge en el recinto cuando no está a cuatro patas (sentado se ve más alto que de pie);
- * `portrait`, cuánto mide al comer, en la clínica y en la cura, frente a los demás. Los pandas, más pequeños, y Jose, mucho más que los adultos (lo pidió David).
+ * `portrait`, cuánto mide al comer, en la clínica y en la cura, frente a los demás. Los pandas, más pequeños, y Jose, mucho más que los adultos (lo pidió David); quien lleva copete, algo más, para que el cuerpo no encoja.
  */
 export const SIZE_3D: Partial<Record<string, Size3d>> = {
   panda: { seat: 0.9, portrait: 0.85 }, 'panda-pompon': { seat: 0.85, portrait: 0.85 }, 'panda-jose': { seat: 0.85, portrait: 0.6 },
-  'pato-pio': { seat: 1, portrait: 0.7 },
+  'pato-pio': { seat: 1, portrait: 0.7 }, 'pinguino-hielo': { seat: 1, portrait: 0.8 }, 'pinguino-copito': { seat: 1, portrait: 1.12 }, 'pinguino-tobogan': { seat: 1, portrait: 1.12 },
 };
 
 const loop = (name: string, order: readonly number[], ms: number): Step[] => order.map((i): Step => [`${name}${i}`, ms]);
@@ -422,8 +423,70 @@ const gallo: Species3d = {
   sheets: { ...gallina.sheets, paseo: [...FOWL_PEN, ...range('presume', 4)] },
 };
 
+/** Pingüinos: de dónde sale cada gesto está en `art-work/pinguino-3d/COMPORTAMIENTO.md` (repo privado). */
+const pinguino: Species3d = {
+  rest: 'pie',
+  gestures: {
+    guina: [['guino0', 80], ['guino1', 700], ['guino0', 80]],
+    estornuda: [['estornuda0', 220], ['estornuda1', 480], ['estornuda2', 320], ['estornuda3', 600]],
+    bosteza: [['bosteza0', 220], ['bosteza1', 1000], ['bosteza0', 160], ['bosteza2', 600]],
+    // Saltitos con los pies juntos, con cara de esfuerzo.
+    salta: times(3, [['salta0', 260], ['salta1', 230], ['salta2', 330]]),
+    sacude: times(5, loop('sacude', [0, 1, 2, 3], 65)),
+    atusa: [...times(4, loop('atusa', [0, 1], 180)), ['atusa2', 900]],
+  },
+  own: {
+    // Pingu mira el reloj que no tiene, ¡qué tarde!, corre… y se da de bruces.
+    pinguino: [['propio0', 900], ['propio1', 650], ...times(7, loop('propio', [2, 3], 85)), ['propio4', 900], ['propio5', 1400]],
+    // Copito encuentra una piedrecita, la limpia y te la ofrece.
+    'pinguino-copito': [['propio0', 700], ['propio1', 600], ...times(4, loop('propio', [2, 3], 170)), ['propio4', 1100], ['propio5', 1500]],
+    // Frac se estira, se alisa la pechera y hace una reverencia.
+    'pinguino-frac': [['propio0', 700], ...times(3, loop('propio', [1, 2], 220)), ['propio3', 220], ['propio4', 1100], ['propio3', 220], ['propio5', 1200]],
+    // Tobogán coge carrerilla, se tira de barriga y gira como una peonza.
+    'pinguino-tobogan': [['propio0', 300], ['propio1', 280], ...times(6, loop('propio', [2, 3, 4], 90)), ['propio2', 300], ['propio5', 1500]],
+    // Hielo tirita y estornuda un copo de nieve.
+    'pinguino-hielo': [...times(8, loop('propio', [0, 1], 80)), ['propio2', 550], ['propio3', 420], ['propio4', 1000], ['propio5', 1400]],
+  },
+  swims: {
+    // La charca es pequeña: de dos en dos, por turnos.
+    share: 0.3,
+    atMost: 2,
+    speed: { pinguino: 2 },
+    walk: {},
+    follows: {},
+    gestures: {
+      // Se zambulle, solo se ven burbujas… y sale como un cohete.
+      zambulle: times(2, [['zambulle0', 350], ['zambulle1', 300], ['zambulle2', 900], ['zambulle3', 800]]),
+      chapotea: times(6, loop('chapotea', [0, 1], 160)),
+    },
+    own: {},
+  },
+  slides: { usual: 1 / 6, share: { 'pinguino-tobogan': 0.5 }, far: 60, speed: 2.2 },
+  reactions: {
+    // El pescado, entero y de cabeza: se ve bajar el bulto.
+    come: [...loop('mastica', [0, 1, 0, 1, 2, 3], 150), ['traga0', 260], ['traga1', 340], ['traga2', 500], ...CHEER],
+    // La piedra no se come: la coge, la mira y la deja a sus pies.
+    especial: [['regalo0', 380], ['regalo1', 900], ['regalo2', 420], ['regalo3', 700], ...times(2, CHEER), ['regalo3', 500]],
+    rechaza: STOOP.rechaza,
+  },
+  sheets: {
+    paseo: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('estornuda', 4), ...range('bosteza', 3), ...WALK_FRAMES,
+      ...WALK_VIEWS.flatMap((v) => [...range(`nada-${v}`, 4), ...range(`desliza-${v}`, 2)]),
+      ...range('flota', 4), ...range('flotaparpadeo', 2), ...range('zambulle', 4), ...range('chapotea', 2),
+      ...range('salta', 3), ...range('sacude', 4), ...range('atusa', 3), ...range('propio', 6),
+    ],
+    comida: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2),
+      ...['izq', 'cen', 'der'].flatMap((v) => [`mira-${v}`, `abre-${v}`]),
+      ...range('mastica', 4), ...range('traga', 3), ...range('regalo', 4), ...range('asco', 3), ...range('feliz', 3),
+    ],
+    cuidado: CARE_FRAMES,
+  },
+};
+
 /** Las especies que ya tienen dibujos en 3D (los leones llevan su código propio: `core/leon3d.ts`). */
-export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo, gallina, gallo };
+export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo, gallina, gallo, pinguino };
 
 /** Los leones, solo para estar malitos: sanos los llevan `LionLife` y `LionMeal`. */
 export const LION_3D: Species3d = {

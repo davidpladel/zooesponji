@@ -99,7 +99,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
 - **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos (hecho) → caballos (hecho) → gallinas y gallo (hecho) →
-  pingüinos → jirafas → cebras → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
+  pingüinos (hecho) → jirafas → cebras → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie, lo mínimo: tipos, unitarias de lo tocado y una prueba de juego de esa
   especie, de 3 casos como mucho; ninguna de otros animales. No se quita ni se cambia ninguna; las que quedan, en la «Tanda final» del plan.
@@ -133,6 +133,10 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Caballos:** en 3D miden 39 px y montados van con el dibujo de siempre, más pequeño: se ve encoger al subirse y crecer al bajarse. ¿Vale hasta que se haga la monta en 3D?
 - **Gallinas (2026-12-25):** Pepa es crema y Miga, blanca, para que no parezcan la misma; Clo tiene los ojos verdes y la cola marrón. El libro no lo dice. ¿Le gustan?
 - **Kiko:** su canto es solo un gesto, sin sonido, y no mira la hora. ¿Quiere que se le oiga?
+- **Pingüinos (2026-12-25):** Pingu es azul marino con collar amarillo, Copito azul con un montoncito de nieve en la cabeza, Tobogán verdoso con el copete amarillo y Hielo celeste. El
+  libro solo habla del traje de Frac y de las plumas azuladas de Hielo. ¿Le gustan?
+- **Pingüinos:** nadan de dos en dos porque la charca es muy pequeña (48×48 px). ¿Una charca grande, para todos, cuando se rehaga su jaula?
+- **Prueba cambiada:** la que decía «nadan solo los patos» (`animal3d.test.ts`) ahora dice «los patos y los pingüinos», porque es lo que se ha pedido.
 
 ## Cómo quedó
 
@@ -310,6 +314,25 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Peso:** 1,3 MB los cuatro. **Blender:** 484 dibujos, 15 minutos en dos procesos, más las muestras.
 - **Pruebas:** `gallinas3d.spec.ts` (3). Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna nueva: dar de comer y curar ya tenían las suyas, y siguen iguales.
+
+### Bloque 10 — Pingüinos (2026-12-25)
+
+- Pingu, Copito, Frac, Tobogán y Hielo están en 3D en su recinto, al comer, en la clínica y en la cura, con las cinco vistas. Lo investigado, con sus enlaces, en
+  `art-work/pinguino-3d/COMPORTAMIENTO.md` (repo privado), con la tira, el GIF y las fotos. **Falta que David los dé por buenos.**
+- **Se distinguen sin leer:** Pingu, collar y mejillas amarillas; Copito, un montoncito de nieve en la cabeza; Frac, negro, con pajarita y botones en el plumaje; Tobogán, barrigón y con el
+  copete despeinado; Hielo, celeste, pequeño y cabezón.
+- **Andan a tumbos**, con las aletas tiesas, y dan saltitos con los pies juntos.
+- **Resbalan de barriga** (`slides`): es otra manera de ir a un sitio, no un gesto, así que los choques siguen igual. Solo por la nieve y si van a 60 px o más: Tobogán, la mitad de
+  las veces; los demás, una de cada seis. Malitos, nunca.
+- **Nadan tumbados** con lo que dejaron los patos (`swims`), en la charca y no en la catarata: `poolOf` cogía la primera agua del recinto, que era la catarata. Caben dos a la vez
+  (`atMost`), por turnos, y los demás la rodean. Dentro se zambullen y salen como un cohete. Pingu nada al doble. Si va la cuidadora o se ponen malitos, salen a la orilla.
+- **Su gesto:** Pingu mira un reloj que no tiene, corre y se da de bruces; Copito limpia una piedrecita y te la ofrece; Frac se alisa la pechera y hace una reverencia; Tobogán gira de
+  barriga como una peonza; Hielo tirita y estornuda un copo de nieve.
+- **Comen el pescado entero**, de cabeza, y se ve bajar el bulto. **La piedra no se come** (`regalo`): la cogen, la miran y la dejan a sus pies.
+- **Altos:** 17 px; Copito y Tobogán, 19 porque cuenta el copete; Hielo, 13. Las hojas del recinto, a 96 px.
+- **Peso:** 1,9 MB los cinco. **Blender:** 800 dibujos, 15 minutos en dos procesos, más las muestras.
+- **Pruebas:** `pinguinos3d.spec.ts` (3) y unitarias de la charca y de resbalar. Solo en el PC: GitHub no tiene los dibujos.
+- **Estadísticas:** ninguna nueva: dar de comer y curar ya tenían las suyas, y nadar o resbalar lo hacen ellos solos.
 
 ### Diagonales de la cuidadora (2026-12-24)
 

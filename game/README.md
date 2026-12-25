@@ -113,9 +113,11 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **Leones malitos:** `LION_3D` da sus datos a la pieza común; sanos siguen con `LionLife` y `LionMeal`. Su hoja `cuidado` se pide
   cuando enferman (`sickWatch`); si falta, van como sanos. La leona es la acompañante (`look3d` → `leona`) y enferma como
   los demás, nunca a la vez que Bills.
-- **Los que nadan:** `swims` en `SPECIES_3D` (patos; valdrá para los pingüinos). El agua de su recinto deja de ser obstáculo solo para ellos y solo si ya
+- **Los que nadan:** `swims` en `SPECIES_3D` (patos y pingüinos). El agua de su recinto deja de ser obstáculo solo para ellos y solo si ya
   tienen sus dibujos. Reglas en `core/swim.ts` (`stepSwimmer`, `landing`); dibujos `nada-<vista>` y `flota`, ya cortados por la línea del agua.
   Si la cuidadora va a ver a uno que nada, sale a la orilla y ella lo espera (`meetingPoint` e `isComing` en `Pens.ts`).
+  `atMost`: cuántos caben a la vez en una charca pequeña; los demás la rodean. Una catarata (`*waterfall*`) no cuenta como charca.
+- **Los que resbalan de barriga:** `slides` en la especie (pingüinos; solo los que nadan): cuántas veces, desde qué distancia y a qué velocidad. Es andar con otros dibujos (`desliza-<vista>0-1`), no un gesto.
 - **Granja de contacto:** `cuddle` en la especie (ovejas): la cara de gusto al acariciarla un visitante. `Pens` avisa con `setPetted3d` cuando salen los corazones.
 - **Ir en rebaño:** `herd` en la especie (ovejas), de 0 a 1: cuántas veces, al echar a andar, va hacia las demás (`herdTarget` en `core/flock.ts`). Sin sus dibujos en 3D, pasean como siempre.
 - **Barro:** `wallows` (se revuelcan en el charco: dibujos, cada cuánto, quién va más y sitio que se le deja) y `soiled` (gestos de estar sucio), con la hoja `<look>-barro`, cuyos

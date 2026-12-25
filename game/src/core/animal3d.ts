@@ -36,7 +36,14 @@ export interface Species3d {
     /** Lo que hacen en el agua: los gestos de todos y el propio de cada uno. */
     gestures: Steps3d;
     own: Steps3d;
+    /** Cuántos caben en su agua a la vez; sin él, todos. */
+    atMost?: number;
   };
+  /**
+   * Los que se tiran de barriga y resbalan, en vez de andar, algunas veces que van lejos (`desliza-*`, solo de los que nadan): de 0 a 1,
+   * cuántas veces (`usual`, y por aspecto quien lo hace más), desde cuántos px y cuántas veces más rápido.
+   */
+  slides?: { usual: number; share: Readonly<Record<string, number>>; far: number; speed: number };
   /**
    * Los que se revuelcan en el charco cuando está de barro (`Pens.wallow`) y salen sucios: sus dibujos, los ms mínimos entre una vez y otra
    * (hasta el doble, al azar), quién va más a menudo (por aspecto, cuántas veces más) y su radio mientras tanto, para que los demás lo rodeen.
@@ -74,6 +81,8 @@ export const sizeOf = (name: string, size: Size3d | undefined): number => (!size
 const WALK_MS = 80;
 /** Ms de cada dibujo al nadar (son 4). */
 const SWIM_MS = 150;
+/** Ms de cada dibujo al resbalar de barriga (son 2). */
+const SLIDE_MS = 130;
 const BREATHE_MS = 260;
 /** Un enfermo respira más despacio. */
 const SICK_MS = 480;
@@ -188,6 +197,8 @@ export class PenLife {
   private dirty = false;
   private wallow: Strip | null = null;
   private done = false;
+  /** Va de barriga: resbala en vez de andar. Malito, nunca. */
+  sliding = false;
   constructor(private readonly def: Species3d, look: string, rng: Rng = Math.random) {
     const own = def.own[look];
     this.ailing = new Ailing(rng);
@@ -267,6 +278,7 @@ export class PenLife {
     if (!shore || this.full) this.sip = null;
     if (walking) {
       this.stopped = 0;
+      if (this.sliding && !sick && this.def.slides) return { name: `desliza-${VIEW[facing]}${Math.floor(this.clock / SLIDE_MS) % 2}`, flip };
       return { name: `anda-${VIEW[facing]}${Math.floor(this.clock / WALK_MS) % 8}`, flip };
     }
     const restFlip = flip && this.def.rest === 'pie';

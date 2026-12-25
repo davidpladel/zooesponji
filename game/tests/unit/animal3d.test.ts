@@ -418,8 +418,8 @@ describe('patos en 3D', () => {
     expect(Object.keys(own).sort()).toEqual([...looks].sort());
   });
 
-  it('nadan solo ellos', () => {
-    expect(species.filter(([, def]) => def.swims).map(([id]) => id)).toEqual(['pato']);
+  it('nadan solo ellos y los pingüinos', () => {
+    expect(species.filter(([, def]) => def.swims).map(([id]) => id)).toEqual(['pato', 'pinguino']);
     expect(LION_3D.swims).toBeUndefined();
   });
 
@@ -616,6 +616,38 @@ describe('gallinas y gallo en 3D', () => {
     meal.react(ANIMALS.gallo.reactions.pan!);
     const seen = run(2500, (d) => meal.update(d, false)).map(kind);
     expect(seen).toEqual(expect.arrayContaining(['agacha', 'mastica', 'traga']));
+  });
+});
+
+describe('pingüinos en 3D', () => {
+  const bird = SPECIES_3D.pinguino!;
+  it('todo lo que hacen en el agua está en su hoja', () => {
+    for (const [name] of Object.values(bird.swims!.gestures).flat()) expect(bird.sheets.paseo).toContain(name);
+  });
+  it('Hielo es el más pequeño, también en los retratos', () => {
+    const others = ['pinguino', 'pinguino-copito', 'pinguino-frac', 'pinguino-tobogan'];
+    for (const look of others) expect(HEIGHT_3D['pinguino-hielo']!).toBeLessThan(HEIGHT_3D[look]!);
+    expect(SIZE_3D['pinguino-hielo']!.portrait).toBeLessThan(1);
+  });
+  it('el pescado se lo tragan entero; la piedra ni la mastican ni la tragan', () => {
+    const kinds = (reaction: 'come' | 'especial'): string[] => bird.reactions[reaction].map(([name]) => kind(name));
+    expect(kinds('come')).toEqual(expect.arrayContaining(['mastica', 'traga', 'feliz']));
+    expect(kinds('especial')).toEqual(expect.arrayContaining(['regalo', 'feliz']));
+    for (const eating of ['agacha', 'mastica', 'traga', 'relame']) expect(kinds('especial')).not.toContain(eating);
+    expect([ANIMALS.pinguino.reactions.pescado, ANIMALS.pinguino.reactions.piedra]).toEqual(['come', 'especial']);
+  });
+  it('resbala de barriga solo si va resbalando: malito o parado, no; los que no resbalan, nunca', () => {
+    const life = new PenLife(bird, 'pinguino-tobogan', seeded(3));
+    life.sliding = true;
+    expect(new Set(run(600, (d) => life.update(d, true, 'left', false)))).toEqual(new Set(['desliza-lado0', 'desliza-lado1']));
+    expect(life.update(16, true, 'down-right', false)).toMatchObject({ name: expect.stringMatching(/^desliza-bajando/), flip: true });
+    expect(life.update(16, true, 'left', true).name).toMatch(/^anda-lado/);
+    expect(life.update(16, false, 'left', false).name).toMatch(/^pie-lado/);
+    life.sliding = false;
+    expect(life.update(16, true, 'left', false).name).toMatch(/^anda-lado/);
+    const other = new PenLife(goat, 'cabra', seeded(3));
+    other.sliding = true;
+    expect(other.update(16, true, 'left', false).name).toMatch(/^anda-lado/);
   });
 });
 

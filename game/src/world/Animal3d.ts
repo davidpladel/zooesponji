@@ -18,6 +18,7 @@ const SICK = 'malito';
 const CALLED = 'llamado';
 const BUSY = 'gesto3d';
 const AFLOAT = 'nadando';
+const SLIDING = 'resbalando';
 const SHORE = 'orilla';
 const PETTED = 'caricia';
 const DIRTY = 'sucio';
@@ -84,6 +85,8 @@ export const setWallow3d = (base: Phaser.GameObjects.GameObject, wallow: boolean
 export const isWallowing3d = (base: Phaser.GameObjects.GameObject): boolean => base.getData(WALLOW) === true;
 /** Está en el agua, nadando. */
 export const setAfloat3d = (base: Phaser.GameObjects.GameObject, afloat: boolean): void => void base.setData(AFLOAT, afloat);
+/** Va de barriga por la nieve. */
+export const setSliding3d = (base: Phaser.GameObjects.GameObject, sliding: boolean): void => void base.setData(SLIDING, sliding);
 /** ¿A mitad de un gesto? El recinto espera a que lo acabe antes de llevarlo a otro sitio. */
 export const isBusy3d = (base: Phaser.GameObjects.GameObject): boolean => base.getData(BUSY) === true;
 
@@ -135,6 +138,7 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
         base.setData(PETTED, false);
         life.petted();
       }
+      life.sliding = base.getData(SLIDING) === true;
       // Sin verse (un caballo que alguien monta), nada de gestos: al volver no aparece a medias de uno.
       const frame = life.update(delta, base.anims.isPlaying, heading(), isSick(), base.getData(CALLED) === true || !base.visible || isTutorial(scene), shore, base.getData(AFLOAT) === true, { dirty: hasMud() && base.getData(DIRTY) === true, wallow: isWallowing3d(base) });
       if (life.sated) setShore3d(base, null);
