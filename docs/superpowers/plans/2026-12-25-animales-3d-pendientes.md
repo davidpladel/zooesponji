@@ -43,6 +43,8 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       flores y bichitos. Cada jaula, en su sitio de hoy.
 - [ ] **Parque nuevo, recintos:** todas las jaulas con el mismo estilo. En el establo, que los caballos no tapen a las gallinas en la puerta.
   - [x] Dibujadas y montadas las doce por dentro (2026-12-25), fuera del juego. Falta que David las vea.
+  - [ ] Elefantes: charca de 96×80 y que se bañen (propuesta en la misma spec; falta el sí de David). Lleva dibujos nuevos.
+  - [ ] Cartel de la sabana con jirafa, cebra y gacela (propuesta; falta el sí de David).
   - [ ] Ponerlas en el juego, después de la vista B («Los recintos por dentro» en `2026-12-25-parque-3d-design.md`).
 - [ ] Foto del zoo entero para el histórico del mapa, al acabar el parque.
 - [ ] **Luna, la perrita, en 3D:** lo más parecida posible a la perra de verdad. Primero, imágenes quietas para que David diga si se parece.

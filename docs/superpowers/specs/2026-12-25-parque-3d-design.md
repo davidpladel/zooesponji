@@ -318,9 +318,19 @@ dibujos nuevos: sale el de siempre.
   regla. Pruebas nuevas: los cinco nadando, salir a la orilla si va la cuidadora o se ponen malitos, y una partida vieja sin animales en el agua ni la cuidadora sobre la valla.
 - El charco de cerdos y elefantes mantiene su tamaño (48×48, se pisa hasta 18 px del centro).
 - Establo: que los caballos no tapen a las gallinas en la puerta. Es de cómo se colocan los animales, no de los dibujos. Sin resolver.
+- Los adornos de la última fila se dibujan 12 px más adentro que su punto del mapa, dentro de su bloqueo. La charca de las panteras se pinta 6 px más ancha por cada lado que su zona de agua.
+
+**Charca de los elefantes, propuesta sin aplicar:** de 48×48 a **96×80** en las dos jaulas, pegada a la derecha (a 144 y 32 px de la esquina). Probado con el código del juego:
+
+- Siguen cabiendo el charco de barro (se corre 8 px) y un sitio para beber, y siempre hay orilla para salir. El suelo libre baja del 77–78 % al 59–62 %. La puerta y los caminos no cambian.
+- El hondo queda en 70×62: cabe un elefante dentro, y el otro espera fuera. En asiáticos hay que correr una palmera.
+- Las partidas guardadas no llevan la posición de nadie: no se rompen.
+- **Cuesta:** en el mapa y las pruebas, poco (`make-zoo-map.mjs`, foto del zoo, adornos). Para que se bañen hacen falta dibujos nuevos de los cuatro elefantes en el agua, con Blender, y el gesto con sus pruebas. Solo agrandarla no hace que entren: seguirían bebiendo desde la orilla.
 
 ## Dudas para David
 
+- **Elefantes:** ¿charca de 96×80 y que se metan de uno en uno? Propuesta: sí, en «Los recintos por dentro».
+- **Cartel de la sabana:** hoy sale solo una jirafa. ¿Con jirafa, cebra y gacela? Propuesta: sí; en pequeño la gacela se ve menos que las otras dos.
 - **Andar hacia arriba y hacia abajo:** la cuidadora irá igual de rápido en pantalla en todas las direcciones. Como el suelo se ve más corto, cruzar el zoo de arriba abajo durará un tercio menos que hoy.
   Propuesta: así, para que no parezca lenta.
 - **Si un árbol o un tejado tapa a la cuidadora,** ¿se vuelve medio transparente? Propuesta: primero recolocar, y transparente solo si aún pasa.
