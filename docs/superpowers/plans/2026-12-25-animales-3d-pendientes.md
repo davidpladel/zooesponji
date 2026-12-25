@@ -6,7 +6,8 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 ## Pedido por David el 2026-12-25, por orden
 
 - [ ] **Jirafas:** cuello más largo en el recinto, al comer, en la clínica y en la cura.
-- [ ] **Gacelas:** al saltar, la quijada se sale de la cara; repasar todos los gestos con la boca abierta.
+- [x] **Gacelas:** al saltar, la quijada se sale de la cara; repasar todos los gestos con la boca abierta. Hecho el 2026-12-25; falta que David lo dé por bueno.
+- [ ] **Caballos y cebras, decidir:** al relinchar y al ladrar, casi de perfil, el rojo de la boca y la lengua se adelantan un poco al morro. Visto al repasar las gacelas; sin tocar.
 - [ ] **Elefantes:** ver en vídeos cómo se meten en las charcas y el lodo y cómo se rebozan, y hacerlo a su manera, no como los cerdos.
 - [ ] **Mali:** que pele el plátano también cuando se lo dan para comer (ahora solo cuando pasea).
 - [ ] **Pingüinos:** charca más grande, para que naden los cinco, al rehacer su recinto. La jaula, en su sitio y del mismo tamaño.
