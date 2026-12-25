@@ -10,7 +10,7 @@ Que al subirse al caballo siga siendo **el mismo caballo**: mismo dibujo, mismo 
 siempre, de 32 px, y se ve encoger.
 
 **Entra:** la cuidadora en los cuatro caballos, silla, riendas, subir, bajar, esperar, y el hueco para que monte un visitante.
-**No entra:** rehacer los caballos, cambiar tiempos, velocidades o por dónde pasa el caballo, ni los dos fallos viejos de la monta (abajo). Tampoco los modelos de los
+**No entra:** rehacer los caballos, cambiar lo que dura el paseo o por dónde pasa el caballo (la velocidad y el trote, en `2026-12-25-correr-y-trotar-design.md`), ni los dos fallos viejos de la monta (abajo). Tampoco los modelos de los
 visitantes: son de su sesión («Visitantes en 3D»).
 
 ## Cómo funciona hoy
@@ -27,7 +27,7 @@ visitantes: son de su sesión («Visitantes en 3D»).
 | Rutas | `WorldScene.pathTo` | A caballo no ataja en diagonal, porque su dibujo es de cuatro lados |
 | Lección | `TutorialScene` (`montar`) | Silla, subir, botón, bajar. Solo mira si se está montando: no le afecta el dibujo |
 
-Velocidades (px del mundo por segundo): a pie 64, montada 102, de vuelta al establo 128, visitante 14.
+Velocidades de hoy (px por segundo; las nuevas, en la spec de correr): a pie 64, montada 102, de vuelta al establo 128, visitante 14.
 
 ## La idea: el jinete, en una hoja aparte
 
@@ -87,7 +87,7 @@ margen, todos los visitantes a 144 px (0,4 MB cada uno); que no se corte nada en
 
 | Dibujos | Cuántos | Para qué |
 |---|---|---|
-| `anda-{abajo,lado,arriba,bajando,subiendo}0-7` | 40 | Los mismos nombres que el caballo: van a la vez, sin cuentas aparte |
+| `trota-{abajo,lado,arriba,bajando,subiendo}0-7` | 40 | Los mismos nombres que el caballo al trote: van a la vez, sin cuentas aparte |
 | `pie-{…}0` | 5 | Parada, mirando hacia donde iba |
 | `silla-{…}0` | 5 | La silla vacía, para el caballo que la espera |
 
@@ -98,19 +98,15 @@ hace falta con el establo.
 
 ### Trote
 
-Con los dibujos de andar, cada vuelta de patas avanza unos 15 px. A 102 px por segundo harían falta 7 vueltas por segundo: o las patas van como un molinillo, o patinan. A
-14 px por segundo, con un visitante, cuadra.
-
-Propuesta: una hoja `caballo-*-trote` de 40 dibujos, con zancada larga y bote, solo para la cuidadora. **No rehace el caballo**: es el mismo modelo con otros pasos. Cuesta
-4 hojas, 160 dibujos y 4,1 MB más mientras se monta. En ese caso `monta-cuidadora` se dibuja sobre el trote. Se decide **antes de sacar las hojas**, con un GIF corto de los
-dos junto a la lámina. Si David no nota la diferencia, se queda el paso, con un tope de 45 ms por dibujo.
+**Decidido por David:** a caballo se va mucho más rápido y trotando. Cada caballo lleva una hoja `caballo-*-trote` (4,1 MB, solo la del que se monta) y la cuidadora se dibuja sobre ella. Zancada,
+velocidad y cuentas, en `2026-12-25-correr-y-trotar-design.md`.
 
 ## En el juego
 
-1. **`Mount` en 3D.** El caballo va con su hoja de paseo y otra imagen encima con el dibujo del jinete del mismo nombre; si no tiene pasos (visitantes), el `pie-*` de esa vista. Copia sitio, escala, giro y profundidad del caballo
+1. **`Mount` en 3D.** El caballo va con su hoja de trote (de pie y con visitantes, la de paseo) y otra imagen encima con el dibujo del jinete del mismo nombre; si no tiene pasos (visitantes), el `pie-*` de esa vista. Copia sitio, escala, giro y profundidad del caballo
    (un pelo más), con el suelo en el mismo punto. Los sprites de siempre siguen mandando y no se ven.
-2. **Pasos por distancia:** el dibujo avanza con lo que se mueve en el mundo, entre 45 y 130 ms por dibujo. Así sirve para los 14, 102 y 128 px por segundo.
-3. **Una decisión por paseo.** Al subir se mira si están las dos hojas. Si están, 3D hasta que se baje; si falta una, el dibujo de siempre hasta que se baje. Nunca se cambia a
+2. **Pasos por distancia:** el dibujo avanza con lo que se mueve, no con el reloj: trote con la cuidadora, paso con un visitante.
+3. **Una decisión por paseo.** Al subir se mira si están todas sus hojas. Si están, 3D hasta que se baje; si falta una, el dibujo de siempre hasta que se baje. Nunca se cambia a
    mitad: sería otra vez el salto de tamaño.
 4. **Hojas sujetas** (`hold3d`): la monta las tiene desde que se llama al caballo hasta que se baja, aunque el establo quede lejos. La del jinete se pide al acercarse al
    establo comprado, para tenerla al tocar la silla.
@@ -152,7 +148,7 @@ empeora: montado, el malito se ve sano, igual que hoy.
 
 El del visitante se añade cuando estén sus hojas.
 
-**Unitarias:** los nombres del jinete son los del caballo, y sin pasos sale el de pie; el paso según la distancia (parado, 14, 102 y 128); la decisión única por paseo; `monta-*` no se carga al arrancar.
+**Unitarias:** los nombres del jinete son los del caballo, y sin pasos sale el de pie; el paso según la distancia (parado, 14 y 144); la decisión única por paseo; `monta-*` no se carga al arrancar.
 
 **Pruebas de hoy que chocan con lo que se pide.** Dicen que montado se ve el dibujo de siempre, y eso es justo lo que cambia:
 - `caballos3d.spec.ts`, primer caso: espera el caballo montado sin 3D. Hay que cambiar esa parte, y **se le explica antes a David**.
@@ -166,8 +162,8 @@ El del visitante se añade cuando estén sus hojas.
 Solo al recibir «Te toca», porque usa Blender:
 
 1. `comun-3d/montar.py` y **lámina quieta** para David: la cuidadora en los cuatro caballos, de lado, de frente y en diagonal, a tamaño grande y a tamaño de juego, con el
-   caballo suelto al lado. Con ella, el GIF de paso y trote.
-2. Hojas (50 dibujos, más 160 si hay trote), revisión de bordes, script y `.blend` en el repo privado.
+   caballo suelto al lado. Con ella, los GIF de la carrera y el trote.
+2. Hojas (50 dibujos, más 160 del trote y 45 de la carrera), revisión de bordes, script y `.blend` en el repo privado.
 3. Conectarlo, tipos, unitarias y los tres casos.
 4. Capturas del antes y el después, documentación y pendientes al día.
 5. Los visitantes, con sus modelos.
@@ -177,4 +173,3 @@ Commits locales y nada subido. El arte, solo en el repo privado.
 ## Dudas para David
 
 - ¿Le gusta la silla marrón con la manta verde?
-- ¿Trote nuevo o vale el paso de ahora? Se ve en el GIF. Propuesta: trote.

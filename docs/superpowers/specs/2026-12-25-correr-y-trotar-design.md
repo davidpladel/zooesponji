@@ -1,0 +1,160 @@
+# Correr a pie y trotar a caballo (spec, borrador)
+
+> Escrita el 2026-12-25 leyendo el código, sin Blender y sin tocar el juego. Hermana de `2026-12-25-monta-3d-design.md` (silla, jinete, subir y bajar).
+> **Decidido por David:** que corra cuando va lejos, qué es «lejos», y que a caballo vaya mucho más rápido y trotando. **Los números y todo lo marcado con (P) son
+> propuesta.** Plan: `../plans/2026-12-25-correr-y-trotar.md`.
+
+En palabras de David: «que corra cuando va lejos, que tenga movimiento de correr cuando va lejos; lejos es cerca de los bordes que ve en pantalla o si ha pinchado más allá de su zona que ve en el juego
+dentro del mapa. Y con el caballo irá mucho más rápido, trotando».
+
+**Por qué:** el zoo pasa de 117×75 a 175×109 casillas. **No entra:** el mapa nuevo (sesión de recintos), correr dentro de la tienda, la clínica o el acuario, y rehacer dibujos de andar.
+
+## Velocidades y tiempos
+
+En px de pantalla por segundo, iguales en todas las direcciones (vista B: lo vertical × 0,68, `core/vista.ts`).
+
+| | Hoy | Zoo grande |
+|---|---|---|
+| Andando | 64 | 64 |
+| Corriendo | – | **90** (partida, por las cuentas de recintos) |
+| A caballo | 102 | **144** (P): 1,6 veces la carrera, la misma ventaja que hoy sobre andar |
+| De vuelta al establo | 128 | **144** (P): si no, volvería más lento que la ida |
+
+Segundos de puerta a puerta, con las rutas del juego sobre el borrador `mapa-nuevo/zoo-grande.tmj`, atajando en diagonal y sin contar arranques:
+
+| Trayecto | Distancia | Andando | Corriendo | A caballo |
+|---|---|---|---|---|
+| El más largo: acuario – cerdos | 2.548 px | 40 | 28 | 18 |
+| De la entrada a los cerdos | 1.649 px | 26 | 18 | 11 |
+| El normal entre dos sitios (mediana) | 1.064 px | 17 | 12 | 7 |
+| *Hoy, el más largo* | *1.731 px* | *27* | – | *17* |
+
+El plano que vio David dice 45 y 32 segundos: sale de una distancia mayor, unos 2.880 px. **Falta que recintos confirme de qué punto a qué punto.**
+
+## Cuándo corre
+
+Se decide **una vez, al tocar**, con lo que se ve en ese momento. Nada de metros: así vale igual en un móvil y en una tableta.
+
+1. **Corre si el camino llega a la franja del borde o se sale de la pantalla.** La franja es el **20 % de cada lado** (P). En un móvil de 844×390 queda en el centro una zona tranquila
+   de 506×234, donde anda.
+2. **Cuenta el camino, no solo el dedo** (P): si toca cerca pero hay que dar toda la vuelta a una jaula, también corre.
+3. **Si queda muy poco, anda** (P): menos del 30 % del alto de la pantalla de camino. Es para las esquinas del zoo, donde la cámara no la centra y todo cae en la franja.
+4. **Elegido en el mapa:** la misma regla, con lo que se ve al cerrarlo. Casi siempre queda fuera, y corre.
+5. **Acaba andando** los últimos 24 px, unos tres pasos (P). Pasa de una velocidad a otra en 0,2 s, sin golpe.
+6. **Otro toque a mitad** decide de nuevo. Tocar cerca es la manera de frenar.
+7. **Dentro de una jaula, siempre anda** (P): allí se va a ver y tocar animales.
+
+Vale para todo lo que la manda a un sitio: suelo, animal, puerta, tablón, pavo, silla y huellas. Pasa por `WorldScene.goTo`, así que la regla se escribe una vez.
+
+**Con el mando y el teclado no hay destino** (P): corre cuando lleva **0,9 s con el mando a tope** sin dar media vuelta; es lo que tardaría andando en llegar a la franja.
+Vuelve a andar al aflojar por debajo del 80 % o al entrar en una jaula, y para al soltar. Con el mando a medias anda más despacio, como hoy. El teclado siempre va a tope.
+
+**A caballo no hay regla:** siempre trota.
+
+**En el tutorial, a pie, anda siempre** (P): la mano guía señala sitios cercanos y conviene que no salga disparada. En la lección de montar, el caballo trota.
+
+## La carrera de la cuidadora
+
+Hoja nueva `cuidadora-corre`, con el modelo de `art-work/cuidadora-3d/`:
+
+| Dibujos | Cuántos | |
+|---|---|---|
+| `corre-{abajo,lado,arriba,bajando,subiendo}0-7` | 40 | Ocho direcciones: la derecha es la izquierda del revés |
+| `frena-{…}0` | 5 | Cuerpo atrás y un pie delante, al pasar de correr a andar |
+
+**Carrera de verdad, no el andar acelerado:**
+- Los dos pies en el aire dos veces por vuelta, con un bote de unos 2 px.
+- Cuerpo echado adelante unos 12°. Codos doblados a 90°; la mano sube hasta el pecho y va al revés que la pierna.
+- Rodilla alta delante y talón casi en el culete detrás.
+- Coleta volando hacia atrás, con la punta más tarde que la goma (`ola`). Boca abierta y contenta.
+
+**Que no patine:** cada vuelta avanza **38 px** (5 unidades del modelo) y tiene 8 dibujos, uno por cada 4,7 px. A 90 px por segundo son 52 ms por dibujo. Cada pie toca suelo dos
+dibujos y en ese rato va hacia atrás lo mismo que ella avanza, que a su pierna le cabe. **El dibujo avanza con la distancia, no con el reloj:** si frena o arranca, los pies siguen
+clavados.
+
+*Aparte, sin tocar:* al andar, los pies patinan hoy bastante (avanza 38 px por vuelta y las piernas dan para 16). Si al lado de la carrera se nota, se le enseña a David.
+
+## El trote del caballo
+
+El caballo solo tiene paso (`anda-*`, 40 dibujos) y de pie. A 144 px por segundo el paso patinaría, así que hace falta una hoja más por caballo, `caballo-*-trote`, **con el mismo
+modelo**: no se rehace nada.
+
+- **Trote de verdad:** patas en diagonal, dos a dos, con un momento en el aire entre medias. Cabeza alta y casi quieta, crin y cola con rebote.
+- **Zancada de 46 px** por vuelta, 8 dibujos, 40 ms cada uno a 144. Los pies casi clavados: habrá que mirar si resbalan algo.
+- **La cuidadora bota a compás:** se levanta de la silla con una pareja de patas y se sienta con la otra, unos 2 px. Coleta y riendas, detrás del bote.
+- Sus dibujos (`monta-cuidadora`) se hacen **sobre el trote**, con los mismos nombres: `trota-*0-7`. Sustituyen a los `anda-*` que decía la spec de la monta.
+- Los visitantes van a 14 px por segundo: siguen al paso, con sus 5 dibujos.
+
+**Cambio en la spec de la monta:** el trote deja de ser una duda. Lo pide David.
+
+## Que nada se quede atrás
+
+- **Luna:** ya corre en proporción a la cuidadora (`updatePet`: 1,25 veces su velocidad): 113 con la carrera y 180 con el caballo. Lo que falta es que use **la velocidad real de cada momento**
+  y que, cuando la cuidadora frena, Luna siga a la suya hasta alcanzarla. Nunca menos de 80. Si la pierde de vista, aparece a su lado, como hoy (160 px). Sus patas se
+  verán rápidas hasta que sea en 3D; se apunta que esa hoja lleve carrera. No hay otra mascota en el juego.
+- **Cámara:** hoy va pegada a ella, sin retraso, y así se queda. Lo que evita el tirón es arrancar y frenar en 0,2 s. Nada de adelantarla ni de alejarla (P): es lo que más marea.
+  A caballo, el paisaje cruza la pantalla en unos 3 s en un móvil y en **menos de 2 en una tableta** de 1280×800, que ve menos ancho. Se prueba en las dos; si marea, se baja a 128.
+- **Hojas de animales y suelo:** a 144 px por segundo, los 120 px de margen de `NEAR_PX` son 0,83 s. Propuesta: **145 px**, un segundo. Sube algo la memoria: se mide. Al suelo por
+  trozos se le piden 220 px, segundo y medio.
+- **Puertas:** en las rutas no se pasa de largo, porque el paso se gasta casilla a casilla. Pero con un tirón del móvil un paso puede medir más de una casilla, y solo se mira dónde acaba. Se parte
+  en trozos de 8 px, como ya hace el mando (`walkBy`), y se comprueba la puerta en cada uno.
+
+## Memoria
+
+| Hoja | Dibujos | Lado | Memoria | Cuándo |
+|---|---|---|---|---|
+| `cuidadora-corre` | 45 | 160 px | **4,6 MB** | En el parque, siempre |
+| `caballo-*-trote` | 40 | 160 px | **4,1 MB**, solo el que se monta | De subir a bajar |
+| `monta-cuidadora` (ya contada en la monta) | 50 | 120 px | 2,9 MB | De subir a bajar |
+
+- A 200 px, como la de andar, la carrera ocuparía 7,2 MB. En la lámina se comprueba que a 160 no se ve borrosa al lado, también en tableta.
+- `cuidadora-corre` se pide al empezar, **sin alargar la carga**: `atStart3d` hoy cargaría cualquier `cuidadora-*` al arrancar, y hay que dejarlo solo para `cuidadora-parque`.
+- En total son 45 dibujos de la cuidadora y 160 de los cuatro caballos, además de los 50 de la monta.
+
+## Sin las hojas, como hoy
+
+Velocidad y dibujo van juntos: **sin la hoja de correr, anda a 64; sin las del trote y la jinete, va a 102 con el dibujo de siempre.** Nunca un andar acelerado. A pie, si la hoja llega a mitad de un camino, se usa en el
+siguiente toque. A caballo se decide al subir y vale todo el paseo.
+
+## Casos
+
+| Caso | Qué pasa |
+|---|---|
+| Toca cerca | Anda |
+| Toca en la franja, o elige un sitio lejos en el mapa | Corre y acaba andando |
+| Cambia de destino a mitad | Decide de nuevo; de correr a andar, con el dibujo de frenar |
+| Toca un animal lejano | Corre hasta la jaula y anda dentro; se abre la comida al llegar, como hoy |
+| Llega a una puerta de edificio | Entra igual que hoy |
+| Camino de dos casillas en la esquina del zoo | Anda |
+| Sube al caballo mientras corre | Se para, el caballo llega y salta; al bajar, a pie y parada |
+| Se baja en una puerta trotando | Se baja en la puerta, no dentro. Si seguía un camino, dentro de la jaula anda |
+| Se acaba el tiempo del caballo | Trota al establo |
+| Mando a tope 0,9 s; luego afloja o suelta | Corre; anda o se para |
+| Zigzag con el mando | No llega a correr: la media vuelta pone el reloj a cero |
+| Visitantes o cuidadores delante | Los atraviesa, como hoy: nadie choca. Saludan si da tiempo |
+| Tutorial | A pie anda |
+| Pantalla baja apaisada (568×320) | Misma regla. Los botones mandan sobre la franja |
+| Giro o cambio de tamaño a mitad | Sigue como iba hasta el siguiente toque |
+| Vuelve de segundo plano | El paso largo se parte; no se salta nada |
+
+## Pruebas
+
+**Unitarias,** en un archivo de reglas sin dibujo (`core/pace.ts`): franja en móvil, tableta y 568×320; camino que se sale; camino corto; dentro de una jaula; el mando (0,9 s, media vuelta, aflojar); frenada final; el dibujo
+según la distancia; Luna sin quedarse atrás en 60 s de carrera y trote; pasos a trozos con un tirón de 500 ms frente a una puerta.
+
+**De juego, un archivo (`correr3d.spec.ts`) con tres casos:** toque cercano y toque en la franja, con cambio a mitad; caballo trotando hasta una puerta, con Luna detrás; y sin
+las hojas, todo como hoy.
+
+**Pruebas de hoy que cambian porque lo pide David** (se le explican antes de tocarlas):
+- `caballos.spec.ts` («montada: va más deprisa…») y `repaso-213.spec.ts` («cambiar de idioma con el caballo esperando…») esperan 1,6 veces andar. Con las hojas nuevas serán 2,25. Sin ellas, como en GitHub, siguen
+  igual.
+- Por mirar, porque quizá ahora corra donde antes andaba: `cuidadora3d`, `joystick`, `luna`, `mapa` y `tutorial`.
+
+**Estadísticas: ninguna nueva.** Correr no se toca ni se elige: sale solo del toque, que ya se cuenta por su lado (toque, mando o teclado, mapa y monta). Un aviso por carrera serían
+cientos por partida sin decir nada nuevo.
+
+## Dudas para David
+
+- ¿Le gusta 144 a caballo o lo quiere aún más rápido? Se ve en el móvil y se cambia en un número.
+- Con el mando, ¿le parece bien que corra al rato de ir a tope?
+- ¿Que dentro de las jaulas ande siempre?
