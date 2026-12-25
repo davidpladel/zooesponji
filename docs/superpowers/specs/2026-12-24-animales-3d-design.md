@@ -117,6 +117,13 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 - Si la semana de uso llega al 90 %, o un bloque pasa de 3 horas: se apunta lo que queda y se avisa.
 - El peso del arte 3D no pasa de 40 MB en total; si va camino de pasarse, se avisa antes de seguir.
 
+## Dudas para David
+
+Se deciden sobre la marcha y las revisa él al final.
+
+- **Patos (2026-12-25):** Remo es un pato corredor, alto y canela: el libro solo dice que es rápido y la raza se eligió aquí. ¿Le gusta?
+- **Patos:** Pío, al comer y curarse, va al 70 % de los mayores, por lo que pidió con Jose. ¿Está bien ese tamaño?
+
 ## Cómo quedó
 
 ### Bloque 1 — Cabras (2026-12-24)
