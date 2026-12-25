@@ -132,8 +132,8 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Caballos (2026-12-25):** Canela lleva las patas de abajo claras y Lucero, oscuras, para que no parezcan el mismo; el libro no lo dice. ¿Le gustan?
 - **Caballos:** en 3D miden 39 px y montados van con el dibujo de siempre, más pequeño: se ve encoger al subirse y crecer al bajarse. ¿Vale hasta que se haga la monta en 3D?
 - **Gallinas (2026-12-25):** Pepa es crema y Miga, blanca, para que no parezcan la misma; Clo tiene los ojos verdes y la cola marrón. El libro no lo dice. ¿Le gustan?
-- **Elefantes (2026-12-25):** no se revuelcan en el charco, solo se manchan al pisarlo: una prueba dice que revolcarse es cosa de los cerdos, y no se cambia sin él. ¿Quiere que los elefantes también se revuelquen?
-- **Elefantes:** Mali pela el plátano en su recinto, pero no al dárselo: las reacciones van por especie, y haría falta una por animal. ¿Merece la pena?
+- **Elefantes (2026-12-25):** ~~¿Quiere que también se revuelquen?~~ Sí, a su manera: hecho el mismo día (ver el bloque 14). ¿Le gustan los pasos y el ritmo?
+- **Elefantes:** ~~¿Merece la pena que Mali pele también el plátano que le dan?~~ Sí: hecho el mismo día.
 - **Kiko:** su canto es solo un gesto, sin sonido, y no mira la hora. ¿Quiere que se le oiga?
 - **Pingüinos (2026-12-25):** Pingu es azul marino con collar amarillo, Copito azul con un montoncito de nieve en la cabeza, Tobogán verdoso con el copete amarillo y Hielo celeste. El
   libro solo habla del traje de Frac y de las plumas azuladas de Hielo. ¿Le gustan?
@@ -417,14 +417,19 @@ Se deciden sobre la marcha y las revisa él al final.
   come lo de dentro. Todos se abanican, dan una cabezada, bostezan y guiñan. La ducha de Raja es solo el dibujo: no moja a nadie.
 - **Beben por la izquierda de la charca** (`drinks`): a 21 px del agua los africanos y a 18 los asiáticos, con la trompa a 33 y a 30, medido sobre el dibujo. A la derecha no caben.
 - **Barro:** se manchan al pisar el charco, como siempre, y salen con barro en su dibujo; sucios solo se sacuden. El baño es el de los cerdos; ahí se quedaban diminutos en una pantalla baja (su dibujo de siempre solo cabía a la mitad) y ahora crecen hasta llenar su sitio, con la piscina
-  y la zona de frotar (`bathGrow`); los cerdos siguen igual. **No se revuelcan** (ver «Dudas para David»).
+  y la zona de frotar (`bathGrow`); los cerdos siguen igual.
+- **Se rebozan a su manera** (pedido por David el 2026-12-25; los vídeos mirados, en `COMPORTAMIENTO.md`). `wallows`, unos 6 segundos y despacio, que pesan mucho. Tembo y Kali: remueven el barro con la trompa, patada,
+  patada, ¡plof!, sentados, y se dejan caer de lado a restregarse. Raja y Mali: pegote al lomo con la trompa, otro en toda la cara, y de rodillas a menear el culo en pompa. Ninguno da la voltereta de los cerdos. Salen sucios.
+- **En el charco de agua, juegan** (`wallows.water`): patalean, se duchan y se sientan de golpe. Salen limpios: no ensucia, no baña y no cambia nada. Los cerdos, sin `water`, no van al charco limpio. En los dos, los pies van 9 px por debajo del centro del charco (`low`), para que el cuerpo les quede dentro.
+- **Ritmo:** cada 100 segundos o más (los cerdos, 90), nunca dos en menos de 30 y de uno en uno. En el barro solo va uno limpio, así que hasta que lo bañen no repite. Lo dejan si va la cuidadora, si echan a andar o si se ponen malitos.
+- **Mali pela el plátano que le dan** (`treats`: reacción por aspecto y comida): lo coge, tira, la piel sale volando y a la boca. Dura lo mismo que comer otra cosa; las monedas y los sonidos no cambian. Los otros tres, como estaban.
 - **Un fallo arreglado antes de que saliera:** son los primeros que beben y además se manchan. Uno sucio en la orilla se habría quedado allí clavado hasta el baño; ahora la deja.
-- **Comen con la trompa** (`coge`). Solo se dibuja su favorita: el plátano en los africanos y la manzana en los asiáticos.
+- **Comen con la trompa** (`coge`). Se dibuja su favorita (el plátano en los africanos y la manzana en los asiáticos) y el plátano de Mali.
 - **Peso:** 3,0 MB los cuatro. **Blender:** 776 dibujos, 53 minutos en dos procesos, más las muestras. La hoja del recinto, a 192 px por dibujo.
-- **Pruebas:** `elefantes3d.spec.ts` (3) y unitarias de sus datos, de las dos charcas y del sucio en la orilla. Solo en el PC: GitHub no tiene los dibujos.
+- **Pruebas:** `elefantes3d.spec.ts` (3) y unitarias de sus datos, de las dos charcas, del sucio en la orilla, del barro, del agua y del plátano de Mali. Dos cambian porque David cambió lo que decían: que solo se revolcaban los cerdos, y que Mali hacía como que cogía el plátano. Solo en el PC: GitHub no tiene los dibujos.
 - **Pendiente, no es de este bloque:** en `cerdos3d.spec.ts`, el caso de Churro falla en este PC en `jabon bano-risa`, también con la pantalla del baño como estaba antes. La risa dura 350 ms y la prueba solo mira entre
   pasada y pasada, así que con el PC lento se la pierde. La de los elefantes mira sin parar y pasa. Cambiar la de los cerdos lo decide David.
-- **Estadísticas:** ninguna nueva: beben solos, y dar de comer, bañar y curar ya tenían las suyas.
+- **Estadísticas:** ninguna nueva. Beben, juegan y se rebozan solos, sin que el niño toque nada; ensuciarse en el barro avisa como siempre (`animal-soiled`), y dar de comer, bañar y curar ya tenían las suyas. Pelar el plátano es solo el dibujo de comer.
 
 ### Diagonales de la cuidadora (2026-12-24)
 

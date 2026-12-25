@@ -8,8 +8,8 @@ const SICK = /^(enfermo|estornuda)/;
 
 interface Vec { x: number; y: number }
 interface Rect extends Vec { width: number; height: number }
-interface Animal { residentId: string; thirst: number; roam: { pos: Vec; target: Vec | null; rest: number }; walker: { object: Phaser.GameObjects.Sprite; x: number; y: number; moveTo(x: number, y: number): void; stop(): void } }
-interface PenLike { id: string; rect: Rect; space: { inner: Rect }; animals: Animal[] }
+interface Animal { residentId: string; thirst: number; itch: number; roam: { pos: Vec; target: Vec | null; rest: number }; walker: { object: Phaser.GameObjects.Sprite; x: number; y: number; moveTo(x: number, y: number): void; stop(): void } }
+interface PenLike { id: string; rect: Rect; space: { inner: Rect }; animals: Animal[]; wallowRest: number }
 interface Lab { __PEN__: () => PenLike; __GAME__: Phaser.Game }
 type PenName = 'elefantes-africanos' | 'elefantes-asiaticos';
 
@@ -67,9 +67,52 @@ async function give(page: Page, food: 'manzana' | 'platano' | 'piedra', ms: numb
     return { from: foods[food]!, to: animal };
   }, 'feedLion3d', ms);
 }
+/** Lleva a `id` a un paso del charco, con ganas, y al otro, quieto y lejos; apunta sus dibujos hasta que sale uno que empieza por `until`. */
+async function wallow(page: Page, name: PenName, id: string, muddy: boolean, until: string): Promise<{ frames: string[]; near: number; patches: boolean }> {
+  return page.evaluate(
+    async ([penId, who, mud, end]) => {
+      const w = window as unknown as Lab;
+      const zoo = window.__ZOO__!;
+      if (mud) await zoo.forceMuddy(penId);
+      const pen = w.__PEN__();
+      const { inner } = pen.space;
+      const puddle = zoo.puddleOf(penId)!;
+      const far = { x: puddle.x > inner.x + inner.width / 2 ? inner.x + 22 : inner.x + inner.width - 22, y: inner.y + inner.height - 20 };
+      for (const a of pen.animals) {
+        const at = a.residentId === who ? { x: puddle.x, y: puddle.y + 24 } : far;
+        a.walker.moveTo(at.x, at.y);
+        a.walker.stop();
+        a.roam = { ...a.roam, pos: at, target: null, rest: 1e9 };
+        a.thirst = 1e9;
+        a.itch = a.residentId === who ? 1 : 1e9;
+      }
+      pen.wallowRest = 0;
+      const me = pen.animals.find((a) => a.residentId === who)!;
+      const world = w.__GAME__.scene.getScene('World');
+      return new Promise((resolve) => {
+        const frames: string[] = [];
+        let near = 0;
+        // Las manchas de píxeles de siempre no se le pintan encima mientras se reboza.
+        let patches = false;
+        const marks = (world as unknown as { pens: { mudMarks: Map<string, { visible: boolean }> } }).pens.mudMarks;
+        const look = (): void => {
+          const frame = zoo.penLion3d(who)!;
+          if (frames.at(-1) !== frame) frames.push(frame);
+          if (/^(barrizal|chapotea)/.test(frame)) near = Math.max(near, Math.hypot(me.walker.x - puddle.x, me.walker.y - puddle.y));
+          if (/^barrizal/.test(frame) && marks.get(who)?.visible) patches = true;
+          if (!frames.some((n) => /^(barrizal|chapotea)/.test(n)) || !frame.startsWith(end)) return;
+          world.events.off('postupdate', look);
+          resolve({ frames, near, patches });
+        };
+        world.events.on('postupdate', look);
+      });
+    },
+    [name, id, muddy, until] as const,
+  );
+}
 const kinds = (names: string[]): string[] => names.map((n) => n.replace(/\d+$/, ''));
 
-test('los cuatro con su hoja; Tembo bebe con la trompa sin pisar el agua; sucio, deja la orilla', async ({ page }) => {
+test('los cuatro con su hoja; en el charco de agua, Kali juega; Tembo bebe con la trompa sin pisar el agua; sucio, deja la orilla; en el de barro, Raja se reboza', async ({ page }) => {
   const errors = await start(page);
   await dressed(page, ELEFANTES);
   await lab(page, 'elefantes-africanos');
@@ -78,6 +121,13 @@ test('los cuatro con su hoja; Tembo bebe con la trompa sin pisar el agua; sucio,
     return [...new Set((world.children.list as Phaser.GameObjects.Image[]).map((o) => o.texture?.key ?? '').filter((k) => k.startsWith('3d-elefante')))].sort();
   });
   expect(keys).toEqual(LOOKS.map((l) => `3d-${l}-paseo`).sort());
+
+  // Kali, en el charco de agua: juega y sale limpia.
+  const play = await wallow(page, 'elefantes-africanos', 'kali', false, 'quieto');
+  expect(play.frames).toEqual(expect.arrayContaining(['bebe0', 'chapotea0', 'ducha3', 'chapotea1']));
+  // Dentro del charco, sin salirse: los pies, 9 px por debajo de su centro.
+  expect(play.near).toBeLessThan(10);
+  expect((await page.evaluate(() => window.__ZOO__!.care())).dirty).toEqual([]);
 
   const log = await page.evaluate(
     () =>
@@ -122,6 +172,14 @@ test('los cuatro con su hoja; Tembo bebe con la trompa sin pisar el agua; sucio,
   expect(log.feet).toHaveLength(1);
   expect(log.feet[0]!.x).toBeLessThan(log.shore - 8);
   expect(new Set(log.flips)).toEqual(new Set([true]));
+
+  // Raja, en el de barro: a su manera, y sale sucio.
+  await lab(page, 'elefantes-asiaticos');
+  const roll = await wallow(page, 'elefantes-asiaticos', 'raja', true, 'barro-quieto');
+  expect(roll.frames).toEqual(expect.arrayContaining(['tierra0', 'barrizal0', 'barrizal1', 'barrizal2', 'barrizal3']));
+  expect(roll.near).toBeLessThan(10);
+  expect(roll.patches).toBe(false);
+  expect([...(await page.evaluate(() => window.__ZOO__!.care())).dirty].sort()).toEqual(['raja', 'tembo']);
   expect(errors).toEqual([]);
 });
 
@@ -169,8 +227,10 @@ test('Mali: el baño entero, con sus cuatro caras y limpia al final; plátano, s
   await page.evaluate(() => window.__ZOO__!.openFeed('mali'));
   await page.waitForFunction(() => window.__ZOO__!.feedLion3d() !== null);
   const banana = await give(page, 'platano', 3000);
-  expect(banana).toEqual(expect.arrayContaining(['coge0', 'coge1']));
-  expect(banana).not.toContain('coge2');
+  // Mali lo pela con la trompa (lo pidió David el 2026-12-25; antes hacía como que lo cogía).
+  expect(banana).toEqual(expect.arrayContaining(['pela0', 'pela1', 'pela2', 'pela3']));
+  expect(kinds(banana)).toEqual(expect.arrayContaining(['mastica', 'feliz']));
+  expect(kinds(banana)).not.toContain('coge');
   const apple = await give(page, 'manzana', 3000);
   expect(apple).toEqual(expect.arrayContaining(['coge2', 'coge3']));
   expect(kinds(apple)).toEqual(expect.arrayContaining(['mastica', 'feliz']));

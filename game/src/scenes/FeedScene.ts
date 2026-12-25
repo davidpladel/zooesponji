@@ -462,7 +462,7 @@ export class FeedScene extends Phaser.Scene {
   }
 
   private playReaction(result: FeedResult, foodId: FoodId): void {
-    this.skin?.react(result.reaction);
+    this.skin?.react(result.reaction, foodId);
     const animal = this.animal;
     const baseX = this.scale.width / 2;
     this.tweens.killTweensOf(animal);

@@ -634,6 +634,8 @@ const gacela: Species3d = {
 
 /** Elefantes: de dónde sale cada gesto está en `art-work/elefante-3d/COMPORTAMIENTO.md` (repo privado). Africanos y asiáticos, dos especies con los mismos gestos. */
 const TRUNKFUL: readonly Step[] = [['bebe0', 320], ...times(3, loop('bebe', [1, 2], 260)), ['bebe3', 420], ['bebe4', 700]];
+/** En el charco de agua: tantea, patalea, se ducha y, ¡chof!, se sienta. */
+const SPLASH: readonly Step[] = [['bebe0', 420], ...times(2, [['chapotea0', 280], ['bebe0', 200]]), ['ducha1', 260], ...times(3, loop('ducha', [2, 3], 220)), ['chapotea1', 1200]];
 const africano: Species3d = {
   rest: 'pie',
   gestures: {
@@ -657,6 +659,12 @@ const africano: Species3d = {
     'elefante-africano-kali': [['propio0', 600], ['propio1', 700], ['propio0', 400], ['propio1', 700], ['propio2', 1000], ...times(4, loop('propio', [3, 4], 110)), ['propio5', 1200]],
   },
   drinks: { steps: [...times(2, TRUNKFUL), ['bebe5', 1100]], every: 40_000, reach: 21, snout: 33, room: 24 },
+  // En el barro: remueve con la trompa, patada, patada, ¡plof! sentado, y se deja caer de lado a restregarse, despacio: pesa mucho.
+  wallows: {
+    steps: [...loop('tierra', [0, 1, 0], 380), ['barrizal0', 260], ['tierra0', 220], ['barrizal0', 340], ['tierra0', 260], ['barrizal1', 1000], ...times(3, loop('barrizal', [2, 3], 400)), ['barrizal1', 800]],
+    water: SPLASH,
+    every: 100_000, eager: {}, room: 26, low: 9,
+  },
   soiled: { sacude: times(5, loop('barro-sacude', [0, 1, 2, 3], 90)) },
   reactions: {
     come: [['coge0', 200], ['coge1', 320], ...times(3, CHEW), ...loop('relame', [0, 1, 2, 1], 110), ...CHEER],
@@ -668,6 +676,7 @@ const africano: Species3d = {
     paseo: [
       ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('estornuda', 4), ...range('bosteza', 3), ...WALK_FRAMES,
       ...range('bebe', 6), ...range('ducha', 4), ...range('tierra', 4), ...range('abanica', 4), ...range('huele', 3), ...range('cabezada', 3), ...range('propio', 6),
+      ...range('barrizal', 4), ...range('chapotea', 2),
     ],
     barro: muddy([...range('quieto', 4), ...range('parpadeo', 2), ...WALK_FRAMES, ...range('sacude', 4)]),
     comida: [
@@ -682,12 +691,19 @@ const asiatico: Species3d = {
   ...africano,
   // Más bajos: la trompa les llega un poco menos.
   drinks: { ...africano.drinks!, reach: 18, snout: 30 },
+  // En el barro: pegote al lomo, otro en toda la cara, y de rodillas, a menear el culo.
+  wallows: {
+    ...africano.wallows!,
+    steps: [...loop('tierra', [0, 1, 0], 380), ['barrizal0', 700], ['tierra0', 340], ['barrizal1', 1200], ...times(4, loop('barrizal', [2, 3], 330)), ['barrizal2', 500]],
+  },
   own: {
     // Raja llena la trompa, disimula, ¡chof!, ducha a quien pase… y le da la risa. Es solo el dibujo: no moja a nadie.
     'elefante-asiatico': [['propio0', 800], ['propio1', 900], ...times(3, loop('propio', [2, 3], 210)), ...times(4, loop('propio', [4, 5], 210))],
     // Mali pela un plátano con la trompa y se come lo de dentro.
     'elefante-asiatico-mali': [['propio0', 900], ...times(3, [['propio1', 260], ['propio0', 200]]), ['propio2', 1000], ['propio3', 450], ['propio4', 1100], ['propio5', 1300]],
   },
+  // Y también cuando se lo da el niño: lo coge, tira, la piel por los aires y a la boca. Dura lo mismo que comer otra cosa.
+  treats: { 'elefante-asiatico-mali': { platano: [['pela0', 300], ['pela1', 340], ['pela2', 420], ['pela3', 320], ...times(2, CHEW), ...CHEER] } },
 };
 
 /** Las especies que ya tienen dibujos en 3D (los leones llevan su código propio: `core/leon3d.ts`). */

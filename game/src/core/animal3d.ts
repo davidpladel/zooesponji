@@ -1,4 +1,5 @@
 import type { Reaction } from '../data/animals';
+import type { FoodId } from '../data/foods';
 import type { Facing8 } from './facing';
 import { Strip, toRight, VIEW, type FoodLook, type LionFrame, type Step } from './leon3d';
 import type { Rng } from './wander';
@@ -47,8 +48,10 @@ export interface Species3d {
   /**
    * Los que se revuelcan en el charco cuando está de barro (`Pens.wallow`) y salen sucios: sus dibujos, los ms mínimos entre una vez y otra
    * (hasta el doble, al azar), quién va más a menudo (por aspecto, cuántas veces más) y su radio mientras tanto, para que los demás lo rodeen.
+   * `low`: cuántos px por debajo del centro apoya los pies, para que a los grandes el cuerpo les quede dentro.
+   * `water`: los que también juegan en él cuando está de agua; de ahí salen limpios.
    */
-  wallows?: { steps: readonly Step[]; every: number; eager: Readonly<Record<string, number>>; room: number };
+  wallows?: { steps: readonly Step[]; water?: readonly Step[]; every: number; eager: Readonly<Record<string, number>>; room: number; low?: number };
   /** Los gestos de quien está sucio: sus dibujos, como todos los de la hoja `barro`, empiezan por `barro-`. */
   soiled?: Steps3d;
   /** La cara de gusto cuando un visitante la acaricia (granja de contacto). */
@@ -59,6 +62,8 @@ export interface Species3d {
   walk?: Readonly<Record<string, number>>;
   follows?: Readonly<Record<string, string>>;
   reactions: Readonly<Record<Reaction, readonly Step[]>>;
+  /** Quien come algo a su manera, por aspecto y comida; sus dibujos van solo en su hoja de comida. */
+  treats?: Readonly<Record<string, Partial<Record<FoodId, readonly Step[]>>>>;
   /** Dibujos que tiene que traer cada hoja. */
   sheets: Readonly<Record<Exclude<Sheet3dKind, 'barro'>, readonly string[]>> & { readonly barro?: readonly string[] };
 }
@@ -66,7 +71,8 @@ export interface Species3d {
 /** El barro de un animal: si está sucio (y ya tiene sus dibujos) y si está en el charco para revolcarse. */
 export interface Mud3d {
   dirty?: boolean;
-  wallow?: boolean;
+  /** `true`, en el barro; `'water'`, en el charco de agua. */
+  wallow?: boolean | 'water';
 }
 /** El mismo dibujo, con barro. */
 const MUDDY = 'barro-';
@@ -244,13 +250,13 @@ export class PenLife {
       this.grime?.cut();
     }
     if (!mud.wallow) this.done = false;
-    else if (walking || calm || sick || !this.def.wallows) this.done = true;
+    else if (walking || calm || sick || !this.def.wallows || (mud.wallow === 'water' && !this.def.wallows.water)) this.done = true;
     if (!mud.wallow || this.done) this.wallow = null;
     else {
       this.gestures.cut();
       this.grime?.cut();
       this.clock += delta;
-      const frame = (this.wallow ??= new Strip(this.def.wallows!.steps)).advance(delta);
+      const frame = (this.wallow ??= new Strip(mud.wallow === 'water' ? this.def.wallows!.water! : this.def.wallows!.steps)).advance(delta);
       if (frame) return { name: frame, flip: toRight(facing) };
       this.wallow = null;
       this.done = true;
@@ -324,6 +330,9 @@ export class PenLife {
 
 const SIDES = { [-1]: 'izq', 0: 'cen', 1: 'der' } as const;
 
+/** Los dibujos de lo que come a su manera (`treats`): solo los trae su hoja. */
+export const treatFrames = (def: Species3d, look: string): string[] => Object.values(def.treats?.[look] ?? {}).flatMap((steps) => steps.map(([name]) => name));
+
 /** Comiendo: la reacción manda; si no, sigue la comida; si no, espera haciendo gestos. Malito, no le apetece nada. */
 export class MealLife {
   private readonly still = new Still();
@@ -331,7 +340,7 @@ export class MealLife {
   private readonly gestures: Gestures;
   private reaction: Strip | null = null;
   private food: FoodLook | null = null;
-  constructor(private readonly def: Species3d, rng: Rng = Math.random) {
+  constructor(private readonly def: Species3d, rng: Rng = Math.random, private readonly own = '') {
     this.ailing = new Ailing(rng);
     // Con la comida delante, solo los gestos que trae su hoja.
     const known = Object.entries(def.gestures).filter(([, steps]) => steps.every(([name]) => def.sheets.comida.includes(name)));
@@ -342,9 +351,9 @@ export class MealLife {
     this.food = food;
   }
 
-  react(reaction: Reaction): void {
+  react(reaction: Reaction, food?: FoodId): void {
     this.food = null;
-    this.reaction = new Strip(this.def.reactions[reaction]);
+    this.reaction = new Strip((food && this.def.treats?.[this.own]?.[food]) ?? this.def.reactions[reaction]);
   }
 
   update(delta: number, sick: boolean, calm = false): LionFrame {

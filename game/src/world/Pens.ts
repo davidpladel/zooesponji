@@ -513,8 +513,8 @@ export class Pens {
       const w = this.find(id);
       if (!w) continue;
       const object = w.walker.object;
-      // Sin dibujarlas mientras el animal aparece (crece desde 0), se ve en fantasma o ya lleva el barro en su dibujo 3D.
-      const shown = object.visible && object.alpha > 0.5 && object.scaleX > 0.9 && !showsMud(frame3d(object));
+      // Sin dibujarlas mientras el animal aparece (crece desde 0), se ve en fantasma, se está rebozando o ya lleva el barro en su dibujo 3D.
+      const shown = object.visible && object.alpha > 0.5 && object.scaleX > 0.9 && !isWallowing3d(object) && !showsMud(frame3d(object));
       mark.setPosition(Math.round(w.walker.x), Math.round(w.walker.y)).setDepth(object.depth + 0.01).setVisible(shown).setScale(object.flipX ? -1 : 1, 1);
     }
     for (const [id, icon] of this.sickIcons) {
@@ -609,8 +609,8 @@ export class Pens {
   }
 
   /**
-   * El barro: de vez en cuando, uno limpio va al centro del charco y se revuelca. Cierto mientras está en ello (no se mueve de allí). Solo
-   * con sus dibujos en 3D, con el charco de barro y sin nadie más dentro.
+   * El charco: de vez en cuando, uno limpio va al centro y se revuelca, si está de barro, o juega, si es de agua y a los suyos les gusta (`water`).
+   * Cierto mientras está en ello (no se mueve de allí). Solo con sus dibujos en 3D y sin nadie más dentro.
    */
   private rollInMud(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): boolean {
     const object = w.walker.object;
@@ -629,18 +629,20 @@ export class Pens {
       return false;
     }
     const puddle = this.puddles.find((p) => p.penId === pen.id);
-    const may = puddle !== undefined && this.care.muddy.includes(puddle.penId) && !isDirty(this.care, id) && !isSick(this.care, id);
+    const spot = puddle && { x: puddle.x, y: puddle.y + (wallows.low ?? 0) };
+    const muddy = puddle !== undefined && this.care.muddy.includes(puddle.penId);
+    const may = puddle !== undefined && spot !== undefined && (muddy || wallows.water !== undefined) && !isDirty(this.care, id) && !isSick(this.care, id);
     if (w.wallow === 'going') {
       if (!may) leave(nextItch(w.species, w.look));
       else if (w.roam.target === null) {
-        if (w.roam.pos.x !== puddle.x || w.roam.pos.y !== puddle.y) leave(THIRST_RETRY);
+        if (w.roam.pos.x !== spot.x || w.roam.pos.y !== spot.y) leave(THIRST_RETRY);
         else {
           w.wallow = 'in';
           pen.wallowRest = WALLOW_GAP;
           // Los demás lo rodean.
           w.roam = { ...w.roam, radius: wallows.room };
-          setWallow3d(object, true);
-          this.rolling.push({ penId: puddle.penId, residentId: id });
+          setWallow3d(object, muddy || 'water');
+          if (muddy) this.rolling.push({ penId: puddle.penId, residentId: id });
           return true;
         }
       }
@@ -653,7 +655,7 @@ export class Pens {
     if (taken) w.itch = THIRST_RETRY;
     else {
       w.wallow = 'going';
-      w.roam = { ...w.roam, target: { x: puddle.x, y: puddle.y }, rest: 0 };
+      w.roam = { ...w.roam, target: spot, rest: 0 };
     }
     return false;
   }

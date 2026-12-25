@@ -1,12 +1,13 @@
 import * as Phaser from 'phaser';
 import { artUrl, getArt, key3d } from '../art/art';
 import type { Sheet3d } from '../art/manifest';
-import { CareLife, MealLife, PenLife, portraitPlace, sizeOf, type Sheet3dKind, type Species3d } from '../core/animal3d';
+import { CareLife, MealLife, PenLife, portraitPlace, sizeOf, treatFrames, type Mud3d, type Sheet3dKind, type Species3d } from '../core/animal3d';
 import type { FoodLook } from '../core/leon3d';
 import { bathLook, hasBath, muddyOf } from '../core/bath3d';
 import type { CleaningState } from '../core/cleaning';
 import { SheetLoader } from '../core/sheetLoader';
 import type { AnimalId, Reaction } from '../data/animals';
+import type { FoodId } from '../data/foods';
 import { HEIGHT_3D, SIZE_3D, species3d } from '../data/looks3d';
 import { dress, frame3d, headingOf, scaleFor } from './Leon3d';
 
@@ -81,8 +82,8 @@ export const setPetted3d = (base: Phaser.GameObjects.GameObject): void => void b
 /** Está sucio de barro. */
 export const setDirty3d = (base: Phaser.GameObjects.GameObject, dirty: boolean): void => void base.setData(DIRTY, dirty);
 /** Está en el charco de barro: que se revuelque. Se borra solo cuando acaba (o si lo deja a medias). */
-export const setWallow3d = (base: Phaser.GameObjects.GameObject, wallow: boolean): void => void base.setData(WALLOW, wallow);
-export const isWallowing3d = (base: Phaser.GameObjects.GameObject): boolean => base.getData(WALLOW) === true;
+export const setWallow3d = (base: Phaser.GameObjects.GameObject, wallow: boolean | 'water'): void => void base.setData(WALLOW, wallow);
+export const isWallowing3d = (base: Phaser.GameObjects.GameObject): boolean => !!base.getData(WALLOW);
 /** Está en el agua, nadando. */
 export const setAfloat3d = (base: Phaser.GameObjects.GameObject, afloat: boolean): void => void base.setData(AFLOAT, afloat);
 /** Va de barriga por la nieve. */
@@ -126,7 +127,7 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
   let size = 1;
   const isSick = sickWatch(scene, base, species, look);
   // La hoja con barro se va pidiendo mientras se revuelca, para tenerla al salir del charco.
-  const hasMud = sheetWatch(scene, base, species, look, 'barro', () => base.getData(DIRTY) === true || isWallowing3d(base));
+  const hasMud = sheetWatch(scene, base, species, look, 'barro', () => base.getData(DIRTY) === true || base.getData(WALLOW) === true);
   dress(
     scene,
     base,
@@ -140,7 +141,7 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
       }
       life.sliding = base.getData(SLIDING) === true;
       // Sin verse (un caballo que alguien monta), nada de gestos: al volver no aparece a medias de uno.
-      const frame = life.update(delta, base.anims.isPlaying, heading(), isSick(), base.getData(CALLED) === true || !base.visible || isTutorial(scene), shore, base.getData(AFLOAT) === true, { dirty: hasMud() && base.getData(DIRTY) === true, wallow: isWallowing3d(base) });
+      const frame = life.update(delta, base.anims.isPlaying, heading(), isSick(), base.getData(CALLED) === true || !base.visible || isTutorial(scene), shore, base.getData(AFLOAT) === true, { dirty: hasMud() && base.getData(DIRTY) === true, wallow: base.getData(WALLOW) as Mud3d['wallow'] });
       if (life.sated) setShore3d(base, null);
       if (life.rolled) setWallow3d(base, false);
       base.setData(BUSY, life.busy);
@@ -169,18 +170,18 @@ function placePortrait(base: Phaser.GameObjects.Sprite, skin: Phaser.GameObjects
 /** Lo que la pantalla de comer le cuenta al animal; antes de que llegue su hoja, no hace nada. */
 export interface Meal3d {
   look(food: FoodLook | null): void;
-  react(reaction: Reaction): void;
+  react(reaction: Reaction, food?: FoodId): void;
 }
 
 /** Al darle de comer. Devuelve quien decide la cara, o null si esa especie no tiene dibujos en 3D. */
 export function dressMealAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string, sick: boolean): Meal3d | null {
   const def = species3d(species);
   if (!def) return null;
-  const life = new MealLife(def);
+  const life = new MealLife(def, Math.random, look);
   const kinds: Sheet3dKind[] = sick ? ['comida', 'cuidado'] : ['comida'];
   void ready(scene, base, species, look, kinds).then((ok) => {
     if (!ok) return;
-    const frames = kinds.flatMap((kind) => def.sheets[kind] ?? []);
+    const frames = [...kinds.flatMap((kind) => def.sheets[kind] ?? []), ...treatFrames(def, look)];
     dress(scene, base, kinds.map((kind) => sheetName(look, kind)), frames, (delta) => life.update(delta, sick, isTutorial(scene)), (skin, info) => placePortrait(base, skin, info, look));
   });
   return life;

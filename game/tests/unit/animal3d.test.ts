@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '../../src/art/manifest';
-import { CareLife, MealLife, PenLife, portraitPlace, sizeOf, type Species3d } from '../../src/core/animal3d';
+import { CareLife, MealLife, treatFrames, PenLife, portraitPlace, sizeOf, type Species3d } from '../../src/core/animal3d';
 import { BATH_FRAMES, bathGrow, bathLook, hasBath } from '../../src/core/bath3d';
 import { CLEAN_EFFORT, type CleaningState } from '../../src/core/cleaning';
 import { SheetLoader } from '../../src/core/sheetLoader';
@@ -552,8 +552,10 @@ describe('cerdos en 3D', () => {
     expect(run(8000, (d) => rosita.update(d, false, 'down', true, false, null, false, { dirty: true })).some((n) => n.startsWith('barro-'))).toBe(false);
   });
 
+  // Los elefantes, desde que David los pidió rebozándose a su manera (2026-12-25); el charco de agua es solo suyo.
   it('se revuelcan solo los que lo dicen en sus datos, y Bellota, el doble', () => {
-    expect(species.filter(([, def]) => def.wallows).map(([id]) => id)).toEqual(['cerdo']);
+    expect(species.filter(([, def]) => def.wallows).map(([id]) => id)).toEqual(['cerdo', 'elefante-africano', 'elefante-asiatico']);
+    expect(species.filter(([, def]) => def.wallows?.water).map(([id]) => id)).toEqual(['elefante-africano', 'elefante-asiatico']);
     expect(pig.wallows!.eager).toEqual({ 'cerdo-bellota': 2 });
     for (const [name] of pig.wallows!.steps) expect(pig.sheets.paseo).toContain(name);
     expect(run(120_000, ((l) => (d: number) => l.update(d, false, 'down', false))(life())).some((n) => n.startsWith('revuelca'))).toBe(false);
@@ -753,6 +755,60 @@ describe('elefantes en 3D', () => {
       expect(hasBath(def)).toBe(true);
       for (const [name] of def.soiled!.sacude!) expect(def.sheets.barro).toContain(name);
     }
+  });
+  const total = (steps: readonly (readonly [string, number])[]): number => steps.reduce((sum, [, ms]) => sum + ms, 0);
+  const bathe = (def: typeof african, look: string, wallow: true | 'water'): { life: PenLife; seen: string[] } => {
+    const life = new PenLife(def, look, seeded(7));
+    return { life, seen: run(12_000, (d) => life.update(d, false, 'left', false, false, null, false, life.rolled ? {} : { wallow })) };
+  };
+  it('en el barro, cada especie a su manera, sin voltereta de cerdo; una vez, entre 5 y 8 segundos', () => {
+    for (const [def, look] of [[african, 'elefante-africano'], [asian, 'elefante-asiatico-mali']] as const) {
+      const { seen } = bathe(def, look, true);
+      expect(seen).toEqual(expect.arrayContaining(['tierra0', 'barrizal0', 'barrizal1', 'barrizal2', 'barrizal3']));
+      expect(seen.some((n) => n.startsWith('chapotea') || n.startsWith('revuelca'))).toBe(false);
+      for (const [name] of [...def.wallows!.steps, ...def.wallows!.water!]) expect(def.sheets.paseo).toContain(name);
+      expect(total(def.wallows!.steps)).toBeGreaterThan(5000);
+      expect(total(def.wallows!.steps)).toBeLessThan(8000);
+    }
+    expect(african.wallows!.steps).not.toEqual(asian.wallows!.steps);
+  });
+  it('en el charco de agua juegan, sin barro en ningún dibujo; un cerdo, no', () => {
+    for (const [def, look] of [[african, 'elefante-africano-kali'], [asian, 'elefante-asiatico']] as const) {
+      const { seen } = bathe(def, look, 'water');
+      expect(seen).toEqual(expect.arrayContaining(['chapotea0', 'ducha3', 'chapotea1']));
+      expect(seen.some((n) => n.startsWith('barr'))).toBe(false);
+    }
+    const rosita = new PenLife(SPECIES_3D.cerdo!, 'cerdo', seeded(7));
+    expect(rosita.update(16, false, 'left', false, false, null, false, { wallow: 'water' }).name).not.toMatch(/^revuelca/);
+    expect(rosita.rolled).toBe(true);
+  });
+  it('si viene la cuidadora, echa a andar o se pone malito, lo deja: en el barro y en el agua', () => {
+    for (const wallow of [true, 'water'] as const) {
+      for (const [walking, sick, calm] of [[true, false, false], [false, true, false], [false, false, true]] as const) {
+        const tembo = new PenLife(african, 'elefante-africano', seeded(7));
+        run(1500, (d) => tembo.update(d, false, 'left', false, false, null, false, { wallow }));
+        expect(tembo.busy).toBe(true);
+        expect(tembo.update(16, walking, 'left', sick, calm, null, false, { wallow }).name).not.toMatch(/^(barrizal|chapotea|tierra|ducha|bebe)/);
+        expect(tembo.rolled).toBe(true);
+      }
+    }
+  });
+  it('Mali, y solo ella, pela el plátano; lo demás, como siempre, y sin tardar más', () => {
+    const mali = 'elefante-asiatico-mali';
+    const eats = (look: string, reaction: 'come' | 'especial' | 'rechaza', food?: 'platano' | 'manzana' | 'lechuga' | 'piedra'): string[] => {
+      const meal = new MealLife(asian, seeded(7), look);
+      meal.react(reaction, food);
+      return run(2600, (d) => meal.update(d, false));
+    };
+    const peels = (names: string[]): boolean => names.some((n) => n.startsWith('pela'));
+    const banana = eats(mali, 'come', 'platano');
+    expect([...new Set(banana)].slice(0, 5)).toEqual(['pela0', 'pela1', 'pela2', 'pela3', 'mastica0']);
+    expect([eats('elefante-asiatico', 'come', 'platano'), eats(mali, 'come', 'lechuga'), eats(mali, 'especial', 'manzana'), eats(mali, 'rechaza', 'piedra')].some(peels)).toBe(false);
+    expect(total(asian.treats![mali]!.platano!)).toBeLessThanOrEqual(total(asian.reactions.come));
+    // Los dibujos nuevos, solo en la hoja de Mali: a las demás no se les pide.
+    expect(treatFrames(asian, mali)).toEqual(expect.arrayContaining(['pela0', 'pela3']));
+    expect([treatFrames(asian, 'elefante-asiatico'), treatFrames(african, 'elefante-africano')]).toEqual([[], []]);
+    expect(peels([...asian.sheets.comida])).toBe(false);
   });
   it('sucio en la orilla no bebe, y la deja: no se queda clavado hasta que lo bañan', () => {
     const tembo = new PenLife(african, 'elefante-africano', seeded(7));
