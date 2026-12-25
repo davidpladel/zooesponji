@@ -9,7 +9,13 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] **Gacelas:** al saltar, la quijada se sale de la cara; repasar todos los gestos con la boca abierta. Hecho; **David lo da por bueno** el 2026-12-25.
 - [x] (2026-12-25, falta que David lo vea) **Elefantes:** ver en vídeos cómo se meten en las charcas y el lodo y cómo se rebozan, y hacerlo a su manera, no como los cerdos.
 - [x] (2026-12-25, falta que David lo vea) **Mali:** que pele el plátano también cuando se lo dan para comer (ahora solo cuando pasea).
-- [ ] **Pingüinos:** charca y recinto más grandes, para que naden los cinco, al rehacer su jaula. Es la única que cambia de tamaño; ninguna se mueve de sitio.
+- [ ] **Jaulas más grandes** (David, 2026-12-25, tras ver las doce láminas; sustituye a «solo crece la de los pingüinos»): sobre todo las de más de dos animales, «quedan muy muy pequeñas».
+      David da permiso para agrandar el zoo entero lo que haga falta. La de las jirafas, cebras y gacelas, mucho más grande. El agua donde nadan los animales, más grande todavía.
+- [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
+- [ ] **Ojos de los elefantes** (David): no gustan. Enseñarle dos propuestas antes de volver a dibujar las hojas.
+- [ ] **Cabras** (David): relieve de montaña para que suban, mirando cómo es en los zoos, y una cueva que parezca una cueva.
+- [ ] **Pandas** (David): bambú y cosas para jugar y subirse, mirando cómo son sus jaulas en los zoos.
+- [ ] **Cascadas de panteras y pingüinos** (David): quedan feas; mejor agua. La de las panteras acaba en un río, no en un charquito; la de los pingüinos empieza raro por arriba.
       La puerta y el cartel, donde están. Dibujado y simulado con los cinco el 2026-12-25; falta ponerlo en el juego.
 - [ ] **Originales de Blender:** script y `.blend` de cada animal (hechos los 53) y de cada pieza del parque. Volver a sacar los de lo que cambie.
 
