@@ -72,14 +72,14 @@ En unidades del caballo, que mira a -y, con el suelo en z = 0. Se mueven con el 
   vez, en `comun-3d/montar.py` (repo privado).
 - **Los más bajos** (`sofi`, 22 px) y el más alto (`kofi`, 40) se miran en su lámina: son los que peor pueden caer en la silla.
 - `iker` también monta: su silla de ruedas lo espera junto a la valla, y al bajar aparece otra vez en ella (lo dice su spec).
-- **Estado:** propuesto a su sesión el 2026-12-25, y casado con lo que dice su spec. Falta que confirme los puntos de la tabla; lo que cambie se apunta aquí antes de hacer hojas.
+- **Estado:** aceptado por su sesión el 2026-12-25 (puntos, escala y función que lo coloca). Lo que se afine en la lámina se apunta aquí.
 
 Silla de cuero marrón con manta verde, como la camisa. Riendas del hocico a las manos, con la caída justa para que se vean a tamaño de juego. Sin estribos si no se
 distinguen. La silla de la valla y la del botón siguen como están.
 
 ## Dibujos
 
-`monta-cuidadora`, a 120 px. Los visitantes, `monta-<nombre>` (`monta-hugo`…), solo con los cinco `pie-*`:
+`monta-cuidadora`, a 120 px. Los visitantes, `monta-visitante-<nombre>` (`monta-visitante-hugo`…), solo con los cinco `pie-*`:
 
 | Dibujos | Cuántos | Para qué |
 |---|---|---|
