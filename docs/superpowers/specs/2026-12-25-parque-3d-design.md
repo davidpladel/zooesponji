@@ -1,8 +1,11 @@
 # El parque en 3D (spec, borrador)
 
-> Borrador del 2026-12-25, escrito sin Blender y sin tocar el juego. **David no lo ha aprobado todavía:** dijo que se construya sin esperar y que lo revisa
-> después (ver `../plans/2026-12-25-animales-3d-noche.md`, que manda si algo no cuadra). Lo aprobado es el boceto (`art-work/parque-3d/`, repo privado) y las
+> Borrador del 2026-12-25, escrito sin Blender y sin tocar el juego. **David no lo ha aprobado todavía.** Al principio dijo que se
+> construyera sin esperar (`../plans/2026-12-25-animales-3d-noche.md`); después pidió ver antes la vista y las láminas, y eso es lo que vale. Lo aprobado es el boceto (`art-work/parque-3d/`, repo privado) y las
 > decisiones de `2026-12-24-animales-3d-design.md`. Lo demás son propuestas; las que solo puede decidir él están en «Dudas para David».
+>
+> **Qué hay dentro y cómo se ve** (guía de estilo, bancos, papeleras, señales, rincones, reparto por zonas y las tres láminas para David) está en
+> **`2026-12-25-parque-3d-inventario.md`**. Primero David elige la vista y ve las láminas; **hasta entonces no se construye** (lista de pendientes).
 
 ## Qué se quiere y por qué
 
@@ -59,13 +62,15 @@ Mismas luz, cámara y materiales que los animales (`comun-3d`), en `art-work/par
 | Árboles | Redondo (2), pino (1 y nevado), acacia, palmera, de selva y cerezo; tronco y copa por separado | Exterior y jaulas |
 | Plantas | Tres matas de flores, arbusto, seto, helecho, hierba alta, bambú, girasol y calabaza | Exterior y jaulas |
 | Piedras | Grande y pequeña, en gris, arena, con musgo y con nieve | Exterior, jaulas y cascada |
-| Madera | Farola, banco, tronco, tocón, comedero, refugio, barril y espantapájaros | Exterior y jaulas |
+| Madera | Farola, tronco, tocón, comedero, refugio, barril y espantapájaros | Exterior y jaulas |
+| Mobiliario y rincones | Bancos, papeleras, fuentes de beber, señales, carritos, setos, juegos y demás: 45 modelos, 12 en el primer lote | Exterior. Detalle y sitios, en el inventario |
 | Carteles | Poste con disco, para el cartel redondo; tablón de votar | Las 12 jaulas y el tablón |
 | Edificios | Tienda, clínica y acuario por fuera; cueva de los leones y fuente | Únicos |
 | Bichitos | Mariposa, abeja, libélula, pez que asoma | Exterior |
 
-Unas 60 piezas. Los suelos y las vallas se hacen primero: son lo que más se ve.
+Unas 60 piezas, más las del inventario. Los suelos y las vallas se hacen primero: son lo que más se ve.
 
+- **Color, detalles repetidos y qué se evita:** guía de estilo del inventario.
 - **Tamaños frente a los animales:** la cuidadora mide 36 px; valla, 12–14; arbusto, 14; farola, 44; árbol, 50–60; arco, unos 70, con 40 de paso libre; puerta de edificio, 40.
 - **Sin negro ni blanco puros**, y suelos más apagados que los animales: la mirada tiene que ir al animal.
 - **Arte nuestro.** Nada copiado ni calcado de los packs de VectoRaith. Los dibujos, solo en el repo privado.
@@ -110,7 +115,7 @@ Regla: **moverse sin dibujos nuevos siempre que se pueda**, y solo lo que se ve 
 
 ## Estadísticas (Matomo)
 
-Ningún evento nuevo: no hay nada nuevo que tocar ni que comprar. Los de jaulas, edificios, tablón y mapa del zoo siguen igual. Si la cascada o los bichitos se pudieran tocar algún día, llevarían los suyos.
+Ningún evento nuevo por la decoración: no hay nada nuevo que tocar ni que comprar. Los tableros del mapa, que ha pedido David, sí se tocan: llevan los suyos, en su propio trabajo. Los de jaulas, edificios, tablón y mapa del zoo siguen igual. Si la cascada o los bichitos se pudieran tocar algún día, llevarían los suyos.
 
 ## Peso y memoria
 
@@ -142,12 +147,13 @@ Por eso, antes de dar el parque por bueno:
 
 Cada paso funciona solo y lleva su guardado. No se sube nada.
 
+0. **Las tres láminas del inventario,** quietas y sin tocar el juego: entrada, plaza y sabana. David elige vista y estilo, y se sigue con eso.
 1. **Muestra:** foto del mapa de hoy, piezas de valla, camino, agua y dos árboles; arco, puente y río, un trozo de camino curvo y la jaula de los leones entera. Medir memoria y fluidez. Se deja un GIF
    para David y **se sigue si la medida es buena**.
 2. **Suelo entero,** caminos, plaza y fuente, y el borde de setos.
-3. **Árboles, flores, farolas y bancos,** con el viento. Cascada nueva y bichitos.
+3. **Árboles, flores, farolas y el primer lote del inventario** (bancos, papeleras, señales…), con el viento. Cascada nueva y bichitos.
 4. **Vallas, suelos y carteles redondos de las 12 jaulas.** Con esto el parque ya se ve de una pieza.
-5. **Fachadas** de tienda, clínica y acuario; tablón; mapa del zoo.
+5. **Fachadas** de tienda, clínica y acuario; tablón; mapa del zoo. Después, los rincones del inventario, de uno en uno y en su orden.
 6. **Jaula por jaula,** adornos y agua: leones (muestra), cabras, panteras, pandas, sabana, elefantes africanos y asiáticos, pingüinos, ovejas, patos, establo y cerdos.
 7. **Medida final** y tanda entera de pruebas, junto con la de los animales.
 
@@ -158,11 +164,11 @@ dibujos nuevos: sale el de siempre.
 
 ## Dudas para David
 
-Se construye con la recomendación; cambiar cualquiera después es barato, salvo la 1 y la 2.
+Una vez elegidas la vista y las láminas, se construye con la recomendación; cambiar cualquiera después es barato, salvo la 1 y la 2.
 
 1. **¿Caminos de curva suave o muy curvos, como en el boceto?** Recomiendo suave: no cambia por dónde se anda. Muy curvos obliga a rehacer rutas y pruebas.
 2. **¿La charca de los pingüinos, más grande?** Recomiendo que sí, cuando se haga su jaula: hoy caben dos nadando de cinco. Obliga a mover adornos dentro de esa jaula, y lo pactado es que las charcas no cambien: por eso
-   **no se hace sin su sí**.
+   **no se hace sin su sí**. En la lista de pendientes figura ya como pedido por él el 2026-12-25: confirmarlo al llegar.
 3. **¿El muro gris, fuera?** Recomiendo que sí: setos y bosque alrededor.
 4. **¿La cascada nueva y el río, solo para mirar?** Recomiendo que sí por ahora.
 5. **¿Qué pone en el arco?** Recomiendo el nombre del juego en el idioma de cada niño, como hoy en el portón.
