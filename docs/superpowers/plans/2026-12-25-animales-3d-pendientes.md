@@ -35,7 +35,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] Foto del zoo entero para el histórico del mapa, al acabar el parque.
 - [ ] **Luna, la perrita, en 3D:** lo más parecida posible a la perra de verdad. Primero, imágenes quietas para que David diga si se parece.
 - [ ] **Interiores:** tienda, clínica y acuario, cada uno en su sesión. Decoración nueva, toda con Blender (David, 2026-12-25). Spec: `2026-12-25-interiores-3d-design.md`.
-  - [ ] Mirar cómo son las tiendas de verdad: recuerdos, estanterías y cartelería.
+  - Spec escrita (2026-12-25): [interiores](../specs/2026-12-25-interiores-3d-design.md). **Falta que David la apruebe** y conteste sus seis dudas.
+  - [x] Mirar cómo son las tiendas de verdad: recuerdos, estanterías y cartelería.
+  - [ ] **La cruz roja de la clínica** es un emblema protegido: decidir si pasa a verde con huella en todo el juego (`game/src/ui/redCross.ts`).
   - [ ] Pósters de los animales que ya se tienen: la tienda va creciendo con el zoo.
   - [ ] Animaciones pequeñas dentro.
   - [ ] Muy visual: muchos niños no leen. Texto, solo de adorno y nunca necesario.

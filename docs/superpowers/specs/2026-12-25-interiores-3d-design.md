@@ -1,0 +1,275 @@
+# Interiores en 3D: tienda, clínica y acuario por dentro
+
+**Estado (2026-12-25): propuesta, a la espera de que David la apruebe.** No hay nada construido. Va después del parque y cada sitio
+se hace en su propia sesión. Sigue la guía de estilo del [inventario del parque](2026-12-25-parque-3d-inventario.md).
+
+Lo que ha pedido David: cambiar la decoración de todas las tiendas, hecha con Blender; mirar cómo son las de verdad, con sus recuerdos
+y sus carteles; pósters de los animales que ya hay en el zoo, para que la tienda crezca poco a poco; animaciones dentro; y todo muy
+visual, porque muchos niños no saben leer.
+
+**Fuera de esta spec:** los delfines, el cristal y lo que hay dentro de los tanques (David quiere hablarlo), la pantalla de curar y los
+visitantes en 3D.
+
+## Lo más importante
+
+1. **La tienda cuenta cómo va el zoo.** Una fila de 13 pósters, uno por recinto. El que falta se ve como una silueta suave. Al comprar
+   un recinto, su póster se desenrolla allí mismo.
+2. **Los peluches llenan las estanterías:** uno por especie (17) y el de Luna. Se empieza con dos.
+3. **Lo que se vende está solo en las peanas.** Todo lo demás es adorno: sin precio, sin botar y sin luz propia.
+4. **La clínica deja de ser la tienda con otros muebles:** mural de animales con tiritas, báscula, tarros, radiografía y pecera.
+5. **El acuario conserva su sala oscura** y gana un marco de barco, lámparas de medusa y bancos en forma de ola.
+6. **No se guarda nada nuevo.** Todo sale de lo que ya sabe la partida, así que una partida vieja lo ve puesto desde el primer día.
+
+## Cómo son hoy
+
+Las tres salas miden 320×192 (20×12 casillas), con 64 de pared. Se agrandan hasta llenar la pantalla.
+
+| Sala | Qué hay | Qué le falta |
+|---|---|---|
+| **Tienda** | Tendero, mostrador, 5 peanas en arco, estanterías genéricas, 3 ventanas, reloj, cuadro, velas, pan, cajas, barril, flores, banderines y cartel con letras. El libro secreto se esconde en una estantería | Parece una tienda de pueblo: nada dice «zoo» y no cambia nunca |
+| **Clínica** | Los mismos muebles, dos camillas y dos veterinarios | Solo las camillas dicen «clínica» |
+| **Acuario** | Sala azul oscura, cristal grande con delfines, dos bancos, plantas, rocas y visitantes a contraluz | Los adornos son los del parque, teñidos de azul |
+
+Código: `game/src/world/ShopInterior.ts`, `game/src/scenes/` (`ShopScene`, `ClinicScene`, `AquariumScene`) y los mapas `tienda.tmj`,
+`clinica.tmj` y `acuario.tmj`.
+
+## Lo que se ha aprendido fuera
+
+Ni fotos ni textos copiados, ni marcas reales. Solo ideas, contadas con palabras propias.
+
+| Sitio | Qué se aprende | Qué se usa |
+|---|---|---|
+| [Tienda del zoo de Virginia](https://architizer.com/projects/virginia-zoo-gift-shop-renovation) (fotos vistas) | Madera clara y pocos colores fuertes. Los peluches van **agrupados por especie**, en baldas a la altura del niño y a la vista desde la puerta. Perchero de camisetas en medio, mostrador redondeado y lámparas grandes de papel | Un peluche por especie en su balda, mostrador curvo, perchero y una lámpara grande |
+| [Tienda del zoo de San Diego](https://segd.org/projects/san-diego-zoo-store/) (una foto vista y su ficha) | Paredes claras para que destaque lo que se vende | Pared crema; el color fuerte, para animales y precios |
+| [Consejos de presentación de tiendas, Penn State](https://extension.psu.edu/merchandise-presentation-for-agricultural-businesses) (resumen del buscador) | Lo que está a la altura de los ojos se mira más que lo que está abajo | Los pósters, arriba y en fila; los cestos, abajo |
+| [Tienda de *Animal Crossing*](https://www.nintendolife.com/guides/animal-crossing-new-horizons-how-to-upgrade-nooks-cranny) (texto leído) | La tienda crece con lo que hace el jugador, pero en un solo salto y tras muchos días | Aquí crece en pasos pequeños y al momento |
+| [Clínica veterinaria Ruby](https://styleblueprint.com/everyday/ruby-veterinary-urgent-care-georgia/) (fotos vistas) | Mural de perros, gatos y macetas «sentados» en baldas pintadas; báscula junto a la pared; retratos de animales | El mural de animales en baldas y la báscula |
+| [Hospital de animales King](https://www.livingetc.com/features/king-animal-hospital-kelly-wearstler) (resumen del buscador) | Mural pintado a mano y materiales cálidos para quitar el aire frío de hospital | Madera y colores suaves; nada de sala blanca |
+| [Zonas de niños en clínicas veterinarias](https://www.dvm360.com/view/while-pets-away-kids-can-play) (texto leído) | Un rincón con puzles, cuadernos y un perro de juguete para jugar a curar | Rincón con un perrito de peluche vendado |
+| [Hospitales infantiles](https://www.childrenshospitals.org/news/childrens-hospitals-today/2024/05/7-immersive-designs-that-improve-the-patient-experience) (texto leído) | Colores tranquilos, luz suave y animales por las paredes para distraer del miedo | Verde agua y luz cálida |
+| [Estudio sobre murales en hospitales](https://hrcak.srce.hr/file/499682) (resumen del buscador) | Los murales grandes ayudan a orientarse y se vio a niños más tranquilos. Es un estudio pequeño | Un mural grande, no muchos cuadritos |
+
+### Un aviso que ha salido al buscar: la cruz roja
+
+La cruz roja sobre fondo blanco es un emblema protegido por ley, no un signo médico general: lo explica la
+[Cruz Roja británica](https://redcross.org.uk/emblem). Por eso pidió en 2017 a los autores de *Prison Architect* que la
+[quitaran de su juego](https://techraptor.net/gaming/news/prison-architect-changes-ambulances-to-comply-with-geneva-conventions) (resumen del buscador).
+
+**Zoo Esponji usa hoy una muy parecida**, roja y con borde blanco (`game/src/ui/redCross.ts`): sale en la tienda, en la comida y en el
+tutorial. Recomendación: cambiarla por una **cruz verde redondeada con una huella blanca** en todo el juego. No se toca aquí: es una
+tarea pequeña y aparte, y lo decide David. En lo nuevo no se dibuja ninguna cruz roja.
+
+## La tienda
+
+**Cómo se siente:** cálida, de madera clara y llena de animales. Pared crema con zócalo de madera, suelo de tarima ancha, dorado
+`#E9B949` y rojo teja `#D9573F` en toldos y telas.
+
+### La pared
+
+Medidas en puntos de la sala; el reparto se ha comprobado con un script: 23 piezas, ningún choque.
+
+| Pieza | Sitio (x, y) | Tamaño |
+|---|---|---|
+| Fila de 13 pósters | de x 19 a 300, y 25–46, uno cada 22 | 17×21 cada uno |
+| Cartel sin letras: bolsa de tela con una huella y dos orejitas | x 134, y 2 | 52×20 |
+| 4 ventanas altas en medio punto | x 40, 88, 206 y 254, y 3 | 26×17 |
+| Estanterías, en los mismos cinco sitios de hoy | x 104–320, y 48–80 | 48×32 y 32×32 |
+
+Se quitan el reloj, el cuadro, las velas y el pan.
+
+- **No se mueven** el tendero, el mostrador, las cinco peanas, la puerta, la alfombra ni la estantería del libro secreto. Los niños ya
+  saben dónde están y las pruebas también.
+- **El contador de monedas y la ✖ tapan las esquinas** en pantallas bajas: a 568×320 la fila empieza en y 42 y el contador puede pisar la parte
+  de arriba de los pósters de los lados. Por eso la fila **se llena desde el centro hacia fuera** y las caras van en los dos tercios de
+  abajo. Hay que verlo en la lámina antes de darlo por bueno.
+
+### Los pósters
+
+- **Uno por recinto (13):** león, cabras, panteras, pandas, estanque, ovejas, cerdos, establo, pingüinos, sabana, elefantes africanos,
+  elefantes asiáticos y acuario. Los de varias especies llevan sus caras juntas.
+- **Cara grande sobre un color liso**, sin letras. Cada recinto usa el color de su cartel redondo del parque.
+- **Si falta:** papel crema con la silueta en un tono apenas más oscuro. Sin candado, interrogación ni precio: invita, no reclama.
+- **Si el recinto está completo:** el marco pasa de madera a dorado. El león lo tiene desde el principio, porque es uno solo, y así se ve
+  a qué se aspira.
+- **Al comprar un recinto,** el póster se desenrolla en ese momento, con dos o tres estrellitas (0,6 s), cuando termina la lluvia de
+  monedas. Si el niño sale antes, la próxima vez ya está puesto.
+
+### Los peluches
+
+- **18:** uno por especie y Luna. Hay 20 huecos en cuatro estanterías (6, 4, 4 y 6). La del libro secreto no lleva, para no taparlo.
+- Son **de tela, sentados, con costuras y ojos de botón**, para que nadie los confunda con el animal de la peana.
+- Si la especie falta, en su hueco hay cosas neutras: una caja con lazo, tazas o gorras. Las baldas nunca parecen vacías.
+- El acuario da el peluche del delfín. Solo es un peluche: no adelanta nada de los delfines.
+
+### Cómo va creciendo
+
+| Momento | Pósters | Peluches | Lo demás |
+|---|---|---|---|
+| **Al empezar** | León (marco dorado) y cabras; 11 siluetas | León y cabra | Cajas con lazo, tazas y gorras en las baldas |
+| **A medias** (6 recintos) | 6 puestos, 7 siluetas | Uno por especie que ya vive en el zoo | Llegan el perchero de camisetas y el cesto de peluches |
+| **Con todo** | 13, todos dorados si están completos | 17 y Luna | Se encienden las bombillas de colores y salen los globos del mostrador |
+| **Partida vieja** | Lo que le toque, puesto al entrar | Igual | Sin animación ni aviso: no se le hace esperar por lo que ya tenía |
+
+El perchero sale con 6 recintos y las bombillas con los 13. Luna y la clínica no cuentan para eso.
+
+### Que no parezca que se compra
+
+- Solo las peanas tienen base redonda, luz, precio y animal que bota.
+- Los adornos van un poco más apagados y pegados a la pared o a los rincones.
+- Las camisetas, tazas y gorras no llevan etiqueta ni moneda.
+- Si se toca un póster o un peluche no pasa nada especial: la cuidadora anda hacia allí, como hoy.
+
+## La clínica
+
+**Cómo se siente:** limpia y tranquila, sin miedo. Pared verde agua `#BFE3D6`, zócalo de madera clara y suelo de baldosa crema con huellas.
+Sin jeringas, sangre ni sierras.
+
+| Pieza | Dónde (la base, x, y) | Tamaño |
+|---|---|---|
+| Mural de animales con tiritas y vendas, sentados en baldas pintadas entre macetas | pared, x 96–208, y 4–44 | 112×40 |
+| Cruz verde con huella, en farolillo | pared, x 224–248, y 8 | 24×24 |
+| Radiografía encendida con un huesito en forma de sonrisa | pared, x 262–290, y 12 | 28×24 |
+| Ventana redonda | x 40, y 38 | 24×24 |
+| Medidor de altura en forma de cuello de jirafa | x 88, y 80 | 14×44 |
+| Armario de tarros: algodón, tiritas y vendas de colores | x 128 y 296, y 80 | 48×32 |
+| Mesita con la pecera y su pez | x 176, y 80 | 32×32 |
+| Báscula plana con aguja y cara sonriente | x 216, y 80 | 32×28 |
+| Mostrador con campanilla y bote de tiritas | x 48, y 112 | 48×32 |
+| Dos camillas acolchadas con forma de nube | x 120 y 264, y 120 (como hoy) | 40×16 |
+| Rincón de juego: perrito de peluche vendado y maletín | x 308, y 150 | 20×20 |
+
+- **La clínica no crece.** El juego no guarda a quién se ha curado, y no compensa guardarlo solo para un adorno.
+- El 🤒 del animal malito se queda: es lo que dice a quién hay que curar.
+
+## El acuario
+
+Se cambian solo los adornos de la sala. **El cristal (x 96–224, y 6–60), los delfines y los sitios de los visitantes se quedan igual.**
+
+| Pieza | Dónde | Tamaño |
+|---|---|---|
+| Marco de madera de barco con cuerda y remaches, por fuera del cristal | alrededor del cristal | 140×66 |
+| Dos ojos de buey con luz azul y burbujas pintadas | pared, x 30 y 290 | 24×24 |
+| Dos lámparas de medusa | techo, x 70 y 250 | 16×28 |
+| Dos bancos en forma de ola | x 96 y 224, y 144 (como hoy) | 40×16 |
+| Rocas con coral y conchas grandes | x 77 y 243, y 80 | 24×24 |
+| Algas de tela en maceta de cubo | x 16, 56, 264 y 304, y 80 | 16×32 |
+| Boya, salvavidas y ancla de adorno | rincones, y 190 | 16×20 |
+| Suelo con reflejos de agua pintados | toda la sala | fondo |
+
+El reparto de la clínica y el del acuario también se han comprobado: ninguna pieza de pared pisa a otra.
+
+La oscuridad es buena: hace que el cristal brille. Los adornos van en azules y lo único cálido es el amarillo boya `#F6C643`.
+
+## Lo que se mueve
+
+**Regla: como mucho tres adornos a la vez**, lentos y lejos de lo importante. Mientras esté abierto el bocadillo de comprar o haya un animal
+en la camilla, se quedan quietos.
+
+| Sala | Siempre | De vez en cuando |
+|---|---|---|
+| **Tienda** | Un móvil de animales de madera que gira despacio; las bombillas, si están | La campanilla de la puerta al entrar (el sonido ya existe); el tendero saluda; un globo cabecea |
+| **Clínica** | El pez en su pecera; el farolillo respira | La aguja de la báscula se mueve al pasar por delante; el veterinario saluda |
+| **Acuario** | Las dos medusas suben y bajan | Una burbuja en un ojo de buey |
+
+- Casi todo es la misma imagen movida, balanceada o con menos brillo. Solo llevan dibujos propios el móvil (8), el pez (4) y las medusas (4).
+- El cartel deja de balancearse y los banderines también: hoy ya se mueven a la vez que las velas y los cinco animales.
+- **Tendero y veterinarios:** hoy son dibujos del pack. Al lado de la cuidadora en 3D van a desentonar. Se propone hacerlos en 3D en la misma
+  sesión de su sala, con el cuerpo de la cuidadora y otra ropa.
+
+## Sin leer
+
+- Los carteles de tienda y clínica pasan a ser un dibujo. El nombre del sitio ya se ve al entrar desde el parque.
+- **Ninguna pieza lleva letras.** Así no hay nada que traducir a los 18 idiomas ni que dar la vuelta en árabe.
+- Los textos de hoy (el saludo, el botón de comprar, AGOTADO, el nombre del animal malito) no cambian.
+- Los cerdos siguen dentro del juego en todos los idiomas, como hoy; lo que se evita es solo en las capturas de Play de algunos países.
+
+## Inventario y tamaños
+
+| Grupo | Piezas distintas |
+|---|---|
+| Fondo de cada sala, con pared y suelo | 3 |
+| Tienda: cartel, ventana, 2 estanterías, vitrina, estantería del libro, mostrador, peana, alfombra, felpudo, perchero, cesto, cajas, barril de paraguas, lámpara, globos, bombillas y móvil | 18 |
+| Pósters: 13 con dibujo, 13 siluetas y 2 marcos | 28 |
+| Peluches | 18 |
+| Rellenos de balda: caja con lazo, taza, gorra | 3 |
+| Clínica | 11 |
+| Acuario | 7 |
+| Personajes: tendero y dos veterinarios | 3 |
+
+**Lo que se ve a tamaño real:** en un móvil de 568×320, un póster mide 28×35 y un peluche 23×22. En un móvil de pie (360 de ancho) se quedan en
+19×24 y 16×15: ahí solo se reconoce una cara muy simple. Es lo primero que hay que mirar en la lámina.
+
+## Memoria
+
+- **Una sala cada vez:** se carga al entrar y se suelta al salir. Nunca hay dos.
+- **Fondo al triple de tamaño** (960×576): 2,2 MB. En una tableta de 1280×800 la sala se agranda ×4, así que al doble se vería borrosa.
+- **Piezas de una sala en una sola lámina de 2048×2048 como mucho:** 16 MB. Si caben en 2048×1024, 8 MB.
+- **Total por sala: menos de 20 MB**, por cálculo y sin medir. Se mide al construir la primera.
+- Hay que hacerlo **después** de aligerar la memoria de los animales: mientras se está dentro de una sala, las hojas del parque siguen cargadas.
+- Si una lámina no llega o falla, se ven los muebles de siempre. La tienda abre igual.
+
+## Estadísticas
+
+**No hay eventos nuevos.** No se añade nada que se pueda tocar, comprar ni ganar; los adornos solo reflejan compras que ya se cuentan. Siguen
+valiendo los de la tienda (`mira`, `compra`, `sin-monedas`, `tienda-fin`, `tienda-sin-compra`), la clínica y el acuario. Por eso esta
+spec no va a la lista de `eventCatalog.test.ts`. Si David quiere que los pósters se puedan tocar, sí harían falta (pregunta 2).
+
+Para saber si ha servido, se comparan antes y después las visitas a la tienda que acaban sin compra.
+
+## Casos y pruebas
+
+**Unitarias**, con una función sin dibujos que recibe la partida y dice qué se ve:
+
+- Partida nueva: 2 pósters, 11 siluetas y 2 peluches.
+- Cada uno de los 13 recintos enciende su póster y los peluches de las especies que hayan llegado. En el establo y la sabana, la gallina, el
+  gallo, la cebra y la gacela esperan a tener el suyo.
+- Recinto completo: marco dorado. Le falta uno: marco de madera.
+- Con 5 recintos no hay perchero; con 6, sí. Con 12 no hay bombillas; con 13, sí.
+- Luna suma su peluche y ningún póster. La clínica no suma nada.
+- Partida vieja, sin Luna o sin acuario guardados: se lee y no falla.
+- Reparto de la pared: nada se pisa y nada tapa la estantería del libro.
+
+**De juego (Playwright),** solo las de estas salas:
+
+- Comprar un recinto desenrolla su póster; comprar otro animal del mismo recinto, no.
+- Salir a mitad de la animación y volver: el póster está puesto.
+- Girar el móvil dentro de la tienda: mismos pósters y ninguna animación repetida.
+- Tocar un póster o un peluche no compra ni abre nada.
+- El libro secreto se encuentra igual, en la primera visita y en la tercera.
+- Con el bocadillo de comprar abierto, los adornos están quietos.
+- Clínica con ningún animal malito, con uno y con dos.
+- Acuario: el cristal se abre igual y los visitantes siguen en su sitio.
+- 568×320, 360×780 y árabe: el contador y la ✖ no tapan ninguna cara de los pósters.
+- Sin la lámina: salen los muebles de siempre y se puede comprar.
+
+## Láminas para enseñarle a David
+
+Las imágenes van al repo privado, nunca a este.
+
+1. **La tienda en tres momentos:** al empezar, a medias y con todo.
+2. **La tienda a tamaño real** en móvil tumbado (568×320) y de pie (360×780), con el contador y la ✖ puestos.
+3. **Pósters de cerca:** tres con dibujo, dos siluetas y uno dorado.
+4. **Peluche al lado del animal de la peana,** para ver que no se confunden.
+5. **La clínica** vacía y con un animal malito.
+6. **La sala del acuario,** con el cristal de hoy.
+
+Primero se hacen la 2 y la 3: si las caras no se reconocen en pequeño, se cambia la idea antes de modelar lo demás.
+
+## Orden de trabajo
+
+1. Aprobar esta spec y contestar las dudas.
+2. Tienda: láminas 2 y 3, sí de David, función de «qué se ve» con sus pruebas, piezas, y montaje.
+3. Clínica.
+4. Acuario, después de hablar de los delfines.
+
+Cada sala, en su sesión. De cada pieza se guardan el script y el `.blend` en el repo privado, y se suben solo con permiso de David.
+
+## Dudas para David
+
+1. **¿Un póster por recinto o uno por animal?** Recomiendo **por recinto (13)**: caben grandes y se entienden. Con más de cincuenta serían sellos.
+2. **¿Que pase algo al tocar un póster?** Recomiendo **que no, de momento**: así nadie toca allí pensando que compra. Más adelante, el animal
+   podría hacer su sonido.
+3. **¿Siluetas de los que faltan?** Recomiendo **sí, muy suaves**: da curiosidad sin pedir nada.
+4. **¿El cartel de la tienda, sin letras?** Recomiendo **sí, solo el dibujo**.
+5. **¿Tendero y veterinarios en 3D?** Recomiendo **sí, a la vez que su sala**.
+6. **¿Cambiar la cruz roja por una verde con huella en todo el juego?** Recomiendo **sí, y sin esperar a los interiores**.
