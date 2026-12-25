@@ -121,6 +121,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 
 Se deciden sobre la marcha y las revisa él al final.
 
+- **Pandas (2026-12-25):** más pequeños, como pidió: al comer y curarse, los adultos al 85 % y Jose al 60 %; sentados, 27, 29 y 20 px. ¿Le valen esos tamaños?
 - **Patos (2026-12-25):** Remo es un pato corredor, alto y canela: el libro solo dice que es rápido y la raza se eligió aquí. ¿Le gusta?
 - **Patos:** Pío, al comer y curarse, va al 70 % de los mayores, por lo que pidió con Jose. ¿Está bien ese tamaño?
 
@@ -192,8 +193,8 @@ Se deciden sobre la marcha y las revisa él al final.
   con 7 y 17 px; los pandas, con 5 y 21, porque el hocico de Jose es más corto.
 - **Más pequeños, y Jose mucho más que los dos adultos** (David, 2026-12-25). Sentados se veían más altos que a cuatro patas; ahora encogen al sentarse
   (`SIZE_3D.seat`): Mochi 27 px, Pompón 29 con el mechón y Jose 20. El alto de la tabla es de pie y no cambia. Al comer, en la clínica y en la cura
-  (`SIZE_3D.portrait`), los adultos van al 85 % y Jose al 60 %. `pandas3d.spec.ts`: el recinto y sin hojas, pasan; el de comer y curar
-  llegó hasta Jose curado, pero no acabó en verde: con Blender a la vez se pasó de tiempo. Hay que repetirlo con el PC libre.
+  (`SIZE_3D.portrait`), los adultos van al 85 % y Jose al 60 %.
+  `pandas3d.spec.ts` pasa entera (3 casos) con el arreglo de `smoothOnce`; antes, el de comer y curar se pasaba de tiempo.
 - **Peso:** 1,1 MB los tres. **Blender:** 363 dibujos, 19 minutos, más unos pocos de muestras.
 - **Pruebas:** `pandas3d.spec.ts` (3), sin azar. Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna, por lo mismo que las panteras.
