@@ -28,6 +28,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Los bancos y todo lo que tenga frente, junto al camino y mirándolo** (lo corrige David el 2026-12-25). Hecho en las láminas; al construir, comprobarlo en el mapa entero con `mirar.py` (repo privado).
 - [x] **Estilo aprobado por David para todo el parque** (2026-12-25), viendo la entrada, la plaza y la sabana. Con la vista B: tres láminas y dos muestras en movimiento, entrada y cascada (repo privado, `estilo-b-*`).
 - [ ] **Cada cosa, junto a su camino y mirando hacia él** (David, 2026-12-25): bancos, carritos, papeleras, tableros… Quien se siente mira al camino. Ninguno suelto en mitad del césped.
+- [ ] **La cascada, con más fuerza** (David, 2026-12-25): el agua que cae se ve plana; el resto, «espectacular». Lo mismo en las otras cascadas del parque.
 - [ ] **El río y el parque, con vida propia** (lo pide David): que el río lleve corriente, no solo brillos; viento, cascada, fuente y bichitos. El viento, en el mismo sentido para árboles, flores y todo lo
       demás; los animalitos del agua nadan o flotan de verdad; la cascada cae sin parar, con espuma. Muestras hechas el 2026-12-25; falta que David las vea y medirlo en el móvil.
 - [ ] **Pasar el juego a la vista B, antes de poner piezas:** posiciones, toques, joystick, cámara y pruebas. Las partidas viejas siguen valiendo. El cómo, en `2026-12-25-parque-3d-design.md`.
