@@ -6,10 +6,13 @@ import { PENS, isPenId, type PenId } from '../data/pens';
 import { hasKey, t } from '../data/strings';
 import { textStyle } from '../ui/theme';
 import { MEDALLION_HEIGHT, medallionTexture } from './Medallion';
+import { layFlat, standUp } from './standing';
 
 /** Suelo del bioma: por encima del césped (0) y por debajo de las vallas (2). */
 const GROUND_DEPTH = 1;
 const TILE = 16;
+/** Se pisa y va tumbado aunque el mapa no lo marque como plano: es parte de la meseta. */
+const LYING = new Set(['cave']);
 
 /** Piezas que se pisan (hierba, rocas, meseta) ya dibujadas: para comprobar en pruebas que quedan debajo. */
 const walkPieces: { name: string; piece: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite }[] = [];
@@ -67,8 +70,7 @@ export const Decor = {
     for (const e of enclosures) {
       const ground = `ground-${e.biome}`;
       if (!e.biome || !art.props[ground]) continue;
-      scene.add
-        .tileSprite(e.x + TILE, e.y + TILE, e.width - 2 * TILE, e.height - 2 * TILE, propKey(ground))
+      layFlat(scene.add.tileSprite(e.x + TILE, e.y + TILE, e.width - 2 * TILE, e.height - 2 * TILE, propKey(ground)))
         .setOrigin(0)
         .setDepth(GROUND_DEPTH);
     }
@@ -81,10 +83,9 @@ export const Decor = {
       const pen = signPen(p, enclosures);
       if (pen) {
         const species = PENS[pen].residents[0]!.species;
-        scene.add.image(p.x, p.y, medallionTexture(scene, species)).setOrigin(0.5, 1).setDepth(propDepth(p));
+        standUp(scene.add.image(p.x, p.y, medallionTexture(scene, species))).setOrigin(0.5, 1).setDepth(propDepth(p));
         signs.push({ penId: pen, x: p.x, y: p.y });
-        scene.add
-          .text(p.x, p.y - MEDALLION_HEIGHT - 1, t(PENS[pen].nameKey), { ...textStyle(7, '#ffffff', '#4e342e'), strokeThickness: 2 })
+        standUp(scene.add.text(p.x, p.y - MEDALLION_HEIGHT - 1, t(PENS[pen].nameKey), { ...textStyle(7, '#ffffff', '#4e342e'), strokeThickness: 2 }), p.y)
           .setOrigin(0.5, 1)
           .setResolution(4)
           .setDepth(depthForY(p.y) + 1);
@@ -97,6 +98,8 @@ export const Decor = {
       const piece = animated
         ? scene.add.sprite(x, p.y, propKey(p.prop)).play(propAnimKey(p.prop))
         : scene.add.image(x, p.y, propKey(p.prop));
+      if (p.flat || LYING.has(p.prop)) layFlat(piece);
+      else standUp(piece);
       if (p.flip) piece.setFlipX(true);
       piece
         .setOrigin(0.5, 1)
@@ -105,15 +108,17 @@ export const Decor = {
 
       if (p.prop === 'park-gate') {
         // El nombre del zoo en el tejadillo del portón, como el arco del parque de la v1.
-        scene.add
-          .text(p.x, p.y - info.height + 15, t('title.name'), {
+        standUp(
+          scene.add.text(p.x, p.y - info.height + 15, t('title.name'), {
             fontFamily: 'sans-serif',
             fontSize: '9px',
             fontStyle: 'bold',
             color: '#fff8e1',
             stroke: '#4e342e',
             strokeThickness: 3,
-          })
+          }),
+          p.y,
+        )
           .setOrigin(0.5)
           .setResolution(4)
           .setDepth(depthForY(p.y) + 1);
@@ -121,15 +126,17 @@ export const Decor = {
 
       const label = signLabel(p, enclosures);
       if (label) {
-        scene.add
-          .text(p.x, p.y - TILE - 2, label, {
+        standUp(
+          scene.add.text(p.x, p.y - TILE - 2, label, {
             fontFamily: 'sans-serif',
             fontSize: p.zone ? '7px' : '6px',
             fontStyle: p.zone ? 'bold' : 'normal',
             color: '#ffffff',
             stroke: '#3e2723',
             strokeThickness: 3,
-          })
+          }),
+          p.y,
+        )
           .setOrigin(0.5, 1)
           .setResolution(4)
           .setDepth(depthForY(p.y) + 1);

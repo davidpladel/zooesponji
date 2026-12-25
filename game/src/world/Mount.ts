@@ -4,6 +4,7 @@ import { MOUNTED_ORIGIN_Y } from '../core/riding';
 import { facingFromDelta, type Facing } from '../core/facing';
 import { createAnimal, type Walker } from './Actors';
 import { frame3d } from './Leon3d';
+import { ratioOf, standUp } from './standing';
 
 /** La persona se sienta tan por encima del punto del caballo (px del mundo). */
 const SEAT = 5;
@@ -51,7 +52,7 @@ export class Mount implements Walker {
     // Montado va siempre con el dibujo de siempre (el jinete también): en 3D, solo suelto en el establo.
     this.horse = createAnimal(scene, 'caballo', x, y, look, null);
     if (piece && getArt()?.caballos?.[piece] && this.horse.object instanceof Phaser.GameObjects.Sprite) {
-      this.drawn = scene.add.sprite(x, y, horseArtKey(piece)).setOrigin(0.5, MOUNTED_ORIGIN_Y).setVisible(false);
+      this.drawn = standUp(scene.add.sprite(x, y, horseArtKey(piece))).setOrigin(0.5, MOUNTED_ORIGIN_Y).setVisible(false);
       scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.sync);
       scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.stopSync);
     }
@@ -84,7 +85,7 @@ export class Mount implements Walker {
   moveTo(x: number, y: number): void {
     const dx = x - this.horse.x;
     const dy = y - this.horse.y;
-    if (dx !== 0 || dy !== 0) this.facing = facingFromDelta(dx, dy, this.facing);
+    if (dx !== 0 || dy !== 0) this.facing = facingFromDelta(dx, dy * ratioOf(this.scene), this.facing);
     this.horse.moveTo(x, y);
     this.seat();
   }
@@ -123,6 +124,7 @@ export class Mount implements Walker {
     person.setPosition(from.x, from.y);
     const to = { x: this.horse.x, y: this.horse.y - SEAT };
     const lift = { t: 0 };
+    standUp(person, this.horse.object);
     this.lift = this.scene.tweens.add({
       targets: lift,
       t: 1,
@@ -147,6 +149,7 @@ export class Mount implements Walker {
     this.scene.tweens.killTweensOf(this.rider.object);
     this.stopHop();
     this.uncrop();
+    standUp(this.rider.object);
     this.parked = true;
     this.syncDrawn();
   }
@@ -218,13 +221,14 @@ export class Mount implements Walker {
     if (this.hopping) return;
     const person = this.rider.object;
     if (this.parked) {
+      standUp(person);
       this.uncrop();
       this.rider.moveTo(this.horse.x + PARK_GAP, this.horse.y);
       this.rider.face(this.facing === 'up' ? 'up' : 'down');
       return;
     }
     this.rider.face(this.facing);
-    person.setPosition(this.horse.x, this.horse.y - SEAT);
+    standUp(person, this.horse.object).setPosition(this.horse.x, this.horse.y - SEAT);
     person.setDepth(this.horse.object.depth + 0.5);
     if (this.drawn) {
       this.syncDrawn();

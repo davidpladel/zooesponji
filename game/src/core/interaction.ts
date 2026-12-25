@@ -1,5 +1,6 @@
 import type { Vec } from './movement';
 import { isWalkable, type Point, type WalkGrid } from './pathfinding';
+import { besideStanding } from './vista';
 
 export interface Rect {
   x: number;
@@ -99,17 +100,21 @@ export function tapBodyDistance(body: TapBody, point: Vec): number {
 
 /**
  * A quién se ha tocado, a no más de `reach`. Si el dedo cae encima de varios, el de delante: un caballo alto no le quita el toque
- * a la gallina que tiene delante. Si no cae encima de ninguno, el más cercano.
+ * a la gallina que tiene delante. Si no cae encima de ninguno, el más cercano. `ratio`: con la vista tumbada, `finger` es un punto
+ * del suelo, y los animales están de pie.
  */
-export function tappedBody<T extends TapBody>(bodies: readonly T[], point: Vec, reach: number): T | null {
-  const covers = (b: T): boolean => Math.abs(b.x - point.x) <= b.radius && point.y <= b.y + 4 && point.y >= b.y - (b.tall ?? b.radius * 2);
+export function tappedBody<T extends TapBody>(bodies: readonly T[], finger: Vec, reach: number, ratio = 1): T | null {
+  const covers = (b: T): boolean => {
+    const point = besideStanding(finger, b.y, ratio);
+    return Math.abs(b.x - point.x) <= b.radius && point.y <= b.y + 4 && point.y >= b.y - (b.tall ?? b.radius * 2);
+  };
   const tall = bodies.some((b) => b.tall !== undefined);
   const under = tall ? bodies.filter(covers) : [];
   if (under.length > 0) return under.reduce((front, b) => (b.y > front.y ? b : front));
   let best: T | null = null;
   let bestDistance = reach;
   for (const body of bodies) {
-    const distance = tapBodyDistance(body, point);
+    const distance = tapBodyDistance(body, besideStanding(finger, body.y, ratio));
     if (distance <= bestDistance) {
       best = body;
       bestDistance = distance;

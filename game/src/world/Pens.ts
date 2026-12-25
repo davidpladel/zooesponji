@@ -23,6 +23,7 @@ import { frame3d } from './Leon3d';
 import { isBusy3d, isDrinking3d, isWallowing3d, setAfloat3d, setCalled3d, setDirty3d, setFresh3d, setPetted3d, setShore3d, setSliding3d, setSick3d, setWallow3d, stock3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
 import { Mount } from './Mount';
+import { layFlat, ratioOf, standUp } from './standing';
 import { visitorMountedPiece } from '../core/riding';
 
 /** Algo que pasea dentro de un recinto: un animal o su acompañante (la leona). */
@@ -271,7 +272,7 @@ export class Pens {
       const space = penSpace(rect, props, TILE_SIZE, waters);
 
       // Con arte, el nombre va en el cartel de madera de la puerta (Decor).
-      if (!getArt()) scene.add.text(home.x, enclosure.y + 11, t(def.nameKey), LABEL_STYLE).setOrigin(0.5).setResolution(4).setDepth(UI_DEPTH);
+      if (!getArt()) standUp(scene.add.text(home.x, enclosure.y + 11, t(def.nameKey), LABEL_STYLE)).setOrigin(0.5).setResolution(4).setDepth(UI_DEPTH);
       const lock = this.buildLock(home.x, home.y + 14, price).setVisible(!unlocked);
 
       // El primero se dibuja siempre (en fantasma si el recinto está cerrado).
@@ -347,7 +348,7 @@ export class Pens {
       ride.smileMs -= delta;
       if (ride.smileMs <= 0) {
         ride.smileMs = SMILE_EVERY;
-        const smile = this.sparkle(SMILES[Math.floor(Math.random() * SMILES.length)]!).setPosition(ride.mount.x, ride.mount.y - 24);
+        const smile = this.sparkle(SMILES[Math.floor(Math.random() * SMILES.length)]!, ride.mount.y).setPosition(ride.mount.x, ride.mount.y - 24);
         this.scene.tweens.add({ targets: smile, y: smile.y - 12, alpha: 0, duration: 1100, onComplete: () => smile.setVisible(false) });
       }
       const target = ride.stops[0];
@@ -421,7 +422,7 @@ export class Pens {
       // La charca del pack ocupa su dibujo entero (orilla incluida); se pisa el agua de dentro.
       const at = puddleSpot(space, water.width / 2, water.height / 2);
       if (at) {
-        const sprite = this.scene.add.sprite(at.x, at.y, propKey(puddleArt(penId, false))).setDepth(PUDDLE_DEPTH);
+        const sprite = layFlat(this.scene.add.sprite(at.x, at.y, propKey(puddleArt(penId, false)))).setDepth(PUDDLE_DEPTH);
         this.puddles.push({ penId, ...at, rx: water.width * PUDDLE_WATER, ry: water.height * PUDDLE_WATER, gfx: null, sprite });
         this.drawPuddle(this.puddles[this.puddles.length - 1]!);
         return;
@@ -431,7 +432,7 @@ export class Pens {
     const ry = rx * 0.45;
     const at = puddleSpot(space, rx, ry);
     if (!at) return;
-    const gfx = this.scene.add.graphics().setDepth(PUDDLE_DEPTH);
+    const gfx = layFlat(this.scene.add.graphics()).setDepth(PUDDLE_DEPTH);
     this.puddles.push({ penId, ...at, rx, ry, gfx, sprite: null });
     this.drawPuddle(this.puddles[this.puddles.length - 1]!);
   }
@@ -490,8 +491,9 @@ export class Pens {
       this.sickIcons.delete(id);
     }
     for (const id of care.sick) {
-      if (this.find(id) && !this.sickIcons.has(id)) {
-        const icon = this.scene.add.text(0, 0, '🤒', { fontSize: '11px' }).setOrigin(0.5, 1).setResolution(4).setDepth(UI_DEPTH - 1);
+      const ill = this.find(id);
+      if (ill && !this.sickIcons.has(id)) {
+        const icon = standUp(this.scene.add.text(0, 0, '🤒', { fontSize: '11px' }), ill.walker.object).setOrigin(0.5, 1).setResolution(4).setDepth(UI_DEPTH - 1);
         this.scene.tweens.add({ targets: icon, scale: 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
         this.sickIcons.set(id, icon);
       }
@@ -501,7 +503,7 @@ export class Pens {
 
   /** Manchas marrones a píxeles, siempre las mismas para cada animal, dentro de su cuerpo. */
   private drawMudMarks(w: Wanderer): Phaser.GameObjects.Graphics {
-    const gfx = this.scene.add.graphics();
+    const gfx = standUp(this.scene.add.graphics());
     let seed = [...(w.residentId ?? 'x')].reduce((s, c) => s + c.charCodeAt(0), 0);
     const rand = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
     const object = w.walker.object;
@@ -863,14 +865,14 @@ export class Pens {
   }
 
   /** El residente de un recinto abierto más cercano a `point`, a no más de `radius` de su cuerpo. */
-  residentAt(point: Vec, state: GameState, radius: number): { penId: PenId; residentId: string } | null {
+  residentAt(point: Vec, state: GameState, radius: number): { penId: PenId; residentId: string; footY: number } | null {
     const bodies = this.pens
       .filter((pen) => isPenOpen(state, pen.id))
       .flatMap((pen) =>
         this.members(pen).flatMap((w) => (w.residentId === null || w.lent ? [] : [{ x: w.walker.x, y: w.walker.y, radius: w.radius, tall: this.tallOf(w), penId: pen.id, residentId: w.residentId }])),
       );
-    const hit = tappedBody(bodies, point, radius);
-    return hit && { penId: hit.penId, residentId: hit.residentId };
+    const hit = tappedBody(bodies, point, radius, ratioOf(this.scene));
+    return hit && { penId: hit.penId, residentId: hit.residentId, footY: hit.y };
   }
 
   /** Lo que mide si se le ve en 3D; con el dibujo de siempre, nada. */
@@ -1089,7 +1091,7 @@ export class Pens {
   /** Corazones que suben, como en la reacción especial de la ventana de dar de comer. */
   private hearts(at: Vec, up = HEARTS_UP): void {
     ['❤️', '💕', '💖'].forEach((shape, i) => {
-      const heart = this.sparkle(shape).setPosition(at.x + (i - 1) * 6, at.y - up);
+      const heart = this.sparkle(shape, at.y).setPosition(at.x + (i - 1) * 6, at.y - up);
       this.scene.tweens.add({ targets: heart, y: heart.y - 16, alpha: 0, delay: i * 120, duration: 900, onComplete: () => heart.setVisible(false) });
     });
   }
@@ -1129,7 +1131,7 @@ export class Pens {
   celebrate(residentId: string, reaction: Reaction): void {
     for (const w of [this.find(residentId)].filter((a) => a !== null)) {
       const object = w.walker.object;
-      const emoji = this.sparkle(REACTION_EMOJI[reaction]).setPosition(w.walker.x, w.walker.y - this.topOf(w, 16));
+      const emoji = this.sparkle(REACTION_EMOJI[reaction], w.walker.y).setPosition(w.walker.x, w.walker.y - this.topOf(w, 16));
       this.scene.tweens.add({ targets: emoji, y: emoji.y - 10, alpha: 0, duration: 1200, onComplete: () => emoji.setVisible(false) });
       if (reaction === 'rechaza') {
         this.scene.tweens.add({ targets: object, angle: 12, duration: 70, yoyo: true, repeat: 3, onComplete: () => object.setAngle(0) });
@@ -1157,7 +1159,7 @@ export class Pens {
     const z = this.zoom;
     const w = (price === undefined ? LOCK_W_BARE : LOCK_W) * z;
     const pill = addPillButton(this.scene, x, y, w, LOCK_H * z, { color: 'gray', icon: 'lock', coin: price === undefined ? undefined : String(price) });
-    return pill.setScale(1 / z).setDepth(UI_DEPTH);
+    return standUp(pill).setScale(1 / z).setDepth(UI_DEPTH);
   }
 
   /** El zoom de la cámara ha cambiado: se rehacen los candados para que sigan nítidos. */
@@ -1190,7 +1192,7 @@ export class Pens {
   private burst(at: Vec): void {
     for (let i = 0; i < 6; i++) {
       const angle = (i / 6) * Math.PI * 2;
-      const sparkle = this.sparkle('✨').setPosition(at.x, at.y);
+      const sparkle = this.sparkle('✨', at.y).setPosition(at.x, at.y);
       this.scene.tweens.add({
         targets: sparkle,
         x: at.x + Math.cos(angle) * 30,
@@ -1203,13 +1205,14 @@ export class Pens {
     }
   }
 
-  private sparkle(text: string): Phaser.GameObjects.Text {
+  /** `foot`: dónde pisa su dueño (con la vista tumbada, lo que sube se mide desde ahí). */
+  private sparkle(text: string, foot: number): Phaser.GameObjects.Text {
     let item = this.sparklePool.find((s) => !s.visible);
     if (!item) {
       item = this.scene.add.text(0, 0, '', { fontSize: '10px' }).setOrigin(0.5).setResolution(4).setDepth(UI_DEPTH);
       this.sparklePool.push(item);
     }
-    return item.setText(text).setVisible(true).setAlpha(1);
+    return standUp(item, foot).setText(text).setVisible(true).setAlpha(1);
   }
 
   private pen(id: PenId): Pen {

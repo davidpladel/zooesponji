@@ -5,9 +5,11 @@ import { fallSick, makeMuddy, pickTapScene, soil } from '../core/care';
 import { CareDirector } from '../core/careDirector';
 import { boughtAnimal, isPenOpen, type GameState } from '../core/economy';
 import { facingFromDelta } from '../core/facing';
-import { approachTile } from '../core/interaction';
+import { approachTile, rectContains } from '../core/interaction';
 import { inJoystickZone } from '../core/joystick';
-import { stepAlongPath, tileCenter, tryMove, worldToTile, type Vec } from '../core/movement';
+import { stepAlongPath, tileCenter, walkBy, worldToTile, type Vec } from '../core/movement';
+import { besideStanding, groundRatio, mapToScreen, stepOnMap } from '../core/vista';
+import { layFlat, ratioOf, standUp, undeclared } from '../world/standing';
 import { findPathOrNearest, isWalkable, withDiagonals, type Point, type WalkGrid } from '../core/pathfinding';
 import { withPenInteriors } from '../core/penGrid';
 import { shopVisited } from '../core/save';
@@ -166,7 +168,8 @@ export class WorldScene extends Phaser.Scene {
       TerrainArt.build(this, mapData);
       Decor.build(this, mapData);
     } else {
-      map.createLayer('suelo', tileset, 0, 0);
+      const ground = map.createLayer('suelo', tileset, 0, 0);
+      if (ground) layFlat(ground);
     }
 
     const state = getSession().state;
@@ -188,7 +191,7 @@ export class WorldScene extends Phaser.Scene {
     this.trail = new PawTrail(this, TILE_SIZE);
 
     const spawn = tileCenter(readSpawn(mapData), TILE_SIZE);
-    this.marker = this.add.image(0, 0, TEXTURES.marker).setVisible(false).setDepth(3);
+    this.marker = layFlat(this.add.image(0, 0, TEXTURES.marker)).setVisible(false).setDepth(3);
     this.keeper = createKeeper(this, spawn.x, spawn.y);
     dressKeeper(this, this.keeper.object);
     this.onFoot = this.keeper;
@@ -637,12 +640,14 @@ export class WorldScene extends Phaser.Scene {
     return { x: this.keeper.x, y: this.keeper.y };
   }
 
+  /** Prueba: lo que hay en el parque sin decir si va de pie o tumbado (tiene que salir vacío). */
+  undeclared(): string[] {
+    return undeclared(this);
+  }
+
   worldToScreen(world: Vec): Vec {
-    const camera = this.cameras.main;
-    return {
-      x: (world.x - camera.worldView.x) * camera.zoom,
-      y: (world.y - camera.worldView.y) * camera.zoom,
-    };
+    const { worldView, zoomX, zoomY } = this.cameras.main;
+    return mapToScreen(world, { x: worldView.x, y: worldView.y, zoomX, zoomY });
   }
 
   /** Centro del tile en coordenadas relativas al canvas (para tests). */
@@ -698,20 +703,14 @@ export class WorldScene extends Phaser.Scene {
       this.marker.setVisible(false);
       if (this.feedTarget) this.cancelFeedTarget();
       this.dropPeacockTarget();
-      const distance = ((speed * delta) / 1000) * Math.min(1, length);
-      const next = tryMove(
-        this.grid,
-        TILE_SIZE,
-        this.keeper,
-        (direction.x / length) * distance,
-        (direction.y / length) * distance,
-      );
+      const step = stepOnMap(direction, ((speed * delta) / 1000) * Math.min(1, length), ratioOf(this));
+      const next = walkBy(this.grid, TILE_SIZE, this.keeper, step.x, step.y);
       if (next.x === this.keeper.x && next.y === this.keeper.y) this.keeper.stop();
       else this.stepKeeper(next.x, next.y);
       return;
     }
     if (this.route.length > 0) {
-      const step = stepAlongPath(this.keeper, this.route, speed, delta);
+      const step = stepAlongPath(this.keeper, this.route, speed, delta, ratioOf(this));
       this.stepKeeper(step.pos.x, step.pos.y);
       this.route = step.remaining;
       if (this.route.length === 0) this.marker.setVisible(false);
@@ -787,11 +786,17 @@ export class WorldScene extends Phaser.Scene {
     const world = { x: point.x, y: point.y };
     const state = getSession().state;
     this.usedControl('toque');
-    if (this.fenceSaddle?.visible && this.fenceSaddle.getBounds().contains(world.x, world.y)) {
+    const ratio = ratioOf(this);
+    const saddle = this.fenceSaddle?.visible ? this.fenceSaddle : null;
+    const onSaddle = saddle && besideStanding(world, saddle.y, ratio);
+    if (saddle && onSaddle && saddle.getBounds().contains(onSaddle.x, onSaddle.y)) {
       this.walkToSaddle();
       return;
     }
-    const hit = this.pens.residentAt(world, state, TAP_REACH);
+    // Con el dedo en la fachada de un edificio no se toca a los animales que quedan detrás; a los de delante, sí.
+    const building = this.buildingAt(world, ratio);
+    const animal = this.pens.residentAt(world, state, TAP_REACH);
+    const hit = building && animal && animal.footY < building.foot ? null : animal;
     if (hit) {
       bus.emit('animal-tapped', { residentId: hit.residentId });
       this.feedResident(hit.residentId);
@@ -816,12 +821,27 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     this.cancelFeedTarget();
+    if (building) {
+      this.goToTile(building.door.x, building.door.y);
+      return;
+    }
     const locked = this.pens.lockedPenAt(world, state);
     if (locked) {
       bus.emit('locked-tap', { penId: locked });
       bus.emit('toast', { text: t('toast.needShop'), icon: 'shop' });
     }
     this.goTo(world);
+  }
+
+  /** La puerta del edificio cuya fachada se ha tocado: el tejado se ve encima de lo que hay detrás, pero es el edificio. */
+  private buildingAt(world: Vec, ratio: number): { door: Point; foot: number } | null {
+    for (const building of [this.shop, this.clinic, this.aquarium]) {
+      if (!building) continue;
+      const { facade, info } = building;
+      const foot = facade.y + facade.height;
+      if (rectContains(facade, besideStanding(world, foot, ratio))) return { door: info.door, foot };
+    }
+    return null;
   }
 
   /** Un pavo tocado: si toca grano, la cuidadora va a echárselo; si no (antes de 2 minutos), solo abre la cola. */
@@ -1257,7 +1277,7 @@ export class WorldScene extends Phaser.Scene {
     const keeper = this.keeperPosition();
     const tile = worldToTile(keeper, TILE_SIZE);
     this.petTrail = recordTrail(this.petTrail, keeper, isWalkable(this.pathGrid, tile.x, tile.y));
-    const step = followTrail({ x: this.pet.x, y: this.pet.y }, this.petTrail, delta, (PET_SPEED * this.keeperSpeed()) / KEEPER_SPEED);
+    const step = followTrail({ x: this.pet.x, y: this.pet.y }, this.petTrail, delta, (PET_SPEED * this.keeperSpeed()) / KEEPER_SPEED, ratioOf(this));
     this.petTrail = step.trail;
     if (step.pos.x !== this.pet.x || step.pos.y !== this.pet.y) this.pet.moveTo(step.pos.x, step.pos.y);
     // Pegada a la cuidadora avanza a tirones (un fotograma sí y otro no): pararla en cada uno cortaba la animación de las patas.
@@ -1324,7 +1344,7 @@ export class WorldScene extends Phaser.Scene {
     if (!spots) return null;
     const at = tileCenter(spots.saddle, TILE_SIZE);
     // El tronco apoya las patas en el borde de abajo de su casilla.
-    const image = saddleStandImage(this, at.x, at.y + TILE_SIZE / 2).setOrigin(0.5, 1);
+    const image = standUp(saddleStandImage(this, at.x, at.y + TILE_SIZE / 2)).setOrigin(0.5, 1);
     return image.setDepth(depthForY(at.y + TILE_SIZE / 2)).setVisible(this.saddleReady());
   }
 
@@ -1370,7 +1390,9 @@ export class WorldScene extends Phaser.Scene {
   fenceSaddleScreenPos(): Vec | null {
     if (!this.fenceSaddle?.visible) return null;
     const c = this.fenceSaddle.getCenter();
-    return this.worldToScreen({ x: c.x ?? this.fenceSaddle.x, y: c.y ?? this.fenceSaddle.y });
+    // El centro, contado hacia arriba desde sus patas.
+    const foot = this.fenceSaddle.y;
+    return this.worldToScreen({ x: c.x ?? this.fenceSaddle.x, y: foot + ((c.y ?? foot) - foot) / ratioOf(this) });
   }
 
   /** Velocidad de la cuidadora: andando, montada (1,6 ×) o de vuelta al establo al galope. */
@@ -1584,7 +1606,7 @@ export class WorldScene extends Phaser.Scene {
 
   private applyZoom(): void {
     const zoom = computeZoom(this.scale.width, this.scale.height);
-    this.cameras.main.setZoom(zoom);
+    this.cameras.main.setZoom(zoom, zoom * groundRatio(window.location.search, import.meta.env.DEV));
     this.pens?.setZoom(zoom);
   }
 }

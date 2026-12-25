@@ -6,6 +6,7 @@ import { Heading, type Facing, type Facing8 } from '../core/facing';
 import { LION_FRAMES, LionLife, LionMeal, smoothOnce, type FoodLook, type LionFrame, type LionKind, type LionSheet } from '../core/leon3d';
 import type { Reaction } from '../data/animals';
 import { LION_3D } from '../data/looks3d';
+import { ratioOf, standUp } from './standing';
 
 /**
  * Prueba: el león y la leona en 3D (dibujos sacados de Blender). El sprite de siempre sigue mandando (posición, toques,
@@ -65,7 +66,7 @@ export function dress(
     return null;
   };
   if (frames.some((name) => !find(name))) return false;
-  const skin = scene.add.image(base.x, base.y, find(frames[0]!)!.key, 0);
+  const skin = standUp(scene.add.image(base.x, base.y, find(frames[0]!)!.key, 0), base);
   let shown = true;
   const usual = base.willRender;
   base.willRender = (camera) => !shown && usual.call(base, camera);
@@ -114,7 +115,7 @@ export function headingOf(base: Phaser.GameObjects.Sprite): () => Facing8 {
   let { x, y } = base;
   return () => {
     const walking = base.anims.isPlaying;
-    const at = heading.update(walking ? base.x - x : 0, walking ? base.y - y : 0, facingOf(base));
+    const at = heading.update(walking ? base.x - x : 0, walking ? (base.y - y) * ratioOf(base.scene) : 0, facingOf(base));
     ({ x, y } = base);
     return at;
   };

@@ -3,6 +3,7 @@ import * as Phaser from 'phaser';
 import { ART_KEYS, animalKey, animalSheet, companionKey, getArt, idleFrame, lookOr, petKey, visitorKey, walkAnimKey } from '../art/art';
 import { dressPenAnimal, sickWatch } from './Animal3d';
 import { dressPenLion } from './Leon3d';
+import { ratioOf, standUp } from './standing';
 import { TEXTURES } from '../config';
 import { depthForY } from '../core/depth';
 import { facingFromDelta, type Facing } from '../core/facing';
@@ -28,7 +29,7 @@ export class SpriteWalker implements Walker {
     private readonly textureKey: string,
     private readonly depthOf: (y: number) => number = depthForY,
   ) {
-    object.setFrame(idleFrame(this.facing)).setDepth(depthOf(object.y));
+    standUp(object).setFrame(idleFrame(this.facing)).setDepth(depthOf(object.y));
   }
 
   get x(): number {
@@ -43,7 +44,7 @@ export class SpriteWalker implements Walker {
     const dx = x - this.object.x;
     const dy = y - this.object.y;
     if (dx === 0 && dy === 0) return;
-    const facing = facingFromDelta(dx, dy, this.facing);
+    const facing = facingFromDelta(dx, dy * ratioOf(this.object.scene), this.facing);
     if (!this.walking || facing !== this.facing) {
       this.facing = facing;
       this.walking = true;
@@ -72,7 +73,7 @@ export class PlainWalker implements Walker {
     readonly object: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text,
     private readonly depthOf: (y: number) => number = depthForY,
   ) {
-    object.setDepth(depthOf(object.y));
+    standUp(object).setDepth(depthOf(object.y));
   }
 
   get x(): number {

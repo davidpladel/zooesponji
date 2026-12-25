@@ -28,6 +28,8 @@ import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import { PlainWalker, SpriteWalker, type Walker } from './Actors';
+import { besideStanding } from '../core/vista';
+import { ratioOf, standUp } from './standing';
 import { toyTexture } from './tankArt';
 
 /** Fila de la cola abierta en la hoja del pavo (las 4 de antes son las de andar). */
@@ -139,7 +141,8 @@ export class ParkLife {
     let bestD = reach;
     for (const s of this.squirrels) {
       if (s.state === 'trepa') continue;
-      const d = Math.hypot(s.walker.x - world.x, s.walker.y - world.y);
+      const at = besideStanding(world, s.walker.y, ratioOf(this.scene));
+      const d = Math.hypot(s.walker.x - at.x, s.walker.y - at.y);
       if (d <= bestD) {
         best = s;
         bestD = d;
@@ -184,7 +187,7 @@ export class ParkLife {
     if (s.route.length === 0) {
       // Trepa: de espaldas, delante del tronco.
       s.walker.face('up');
-      s.walker.object.setDepth(depthForY(s.tree.y) + 1);
+      standUp(s.walker.object, s.tree.y).setDepth(depthForY(s.tree.y) + 1);
       s.state = 'trepa';
       s.climbed = 0;
     }
@@ -198,7 +201,8 @@ export class ParkLife {
     let bestD = reach;
     this.peacocks.forEach((p, i) => {
       // Se toca el cuerpo: algo por encima de las patas.
-      const d = Math.hypot(p.walker.x - world.x, p.walker.y - 6 - world.y);
+      const at = besideStanding(world, p.walker.y, ratioOf(this.scene));
+      const d = Math.hypot(p.walker.x - at.x, p.walker.y - 6 - at.y);
       if (d <= bestD) {
         bestD = d;
         best = i;
@@ -377,12 +381,12 @@ export class ParkLife {
         ? this.scene.add.image(0, 0, tex.key, tex.frame).setScale(0.75)
         : this.scene.add.text(0, 0, '🌽', { fontSize: '9px' }).setOrigin(0.5).setResolution(4);
     }
-    this.grain.setPosition(at.x, at.y).setDepth(depthForY(at.y) - 2).setAlpha(1).setVisible(true);
+    standUp(this.grain).setPosition(at.x, at.y).setDepth(depthForY(at.y) - 2).setAlpha(1).setVisible(true);
     this.scene.tweens.add({ targets: this.grain, alpha: 0.3, delay: PECK_MS - 400, duration: 400 });
   }
 
   private floatCoin(p: Peacock): void {
-    const coin = this.scene.add.text(p.walker.x, p.walker.y - 24, '🪙', { fontSize: '10px' }).setOrigin(0.5).setResolution(4).setDepth(depthForY(p.walker.y) + 50);
+    const coin = standUp(this.scene.add.text(p.walker.x, p.walker.y - 24, '🪙', { fontSize: '10px' }), p.walker.y).setOrigin(0.5).setResolution(4).setDepth(depthForY(p.walker.y) + 50);
     this.scene.tweens.add({ targets: coin, y: coin.y - 12, alpha: 0, duration: 1100, onComplete: () => coin.destroy() });
   }
 
@@ -392,7 +396,9 @@ export class ParkLife {
 
   /** Fuera de la cámara no se anima (ni se dibuja). Al volver, solo mueve las patas si sigue andando (`walking`). */
   private animateIfSeen(walker: Walker, view: Rect, walking: boolean): void {
-    const seen = walker.x >= view.x - VIEW_MARGIN && walker.x <= view.x + view.width + VIEW_MARGIN && walker.y >= view.y - VIEW_MARGIN && walker.y <= view.y + view.height + VIEW_MARGIN;
+    // Hacia abajo, lo que asoma de alguien de pie ocupa más mapa cuanto más tumbada es la vista.
+    const marginY = VIEW_MARGIN / ratioOf(this.scene);
+    const seen = walker.x >= view.x - VIEW_MARGIN && walker.x <= view.x + view.width + VIEW_MARGIN && walker.y >= view.y - marginY && walker.y <= view.y + view.height + marginY;
     const object = walker.object;
     if (object.visible === seen) return;
     object.setVisible(seen);

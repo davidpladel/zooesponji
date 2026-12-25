@@ -1,4 +1,5 @@
 import type { Vec } from './movement';
+import { seenDistance } from './vista';
 
 /** Rastro (px) que Luna deja entre ella y la cuidadora. */
 export const PET_GAP = 20;
@@ -10,7 +11,7 @@ export const PET_SNAP = 160;
 const TRAIL_STEP = 4;
 const TRAIL_MAX = 256;
 
-const dist = (a: Vec, b: Vec): number => Math.hypot(a.x - b.x, a.y - b.y);
+const dist = (a: Vec, b: Vec, ratio = 1): number => seenDistance(a.x - b.x, a.y - b.y, ratio);
 
 /**
  * Apunta la posición de la cuidadora si se ha movido lo bastante y está en un camino. Dentro de un
@@ -25,12 +26,12 @@ export function recordTrail(trail: readonly Vec[], keeper: Vec, onPath: boolean)
 }
 
 /** Punto del rastro que queda a `gap` px de su final (o el primero, si es más corto). */
-function pointBack(trail: readonly Vec[], gap: number): { pos: Vec; index: number } {
+function pointBack(trail: readonly Vec[], gap: number, ratio: number): { pos: Vec; index: number } {
   let left = gap;
   for (let i = trail.length - 1; i > 0; i--) {
     const a = trail[i]!;
     const b = trail[i - 1]!;
-    const d = dist(a, b);
+    const d = dist(a, b, ratio);
     if (d >= left) {
       const f = d === 0 ? 0 : left / d;
       return { pos: { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f }, index: i };
@@ -42,16 +43,16 @@ function pointBack(trail: readonly Vec[], gap: number): { pos: Vec; index: numbe
 
 /**
  * Luna avanza por el rastro (nunca en línea recta por el césped) hasta quedarse a `PET_GAP` de su
- * final. Los puntos que alcanza salen del rastro. `speed`: más deprisa si la cuidadora va a caballo.
+ * final. Los puntos que alcanza salen del rastro. `speed`: más deprisa si la cuidadora va a caballo. `ratio`: con la vista tumbada, todo son px de pantalla.
  */
-export function followTrail(pet: Vec, trail: readonly Vec[], deltaMs: number, speed: number = PET_SPEED): { pos: Vec; trail: Vec[]; moving: boolean } {
+export function followTrail(pet: Vec, trail: readonly Vec[], deltaMs: number, speed: number = PET_SPEED, ratio = 1): { pos: Vec; trail: Vec[]; moving: boolean } {
   if (trail.length === 0) return { pos: pet, trail: [], moving: false };
-  if (dist(pet, trail[trail.length - 1]!) > PET_SNAP) {
-    const back = pointBack(trail, PET_GAP);
+  if (dist(pet, trail[trail.length - 1]!, ratio) > PET_SNAP) {
+    const back = pointBack(trail, PET_GAP, ratio);
     return { pos: back.pos, trail: trail.slice(back.index), moving: false };
   }
-  let remaining = dist(pet, trail[0]!);
-  for (let i = 1; i < trail.length; i++) remaining += dist(trail[i - 1]!, trail[i]!);
+  let remaining = dist(pet, trail[0]!, ratio);
+  for (let i = 1; i < trail.length; i++) remaining += dist(trail[i - 1]!, trail[i]!, ratio);
   if (remaining <= PET_GAP) return { pos: pet, trail: [...trail], moving: false };
 
   let budget = Math.min((speed * deltaMs) / 1000, remaining - PET_GAP);
@@ -59,7 +60,7 @@ export function followTrail(pet: Vec, trail: readonly Vec[], deltaMs: number, sp
   let rest = [...trail];
   while (budget > 0 && rest.length > 0) {
     const target = rest[0]!;
-    const d = dist(pos, target);
+    const d = dist(pos, target, ratio);
     if (d <= budget) {
       pos = { ...target };
       budget -= d;

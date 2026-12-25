@@ -6,6 +6,8 @@ import type { Point } from '../core/pathfinding';
 import { isBoardTile, type BoardInfo } from '../core/tiledmap';
 import { t } from '../data/strings';
 import { getCommunity } from '../systems/community';
+import { besideStanding } from '../core/vista';
+import { ratioOf, standUp } from './standing';
 
 const LABEL_STYLE = { fontFamily: 'sans-serif', fontSize: '9px', color: '#ffffff', stroke: '#000000', strokeThickness: 2 };
 /** Alrededor del tablón, un toque cuenta como tocarlo (px de mundo). */
@@ -40,7 +42,7 @@ export class Board {
     art.fillStyle(0xe03c31).fillCircle(-5, -19, 1).fillCircle(5, -18, 1);
     const label = scene.add.text(0, -30, t('board.label'), LABEL_STYLE).setOrigin(0.5).setResolution(4);
     this.star = scene.add.text(14, -30, '⭐', { fontSize: '10px' }).setOrigin(0.5).setResolution(4);
-    this.group = scene.add.container(x, base, [art, label, this.star]).setDepth(depthForY(base));
+    this.group = standUp(scene.add.container(x, base, [art, label, this.star])).setDepth(depthForY(base));
     this.starTween = scene.tweens.add({ targets: this.star, scale: 1.4, alpha: 0.5, duration: 600, yoyo: true, repeat: -1 });
     this.sync();
   }
@@ -73,7 +75,8 @@ export class Board {
 
   /** ¿El toque ha caído sobre el tablón? */
   hit(world: Vec): boolean {
-    return this.visible && Math.abs(world.x - this.center.x) <= HIT && Math.abs(world.y - this.center.y) <= HIT;
+    const at = besideStanding(world, this.group.y, ratioOf(this.scene));
+    return this.visible && Math.abs(at.x - this.center.x) <= HIT && Math.abs(at.y - this.center.y) <= HIT;
   }
 
   sparkling(): boolean {

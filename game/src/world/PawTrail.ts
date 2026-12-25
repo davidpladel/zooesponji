@@ -3,6 +3,7 @@ import { PAW } from '../core/guideArt';
 import type { Point } from '../core/pathfinding';
 import { pawRows, pawSteps, type PawFacing } from '../core/pawTrail';
 import { pixelTexture } from '../ui/pixelArt';
+import { layFlat } from './standing';
 
 /** Encima del suelo y las vallas, por debajo de personas y animales. */
 const DEPTH = 3;
@@ -48,7 +49,7 @@ export class PawTrail {
       const horizontal = step.facing === 'left' || step.facing === 'right';
       const x = step.tile.x * t + t / 2 + (horizontal ? 0 : step.side * SIDE_PX);
       const y = step.tile.y * t + t / 2 + (horizontal ? step.side * SIDE_PX : 0);
-      const print = this.scene.add.image(Math.round(x), Math.round(y), textureOf(this.scene, step.facing)).setDepth(DEPTH).setAlpha(0);
+      const print = layFlat(this.scene.add.image(Math.round(x), Math.round(y), textureOf(this.scene, step.facing))).setDepth(DEPTH).setAlpha(0);
       print.setData('tile', step.tile);
       this.scene.tweens.add({ targets: print, alpha: ALPHA, duration: 200, delay: i * STEP_MS });
       this.prints.push(print);

@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { footOf } from '../world/standing';
 import type { TextBoxData } from '../ui/textBox';
 import type { Rect, TextInfo } from '../core/textCheck';
 
@@ -30,27 +31,29 @@ export function textReport(game: Phaser.Game): TextInfo[] {
     const cam = scene.cameras.main;
     const ox = cam.width * cam.originX;
     const oy = cam.height * cam.originY;
-    const toScreen = (r: Rect, sfx: number, sfy: number): Rect => ({
-      x: cam.x + ox + cam.zoom * (r.x - cam.scrollX * sfx - ox),
-      y: cam.y + oy + cam.zoom * (r.y - cam.scrollY * sfy - oy),
-      w: r.w * cam.zoom,
-      h: r.h * cam.zoom,
+    // Lo que está de pie (`foot`) no se aplasta con el suelo: se mide desde donde pisa.
+    const toScreen = (r: Rect, sfx: number, sfy: number, foot: number | null): Rect => ({
+      x: cam.x + ox + cam.zoomX * (r.x - cam.scrollX * sfx - ox),
+      y: cam.y + oy + cam.zoomY * ((foot ?? r.y) - cam.scrollY * sfy - oy) + (foot === null ? 0 : (r.y - foot) * cam.zoomX),
+      w: r.w * cam.zoomX,
+      h: r.h * (foot === null ? cam.zoomY : cam.zoomX),
     });
 
-    const walk = (list: Phaser.GameObjects.GameObject[], sf: { x: number; y: number } | null, order: number[]): void => {
+    const walk = (list: Phaser.GameObjects.GameObject[], sf: { x: number; y: number } | null, order: number[], owner: number | null = null): void => {
       list.forEach((obj, index) => {
         const o = obj as Phaser.GameObjects.GameObject & { visible?: boolean; alpha?: number; scrollFactorX?: number; scrollFactorY?: number };
         if (o.visible === false || o.alpha === 0) return;
         const here = [...order, index];
         // En un contenedor manda el desplazamiento del de más arriba.
         const factor = sf ?? { x: o.scrollFactorX ?? 1, y: o.scrollFactorY ?? 1 };
+        const foot = owner ?? footOf(obj);
         if (obj.type === 'Container') {
-          walk((obj as Phaser.GameObjects.Container).list, factor, here);
+          walk((obj as Phaser.GameObjects.Container).list, factor, here, foot);
           return;
         }
         if (obj.getData?.('cover')) {
           const b = (obj as Phaser.GameObjects.Image).getBounds();
-          covers.push({ rect: toScreen({ x: b.x, y: b.y, w: b.width, h: b.height }, factor.x, factor.y), order: here });
+          covers.push({ rect: toScreen({ x: b.x, y: b.y, w: b.width, h: b.height }, factor.x, factor.y, foot), order: here });
           return;
         }
         if (obj.type !== 'Text') return;
@@ -58,9 +61,9 @@ export function textReport(game: Phaser.Game): TextInfo[] {
         // Sin letras ni números es un dibujo (emoji, flecha): no se lee, no se mide.
         if (!/[\p{L}\p{N}]/u.test(t.text)) return;
         const m = t.getWorldTransformMatrix();
-        const scale = Math.hypot(m.a, m.b) * cam.zoom;
+        const scale = Math.hypot(m.a, m.b) * cam.zoomX;
         const b = t.getBounds();
-        const rect = toScreen({ x: b.x, y: b.y, w: b.width, h: b.height }, factor.x, factor.y);
+        const rect = toScreen({ x: b.x, y: b.y, w: b.width, h: b.height }, factor.x, factor.y, foot);
         const scrolls = (factor.x !== 0 || factor.y !== 0) && (cam.scrollX !== 0 || cam.scrollY !== 0);
         if (scrolls && !inside(rect, { x: 0, y: 0, w: screen.w, h: screen.h })) return;
         const data = t.getData('box') as TextBoxData | undefined;

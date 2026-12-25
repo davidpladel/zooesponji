@@ -4,7 +4,9 @@ import { depthForY } from '../core/depth';
 import type { GameState } from '../core/economy';
 import type { AquariumInfo } from '../core/tiledmap';
 import { AQUARIUM_PEN, PENS } from '../data/pens';
+import type { Rect } from '../core/interaction';
 import { addPillButton } from '../ui/widgets';
+import { facadeOf, standUp } from './standing';
 
 const OUTLINE = 0x414040;
 const WALL = 0xe6e9ec;
@@ -39,6 +41,9 @@ export const DOLPHIN_ART = [
 export class AquariumBuilding {
   private readonly lock: Phaser.GameObjects.Container;
 
+  /** Lo que se ve del edificio: tocarlo lleva a su puerta. */
+  readonly facade: Rect;
+
   constructor(
     scene: Phaser.Scene,
     readonly info: AquariumInfo,
@@ -47,14 +52,16 @@ export class AquariumBuilding {
   ) {
     const { x, y, width: w, height: h } = info;
     const art = getArt();
+    this.facade = facadeOf(info);
     if (art?.acuario?.fachada) {
-      scene.add.image(x + w / 2, y + h, aquariumKey('fachada')).setOrigin(0.5, 1).setDepth(depthForY(y + h));
+      const front = standUp(scene.add.image(x + w / 2, y + h, aquariumKey('fachada'))).setOrigin(0.5, 1).setDepth(depthForY(y + h));
+      this.facade = facadeOf(info, front);
     } else {
       this.paint(scene, info);
     }
     const cost = PENS[AQUARIUM_PEN].cost ?? 0;
     // El candado, delante de la puerta.
-    this.lock = addPillButton(scene, (info.door.x + info.doorWidth / 2) * 16, y + h + 6, 48 * zoom, 15 * zoom, { color: 'gray', icon: 'lock', coin: String(cost) })
+    this.lock = standUp(addPillButton(scene, (info.door.x + info.doorWidth / 2) * 16, y + h + 6, 48 * zoom, 15 * zoom, { color: 'gray', icon: 'lock', coin: String(cost) }))
       .setScale(1 / zoom)
       .setDepth(10000)
       .setVisible(state.counts[AQUARIUM_PEN] === 0);
@@ -66,7 +73,7 @@ export class AquariumBuilding {
 
   private paint(scene: Phaser.Scene, info: AquariumInfo): void {
     const { x, y, width: w, height: h } = info;
-    const g = scene.add.graphics().setDepth(depthForY(y + h));
+    const g = standUp(scene.add.graphics(), y + h).setDepth(depthForY(y + h));
     const roofH = 10;
     const glassTop = y + roofH + 26;
     // Sombra en el suelo.
@@ -103,7 +110,7 @@ export class AquariumBuilding {
     const ay = y + roofH + 4;
     // Con el dibujo del delfín (provisional o el de David), el letrero es ese delfín saltando.
     if (scene.textures.exists(aquariumKey('delfin'))) {
-      scene.add.image(doorX + doorW / 2, ay + 13, aquariumKey('delfin'), 5).setDepth(depthForY(y + h) + 0.1);
+      standUp(scene.add.image(doorX + doorW / 2, ay + 13, aquariumKey('delfin'), 5), y + h).setDepth(depthForY(y + h) + 0.1);
       return;
     }
     DOLPHIN_ART.forEach((row, ry) => {
