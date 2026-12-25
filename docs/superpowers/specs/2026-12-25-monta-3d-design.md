@@ -39,11 +39,11 @@ hace con lo que tienen en común, **sin la crin**. Riesgo: que la persona pise u
 
 | Opción | Hojas | Dibujos | Memoria al montar, además del caballo suelto |
 |---|---|---|---|
-| **Jinete aparte (propuesta)** | 1 por persona: 15 | 50 la cuidadora y 5 cada visitante: 120 | **2,9 MB** la cuidadora; 0,3 MB cada visitante |
-| Caballo y jinete juntos | 1 por persona y caballo: 60 | 2.700 | Unos 5,6 MB por pareja (dibujos de 176 px) |
+| **Jinete aparte (propuesta)** | 1 por persona: 17 | 50 la cuidadora y 5 cada visitante: 130 | **2,9 MB** la cuidadora; 0,3 MB cada visitante |
+| Caballo y jinete juntos | 1 por persona y caballo: 68 | 3.060 | Unos 5,6 MB por pareja (dibujos de 176 px) |
 
 Cuentas: lado × lado × 4 × dibujos, con el jinete a 120 px. La hoja de paseo de un caballo son 8,6 MB y ya está cargada cuando el establo está cerca; **lejos se
-suelta, así que la monta tiene que sujetarla**. Las 15 personas son la cuidadora y los 14 visitantes de `2026-12-25-visitantes-3d-design.md`.
+suelta, así que la monta tiene que sujetarla**. Las 17 personas son la cuidadora y los 16 visitantes de `2026-12-25-visitantes-3d-design.md`.
 
 **A los visitantes les bastan 5 dibujos,** uno por vista, como ya calcula su spec: van a 14 px por segundo y el lomo casi no se mueve (0,3 px). El vaivén lo pone el juego. La
 cuidadora va siete veces más deprisa y se la mira todo el rato: ella sí lleva un dibujo por paso, con coleta y botes.
@@ -71,10 +71,10 @@ En unidades del caballo, que mira a -y, con el suelo en z = 0. Se mueven con el 
 - Cada modelo ofrece una función que lo coloca con cadera, manos, rodillas y pies dados, sin escena ni cámara. El asiento, la silla, las riendas y el recorte están una sola
   vez, en `comun-3d/montar.py` (repo privado).
 - **Lo que llevan:** bastón, abanico y peluche no salen montados (las manos van en las riendas). Se quedan la capucha a la espalda de
-  `par-alto`, los moños, el gorro de `sofi`, y los vestidos de `laila`, `carmen`, `amara` y `grupo-nina`, abiertos a los lados de la silla. Mirar que no atraviesen ni la silla ni el caballo.
+  `par-alto`, los moños, la melena con volumen, el collar y la falda de `duo-mujer`, el gorro de `sofi`, y los vestidos de `laila`, `carmen`, `amara` y `grupo-nina`, abiertos a los lados de la silla. Mirar que no atraviesen ni la silla ni el caballo.
 - La función que coloca a los visitantes **todavía no existe**: la hace su sesión en `art-work/visitantes-3d/`. `montar.py` empieza solo con la cuidadora.
-- **El más bajo** (`grupo-nino`, 19 px) y los más altos (`kofi` y `grupo-hombre`, 40) se miran en su lámina: son los que peor pueden caer en la silla.
-- Dos niños (`par-*`) y un grupo de cuatro (`grupo-*`) van siempre juntos. Quién sube y quién espera lo lleva la sesión de visitantes en `VisitorCrowd`. La lista de los 14, en su spec.
+- **El más bajo** (`grupo-nino`, 19 px) y los más altos (`kofi`, `grupo-hombre` y `duo-hombre`, 40) se miran en su lámina: son los que peor pueden caer en la silla.
+- Dos niños (`par-*`) y un grupo de cuatro (`grupo-*`) van siempre juntos. Quién sube y quién espera lo lleva la sesión de visitantes en `VisitorCrowd`. También la pareja `duo-*`. La lista de los 16, en su spec.
 - `iker` también monta: su silla de ruedas lo espera junto a la valla, y al bajar aparece otra vez en ella (lo dice su spec).
 - **Estado:** aceptado por su sesión el 2026-12-25 (puntos, escala y función que lo coloca). Lo que se afine en la lámina se apunta aquí.
 
