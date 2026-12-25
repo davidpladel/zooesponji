@@ -82,7 +82,7 @@ distinguen. La silla de la valla y la del botón siguen como están.
 
 ## Dibujos
 
-`monta-cuidadora`, a 120 px. Los visitantes, `monta-visitante-<nombre>` (`monta-visitante-hugo`…), solo con los cinco `pie-*`. Si con `kofi` o el sombrero de
+`monta-cuidadora`, a 120 px. Los visitantes, `monta-<nombre>` (`monta-hugo`…), solo con los cinco `pie-*`. Si con `kofi` o el sombrero de
 `maia` no queda margen, todos los visitantes a 144 px (0,4 MB cada uno); que no se corte nada en ninguna vista:
 
 | Dibujos | Cuántos | Para qué |
