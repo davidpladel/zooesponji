@@ -124,6 +124,7 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
   `bathLook` (`core/bath3d.ts`) dice qué cara toca y cuánto barro queda. Sin ellos, el dibujo de siempre.
 - **Tocar y señalar a los altos:** en 3D cuenta todo su alto (`HEIGHT_3D`), cara incluida, y si el dedo cae encima de varios gana el de delante (`tappedBody`, `core/interaction.ts`);
   la carita de malito y los corazones salen junto a su cabeza. **Montados** (`Mount.ts`), los caballos van con el dibujo de siempre: `createAnimal` con `skin` a null no viste en 3D.
+- **Dos especies con los mismos gestos:** `gallo` copia los datos de `gallina` (`...gallina`, `data/looks3d.ts`) y añade su canto y `presume`; cada una con sus hojas.
 - **Un aspecto propio solo en 3D:** `OWN_LOOK_3D` (`sombra` → `pantera-sombra`), para animales que con el dibujo de siempre son iguales (Sombra y Pompón).
 - **Beber:** `drinks` en la especie: dibujos, cada cuánto y, en px, lo que se queda de la charca (`reach`), lo que asoma el hocico (`snout`) y el sitio que se le deja (`room`). `Pens` la lleva a la orilla libre más cercana (`waterEdge` en `core/flock.ts`), mirando
   al agua y sin entrar, y mientras bebe no la mueve nadie. Los dibujos `bebe*` miran a la izquierda; `snout` se mide en ellos y tiene que pasar los 8 px de tierra pintados en el borde.

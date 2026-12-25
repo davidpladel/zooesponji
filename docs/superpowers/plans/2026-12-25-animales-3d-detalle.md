@@ -188,22 +188,22 @@ esponjosa. Se vuelve loca por una miga de pan»; Kiko, «canta cuando sale el so
 
 ### Tarea 1: Dibujar
 
-- [ ] Leer `gallina-3d/COMPORTAMIENTO.md`. Imagen quieta de los cuatro, también a 13 px, junto a Nico y Pluma: que nadie los tome por patos (cresta, pico corto y en punta, patas con
+- [x] Leer `gallina-3d/COMPORTAMIENTO.md`. Imagen quieta de los cuatro, también a 13 px, junto a Nico y Pluma: que nadie los tome por patos (cresta, pico corto y en punta, patas con
   dedos, cola hacia arriba).
-- [ ] Las comunes, más en `paseo`: `pica0-2`, `escarba0-3`, `peina0-2`, `polvo0-3` y `propio0-5`; en Kiko, además, `presume0-3`. Al andar, la cabeza va adelante y atrás: ocho dibujos
+- [x] Las comunes, más en `paseo`: `pica0-2`, `escarba0-3`, `peina0-2`, `polvo0-3` y `propio0-5`; en Kiko, además, `presume0-3`. Al andar, la cabeza va adelante y atrás: ocho dibujos
   bastan si se queda quieta tres y salta en uno. En `comida`, `agacha` es picotear y `mastica`, tragar con el cuello estirado.
 
 ### Tarea 2: En el juego
 
-- [ ] Dos entradas en `SPECIES_3D`, `gallina` y `gallo`, con los gestos comunes escritos una sola vez. `especial` de `gallo` no hace falta; comprobar que nada la pide.
-- [ ] El canto de Kiko es **solo un gesto**: no mira la hora ni despierta a nadie, y no suena. El amanecer del juego está apartado (David, 24 dic).
-- [ ] Que no las tape un caballo: se dibuja delante quien tiene las patas más abajo, y un caballo mide el triple. Mirarlo en la foto; si pasa mucho, es tema de la jaula nueva del
+- [x] Dos entradas en `SPECIES_3D`, `gallina` y `gallo`, con los gestos comunes escritos una sola vez. `especial` de `gallo` no hace falta; comprobar que nada la pide.
+- [x] El canto de Kiko es **solo un gesto**: no mira la hora ni despierta a nadie, y no suena. El amanecer del juego está apartado (David, 24 dic).
+- [x] Que no las tape un caballo: se dibuja delante quien tiene las patas más abajo, y un caballo mide el triple. Mirarlo en la foto; si pasa mucho, es tema de la jaula nueva del
   parque, no de este bloque.
 
 ### Tarea 3: Pruebas y enseñar
 
-- [ ] `tests/e2e/gallinas3d.spec.ts`: los cuatro con su hoja y sus dos especies; pan, `especial` en Miga, y Kiko con pan, `come`; malito y curado.
-- [ ] Tira, GIF y foto con los ocho del establo.
+- [x] `tests/e2e/gallinas3d.spec.ts`: los cuatro con su hoja y sus dos especies; pan, `especial` en Miga, y Kiko con pan, `come`; malito y curado.
+- [x] Tira, GIF y foto con los ocho del establo.
 
 **Puede fallar:** a 13 px, los gestos pequeños (peinarse) no se ven; que manden los grandes. Un huevo de menos de 3 px tampoco se ve: exagerarlo.
 

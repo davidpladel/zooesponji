@@ -4,7 +4,7 @@ import { CareLife, MealLife, PenLife, portraitPlace, sizeOf, type Species3d } fr
 import { BATH_FRAMES, bathLook, hasBath } from '../../src/core/bath3d';
 import { CLEAN_EFFORT, type CleaningState } from '../../src/core/cleaning';
 import { SheetLoader } from '../../src/core/sheetLoader';
-import { ANIMAL_IDS, type AnimalId } from '../../src/data/animals';
+import { ANIMAL_IDS, ANIMALS, type AnimalId } from '../../src/data/animals';
 import { atStart3d, HEIGHT_3D, LION_3D, look3d, SIZE_3D, species3d, SPECIES_3D } from '../../src/data/looks3d';
 import { findResident, PENS } from '../../src/data/pens';
 
@@ -576,6 +576,46 @@ describe('caballos en 3D', () => {
     expect(away.every(isCalm)).toBe(true);
     expect(canela.busy).toBe(false);
     expect(canela.update(16, true, 'left', false).name).toMatch(/^anda-lado/);
+  });
+});
+
+describe('gallinas y gallo en 3D', () => {
+  const hen = SPECIES_3D.gallina!;
+  const cock = SPECIES_3D.gallo!;
+  it('ni beben ni nadan ni se revuelcan en el barro', () => {
+    for (const def of [hen, cock]) expect([def.drinks, def.swims, def.wallows, def.sheets.barro]).toEqual([undefined, undefined, undefined, undefined]);
+  });
+  it('de los más pequeños del zoo; el gallo, más alto que las gallinas', () => {
+    expect(['gallina', 'gallina-clo', 'gallina-miga', 'gallo'].map((look) => HEIGHT_3D[look])).toEqual([13, 13, 13, 15]);
+  });
+  it('solo Kiko canta y presume; en lo demás hacen lo mismo', () => {
+    expect(Object.keys(cock.own)).toEqual(['gallo']);
+    expect(hen.own.gallo).toBeUndefined();
+    expect(hen.sheets.paseo.some((name) => name.startsWith('presume'))).toBe(false);
+    expect(Object.keys(cock.gestures).filter((id) => !(id in hen.gestures))).toEqual(['presume']);
+  });
+  it('en el recinto el primer gesto de Kiko es su canto, y salen todos los suyos', () => {
+    const kiko = new PenLife(cock, 'gallo', seeded(5));
+    const { gestures } = gesturesOf(run(400_000, (d) => kiko.update(d, false, 'left', false)));
+    expect(gestures[0]).toBe('propio');
+    expect(new Set(gestures)).toEqual(new Set(['propio', ...Object.keys(cock.gestures).map((id) => (id === 'guina' ? 'guino' : id))]));
+  });
+  it('a la que acarician se ahueca de gusto; malita, no', () => {
+    const pet = (sick: boolean): string[] => {
+      const pepa = new PenLife(hen, 'gallina', seeded(5));
+      run(600, (d) => pepa.update(d, false, 'left', sick));
+      pepa.petted();
+      return run(1000, (d) => pepa.update(d, false, 'left', sick));
+    };
+    expect(pet(false)).toContain('peina2');
+    expect(pet(true)).not.toContain('peina2');
+  });
+  it('Kiko no tiene comida favorita, y con el pan come picoteando', () => {
+    expect(Object.values(ANIMALS.gallo.reactions)).not.toContain('especial');
+    const meal = new MealLife(cock, seeded(2));
+    meal.react(ANIMALS.gallo.reactions.pan!);
+    const seen = run(2500, (d) => meal.update(d, false)).map(kind);
+    expect(seen).toEqual(expect.arrayContaining(['agacha', 'mastica', 'traga']));
   });
 });
 

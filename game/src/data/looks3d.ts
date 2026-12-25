@@ -14,7 +14,7 @@ export const HEIGHT_3D: Partial<Record<string, number>> = {
   cerdo: 18, 'cerdo-morrito': 18, 'cerdo-trufa': 17, 'cerdo-bellota': 18, 'cerdo-churro': 19,
   oveja: 20, 'oveja-bolita': 19, 'oveja-trueno': 20, 'oveja-algodon': 21, 'oveja-rizos': 20,
   cabra: 20, 'cabra-gordi': 20, 'cabra-galleta': 20, 'cabra-tolon': 20, 'cabra-chispa': 15,
-  pinguino: 17, 'pinguino-hielo': 13, gallo: 15, gallina: 13,
+  pinguino: 17, 'pinguino-hielo': 13, gallo: 15, gallina: 13, 'gallina-clo': 13, 'gallina-miga': 13,
   // Remo es un pato corredor, más alto y tieso; a Pluma, la pluma de la cabeza le cuenta en el alto (sin ella mide 13).
   pato: 13, 'pato-charco': 13, 'pato-pluma': 16, 'pato-remo': 16, 'pato-pio': 9,
 };
@@ -363,8 +363,67 @@ const caballo: Species3d = {
   },
 };
 
+/** Gallinas y gallo: de dónde sale cada gesto está en `art-work/gallina-3d/COMPORTAMIENTO.md` (repo privado). Son dos especies con los mismos gestos. */
+const PECK: readonly Step[] = [['pica1', 110], ['pica0', 90]];
+const FOWL_PEN: readonly string[] = [
+  ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('estornuda', 4), ...range('bosteza', 3), ...WALK_FRAMES,
+  ...range('pica', 3), ...range('escarba', 4), ...range('peina', 3), ...range('polvo', 4), ...range('propio', 6),
+];
+const gallina: Species3d = {
+  rest: 'pie',
+  gestures: {
+    guina: [['guino0', 80], ['guino1', 700], ['guino0', 80]],
+    estornuda: [['estornuda0', 220], ['estornuda1', 480], ['estornuda2', 320], ['estornuda3', 600]],
+    bosteza: [['bosteza0', 220], ['bosteza1', 1000], ['bosteza0', 160], ['bosteza2', 600]],
+    // Tac, tac, tac, y se queda mirando.
+    pica: times(2, [['pica0', 260], ...times(3, PECK), ['pica2', 750]]),
+    // Dos patadas hacia atrás y mira qué ha salido.
+    escarba: times(2, [['escarba0', 170], ['escarba1', 190], ['escarba0', 130], ['escarba2', 190], ['escarba0', 130], ['escarba3', 900]]),
+    peina: [...times(4, loop('peina', [0, 1], 180)), ['peina2', 900]],
+    // El baño de tierra: se echa, se revuelve y se sacude.
+    polvo: [['polvo0', 500], ...times(7, loop('polvo', [1, 2], 120)), ['polvo0', 350], ['polvo3', 700]],
+  },
+  own: {
+    // Pepa aprieta, ¡pop!, un huevo: lo mira y lo cuenta a gritos.
+    gallina: [...times(5, loop('propio', [0, 1], 150)), ['propio2', 380], ['propio3', 900], ...times(4, loop('propio', [4, 5], 210)), ['propio3', 600]],
+    // Clo rebusca con el culete arriba y encuentra un grano.
+    'gallina-clo': [...times(5, loop('propio', [0, 1], 160)), ['propio2', 650], ['propio3', 700], ...times(3, loop('propio', [4, 5], 230)), ['propio3', 500]],
+    // Miga ve una miga de pan, tiembla de emoción y da vueltas como una peonza.
+    'gallina-miga': [['propio0', 700], ...times(5, loop('propio', [1, 0], 90)), ...times(5, loop('propio', [2, 3, 4], 90)), ['propio5', 1400]],
+  },
+  // Cuando las acarician, se ahuecan de gusto.
+  cuddle: [['peina2', 800], ['guino1', 500], ['peina2', 700]],
+  reactions: {
+    come: [['agacha0', 100], ...times(3, [['agacha1', 130], ['agacha0', 80]]), ...times(2, NIBBLE), ...GULP, ...CHEER],
+    especial: [['agacha0', 80], ...times(4, [['agacha1', 90], ['agacha0', 60]]), ...NIBBLE, ['traga1', 350], ...times(3, CHEER)],
+    rechaza: STOOP.rechaza,
+  },
+  sheets: {
+    paseo: FOWL_PEN,
+    comida: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2),
+      ...['izq', 'cen', 'der'].flatMap((v) => [`mira-${v}`, `abre-${v}`]),
+      ...range('agacha', 2), ...range('mastica', 4), ...range('traga', 3), ...range('asco', 3), ...range('feliz', 3),
+    ],
+    cuidado: CARE_FRAMES,
+  },
+};
+const gallo: Species3d = {
+  ...gallina,
+  gestures: {
+    ...gallina.gestures,
+    // Presume dando medio giro, con un ala arrastrando.
+    presume: [...times(2, loop('presume', [0, 1, 2, 3, 2, 1], 190)), ['presume0', 500]],
+  },
+  own: {
+    // Kiko coge aire, se pone de puntillas y canta tan fuerte que se cae de culo. Solo es un gesto: ni suena ni mira la hora.
+    gallo: [['propio0', 750], ['propio1', 260], ...times(3, loop('propio', [2, 3], 150)), ['propio3', 900], ['propio4', 700], ['propio5', 1300]],
+  },
+  sheets: { ...gallina.sheets, paseo: [...FOWL_PEN, ...range('presume', 4)] },
+};
+
 /** Las especies que ya tienen dibujos en 3D (los leones llevan su código propio: `core/leon3d.ts`). */
-export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo };
+export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo, gallina, gallo };
 
 /** Los leones, solo para estar malitos: sanos los llevan `LionLife` y `LionMeal`. */
 export const LION_3D: Species3d = {

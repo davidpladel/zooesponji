@@ -98,7 +98,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 ## Lo decidido por David el 2026-12-24
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
-- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos (hecho) → caballos (hecho) → gallinas y gallo →
+- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos (hecho) → caballos (hecho) → gallinas y gallo (hecho) →
   pingüinos → jirafas → cebras → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie, lo mínimo: tipos, unitarias de lo tocado y una prueba de juego de esa
@@ -131,6 +131,8 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Cerdos:** se revuelcan solos cada minuto y medio o más, y nunca dos en menos de 30 segundos. ¿Se ensucian demasiado a menudo?
 - **Caballos (2026-12-25):** Canela lleva las patas de abajo claras y Lucero, oscuras, para que no parezcan el mismo; el libro no lo dice. ¿Le gustan?
 - **Caballos:** en 3D miden 39 px y montados van con el dibujo de siempre, más pequeño: se ve encoger al subirse y crecer al bajarse. ¿Vale hasta que se haga la monta en 3D?
+- **Gallinas (2026-12-25):** Pepa es crema y Miga, blanca, para que no parezcan la misma; Clo tiene los ojos verdes y la cola marrón. El libro no lo dice. ¿Le gustan?
+- **Kiko:** su canto es solo un gesto, sin sonido, y no mira la hora. ¿Quiere que se le oiga?
 
 ## Cómo quedó
 
@@ -289,6 +291,25 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Peso:** 1,6 MB los cuatro. **Blender:** 500 dibujos, 19 minutos en dos procesos, más las muestras.
 - **Pruebas:** `caballos3d.spec.ts` (3). Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna nueva: montar, dar de comer y curar ya tenían las suyas, y siguen iguales.
+
+### Bloque 9 — Gallinas y gallo (2026-12-25)
+
+- Pepa, Clo, Miga y Kiko están en 3D en el establo, al comer, en la clínica y en la cura, con las cinco vistas. Lo investigado, con sus enlaces, en
+  `art-work/gallina-3d/COMPORTAMIENTO.md` (repo privado), con la tira, el GIF y la foto del recinto. **Falta que David las dé por buenas.**
+- **Se distinguen sin leer:** Pepa, crema con cresta roja; Clo, naranja con la cola marrón y los ojos verdes; Miga, un pompón blanco con copete y plumas en las patas, sin
+  cresta; Kiko, cabeza dorada, cresta enorme, pecho verde y la cola de colores. No parecen patos: pico corto y en punta, barbas rojas, dedos sueltos y cola hacia arriba.
+- **Andan con la cabeza adelante y atrás:** se queda atrás tres dibujos y salta de golpe en uno, dos veces por vuelta.
+- **Su gesto:** Pepa aprieta los ojos, ¡pop!, un huevo, y lo cuenta a gritos con las alas abiertas; Clo rebusca con el culete arriba y enseña un grano en el pico; Miga ve una miga de
+  pan, tiembla y da vueltas como una peonza; Kiko coge aire, canta de puntillas y se cae de culo. Todos picotean, escarban, se bañan en tierra, se arreglan las plumas,
+  bostezan, estornudan y guiñan un ojo. Kiko, además, presume girando con un ala caída.
+- El huevo, el grano y la miga son parte del dibujo: ni se quedan en el suelo ni se cogen. **El canto no suena** ni mira la hora.
+- **Dos especies, un solo juego de gestos:** `gallo` copia los datos de `gallina` y añade lo suyo. Al acariciarlas se ahuecan de gusto (`cuddle`).
+- **Kiko no tiene comida favorita**, como siempre: con pan y maíz, come; las gallinas se vuelven locas con el pan.
+- **Altos:** 13 px las gallinas y 15 el gallo, contando la cresta o el copete. Las hojas del recinto, a 96 px.
+- **Se tapan a ratos:** los caballos miden el triple y, cuando se juntan en la puerta, esconden a las gallinas. Se les puede tocar igual si asoman. Queda para la jaula nueva del parque.
+- **Peso:** 1,3 MB los cuatro. **Blender:** 484 dibujos, 15 minutos en dos procesos, más las muestras.
+- **Pruebas:** `gallinas3d.spec.ts` (3). Solo en el PC: GitHub no tiene los dibujos.
+- **Estadísticas:** ninguna nueva: dar de comer y curar ya tenían las suyas, y siguen iguales.
 
 ### Diagonales de la cuidadora (2026-12-24)
 
