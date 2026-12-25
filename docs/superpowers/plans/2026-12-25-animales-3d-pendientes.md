@@ -5,11 +5,11 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 
 ## Pedido por David el 2026-12-25, por orden
 
-- [ ] **Jirafas:** cuello más largo en el recinto, al comer, en la clínica y en la cura.
+- [x] **Jirafas:** cuello más largo en el recinto, al comer, en la clínica y en la cura. Hecho el 2026-12-25 y enseñado a David; falta verlo en su móvil.
 - [x] **Gacelas:** al saltar, la quijada se sale de la cara; repasar todos los gestos con la boca abierta. Hecho; **David lo da por bueno** el 2026-12-25.
 - [ ] **Elefantes:** ver en vídeos cómo se meten en las charcas y el lodo y cómo se rebozan, y hacerlo a su manera, no como los cerdos.
 - [ ] **Mali:** que pele el plátano también cuando se lo dan para comer (ahora solo cuando pasea).
-- [ ] **Pingüinos:** charca **y recinto** más grandes, como en los zoos de verdad, para que naden los cinco. Medidas en `2026-12-25-parque-3d-inventario.md`.
+- [ ] **Pingüinos:** charca y recinto más grandes, para que naden los cinco, al rehacer su jaula. Es la única que cambia de tamaño; ninguna se mueve de sitio.
       La puerta y el cartel, donde están.
 - [ ] **Originales de Blender:** script y `.blend` de cada animal (hechos los 53) y de cada pieza del parque. Volver a sacar los de lo que cambie.
 
