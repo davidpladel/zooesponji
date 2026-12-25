@@ -2,8 +2,9 @@ import * as Phaser from 'phaser';
 import { artUrl, park3d, park3dKey } from '../art/art';
 import { depthForY, FLAT_DEPTH } from '../core/depth';
 import type { Rect } from '../core/interaction';
-import { cellsNear, gateOpen, type Park3dArt, type ParkSpot } from '../core/park3d';
+import { cellsNear, gateOpen, type Park3dArt, type ParkSpot, type ParkWave } from '../core/park3d';
 import { windAt } from '../core/parkWind';
+import { smoothOnce } from '../core/leon3d';
 import { SheetUse } from '../core/sheetUse';
 import { PENS, isPenId, type PenId } from '../data/pens';
 import { hasKey, t } from '../data/strings';
@@ -18,6 +19,8 @@ const CELL = { ancho: 234, alto: 200 };
 const PIECE_REACH = 140;
 /** Encima del suelo en pequeño y debajo de todo lo demás. */
 const CHUNK_DEPTH = 0.5;
+/** Lo que se espera para volver a pedir un trozo que no ha llegado. */
+const RETRY_MS = 2000;
 
 /** Los dibujos en 3D van suaves: con el filtro del juego (pixelArt) se verían los bordes a escalones. */
 const { LINEAR } = Phaser.Textures.FilterMode;
@@ -50,7 +53,7 @@ function chunksOf(scene: Phaser.Scene): SheetUse {
 
 /** Apunta cada pieza como un recorte de su lámina, una sola vez. */
 function cutPieces(scene: Phaser.Scene, park: Park3dArt): void {
-  for (const name of ['lejos', ...park.laminas.map((_, i) => `lamina-${i}`), ...Object.keys(park.vivo?.agua ?? {})]) scene.textures.get(park3dKey(name)).setFilter(LINEAR);
+  for (const name of ['lejos', ...park.laminas.map((_, i) => `lamina-${i}`), ...Object.keys(park.vivo?.agua ?? {})]) smoothOnce(scene.textures.get(park3dKey(name)), LINEAR);
   for (const [name, p] of Object.entries(park.piezas)) {
     const texture = scene.textures.get(park3dKey(`lamina-${p.l}`));
     if (!texture.has(name)) texture.add(name, 0, p.x, p.y, p.w, p.h);
@@ -84,8 +87,10 @@ export class Park3d {
   private shownCells = new Set<number>();
   private readonly gates: Gate[] = [];
   /** Por cuadro, lo que mueve el viento y lo que flota. */
-  private readonly moving: { image: Phaser.GameObjects.Image; lean: number; floats: boolean; turns: number; y: number }[][];
+  private readonly moving: { image: Phaser.GameObjects.Image; lean: number; floats: boolean; turns: number; waves: ParkWave | null; y: number }[][];
   private readonly alive: ParkAlive | null = null;
+  /** El parque se ha cerrado: lo que siga llegando ya no es suyo. */
+  private gone = false;
 
   /** Null si el parque nuevo no está puesto: se pinta el de siempre. */
   static build(scene: Phaser.Scene): Park3d | null {
@@ -108,7 +113,10 @@ export class Park3d {
     layFlat(scene.add.image(0, 0, park3dKey('lejos'))).setOrigin(0).setDisplaySize(width, height).setDepth(0);
     for (const spot of park.puestos) this.place(spot);
     if (park.vivo) this.alive = new ParkAlive(scene, park.vivo, (name, x, y) => this.cut(name, x, y));
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.chunks.drop(this));
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.gone = true;
+      this.chunks.drop(this);
+    });
   }
 
   update(time: number, view: Rect, keeper: { x: number; y: number }, isOpen: (pen: PenId) => boolean): void {
@@ -144,10 +152,22 @@ export class Park3d {
       if (this.shownChunks.has(i)) continue;
       this.shownChunks.set(i, null);
       void this.chunks.hold(this, [String(i)]).then((ok) => {
-        // Mientras llegaba se ha podido alejar la cámara o salir del parque.
-        if (ok && this.shownChunks.get(i) === null && this.scene.sys.isActive()) this.shownChunks.set(i, this.paintChunk(i));
+        // Mientras llegaba se ha podido alejar la cámara, o empezar otra vez el parque: si lo pintara el viejo, nadie lo quitaría
+        // y al soltarse su dibujo saldría ahí el suelo de otra zona. En pausa sí se pinta.
+        if (this.gone || this.shownChunks.get(i) !== null) return;
+        if (ok) this.shownChunks.set(i, this.paintChunk(i));
+        else this.retry(i);
       });
     }
+  }
+
+  /** Se olvida del trozo un rato después, y `showChunks` lo pide otra vez si aún hace falta. */
+  private retry(i: number): void {
+    setTimeout(() => {
+      if (this.gone || this.shownChunks.get(i) !== null) return;
+      this.shownChunks.delete(i);
+      this.chunks.drop(this, [String(i)]);
+    }, RETRY_MS);
   }
 
   private paintChunk(i: number): Phaser.GameObjects.Image {
@@ -169,9 +189,18 @@ export class Park3d {
     for (const i of this.shownCells)
       for (const m of this.moving[i]!) {
         if (m.floats) m.image.setY(m.y + 0.7 * Math.sin(time / 640)).setRotation(0.025 * Math.sin(time / 900));
+        else if (m.waves) this.wave(m.image, m.waves, time);
         else if (m.turns) m.image.setRotation(Phaser.Math.DegToRad((time / 1000) * m.turns));
         else m.image.setRotation(Phaser.Math.DegToRad(m.lean * windAt(m.image.x, m.y, time)));
       }
+  }
+
+  /** La tela que ondea: sus dibujos, uno detrás de otro; cada una lleva su paso, para que no vayan todas a la vez. */
+  private wave(image: Phaser.GameObjects.Image, { p, ms }: ParkWave, time: number): void {
+    const name = p[Math.floor(time / ms + image.x * 0.37) % p.length]!;
+    if (image.frame.name === name) return;
+    const cut = this.park.piezas[name]!;
+    image.setFrame(name).setOrigin(cut.px / cut.w, cut.py / cut.h);
   }
 
   private cut(name: string, x: number, y: number, flip = false, size = 1): Phaser.GameObjects.Image {
@@ -192,7 +221,8 @@ export class Park3d {
     const floats = this.park.vivo?.flota.includes(spot.p) ?? false;
     const lean = this.park.vivo?.dobla[spot.p] ?? 0;
     const turns = this.park.vivo?.gira[spot.p] ?? 0;
-    if (floats || lean > 0 || turns > 0) this.moving[this.cellOf(spot)]!.push({ image, lean, floats, turns, y: spot.y });
+    const waves = this.park.vivo?.ondea[spot.p] ?? null;
+    if (floats || lean > 0 || turns > 0 || waves) this.moving[this.cellOf(spot)]!.push({ image, lean, floats, turns, waves, y: spot.y });
     const name = this.nameOf(spot);
     if (name) this.keep(spot, this.label(spot, name, spot.y - this.park.piezas[spot.p]!.py * image.scaleY - 1));
   }

@@ -164,3 +164,76 @@ for (const [vista, key] of [['b', 'parque3d-plano'], ['a', 'plano-zoo']] as cons
     expect(errors).toEqual([]);
   });
 }
+
+/** Los trozos de suelo que hay pintados: su nombre y si su dibujo sigue vivo. */
+const painted = (page: Page) =>
+  page.evaluate(() =>
+    ((window as unknown as Lab).__GAME__.scene.getScene('World').children.list as Phaser.GameObjects.Image[])
+      .filter((o) => o.type === 'Image' && (/^parque3d-\d+$/.test(o.texture?.key ?? '') || !o.frame?.source?.glTexture))
+      .map((o) => `${o.texture?.key} ${o.frame?.source?.glTexture ? 'bien' : 'borrado'}`)
+      .sort(),
+  );
+/** Los trozos tardan ese rato en llegar. */
+const slowGround = (page: Page, ms: number) =>
+  page.route(/parque3d-suelo-/, async (route) => {
+    await new Promise((r) => setTimeout(r, ms));
+    await route.continue();
+  });
+const ENTRANCE = ['parque3d-10 bien', 'parque3d-9 bien'];
+
+test('si el parque empieza otra vez a media carga, no queda suelo de otra zona en la entrada', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await slowGround(page, 1500);
+  await enter(page, 'b');
+  await page.evaluate(() => (window as unknown as Lab).__GAME__.scene.getScene('World').scene.restart());
+  await expect.poll(() => painted(page)).toEqual(ENTRANCE);
+  await page.waitForTimeout(3000);
+  expect(await painted(page)).toEqual(ENTRANCE);
+});
+
+test('el suelo que llega con el parque en pausa se pinta igual', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await slowGround(page, 2500);
+  await enter(page, 'b');
+  await page.evaluate(() => (window as unknown as Lab).__GAME__.scene.getScene('World').scene.pause());
+  await page.waitForTimeout(5000);
+  await page.evaluate(() => (window as unknown as Lab).__GAME__.scene.getScene('World').scene.resume());
+  await expect.poll(() => painted(page)).toEqual(ENTRANCE);
+});
+
+test('si un trozo de suelo falla una vez, se vuelve a pedir', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const failed = new Set<string>();
+  await page.route(/parque3d-suelo-/, (route) => {
+    const url = route.request().url();
+    if (failed.has(url)) return route.continue();
+    failed.add(url);
+    return route.abort();
+  });
+  await enter(page, 'b');
+  await expect.poll(() => painted(page), { timeout: 30_000 }).toEqual(ENTRANCE);
+});
+
+/** ¿Cambia de dibujo alguna tela y gira algún molinillo, de los que se ven, en un rato? */
+const cloths = (page: Page) =>
+  page.evaluate(async () => {
+    const world = (window as unknown as Lab).__GAME__.scene.getScene('World');
+    const { worldView } = world.cameras.main;
+    const all = (world.children.list as Phaser.GameObjects.Image[]).filter((o) => o.type === 'Image' && worldView.contains(o.x, o.y));
+    const flags = all.filter((o) => /^(banderin|estandarte)/.test(String(o.frame?.name)));
+    const mills = all.filter((o) => o.frame?.name === 'molinillo_aspas');
+    const look = () => ({ frames: flags.map((o) => o.frame.name).join(), feet: flags.map((o) => `${o.x} ${o.y}`).join(), turns: mills.map((o) => o.rotation).join() });
+    const before = look();
+    await new Promise((r) => setTimeout(r, 1200));
+    const after = look();
+    return { flags: flags.length > 0, mills: mills.length > 0, waved: before.frames !== after.frames, turned: before.turns !== after.turns, stayed: before.feet === after.feet };
+  });
+for (const calm of [false, true]) {
+  test(`los banderines y los molinillos ${calm ? 'se quedan quietos para quien pide menos movimiento' : 'se mueven con el viento sin salirse de su sitio'}`, async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    if (calm) await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors = await enter(page, 'b');
+    expect(await cloths(page)).toEqual({ flags: true, mills: true, waved: !calm, turned: !calm, stayed: true });
+    expect(errors).toEqual([]);
+  });
+}

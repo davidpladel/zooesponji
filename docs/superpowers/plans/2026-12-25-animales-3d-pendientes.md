@@ -18,10 +18,29 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Que la cascada grande se vea andando por el parque** (David, 2026-12-25): «parece espectacular», pero hoy queda muy lejos del camino y la cuidadora no la ve.
       En el mapa grande hay un paseo hasta ella; comprobar jugando que se ve entera desde el paseo, también en móvil apaisado.
 - [ ] **Suelo equivocado al entrar** (visto en la copia de prueba el 2026-12-25): una de dos veces, la entrada salió con el suelo de otra zona, sin río ni puente. Buscar la causa.
-- [ ] **Fuentes de elefante de los caminos, sin agua en movimiento** (David, jugando, 2026-12-25): que echen agua y se mueva.
+      Encontrados y arreglados tres fallos en la carga del suelo, cada uno con su prueba: si el parque empezaba otra vez a media carga, el viejo pintaba trozos que nadie quitaba; lo que
+      llegaba con el parque en pausa no se pintaba nunca; y un trozo que fallaba no se volvía a pedir. **La imagen exacta que se vio no se ha conseguido repetir:** volver a mirarlo en la próxima copia.
+- [x] **Fuentes de elefante de los caminos, sin agua en movimiento** (David, jugando, 2026-12-25): que echen agua y se mueva.
+      Hecho: chorro por la trompa, gotas y ondas. Falta que David lo vea.
 - [ ] **Carteles del juego y la cuidadora** (David, jugando): los de comprar o abrir (la clínica, por ejemplo) le tapan la cabeza al pasar.
       Los objetos del parque sí pueden taparla; los avisos y mensajes del juego, no. Revisarlos todos.
+      Visto en el código: precios y nombres de tienda, clínica, acuario y jaulas van en la capa de arriba del todo (10000), también en la vista de siempre, la de Play.
 - [ ] **Viento más espectacular** (David, jugando): se ve bien en algunos árboles; añadir banderines u otras cosas que se muevan.
+      Hechos: banderines, estandartes que ondean, molinillos, y árboles y flores que se doblan más. Falta que David lo vea y volver a colocarlos en el zoo grande.
+- [ ] **Pato en la barca de la entrada** (David, 2026-12-25): a su hijo no le gusta. Quitarlo de la barca; los patos, nadando.
+- [ ] **Repaso del parque del 2026-12-25** (lo pidió David; visto en las capturas del exterior):
+      - [ ] Ballena tumbada en la hierba junto al acuario: parece varada. En un estanque, despierta y con chorro.
+      - [ ] Mirador de la cascada: el tejado verde se pierde en la hierba y lo tapan una farola y un arbusto.
+      - [ ] Puentecito de troncos sin agua debajo: al arroyo, o fuera.
+      - [ ] Piedras de la cascada grande: parecen flotar en el agua. Pegarlas a la roca.
+      - [ ] Bancos y papeleras de lado: no se entiende qué son.
+      - [ ] Tablero del mapa: cuatro manchas de color. Que se reconozca el zoo.
+      - [ ] Muchos patos y elefantes de adorno: variar con otros animales.
+      - [ ] Nidos de los pingüinos: parecen botones. Leones: una cueva o roca alta para tumbarse.
+      - [ ] Silla de montar de la valla del establo: sigue en píxeles. Cartel del establo: falta la gallina.
+      - [ ] Postes con flechas y dibujos en cada cruce del zoo grande, y que no queden claros vacíos (casa del árbol, campamento, tobogán).
+      - [ ] Botones de tienda y mapa: siguen en píxeles.
+      - [ ] La cruz roja ya está dibujada en la fachada nueva de la clínica; la decide David.
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
       Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Falta jugarlo con el mapa puesto.
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.

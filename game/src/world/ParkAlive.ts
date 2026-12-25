@@ -129,9 +129,10 @@ export class ParkAlive {
   }
 
   /** Vetas blancas que bajan por cada chorro y, donde cae, una onda que se abre. */
-  private splash(drops: Phaser.GameObjects.Graphics, { chorros, ancho }: ParkLiveArt['fuentes'][number], time: number): void {
+  private splash(drops: Phaser.GameObjects.Graphics, { chorros, ancho, pinta }: ParkLiveArt['fuentes'][number], time: number): void {
     drops.clear();
     chorros.forEach((line, i) => {
+      if (pinta) drops.lineStyle(ancho * 1.5, 0x9be8fb, 1).strokePoints(line.map(([x, z]) => new Phaser.Math.Vector2(x, -z)));
       for (let k = 0; k < 3; k++) {
         const s = (time / 900 + k / 3 + i * 0.37) % 1;
         const [[x0, z0], [x1, z1]] = [alongLine(line, s), alongLine(line, s + 0.09)];
@@ -139,7 +140,7 @@ export class ParkAlive {
       }
       const [x, z] = line[line.length - 1]!;
       const s = (time / 800 + i * 0.31) % 1;
-      drops.lineStyle(0.7, 0xffffff, 0.8 * (1 - s)).strokeEllipse(x, -z, 4 + 9 * s, 2 + 4.5 * s, 16);
+      drops.lineStyle(0.7, 0xffffff, 0.8 * (1 - s)).strokeEllipse(x, -z, 3 + 9 * s * ancho, 1.5 + 4.5 * s * ancho, 16);
     });
   }
 

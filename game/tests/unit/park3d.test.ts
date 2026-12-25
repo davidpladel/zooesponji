@@ -56,12 +56,14 @@ describe('lo que se mueve', () => {
     hojas: [],
     flota: ['barquita'],
     gira: { molino_aspas: 24 },
+    ondea: { puerta: { p: ['puerta'], ms: 90 } },
     fuentes: [{ x: 792, y: 696, d: 716, ancho: 1, chorros: [[[0, 48], [18, 3]]] }],
   });
   it('entero, se usa', () => expect(parsePark3d({ ...park(), vivo: vivo() })?.vivo?.flota).toEqual(['barquita']));
   it.each([
     ['falta una tira del río', { ...vivo(), agua: { 'rio-1': image('r1.webp') } }],
     ['una cascada sin sus dibujos', { ...vivo(), cascadas: [{ agua: 'otra', x: 1, y: 1, ancho: 1 }] }],
+    ['una tela sin dibujos', { ...vivo(), ondea: { puerta: { p: ['tela'], ms: 90 } } }],
     ['un pato sin dibujos', { ...vivo(), patos: [{ ...vivo().patos[0]!, p: ['pato'] }] }],
   ])('%s: el parque sale, pero quieto', (_name, live) => {
     const parsed = parsePark3d({ ...park(), vivo: live });

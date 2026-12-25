@@ -62,6 +62,12 @@ export interface ParkWater extends ImageInfo {
   py?: number;
 }
 
+/** Una tela al viento: sus dibujos, que se repiten sin salto, y cuánto dura cada uno. */
+export interface ParkWave {
+  p: string[];
+  ms: number;
+}
+
 /** Lo que se mueve en el parque. Todo es adorno: no se toca ni da nada. */
 export interface ParkLiveArt {
   agua: Record<string, ParkWater>;
@@ -77,10 +83,12 @@ export interface ParkLiveArt {
   mariposas: { p: string[]; x: number; y: number; z: number }[];
   /** Hojas y pétalos que se sueltan de un árbol; `z`, desde qué alto. */
   hojas: { p: string; x: number; y: number; z: number; tinte?: number }[];
-  /** Fuentes: por dónde baja el agua de cada chorro (px desde el pie: hacia la derecha y hacia arriba, del caño al agua). `d`: orden de pintado. */
-  fuentes: { x: number; y: number; d: number; ancho: number; chorros: [number, number][][] }[];
+  /** Fuentes: por dónde baja el agua de cada chorro (px desde el pie: hacia la derecha y hacia arriba, del caño al agua). `d`: orden de pintado; `pinta`: el chorro no está en el dibujo. */
+  fuentes: { x: number; y: number; d: number; ancho: number; pinta?: boolean; chorros: [number, number][][] }[];
   /** Piezas que flotan. */
   flota: string[];
+  /** Piezas que ondean. */
+  ondea: Record<string, ParkWave>;
   /** Grados por segundo de las que dan vueltas. */
   gira: Record<string, number>;
 }
@@ -127,14 +135,14 @@ export function parsePark3d(value: unknown): Park3dArt | null {
 
 /** Lo que se mueve está entero: cada cascada con su agua y cada bichito con sus dibujos. */
 function isLive(v: unknown, pieces: Record<string, unknown>): v is ParkLiveArt {
-  if (!isObject(v) || !isObject(v.agua) || !isObject(v.dobla) || !isObject(v.gira) || !isSize(v.porPx) || !Object.values(v.agua).every(isImage)) return false;
+  if (!isObject(v) || !isObject(v.agua) || !isObject(v.dobla) || !isObject(v.gira) || !isObject(v.ondea) || !isSize(v.porPx) || !Object.values(v.agua).every(isImage)) return false;
   const lists = [v.rios, v.cascadas, v.patos, v.mariposas, v.hojas, v.flota, v.fuentes];
   if (!lists.every(Array.isArray)) return false;
-  const { agua, cascadas, patos, mariposas, hojas, fuentes } = v as unknown as ParkLiveArt;
+  const { agua, cascadas, patos, mariposas, hojas, fuentes, ondea } = v as unknown as ParkLiveArt;
   return (
     ['rio-1', 'rio-2'].every((n) => n in agua) &&
     cascadas.every((c) => isSize(agua[c.agua]?.frames) && isSize(agua[c.agua]?.fps)) &&
-    [...patos, ...mariposas].every((b) => b.p.length > 0 && b.p.every((p) => p in pieces)) &&
+    [...patos, ...mariposas, ...Object.values(ondea)].every((b) => b.p.length > 0 && b.p.every((p) => p in pieces)) &&
     hojas.every((h) => h.p in pieces) &&
     fuentes.every((f) => f.chorros.every((c) => c.length > 1))
   );
