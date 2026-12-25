@@ -6,6 +6,7 @@ import type { AquariumInfo } from '../core/tiledmap';
 import { AQUARIUM_PEN, PENS } from '../data/pens';
 import type { Rect } from '../core/interaction';
 import { addPillButton } from '../ui/widgets';
+import { parkPiece } from './Park3d';
 import { facadeOf, standUp } from './standing';
 
 const OUTLINE = 0x414040;
@@ -53,7 +54,10 @@ export class AquariumBuilding {
     const { x, y, width: w, height: h } = info;
     const art = getArt();
     this.facade = facadeOf(info);
-    if (art?.acuario?.fachada) {
+    const front3d = parkPiece(scene, 'acuario_fachada', x + w / 2, y + h);
+    if (front3d) {
+      this.facade = facadeOf(info, front3d);
+    } else if (art?.acuario?.fachada) {
       const front = standUp(scene.add.image(x + w / 2, y + h, aquariumKey('fachada'))).setOrigin(0.5, 1).setDepth(depthForY(y + h));
       this.facade = facadeOf(info, front);
     } else {

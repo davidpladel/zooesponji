@@ -6,6 +6,7 @@ import { CLINIC_COST } from '../data/shop';
 import { t } from '../data/strings';
 import type { Rect } from '../core/interaction';
 import { addPillButton } from '../ui/widgets';
+import { parkPiece } from './Park3d';
 import { facadeOf, standUp } from './standing';
 
 const OUTLINE = 0x4e342e;
@@ -36,6 +37,30 @@ export class ClinicBuilding {
   ) {
     const { x, y, width: w, height: h } = info;
     this.facade = facadeOf(info);
+    const front = parkPiece(scene, 'clinica_fachada', x + w / 2, y + h);
+    if (front) this.facade = facadeOf(info, front);
+    else this.paint(scene, info);
+    // Con la fachada nueva, más baja, el nombre va pegado a su tejado: arriba flotaría dentro de la jaula de las cabras.
+    const nameY = front ? y + h - front.displayHeight : y - 6;
+    standUp(scene.add.text(x + w / 2, nameY, t('shop.clinic.name'), { fontFamily: 'sans-serif', fontSize: '9px', color: '#ffffff', stroke: '#000000', strokeThickness: 2 }), y + h)
+      .setOrigin(0.5)
+      .setResolution(4)
+      .setDepth(10000);
+    // Candado con precio delante de la puerta, a tamaño de pantalla (como el de los recintos).
+    this.lock = standUp(addPillButton(scene, x + w / 2, y + h + 6, 44 * zoom, 15 * zoom, { color: 'gray', icon: 'lock', coin: String(CLINIC_COST) }))
+      .setScale(1 / zoom)
+      .setDepth(10000)
+      .setVisible(!state.clinic);
+  }
+
+  /** Recién comprada: el candado se va. */
+  sync(state: GameState): void {
+    if (!state.clinic || !this.lock.visible) return;
+    this.lock.scene.tweens.add({ targets: this.lock, scale: this.lock.scale * 1.8, alpha: 0, duration: 400, onComplete: () => this.lock.setVisible(false) });
+  }
+
+  private paint(scene: Phaser.Scene, info: ClinicInfo): void {
+    const { x, y, width: w, height: h } = info;
     const g = standUp(scene.add.graphics(), y + h).setDepth(depthForY(y + h));
     const roofH = Math.round(h * 0.4);
     // Sombra en el suelo.
@@ -66,20 +91,5 @@ export class ClinicBuilding {
     g.fillStyle(OUTLINE).fillRect(cx - 8, cy - 8, 16, 16);
     g.fillStyle(0xffffff).fillRect(cx - 7, cy - 7, 14, 14);
     g.fillStyle(CROSS).fillRect(cx - 2, cy - 5, 4, 10).fillRect(cx - 5, cy - 2, 10, 4);
-    standUp(scene.add.text(x + w / 2, y - 6, t('shop.clinic.name'), { fontFamily: 'sans-serif', fontSize: '9px', color: '#ffffff', stroke: '#000000', strokeThickness: 2 }), y + h)
-      .setOrigin(0.5)
-      .setResolution(4)
-      .setDepth(10000);
-    // Candado con precio delante de la puerta, a tamaño de pantalla (como el de los recintos).
-    this.lock = standUp(addPillButton(scene, x + w / 2, y + h + 6, 44 * zoom, 15 * zoom, { color: 'gray', icon: 'lock', coin: String(CLINIC_COST) }))
-      .setScale(1 / zoom)
-      .setDepth(10000)
-      .setVisible(!state.clinic);
-  }
-
-  /** Recién comprada: el candado se va. */
-  sync(state: GameState): void {
-    if (!state.clinic || !this.lock.visible) return;
-    this.lock.scene.tweens.add({ targets: this.lock, scale: this.lock.scale * 1.8, alpha: 0, duration: 400, onComplete: () => this.lock.setVisible(false) });
   }
 }

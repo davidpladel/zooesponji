@@ -7,6 +7,7 @@ import { isBoardTile, type BoardInfo } from '../core/tiledmap';
 import { t } from '../data/strings';
 import { getCommunity } from '../systems/community';
 import { besideStanding } from '../core/vista';
+import { parkPiece } from './Park3d';
 import { ratioOf, standUp } from './standing';
 
 const LABEL_STYLE = { fontFamily: 'sans-serif', fontSize: '9px', color: '#ffffff', stroke: '#000000', strokeThickness: 2 };
@@ -32,6 +33,17 @@ export class Board {
     const x = info.standTile.x * TILE_SIZE + TILE_SIZE / 2;
     const base = (info.standTile.y + 1) * TILE_SIZE;
     this.center = { x, y: base - 10 };
+    const art = this.paint(scene);
+    const label = scene.add.text(0, -30, t('board.label'), LABEL_STYLE).setOrigin(0.5).setResolution(4);
+    this.star = scene.add.text(14, -30, '⭐', { fontSize: '10px' }).setOrigin(0.5).setResolution(4);
+    this.group = standUp(scene.add.container(x, base, [art, label, this.star])).setDepth(depthForY(base));
+    this.starTween = scene.tweens.add({ targets: this.star, scale: 1.4, alpha: 0.5, duration: 600, yoyo: true, repeat: -1 });
+    this.sync();
+  }
+
+  private paint(scene: Phaser.Scene): Phaser.GameObjects.Graphics | Phaser.GameObjects.Image {
+    const front = parkPiece(scene, 'tablon', 0, 0);
+    if (front) return front;
     const art = scene.add.graphics();
     // Dos postes y un tablero de madera con dos papeles clavados.
     art.fillStyle(0x6b4423).fillRect(-9, -6, 3, 6).fillRect(6, -6, 3, 6);
@@ -40,11 +52,7 @@ export class Board {
     art.fillStyle(0xfff6d8).fillRect(-9, -19, 8, 10);
     art.fillStyle(0xd8f0ff).fillRect(1, -18, 8, 9);
     art.fillStyle(0xe03c31).fillCircle(-5, -19, 1).fillCircle(5, -18, 1);
-    const label = scene.add.text(0, -30, t('board.label'), LABEL_STYLE).setOrigin(0.5).setResolution(4);
-    this.star = scene.add.text(14, -30, '⭐', { fontSize: '10px' }).setOrigin(0.5).setResolution(4);
-    this.group = standUp(scene.add.container(x, base, [art, label, this.star])).setDepth(depthForY(base));
-    this.starTween = scene.tweens.add({ targets: this.star, scale: 1.4, alpha: 0.5, duration: 600, yoyo: true, repeat: -1 });
-    this.sync();
+    return art;
   }
 
   get visible(): boolean {

@@ -7,6 +7,7 @@ import type { Point } from '../core/pathfinding';
 import { isShopDoor, type ShopInfo } from '../core/tiledmap';
 import { SHOP_UNLOCK_COINS } from '../data/shop';
 import { t } from '../data/strings';
+import { parkPiece } from './Park3d';
 import { facadeOf, standUp } from './standing';
 
 export type ShopDoorEvent = 'open' | 'locked' | null;
@@ -27,14 +28,15 @@ export class ShopBuilding {
     const cy = info.y + info.height / 2;
     const base = info.y + info.height;
     this.facade = facadeOf(info);
+    const front3d = parkPiece(scene, 'tienda_fachada', cx, base);
     if (getArt()) {
-      const front = standUp(scene.add.image(cx, base, decorKey('shop'))).setOrigin(0.5, 1).setDepth(depthForY(base));
+      const front = front3d ?? standUp(scene.add.image(cx, base, decorKey('shop'))).setOrigin(0.5, 1).setDepth(depthForY(base));
       this.facade = facadeOf(info, front);
     } else {
       standUp(scene.add.text(cx, cy, '🏪', { fontSize: '26px' }), base).setOrigin(0.5).setResolution(4).setDepth(5);
     }
     standUp(
-      scene.add.text(cx, info.y - 6, t('shop.label'), {
+      scene.add.text(cx, front3d ? base - front3d.displayHeight : info.y - 6, t('shop.label'), {
         fontFamily: 'sans-serif',
         fontSize: '9px',
         color: '#ffffff',

@@ -45,6 +45,7 @@ import { ShopBuilding } from '../world/ShopBuilding';
 import { ClinicBuilding } from '../world/ClinicBuilding';
 import { AquariumBuilding } from '../world/AquariumBuilding';
 import { Decor, getWalkPieces } from '../world/Decor';
+import { Park3d } from '../world/Park3d';
 import { TerrainArt } from '../world/TerrainArt';
 import { PawTrail } from '../world/PawTrail';
 import { VisitorCrowd } from '../world/VisitorCrowd';
@@ -145,6 +146,8 @@ export class WorldScene extends Phaser.Scene {
   private petIdle = 0;
   /** Huellas de Luna hasta la tienda (botón de la tienda, antes de la primera visita). */
   private trail!: PawTrail;
+  /** El exterior en 3D; null, el parque de siempre. */
+  private park: Park3d | null = null;
   /** Para qué son las huellas: la tienda (botón) o el animal que señala el tutorial. */
   private trailFor: 'shop' | 'resident' | null = null;
   /** Cuándo sonó por última vez el barro o el malito. */
@@ -165,7 +168,8 @@ export class WorldScene extends Phaser.Scene {
     if (!tileset) throw new Error('No se pudo crear el tileset "placeholder"');
     const art = getArt();
     if (art) {
-      TerrainArt.build(this, mapData);
+      this.park = Park3d.build(this);
+      if (!this.park) TerrainArt.build(this, mapData);
       Decor.build(this, mapData);
     } else {
       const ground = map.createLayer('suelo', tileset, 0, 0);
@@ -290,6 +294,7 @@ export class WorldScene extends Phaser.Scene {
     this.watchRide();
     this.watchSaddle();
     this.parkLife.update(delta, this.cameras.main.worldView);
+    this.park?.update(time, this.cameras.main.worldView, this.keeperPosition(), (pen) => getSession().state.counts[pen] > 0);
     this.moveKeeper(delta);
     this.watchPeacock();
     this.updatePet(delta);

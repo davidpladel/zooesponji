@@ -1,6 +1,7 @@
 // Extrae de los packs (repo privado) solo lo que usa el juego y lo deja en public/art/ (ignorado por git).
 // Uso: npm run art:import
 import { PNG } from 'pngjs';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { animatedStrip, composedStrip, characterSheet, crop, editSheet, erase, overlay, refill } from './art/pngTools.ts';
@@ -138,6 +139,27 @@ for (const who of existsSync(artWork) ? readdirSync(artWork).filter((d) => d.end
   }
 }
 
+// El exterior del parque (suelo en trozos, láminas de piezas y dónde va cada una): lo deja listo `art-work/parque-3d/parque.py`.
+let parque3d: unknown = null;
+const parkDir = join(artWork, 'parque-3d', 'juego');
+if (existsSync(join(parkDir, 'parque.json'))) {
+  const { mapa, ...park } = JSON.parse(readFileSync(join(parkDir, 'parque.json'), 'utf8')) as {
+    mapa: string;
+    suelo: { trozos: { file: string }[]; lejos: { file: string } };
+    laminas: { file: string }[];
+    plano?: { file: string };
+    vivo?: { agua: Record<string, { file: string }> };
+  };
+  for (const image of [...park.suelo.trozos, park.suelo.lejos, ...park.laminas, ...(park.plano ? [park.plano] : []), ...Object.values(park.vivo?.agua ?? {})]) {
+    const file = `parque3d-${image.file}`;
+    writeFileSync(join(outDir, file), readFileSync(join(parkDir, image.file)));
+    image.file = file;
+  }
+  parque3d = park;
+  const zoo = readFileSync(join(root, 'public/assets/maps/zoo.tmj'), 'utf8').replaceAll('\r\n', '\n');
+  if (createHash('sha1').update(zoo).digest('hex') !== mapa) console.warn('AVISO: el mapa ha cambiado y el parque en 3D es del de antes. Volver a lanzar parque.py.');
+}
+
 const manifest = {
   version: 1,
   terrain: { file: save(terrain, 'terrain.png'), columns: config.terrain.columns },
@@ -156,6 +178,7 @@ const manifest = {
   caballos,
   parque,
   dibujos3d,
+  parque3d,
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Arte importado en ${outDir}`);

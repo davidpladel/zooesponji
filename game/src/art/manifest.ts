@@ -1,5 +1,6 @@
 import { ANIMAL_IDS, WALKING_ANIMAL_IDS, type AnimalId } from '../data/animals';
 import { FOOD_IDS, type FoodId } from '../data/foods';
+import { parsePark3d, type Park3dArt } from '../core/park3d';
 
 export interface SheetInfo {
   file: string;
@@ -59,6 +60,8 @@ export interface ArtManifest {
   parque: Record<string, ImageInfo>;
   /** Animales y cuidadora en 3D (`leon-paseo`, `cabra-gordi-comida`, `cuidadora-parque`…); vacío = los del pack. */
   dibujos3d: Record<string, Sheet3d>;
+  /** El exterior del parque dibujado en Blender; `null` = el de siempre. */
+  parque3d: Park3dArt | null;
 }
 
 type Loose = Record<string, unknown>;
@@ -218,6 +221,7 @@ export function parseManifest(value: unknown): ArtManifest | null {
 
   return {
     dibujos3d,
+    parque3d: parsePark3d(value.parque3d),
     props,
     interior,
     acuario,

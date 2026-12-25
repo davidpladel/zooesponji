@@ -4,6 +4,8 @@ import { ANIMAL_IDS, type AnimalId } from '../data/animals';
 import { FOOD_IDS, type FoodId } from '../data/foods';
 import { atStart3d } from '../data/looks3d';
 import { withVersion } from '../core/cacheBust';
+import type { Park3dArt } from '../core/park3d';
+import { groundRatio } from '../core/vista';
 import { DECOR_KINDS, resolveLook, type ArtManifest, type DecorKind, type SheetInfo } from './manifest';
 
 export type { Facing };
@@ -60,6 +62,14 @@ export function lookOr(look: string, species: AnimalId): string {
 /** Textura de una hoja de dibujos en 3D (prueba): `leon-paseo`, `cuidadora-parque`… */
 export const key3d = (sheetName: string): string => `3d-${sheetName}`;
 
+/** Texturas del parque en 3D: las láminas de piezas, el suelo en pequeño y sus trozos. */
+export const park3dKey = (name: string | number): string => `parque3d-${name}`;
+
+/** El parque en 3D, si está importado y se ve con la vista tumbada: sus dibujos están hechos para ella. Null, el de siempre. */
+export function park3d(m: ArtManifest | null = current): Park3dArt | null {
+  return groundRatio(window.location.search, import.meta.env.DEV) < 1 ? (m?.parque3d ?? null) : null;
+}
+
 /** Encola en el loader todas las imágenes del manifiesto. */
 export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
   const sheet = (key: string, s: SheetInfo) =>
@@ -83,6 +93,15 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
     if (companion) sheet(companionKey(id), companion);
   }
   for (const [name, s] of Object.entries(m.dibujos3d)) if (atStart3d(name)) sheet(key3d(name), s);
+  const park = park3d(m);
+  if (park) {
+    scene.load.image(park3dKey('lejos'), artUrl(park.suelo.lejos.file));
+    for (const [name, w] of Object.entries(park.vivo?.agua ?? {}))
+      if (w.frames) scene.load.spritesheet(park3dKey(name), artUrl(w.file), { frameWidth: w.width, frameHeight: w.height });
+      else scene.load.image(park3dKey(name), artUrl(w.file));
+    if (park.plano) scene.load.image(park3dKey('plano'), artUrl(park.plano.file));
+    park.laminas.forEach((page, i) => scene.load.image(park3dKey(`lamina-${i}`), artUrl(page.file)));
+  }
   for (const [id, s] of Object.entries(m.pets)) sheet(petKey(id), s);
   m.vets.forEach((v, i) => sheet(vetKey(i), v));
   for (const [piece, img] of Object.entries(m.interior)) scene.load.image(interiorKey(piece), artUrl(img.file));

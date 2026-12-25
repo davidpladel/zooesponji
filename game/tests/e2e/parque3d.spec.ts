@@ -1,0 +1,166 @@
+import { expect, test, type Page } from '@playwright/test';
+import type * as Phaser from 'phaser';
+
+/** El exterior nuevo del parque (`?vista=b`): solo con los dibujos importados (GitHub no los tiene). */
+interface Vec { x: number; y: number }
+interface Report {
+  chunks: number[];
+  pieces: number;
+  openGates: string[];
+  alive: { still: boolean; river: number; falls: number; ducks: number; butterflies: number; leaves: number } | null;
+}
+interface World extends Phaser.Scene {
+  park: { report(): Report } | null;
+  keeper: Vec & { moveTo(x: number, y: number): void };
+  worldToScreen(at: Vec): Vec;
+  undeclared(): string[];
+}
+interface Lab { __GAME__: Phaser.Game }
+
+async function enter(page: Page, vista: 'a' | 'b'): Promise<string[]> {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`/?sin-tutorial&vista=${vista}`);
+  const manifest = await page.request.get('/art/manifest.json');
+  test.skip(!manifest.ok() || !(await manifest.json()).parque3d, 'Solo con el parque en 3D importado');
+  await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
+  const box = (await page.locator('canvas').boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
+  await page.waitForFunction(() => ['World', 'Hud'].every((s) => window.__ZOO__?.activeScenes().includes(s)));
+  return errors;
+}
+const report = (page: Page) => page.evaluate(() => ((window as unknown as Lab).__GAME__.scene.getScene('World') as World).park?.report() ?? null);
+const keeper = (page: Page): Promise<Vec> =>
+  page.evaluate(() => {
+    const { x, y } = ((window as unknown as Lab).__GAME__.scene.getScene('World') as World).keeper;
+    return { x, y };
+  });
+
+/** Toca ese punto del mapa y espera a que la cuidadora llegue. */
+async function walk(page: Page, to: Vec): Promise<void> {
+  const at = await page.evaluate((p) => ((window as unknown as Lab).__GAME__.scene.getScene('World') as World).worldToScreen(p), to);
+  const box = (await page.locator('canvas').boundingBox())!;
+  await page.mouse.click(box.x + at.x, box.y + at.y);
+  await expect.poll(async () => { const k = await keeper(page); return Math.hypot(k.x - to.x, k.y - to.y); }, { timeout: 30_000 }).toBeLessThan(14);
+}
+
+test('entra en el zoo y cruza el puente', async ({ page }) => {
+  const errors = await enter(page, 'b');
+  await expect.poll(async () => (await report(page))?.chunks.length).toBeGreaterThan(0);
+  await walk(page, { x: 776, y: 1160 });
+  await walk(page, { x: 776, y: 1064 });
+  expect(errors).toEqual([]);
+});
+
+test('anda por el camino hasta los leones, que abren su puerta y la cierran al irse', async ({ page }) => {
+  const errors = await enter(page, 'b');
+  await page.evaluate(() => ((window as unknown as Lab).__GAME__.scene.getScene('World') as World).keeper.moveTo(696, 744));
+  await walk(page, { x: 616, y: 696 });
+  expect((await report(page))!.openGates).toEqual([]);
+  await walk(page, { x: 600, y: 616 });
+  await walk(page, { x: 600, y: 568 });
+  await expect.poll(async () => (await report(page))!.openGates).toEqual(['leon']);
+  await walk(page, { x: 600, y: 632 });
+  await expect.poll(async () => (await report(page))!.openGates).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('recorriendo el zoo entero, en un móvil, nunca hay más de seis trozos de suelo ni queda nada sin decir si va de pie', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const errors = await enter(page, 'b');
+  const worst = await page.evaluate(async () => {
+    const lab = window as unknown as Lab;
+    const world = lab.__GAME__.scene.getScene('World') as World;
+    world.cameras.main.stopFollow();
+    const at = { x: 200, y: 100 };
+    world.events.on('postupdate', () => world.cameras.main.centerOn(at.x, at.y));
+    const loaded = () => lab.__GAME__.textures.getTextureKeys().filter((k) => /^parque3d-\d+$/.test(k)).length;
+    const seen = { chunks: 0, pieces: 0, textures: 0, undeclared: [] as string[] };
+    for (at.y = 100; at.y < 1200; at.y += 200)
+      for (at.x = 200; at.x < 1800; at.x += 200) {
+        await new Promise((r) => setTimeout(r, 250));
+        const now = world.park!.report();
+        seen.chunks = Math.max(seen.chunks, now.chunks.length);
+        seen.pieces = Math.max(seen.pieces, now.pieces);
+        seen.textures = Math.max(seen.textures, loaded());
+        seen.undeclared.push(...world.undeclared());
+      }
+    await new Promise((r) => setTimeout(r, 3000));
+    return { ...seen, atRest: loaded() };
+  });
+  expect(worst.chunks).toBeGreaterThan(0);
+  expect(worst.chunks).toBeLessThanOrEqual(6);
+  expect(worst.atRest).toBeLessThanOrEqual(6);
+  expect([...new Set(worst.undeclared)]).toEqual([]);
+  expect(errors).toEqual([]);
+  console.log('parque3d', JSON.stringify({ ...worst, undeclared: 0 }));
+});
+
+test('sin poder cargar los trozos, queda el suelo en pequeño y se juega igual', async ({ page }) => {
+  await page.route(/parque3d-suelo-/, (route) => route.abort());
+  const errors = await enter(page, 'b');
+  await walk(page, { x: 776, y: 1160 });
+  expect((await report(page))!.chunks).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+/** Deja la cámara quieta (los trozos de suelo no cuentan: pueden estar llegando) ahí y dice si lo que se ve cambia de un momento a otro. */
+async function watch(page: Page, at: Vec): Promise<{ alive: Report['alive']; moved: boolean }> {
+  return page.evaluate(async ({ x, y }) => {
+    const { __GAME__: game } = window as unknown as Lab;
+    const world = game.scene.getScene('World') as World;
+    world.cameras.main.stopFollow();
+    world.cameras.main.centerOn(x, y);
+    await new Promise((r) => setTimeout(r, 1200));
+    type Mover = Phaser.GameObjects.Image & { tilePositionX?: number };
+    const pose = () =>
+      (world.children.list as Mover[])
+        .filter((o) => /^parque3d-\D/.test(o.texture?.key ?? '') && o.visible)
+        .map((o) => [o.tilePositionX ?? 0, o.rotation, o.x, o.frame.name].join())
+        .join(';');
+    const before = pose();
+    const { alive } = world.park!.report();
+    await new Promise((r) => setTimeout(r, 700));
+    return { alive, moved: pose() !== before };
+  }, at);
+}
+
+test('el agua corre, los patos nadan y el viento mueve las plantas; lejos de ellos, no trabajan', async ({ page }) => {
+  const errors = await enter(page, 'b');
+  const river = await watch(page, { x: 600, y: 1090 });
+  expect(river.alive).toMatchObject({ still: false, falls: 0 });
+  expect(river.alive!.river).toBeGreaterThan(0);
+  expect(river.alive!.ducks).toBeGreaterThan(0);
+  expect(river.moved).toBe(true);
+  expect((await watch(page, { x: 1640, y: 160 })).alive!.falls).toBe(1);
+  expect((await watch(page, { x: 792, y: 690 })).alive).toMatchObject({ river: 0, falls: 0, ducks: 0 });
+  expect(errors).toEqual([]);
+});
+
+test('quien pide menos movimiento en su móvil ve el parque entero, pero quieto', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = await enter(page, 'b');
+  const { alive, moved } = await watch(page, { x: 1640, y: 160 });
+  expect(alive).toMatchObject({ still: true, falls: 1, ducks: 0, butterflies: 0, leaves: 0 });
+  expect(moved).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('con la vista de siempre sale el parque de siempre', async ({ page }) => {
+  const errors = await enter(page, 'a');
+  expect(await report(page)).toBeNull();
+  expect(await page.evaluate(() => (window as unknown as Lab).__GAME__.textures.getTextureKeys().filter((k) => k.startsWith('parque3d-')))).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+for (const [vista, key] of [['b', 'parque3d-plano'], ['a', 'plano-zoo']] as const) {
+  test(`el mapa del botón, con la vista ${vista}, sale con el dibujo ${key} y los mismos sitios que tocar`, async ({ page }) => {
+    const errors = await enter(page, vista);
+    await page.evaluate(() => (window as unknown as Lab).__GAME__.scene.getScene('World').scene.launch('Plan', {}));
+    await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Plan'));
+    const keys = await page.evaluate(() => ((window as unknown as Lab).__GAME__.scene.getScene('Plan').children.list as Phaser.GameObjects.Image[]).map((o) => o.texture?.key));
+    expect(keys).toContain(key);
+    expect(await page.evaluate(() => window.__ZOO__!.planPlacePos('leon'))).not.toBeNull();
+    expect(errors).toEqual([]);
+  });
+}

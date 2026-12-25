@@ -300,6 +300,24 @@ dibujos nuevos: sale el de siempre.
 8. **Cuatro tableros con el mapa,** que abren el mismo mapa que el botón, sin «estás aquí» ni nada añadido. Ese mapa se pone al día con el parque nuevo y lleva a la **cuidadora 3D en
    pequeño** donde está el niño. Sitios, casos y estadísticas, en el inventario.
 
+## El exterior en el juego: cómo quedó (2026-12-25)
+
+**Puesto en el juego, con el mapa de hoy, y apagado:** se ve en desarrollo con `?vista=b`. Con la vista de siempre sale el parque de siempre y no se carga nada nuevo. Falta que David lo vea.
+
+- **Hecho:** suelo entero con caminos de curva suave, río, estanque, puente y plaza; arco; setos en vez de muro; árboles, flores, farolas y las piezas del inventario; vallas, puertas que se abren
+  al acercarse la cuidadora y cartel redondo de las 12 jaulas; fachadas de tienda, clínica y acuario; tablón; y el mapa del botón, con el zoo dibujado.
+- **Se mueve:** viento (siempre hacia la derecha), río, cascada con espuma y ondas, patos con estela, barca, mariposas, hojas, columpio y molino. Con «reducir movimiento» en el móvil, todo quieto.
+- **Cómo funciona:** `world/Park3d.ts` (suelo por trozos y piezas cercanas), `world/ParkAlive.ts` (lo que se mueve), `core/park3d.ts` y `core/parkWind.ts`. Los sitios salen de
+  `parque.json`, que hace `parque.py` en el repo privado leyendo `zoo.tmj`. Las sombras van pintadas en el suelo: no cuestan nada.
+- **Comprobado con programa en el mapa entero:** ninguna pieza pisa un camino ni tapa una puerta o un cartel redondo, y los bancos miran a su camino. Que nada tape a los animales solo se ha mirado en capturas. Se quitó una farola, junto a la puerta de las cabras.
+- **Memoria (calculada):** lámina de piezas 15,5 MB; suelo, 2,1 MB por trozo y seis como mucho en un móvil; cascada 1,5; río 0,3; mapa 1,1. En disco, 1,7 MB. **Sin medir en un móvil.**
+  En el PC, una sola pasada: 190 MB y 60 fotogramas por segundo con el parque nuevo; 128 MB y 53 sin él.
+- **Decidido al construir:** el arco va en (784,1090), al norte del puente; las farolas de la entrada, en (724,1172) y (838,1172), al sur del río.
+- **Falta:** el interior de las jaulas (sesión de recintos); que los tableros abran el mapa, con su estadística (inventario, «Los tableros del mapa»); la página del portón en el libro, que sigue con el dibujo
+  de siempre; y **volver a colocarlo todo en el zoo grande**. El código vale para cualquier medida, pero en `vallas.py`, `parque.py`, `sitios.json` y `verde.json` los sitios son los del mapa de hoy.
+
+**Estadísticas:** ningún evento nuevo. Nada de esto se toca ni se compra.
+
 ## Los recintos por dentro: cómo quedó (2026-12-25)
 
 **Dibujados y montados los doce, fuera del juego.** Piezas, reparto y fotos, en el repo privado (`art-work/parque-3d/`, notas en `RECINTOS.md`). **Falta ponerlos en el juego** y que David los vea.

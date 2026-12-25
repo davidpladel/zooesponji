@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { park3d, park3dKey } from '../art/art';
 import { MAPS } from '../config';
 import type { Vec } from '../core/movement';
 import { readEnclosures, readProps, type TiledMap } from '../core/tiledmap';
@@ -22,6 +23,7 @@ import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import { addIcon } from '../ui/icons';
+import { smooth } from '../ui/paint';
 import { keeperIcon, placeIcon } from '../ui/planIcons';
 import { addEmoji } from '../ui/text';
 import { addCloseBadge, addVeil, restartOnResize } from '../ui/widgets';
@@ -101,9 +103,11 @@ export class PlanScene extends Phaser.Scene {
     // Fuera del zoo: tocar cierra.
     addVeil(this, () => this.close());
 
-    // El zoo, una casilla por píxel, ampliado.
-    const key = 'plano-zoo';
-    if (!this.textures.exists(key)) {
+    // El zoo dibujado o, sin el parque nuevo, una casilla por píxel, ampliado.
+    const drawn = park3d()?.plano !== undefined;
+    const key = drawn ? park3dKey('plano') : 'plano-zoo';
+    if (drawn) smooth(this, key);
+    else if (!this.textures.exists(key)) {
       const canvas = this.textures.createCanvas(key, map.width, map.height);
       if (!canvas) throw new Error('No se pudo crear el mapa del zoo');
       const ctx = canvas.getContext();
@@ -125,12 +129,13 @@ export class PlanScene extends Phaser.Scene {
     });
     const g = this.add.graphics();
     g.lineStyle(Math.max(1, layout.scale * 0.35), FENCE, 1);
-    for (const pen of readEnclosures(map)) {
+    // El dibujo ya trae sus vallas y sus árboles.
+    for (const pen of drawn ? [] : readEnclosures(map)) {
       const at = planToScreen(layout, { x: pen.x / tile, y: pen.y / tile });
       g.strokeRect(at.x, at.y, (pen.width / tile) * layout.scale, (pen.height / tile) * layout.scale);
     }
     g.fillStyle(TREE, 1);
-    for (const prop of readProps(map)) {
+    for (const prop of drawn ? [] : readProps(map)) {
       if (!TREE_PROPS.has(prop.prop)) continue;
       const at = planToScreen(layout, { x: prop.x / tile, y: prop.y / tile - 0.5 });
       g.fillCircle(at.x, at.y, Math.max(1.5, layout.scale * 0.6));

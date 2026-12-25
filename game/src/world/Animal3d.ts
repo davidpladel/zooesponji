@@ -10,6 +10,7 @@ import { SheetUse } from '../core/sheetUse';
 import type { AnimalId, Reaction } from '../data/animals';
 import type { FoodId } from '../data/foods';
 import { atStart3d, HEIGHT_3D, SIZE_3D, species3d } from '../data/looks3d';
+import { openImage } from './openImage';
 import { dress, frame3d, headingOf, scaleFor, undressFrom } from './Leon3d';
 
 /**
@@ -36,22 +37,6 @@ let loader: { textures: Phaser.Textures.TextureManager; sheets: SheetUse } | nul
 /** Las hojas suben a la gráfica de una en una, con un respiro entre medias: varias a la vez dan un tirón. */
 let turn: Promise<unknown> = Promise.resolve();
 const UPLOAD_GAP_MS = 30;
-
-/**
- * La imagen, ya abierta y colocada como la quiere la gráfica (del revés y con la transparencia multiplicada). Se prepara fuera
- * del hilo del juego: subir una jirafa pasa de 180 ms a 20. Donde no se pueda, la imagen normal.
- */
-async function openImage(url: string): Promise<HTMLImageElement | ImageBitmap> {
-  if (typeof createImageBitmap === 'function') {
-    const answer = await fetch(url);
-    if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
-    return createImageBitmap(await answer.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' });
-  }
-  const image = new Image();
-  image.src = url;
-  await image.decode();
-  return image;
-}
 
 /** La imagen se carga por su cuenta, sin el cargador de la escena: si la ventana se cierra a medias, no deja nada colgado. */
 async function loadSheet(textures: Phaser.Textures.TextureManager, name: string): Promise<boolean> {

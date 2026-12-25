@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { getArt, propAnimKey, propKey } from '../art/art';
+import { getArt, park3d, propAnimKey, propKey } from '../art/art';
 import { depthForY, propDepth } from '../core/depth';
 import { readEnclosures, readProps, type EnclosureInfo, type PropInfo, type TiledMap } from '../core/tiledmap';
 import { PENS, isPenId, type PenId } from '../data/pens';
@@ -67,7 +67,12 @@ export const Decor = {
     walkPieces.length = 0;
     signs.length = 0;
 
-    for (const e of enclosures) {
+    // El parque nuevo trae el suelo de las jaulas, sus carteles y casi todo lo de fuera.
+    const park = park3d();
+    const replaced = new Set(park?.quita);
+    const inPen = (p: PropInfo): boolean => enclosures.some((e) => p.x > e.x && p.x < e.x + e.width && p.y > e.y && p.y <= e.y + e.height);
+
+    for (const e of park ? [] : enclosures) {
       const ground = `ground-${e.biome}`;
       if (!e.biome || !art.props[ground]) continue;
       layFlat(scene.add.tileSprite(e.x + TILE, e.y + TILE, e.width - 2 * TILE, e.height - 2 * TILE, propKey(ground)))
@@ -81,6 +86,10 @@ export const Decor = {
       // Cartel de recinto: medallón con el dibujo del animal sobre un poste (2026-11-07): un niño de 5 años no lee.
       // Con el recinto cerrado también sale el animal: así sabe qué hay ahí.
       const pen = signPen(p, enclosures);
+      if (replaced.has(p.prop) && !inPen(p)) {
+        if (pen) signs.push({ penId: pen, x: p.x, y: p.y });
+        continue;
+      }
       if (pen) {
         const species = PENS[pen].residents[0]!.species;
         standUp(scene.add.image(p.x, p.y, medallionTexture(scene, species))).setOrigin(0.5, 1).setDepth(propDepth(p));
