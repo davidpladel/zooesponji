@@ -124,8 +124,8 @@ montan hasta que esté la monta en 3D**. No se hace sin el sí de David, porque 
 Cuando esté la monta (`2026-12-25-monta-3d-design.md`), el visitante es una hoja aparte encima del caballo. **Acuerdo con esa spec:**
 
 - Se aceptan sus puntos de cadera, rodillas, tobillos y manos, y la escala `px por unidad / 6,667`. El cuerpo común ofrece la función que lo coloca con esos puntos, sin escena ni cámara.
-- Sus 45 dibujos van en su propia hoja (2,6 MB), cargada solo mientras monta: no entra en las cuentas de abajo.
-- Son **14 personas y no 8**, así que la hoja se llama por la persona (`monta-visitante-nora`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
+- Son **5 dibujos sentado, uno por vista** (`pie-abajo0`, `pie-lado0`…), en su propia hoja de 120 px (unos 0,3 MB), cargada solo para montar: no entra en las cuentas de abajo. El vaivén lo pone el juego.
+- Son **14 personas y no 8**, así que la hoja se llama por la persona (`monta-nora`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
 - `iker` también monta: su silla lo espera junto a la valla.
 - Todos se modelan a **7,5 px por unidad, como la cuidadora**, y cada figura ya con su tamaño: la escala sobre el caballo es 1,125 para todos, niños incluidos.
 - Montados llevan las dos manos en las riendas. Bastón, abanico y peluche no se ven; los prismáticos y la cámara cuelgan del cuello; mochila, sombrero, trenza y moños se quedan. Los vestidos largos (`laila`,
