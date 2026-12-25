@@ -3,6 +3,7 @@ import { getArt, horseArtKey } from '../art/art';
 import { MOUNTED_ORIGIN_Y } from '../core/riding';
 import { facingFromDelta, type Facing } from '../core/facing';
 import { createAnimal, type Walker } from './Actors';
+import { frame3d } from './Leon3d';
 
 /** La persona se sienta tan por encima del punto del caballo (px del mundo). */
 const SEAT = 5;
@@ -47,7 +48,8 @@ export class Mount implements Walker {
     /** Su dibujo montada en este caballo (`caballos.<pieza>` del arte); sin él, o sin arte, por capas. */
     piece: string | null = null,
   ) {
-    this.horse = createAnimal(scene, 'caballo', x, y, look);
+    // Montado va siempre con el dibujo de siempre (el jinete también): en 3D, solo suelto en el establo.
+    this.horse = createAnimal(scene, 'caballo', x, y, look, null);
     if (piece && getArt()?.caballos?.[piece] && this.horse.object instanceof Phaser.GameObjects.Sprite) {
       this.drawn = scene.add.sprite(x, y, horseArtKey(piece)).setOrigin(0.5, MOUNTED_ORIGIN_Y).setVisible(false);
       scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.sync);
@@ -162,7 +164,7 @@ export class Mount implements Walker {
   }
 
   /** Para pruebas: qué se ve del caballo montado y dónde (el caballo cuenta aunque esté oculto bajo el dibujo). */
-  debugLook(): { piece: string | null; horseVisible: boolean; riderVisible: boolean; x: number; horseBottom: number; drawnX: number | null; drawnBottom: number | null; horseFrame: string; drawnFrame: string | null } {
+  debugLook(): { piece: string | null; horseVisible: boolean; riderVisible: boolean; x: number; horseBottom: number; drawnX: number | null; drawnBottom: number | null; horseFrame: string; drawnFrame: string | null; horse3d: string | null } {
     const horse = this.horse.object;
     const drawn = this.showingDrawn ? this.drawn : null;
     return {
@@ -176,6 +178,7 @@ export class Mount implements Walker {
       drawnBottom: drawn ? (drawn.getBottomCenter().y ?? 0) : null,
       horseFrame: String((horse as Phaser.GameObjects.Sprite).frame?.name ?? ''),
       drawnFrame: drawn ? String(drawn.frame.name) : null,
+      horse3d: frame3d(horse),
     };
   }
 

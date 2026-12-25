@@ -7,14 +7,14 @@ import { penCount, isPenOpen, type GameState } from '../core/economy';
 import { BODY_RADIUS, fleeTarget, followTarget, herdTarget, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
 import { isAfloat, isAshore, landing, padInFront, poolOf, stepSwimmer, type Pool } from '../core/swim';
 import { FLAT_DEPTH } from '../core/depth';
-import { gateAtDoorstep, nearestWithin, rectContains, rectsOverlap, tapDistance, type Rect } from '../core/interaction';
+import { gateAtDoorstep, nearestWithin, rectContains, rectsOverlap, tappedBody, type Rect } from '../core/interaction';
 import { MIN_GAP } from '../core/obstacles';
 import type { Vec } from '../core/movement';
 import type { Point } from '../core/pathfinding';
 import type { EnclosureInfo, GateInfo, PropInfo, WaterInfo } from '../core/tiledmap';
 import { ANIMALS, type AnimalId, type Reaction } from '../data/animals';
 import { PENS, isPenId, residentsIn, type PenId, type ResidentDef } from '../data/pens';
-import { look3d, species3d } from '../data/looks3d';
+import { HEIGHT_3D, look3d, species3d } from '../data/looks3d';
 import { shopItemForPen } from '../data/shop';
 import { t } from '../data/strings';
 import { addPillButton } from '../ui/widgets';
@@ -207,6 +207,9 @@ const wanderer = (walker: Walker, residentId: string | null, species: AnimalId |
   landing: null,
 });
 
+/** A qué altura salen los corazones (px sobre los pies), y qué parte de su alto en 3D cuenta como la cabeza. */
+const HEARTS_UP = 14;
+const TOP_3D = 0.9;
 const radiusOf = (species: AnimalId): number => ANIMALS[species].radius ?? BODY_RADIUS;
 
 /** Recintos: animales, candado con precio y la puerta donde se da de comer. */
@@ -795,20 +798,23 @@ export class Pens {
 
   /** El residente de un recinto abierto más cercano a `point`, a no más de `radius` de su cuerpo. */
   residentAt(point: Vec, state: GameState, radius: number): { penId: PenId; residentId: string } | null {
-    let best: { penId: PenId; residentId: string } | null = null;
-    let bestDistance = radius;
-    for (const pen of this.pens) {
-      if (!isPenOpen(state, pen.id)) continue;
-      for (const w of this.members(pen)) {
-        if (w.residentId === null || w.lent) continue;
-        const distance = tapDistance({ x: w.walker.x, y: w.walker.y }, w.radius, point);
-        if (distance <= bestDistance) {
-          best = { penId: pen.id, residentId: w.residentId };
-          bestDistance = distance;
-        }
-      }
-    }
-    return best;
+    const bodies = this.pens
+      .filter((pen) => isPenOpen(state, pen.id))
+      .flatMap((pen) =>
+        this.members(pen).flatMap((w) => (w.residentId === null || w.lent ? [] : [{ x: w.walker.x, y: w.walker.y, radius: w.radius, tall: this.tallOf(w), penId: pen.id, residentId: w.residentId }])),
+      );
+    const hit = tappedBody(bodies, point, radius);
+    return hit && { penId: hit.penId, residentId: hit.residentId };
+  }
+
+  /** Lo que mide si se le ve en 3D; con el dibujo de siempre, nada. */
+  private tallOf(w: Wanderer): number | undefined {
+    return frame3d(w.walker.object) === null || w.look === null ? undefined : HEIGHT_3D[w.look];
+  }
+
+  /** Cuánto por encima de sus pies salen la carita, los corazones y demás: `usual`, o junto a la cabeza si en 3D es más alto. */
+  private topOf(w: Wanderer, usual: number): number {
+    return Math.max(usual, (this.tallOf(w) ?? 0) * TOP_3D);
   }
 
   positionOf(residentId: string): Vec | null {
@@ -905,7 +911,7 @@ export class Pens {
   /** Punto sobre la cabeza del animal, donde irán los iconos de estado (hambre, enfermo). */
   anchorOf(residentId: string): Vec | null {
     const w = this.find(residentId);
-    return w ? { x: w.walker.x, y: w.walker.y - 16 - (w.radius - BODY_RADIUS) * 2 } : null;
+    return w ? { x: w.walker.x, y: w.walker.y - this.topOf(w, 16 + (w.radius - BODY_RADIUS) * 2) } : null;
   }
 
   /** Prueba: el dibujo 3D que se ve de este animal, o null si va con el de siempre (para pruebas). */
@@ -995,7 +1001,7 @@ export class Pens {
       w.heartAt = time;
       this.heartsShown++;
       setPetted3d(w.walker.object);
-      this.hearts({ x: w.walker.x, y: w.walker.y });
+      this.hearts({ x: w.walker.x, y: w.walker.y }, this.topOf(w, HEARTS_UP));
       this.hearts(visitor);
     }
   }
@@ -1015,9 +1021,9 @@ export class Pens {
   }
 
   /** Corazones que suben, como en la reacción especial de la ventana de dar de comer. */
-  private hearts(at: Vec): void {
+  private hearts(at: Vec, up = HEARTS_UP): void {
     ['❤️', '💕', '💖'].forEach((shape, i) => {
-      const heart = this.sparkle(shape).setPosition(at.x + (i - 1) * 6, at.y - 14);
+      const heart = this.sparkle(shape).setPosition(at.x + (i - 1) * 6, at.y - up);
       this.scene.tweens.add({ targets: heart, y: heart.y - 16, alpha: 0, delay: i * 120, duration: 900, onComplete: () => heart.setVisible(false) });
     });
   }
@@ -1056,7 +1062,7 @@ export class Pens {
   celebrate(residentId: string, reaction: Reaction): void {
     for (const w of [this.find(residentId)].filter((a) => a !== null)) {
       const object = w.walker.object;
-      const emoji = this.sparkle(REACTION_EMOJI[reaction]).setPosition(w.walker.x, w.walker.y - 16);
+      const emoji = this.sparkle(REACTION_EMOJI[reaction]).setPosition(w.walker.x, w.walker.y - this.topOf(w, 16));
       this.scene.tweens.add({ targets: emoji, y: emoji.y - 10, alpha: 0, duration: 1200, onComplete: () => emoji.setVisible(false) });
       if (reaction === 'rechaza') {
         this.scene.tweens.add({ targets: object, angle: 12, duration: 70, yoyo: true, repeat: 3, onComplete: () => object.setAngle(0) });

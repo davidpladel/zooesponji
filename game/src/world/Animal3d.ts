@@ -135,7 +135,8 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
         base.setData(PETTED, false);
         life.petted();
       }
-      const frame = life.update(delta, base.anims.isPlaying, heading(), isSick(), base.getData(CALLED) === true || isTutorial(scene), shore, base.getData(AFLOAT) === true, { dirty: hasMud() && base.getData(DIRTY) === true, wallow: isWallowing3d(base) });
+      // Sin verse (un caballo que alguien monta), nada de gestos: al volver no aparece a medias de uno.
+      const frame = life.update(delta, base.anims.isPlaying, heading(), isSick(), base.getData(CALLED) === true || !base.visible || isTutorial(scene), shore, base.getData(AFLOAT) === true, { dirty: hasMud() && base.getData(DIRTY) === true, wallow: isWallowing3d(base) });
       if (life.sated) setShore3d(base, null);
       if (life.rolled) setWallow3d(base, false);
       base.setData(BUSY, life.busy);

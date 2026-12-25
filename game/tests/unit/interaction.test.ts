@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approachTile, gateAtDoorstep, isDropOnTarget, nearestWithin, rectContains, rectsOverlap, tapDistance } from '../../src/core/interaction';
+import { approachTile, gateAtDoorstep, isDropOnTarget, nearestWithin, rectContains, rectsOverlap, tapBodyDistance, tapDistance, tappedBody } from '../../src/core/interaction';
 import { gridFromAscii } from './helpers';
 
 const gates = [
@@ -85,6 +85,32 @@ describe('tapDistance', () => {
     expect(tapDistance(feet, 16, { x: 100, y: 80 })).toBeLessThanOrEqual(14);
     // A un animal pequeño ese mismo toque no le llega.
     expect(tapDistance(feet, 7, { x: 100, y: 80 })).toBeGreaterThan(14);
+  });
+});
+
+describe('tappedBody', () => {
+  const caballo = { id: 'canela', x: 100, y: 100, radius: 11, tall: 39 };
+  const gallina = { id: 'kika', x: 102, y: 108, radius: 7 };
+  const id = (bodies: readonly (typeof caballo | (typeof gallina & { tall?: number }))[], x: number, y: number): string | undefined => tappedBody(bodies, { x, y }, 14)?.id;
+
+  it('a uno alto se le toca la cara; con el dibujo de siempre, ahí no hay nadie', () => {
+    expect(id([caballo], 104, 65)).toBe('canela');
+    expect(id([{ ...gallina, ...{ id: 'canela', x: 100, y: 100, radius: 11 } }], 104, 65)).toBeUndefined();
+    expect(tapBodyDistance({ x: 100, y: 100, radius: 11 }, { x: 100, y: 80 })).toBe(tapDistance({ x: 100, y: 100 }, 11, { x: 100, y: 80 }));
+  });
+  it('la gallina que tiene delante se lleva su toque; más arriba, el caballo', () => {
+    for (const tall of [undefined, 13]) {
+      expect(id([caballo, { ...gallina, tall }], 101, 101)).toBe('kika');
+      expect(id([{ ...gallina, tall }, caballo], 101, 75)).toBe('canela');
+    }
+  });
+  it('la que tiene detrás asoma por un lado: ahí se la toca a ella', () => {
+    expect(id([caballo, { ...gallina, x: 122, y: 94 }], 124, 90)).toBe('kika');
+  });
+  it('fuera del alcance del dedo, nadie; entre dos, el más cercano', () => {
+    expect(id([caballo], 100, 40)).toBeUndefined();
+    expect(id([caballo], 130, 90)).toBeUndefined();
+    expect(id([{ ...gallina, id: 'a', x: 0, y: 0 }, { ...gallina, id: 'b', x: 20, y: 0 }], 11, 0)).toBe('b');
   });
 });
 

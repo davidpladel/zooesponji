@@ -98,7 +98,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 ## Lo decidido por David el 2026-12-24
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
-- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos (hecho) → caballos → gallinas y gallo →
+- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos (hecho) → caballos (hecho) → gallinas y gallo →
   pingüinos → jirafas → cebras → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie, lo mínimo: tipos, unitarias de lo tocado y una prueba de juego de esa
@@ -129,6 +129,8 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Ovejas:** van en rebaño: 8 de cada 10 veces, la que echa a andar va hacia donde están las demás. ¿Se ven demasiado juntas?
 - **Cerdos (2026-12-25):** Bellota lleva la coronilla oscura con un rabillo, como el sombrero de una bellota; Trufa, pestañas y flequillo. El libro no lo dice. ¿Le gustan?
 - **Cerdos:** se revuelcan solos cada minuto y medio o más, y nunca dos en menos de 30 segundos. ¿Se ensucian demasiado a menudo?
+- **Caballos (2026-12-25):** Canela lleva las patas de abajo claras y Lucero, oscuras, para que no parezcan el mismo; el libro no lo dice. ¿Le gustan?
+- **Caballos:** en 3D miden 39 px y montados van con el dibujo de siempre, más pequeño: se ve encoger al subirse y crecer al bajarse. ¿Vale hasta que se haga la monta en 3D?
 
 ## Cómo quedó
 
@@ -268,6 +270,25 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Pruebas:** `cerdos3d.spec.ts` (3), sin azar. Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna nueva: ensuciarse, limpiar, dar de comer y curar ya tenían las suyas, y siguen iguales.
 - **Ficha de Play:** en los países de mayoría musulmana va sin cerdos; estas imágenes no se usan ahí.
+
+### Bloque 8 — Caballos (2026-12-25)
+
+- Canela, Lucero, Tizón y Mancha están en 3D en el recinto, al comer, en la clínica y en la cura, con las cinco vistas. Lo investigado, con sus enlaces, en
+  `art-work/caballo-3d/COMPORTAMIENTO.md` (repo privado), con la tira, el GIF y la foto del recinto. **Falta que David los dé por buenos.**
+- **Se distinguen sin leer:** Canela, canela claro con la crin rubia; Lucero, castaño con crin oscura y una estrella blanca en la frente; Tizón, negro azulado con el hocico
+  claro y los ojos celestes; Mancha, marrón rojizo con cuatro calcetines blancos.
+- **Su gesto:** Canela se revuelca panza arriba y se levanta despeinado; a Lucero le brilla la estrella y bizquea para vérsela; Tizón cierra los ojos y los abre enormes; Mancha
+  taconea y se mira los calcetines. Todos relinchan, resoplan, dan coletazos a una mosca, escarban, enseñan los dientes, dan una cabezada, bostezan, estornudan y guiñan.
+- **Montados, con el dibujo de siempre:** `Mount` pide su caballo a `createAnimal` con `skin` a null, y así no se viste nunca en 3D. Al subir y al bajar se ve siempre un caballo,
+  ni dos ni ninguno: la prueba lo mira en cada fotograma. Mientras no se le ve, no hace gestos, así que no vuelve a medias de uno.
+- **Tocar a los altos** (`tappedBody`, `core/interaction.ts`): en 3D cuenta todo su alto, también la cara. Si el dedo cae encima de varios, gana el de delante: la gallina no pierde su
+  toque. La carita de malito, los corazones y la reacción salen junto a la cabeza (`topOf`, `Pens.ts`). Vale para todas las especies; con el dibujo de siempre, todo igual.
+- **La manzana** solo se dibuja en su boca cuando come manzana (`agacha2`).
+- **Para las cebras:** el modelo y las posturas están en `comun-3d/equino.py`; cada especie pone colores, manchas o rayas (`pinta`) y sus dibujos. Trae ya la crin de cepillo y la cola fina.
+- **La hoja del recinto va a 160 px** por dibujo y no a 128: miden 39 px y con 128 se verían borrosos.
+- **Peso:** 1,6 MB los cuatro. **Blender:** 500 dibujos, 19 minutos en dos procesos, más las muestras.
+- **Pruebas:** `caballos3d.spec.ts` (3). Solo en el PC: GitHub no tiene los dibujos.
+- **Estadísticas:** ninguna nueva: montar, dar de comer y curar ya tenían las suyas, y siguen iguales.
 
 ### Diagonales de la cuidadora (2026-12-24)
 

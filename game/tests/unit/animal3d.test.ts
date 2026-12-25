@@ -560,6 +560,25 @@ describe('cerdos en 3D', () => {
   });
 });
 
+describe('caballos en 3D', () => {
+  const horse = SPECIES_3D.caballo!;
+  it('ni beben ni nadan ni se revuelcan en el barro; montados no hay dibujo suyo', () => {
+    expect([horse.drinks, horse.swims, horse.wallows, horse.sheets.barro]).toEqual([undefined, undefined, undefined, undefined]);
+  });
+  it('la manzana dibujada en su boca, solo con la manzana', () => {
+    const apple = (r: 'come' | 'especial' | 'rechaza'): boolean => horse.reactions[r].some(([name]) => name === 'agacha2');
+    expect([apple('especial'), apple('come'), apple('rechaza')]).toEqual([true, false, false]);
+  });
+  it('mientras alguien lo monta (en calma) no hace gestos; al volver empieza de pie', () => {
+    const canela = new PenLife(horse, 'caballo', seeded(3));
+    run(3500, (d) => canela.update(d, false, 'left', false));
+    const away = run(40_000, (d) => canela.update(d, false, 'left', false, true));
+    expect(away.every(isCalm)).toBe(true);
+    expect(canela.busy).toBe(false);
+    expect(canela.update(16, true, 'left', false).name).toMatch(/^anda-lado/);
+  });
+});
+
 describe('el baño en 3D', () => {
   const at = (step: CleaningState['step'], face: CleaningState['face'] = 'frente', progress = 0): CleaningState => ({ step, face, progress });
   it('con el cacahuete, de frente y con todo el barro', () => {

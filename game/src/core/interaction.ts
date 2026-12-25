@@ -81,6 +81,43 @@ export function tapDistance(feet: Vec, radius: number, point: Vec, base = 7): nu
   return Math.hypot(feet.x - point.x, feet.y - extra - point.y) - extra;
 }
 
+/** Lo que se puede tocar de un animal: dónde pisa, su radio y, si su dibujo es alto (3D), cuánto mide. */
+export interface TapBody extends Vec {
+  radius: number;
+  tall?: number;
+}
+/** De la cabeza hacia abajo, lo que ya cubre el margen del dedo (px). */
+const TAP_HEAD = 12;
+
+/** Distancia de un toque a un animal, contando todo su alto: a uno en 3D también se le toca la cara. */
+export function tapBodyDistance(body: TapBody, point: Vec): number {
+  const usual = tapDistance(body, body.radius, point);
+  if (body.tall === undefined) return usual;
+  const up = Math.min(Math.max(0, body.y - point.y), Math.max(0, body.tall - TAP_HEAD));
+  return Math.min(usual, Math.hypot(body.x - point.x, body.y - up - point.y));
+}
+
+/**
+ * A quién se ha tocado, a no más de `reach`. Si el dedo cae encima de varios, el de delante: un caballo alto no le quita el toque
+ * a la gallina que tiene delante. Si no cae encima de ninguno, el más cercano.
+ */
+export function tappedBody<T extends TapBody>(bodies: readonly T[], point: Vec, reach: number): T | null {
+  const covers = (b: T): boolean => Math.abs(b.x - point.x) <= b.radius && point.y <= b.y + 4 && point.y >= b.y - (b.tall ?? b.radius * 2);
+  const tall = bodies.some((b) => b.tall !== undefined);
+  const under = tall ? bodies.filter(covers) : [];
+  if (under.length > 0) return under.reduce((front, b) => (b.y > front.y ? b : front));
+  let best: T | null = null;
+  let bestDistance = reach;
+  for (const body of bodies) {
+    const distance = tapBodyDistance(body, point);
+    if (distance <= bestDistance) {
+      best = body;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
 export function rectsOverlap(a: Rect, b: Rect, margin = 0): boolean {
   return (
     a.x - margin < b.x + b.width && a.x + a.width + margin > b.x && a.y - margin < b.y + b.height && a.y + a.height + margin > b.y

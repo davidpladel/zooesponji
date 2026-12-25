@@ -141,34 +141,34 @@ Tizón, «negro como el carbón. De noche solo se le ven los ojos»; Mancha, «l
 
 ### Tarea 1: Dibujar
 
-- [ ] Leer `caballo-3d/COMPORTAMIENTO.md`. Imagen quieta de los cuatro, también a 39 px, junto a la cuidadora, Bills y Mochi, antes de sacar todo.
-- [ ] Las comunes, más en `paseo`: `mosca0-3`, `escarba0-3`, `labio0-1`, `cabezada0-2`, `relincha0-2`, `resopla0-1` y `propio0-5`. El paso, con la cabeza que sube y baja y la crin
+- [x] Leer `caballo-3d/COMPORTAMIENTO.md`. Imagen quieta de los cuatro, también a 39 px, junto a la cuidadora, Bills y Mochi, antes de sacar todo.
+- [x] Las comunes, más en `paseo`: `mosca0-3`, `escarba0-3`, `labio0-1`, `cabezada0-2`, `relincha0-2`, `resopla0-1` y `propio0-5`. El paso, con la cabeza que sube y baja y la crin
   que llega tarde. En `comida`, coge la manzana con los labios (`agacha`) y mastica de lado.
-- [ ] Comprobar que cola y crin no tocan el borde del cuadro. Es el primer animal largo: de lado puede hacer falta una hoja `paseo` más ancha que 128 px.
+- [x] Comprobar que cola y crin no tocan el borde del cuadro. Es el primer animal largo: de lado puede hacer falta una hoja `paseo` más ancha que 128 px.
 
 ### Tarea 2: Montar, con el dibujo de siempre
 
 **Lo más delicado del bloque.** `Mount` crea su caballo con `createAnimal` (`world/Mount.ts:50`), y `createAnimal` viste en 3D a todo el que tenga hojas (`world/Actors.ts`). El
 día que `caballo` entre en `SPECIES_3D`, el caballo montado saldría en 3D sin que nadie lo pida.
 
-- [ ] Prueba que falla primero: el caballo de `Mount` no lleva dibujo 3D nunca, ni con la cuidadora ni con un visitante.
-- [ ] Hacerlo con una opción de `createAnimal` para no vestirlo, que solo usa `Mount`. Con el dibujo de David, el caballo va oculto y no se notaría; por capas, o al llegar
+- [x] Prueba que falla primero: el caballo de `Mount` no lleva dibujo 3D nunca, ni con la cuidadora ni con un visitante.
+- [x] Hacerlo con una opción de `createAnimal` para no vestirlo, que solo usa `Mount`. Con el dibujo de David, el caballo va oculto y no se notaría; por capas, o al llegar
   y al esperar aparcado, sí: medio jinete en píxeles encima de un caballo de 39 px.
-- [ ] Mirar el cambio al subir y al bajar: en 3D mide 39 px y el de siempre, bastante menos. Se verá encoger. Es lo decidido por David (montar, al final); enseñárselo en un GIF.
-- [ ] Ida y vuelta: `lend`, `giveBack`, `callHorse` y `endRide` (`Pens.ts`) esconden y enseñan el sprite; el 3D lo sigue (`dress` copia `visible`). Probar que al volver no
+- [x] Mirar el cambio al subir y al bajar: en 3D mide 39 px y el de siempre, bastante menos. Se verá encoger. Es lo decidido por David (montar, al final); enseñárselo en un GIF.
+- [x] Ida y vuelta: `lend`, `giveBack`, `callHorse` y `endRide` (`Pens.ts`) esconden y enseñan el sprite; el 3D lo sigue (`dress` copia `visible`). Probar que al volver no
   se queda a medio gesto ni aparece dos veces.
 
 ### Tarea 3: En el juego
 
-- [ ] La zona de toque y la carita, puntos 2 y 3 del principio: aquí se arreglan para todos. Prueba unitaria: tocar la cabeza de un caballo lo elige; tocar una gallina que
+- [x] La zona de toque y la carita, puntos 2 y 3 del principio: aquí se arreglan para todos. Prueba unitaria: tocar la cabeza de un caballo lo elige; tocar una gallina que
   tiene delante elige a la gallina.
-- [ ] Con radio 11 y 39 px de alto tapan a las gallinas de detrás. No se tocan los radios: se mira en una foto con los ocho.
+- [x] Con radio 11 y 39 px de alto tapan a las gallinas de detrás. No se tocan los radios: se mira en una foto con los ocho.
 
 ### Tarea 4: Pruebas y enseñar
 
-- [ ] `tests/e2e/caballos3d.spec.ts`: los cuatro con su hoja, uno montado con el dibujo de siempre y otra vez en 3D al bajarse; manzana, `especial`, y piedra, `asco`; malito, que
+- [x] `tests/e2e/caballos3d.spec.ts`: los cuatro con su hoja, uno montado con el dibujo de siempre y otra vez en 3D al bajarse; manzana, `especial`, y piedra, `asco`; malito, que
   además no se puede montar (`isRideable`, `core/riding.ts:83`), y curado.
-- [ ] Tira, GIF y foto del establo. Para la tanda final: `caballos`, `recorrido` y todo lo de los visitantes montados.
+- [x] Tira, GIF y foto del establo. Para la tanda final: `caballos`, `recorrido` y todo lo de los visitantes montados.
 
 **Puede fallar:** parecer burros o ponis (orejas cortas, cuello largo y arqueado); Tizón, negro sobre hierba (contorno de luz, como Noche).
 
