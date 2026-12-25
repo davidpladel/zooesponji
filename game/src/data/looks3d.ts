@@ -725,5 +725,5 @@ const OWN_LOOK_3D: Readonly<Record<string, string>> = { sombra: 'pantera-sombra'
 /** El nombre de sus hojas: el de su aspecto, salvo la leona (en los datos, la acompañante del león), Sombra y Pompón. */
 export const look3d = (found: { resident: ResidentDef; companion?: true }): string => (found.companion ? 'leona' : (OWN_LOOK_3D[found.resident.id] ?? found.resident.look));
 
-/** Hojas que se cargan al arrancar (leones y cuidadora); las demás, al hacer falta (`ensure3d`). */
+/** Hojas que se cargan al arrancar (leones y cuidadora); las demás, al hacer falta (`hold3d`). */
 export const atStart3d = (sheet: string): boolean => /^(leona?-(paseo|comida)|cuidadora-.+)$/.test(sheet);

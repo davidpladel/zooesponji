@@ -42,7 +42,10 @@ La 1 es la que cumple «por donde se andaba, se anda» (no confundir estas forma
 ## La vista B, en el juego
 
 **Decidido por David el 2026-12-25:** la vista más tumbada. El suelo se ve al **68 % de alto**; animales, personas, árboles y edificios se ven igual de altos que hoy. Leído en el código el mismo día.
-**Estado (2026-12-25):** programada y **apagada** (pasos 1 a 5). Tipos y unitarias, en verde; **falta verla en pantalla** (paso 6): capturas, pruebas de juego, memoria y fluidez. No se enciende hasta tener suelo y vallas nuevos.
+**Estado (2026-12-25):** funciona en el juego y está **apagada** (pasos 1 a 6). Sus 10 pruebas de juego, en verde; capturas en `zooesponji-private/art-work/parque-3d/`. No se enciende (paso 7) hasta tener suelo y vallas nuevos y que David la vea.
+
+- **Medido en el PC, móvil simulado y zoo completo:** pico recorriéndolo, 234 MB con la vista de hoy y 250 con la B; abriendo cuatro comidas seguidas, 244 y 300. Fluidez igual en las dos (51–57 por segundo).
+- **Sin prueba propia:** la mano del tutorial y los corazones. Falta también verla en un móvil de verdad.
 
 - El valor está en `GROUND_RATIO` (`core/vista.ts`): 1, la de siempre; `RATIO_B`, 0,68. En desarrollo, `?vista=b` o `?vista=a`.
 - `world/standing.ts`: `standUp(objeto, pie)` lo pone de pie, `layFlat(objeto)` dice que va tumbado. **Toda pieza nueva del parque lleva una de las dos**; `tests/e2e/vista.spec.ts` avisa si falta.
@@ -241,14 +244,14 @@ Ningún evento nuevo por la decoración: no hay nada nuevo que tocar ni que comp
 Dos medidas distintas, y la segunda es la peligrosa:
 
 - **En disco:** tope de 40 MB para todo el 3D. Los 17 primeros animales pesan 7,5 MB. Las piezas del parque son pocas y se repiten; **estimación sin medir**, 3–6 MB.
-- **En la memoria del móvil:** con el zoo completo hay 173 MB abiertos en reposo y hasta 303 recorriéndolo (medido el 2026-12-25 con la vista de hoy, antes del último ajuste; con la B se ven más jaulas a la vez y hay que repetirlo).
+- **En la memoria del móvil:** con el zoo completo hay 173 MB abiertos en reposo y, recorriéndolo, hasta 234 con la vista de hoy y 250 con la B (medido el 2026-12-25).
   El suelo entero, al 68 % de alto, serían **24 MB** más, y una lámina de piezas de
   2048×2048, 16 MB.
 
 Por eso, antes de dar el parque por bueno:
 
 1. Solo se cargan los trozos de suelo cercanos a la cámara (2 MB cada uno; de 4 a 6 a la vez).
-2. Se sueltan las hojas de los animales de jaulas lejanas, y las de comer y curar al cerrar su pantalla. **Programado el 2026-12-25, pruebas a medias:** con el zoo completo, de 409 a 173 MB parado. Los trozos de suelo pueden
+2. Se sueltan las hojas de los animales de jaulas lejanas, y las de comer y curar al cerrar su pantalla. **Hecho el 2026-12-25:** con el zoo completo, de 409 a 173 MB parado. Los trozos de suelo pueden
    usar lo mismo (`SheetUse`), y hay que abrir las imágenes con `createImageBitmap`: subir una hoja grande de la forma normal para el juego hasta 0,2 s.
 3. Se mide con un recorrido de dos minutos por todo el zoo: fotogramas por segundo y memoria, antes y después. En el PC con el móvil simulado sirve para comparar; **lo que vale es el
    móvil de David**, y si puede ser uno barato. Si baja de 50 fotogramas, primero se quitan bichitos y pétalos, luego brillos y por último el viento.

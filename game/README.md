@@ -137,6 +137,8 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **Comportamiento:** `core/animal3d.ts`, sin Phaser: `PenLife` (recinto), `MealLife` (comida) y `CareLife` (clínica y cura).
 - **En pantalla:** `world/Animal3d.ts`. Las hojas se cargan al hacer falta (`hold3d`) y se sueltan cuando no las usa nadie; mientras llegan, o si falta un solo
   dibujo, ese animal sale con el de siempre. A mitad de un gesto no echa a andar; si la cuidadora va a verlo, lo deja.
+- **De pie o tumbado:** todo lo que se añada al parque lleva `standUp(objeto, pie)` o `layFlat(objeto)` (`world/standing.ts`), para la vista tumbada (`core/vista.ts`; en
+  desarrollo, `?vista=b`). Los edificios se tocan por toda su fachada. Prueba: `vista.spec.ts`.
 - **Memoria:** cada hoja abierta ocupa de 3 a 15 MB. Las reglas, en `core/`:
   - `sheetUse.ts` apunta quién usa cada hoja y la suelta 1,5 s después de que la deje el último. Antes, quien la lleve puesta se la quita (`undressFrom`) y se ve el dibujo de siempre.
   - `nearSheets.ts` decide las de paseo: siempre las de los recintos a menos de 120 px de la pantalla y, hasta 90 MB en total, las de los recién comprados y las más próximas. `Pens` lo repasa cada 200 ms.

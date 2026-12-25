@@ -25,13 +25,13 @@ Encontrado leyendo el código. Cada punto se arregla **una vez**, en el primer b
    14,7 MB; cada `cuidado`, 4,9 MB. Ninguna se suelta nunca. Con los 52 animales, solo las de paseo serían unos 270 MB. Antes de la tanda final conviene:
    hojas `paseo` a 96 px en todo lo que mida menos de 16–20 px, y soltar `comida` y `cuidado` al cerrar su pantalla. **Es lo que más puede hacer que un
    móvil barato se cierre**, y el tope de 40 MB del plan no lo ve, porque mira el disco.
-   **Programado el 2026-12-25, con las pruebas de juego a medias** (medido en el PC con un móvil simulado y el zoo completo, 51 animales; falta el móvil de David):
+   **Programado y probado el 2026-12-25** (medido en el PC con un móvil simulado y el zoo completo, 51 animales; falta el móvil de David):
 
    | MB de dibujos abiertos | Antes | Ahora |
    |---|---|---|
    | Todo el juego, parado | 409 | 173 |
    | Solo hojas de paseo, parado | 335 | 101 |
-   | Todo, en el peor momento de recorrer el zoo a caballo | 409 | 303 (medido con el margen en 3 s; después se bajó a 1,5) |
+   | Todo, en el peor momento de recorrer el zoo a caballo | 409 | 234 (250 con la vista B) |
    | Tras dar de comer a cuatro y cerrar | 467 | 175 |
 
    Cómo funciona, en `game/README.md` › Animales en 3D. No ha hecho falta achicar a los pequeños a 96 px. **Quedan siempre abiertos** los dos leones (10 MB de paseo y
