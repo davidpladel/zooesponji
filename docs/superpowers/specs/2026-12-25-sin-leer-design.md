@@ -62,13 +62,22 @@ que caber en pantalla baja sin pisar el precio de 4 cifras de al lado. En árabe
 
 ## 6. Adónde va el animal recién comprado
 
-**Por qué pasa.** Al comprar hay saltito y monedas, pero al salir de la tienda el animal aparece en su recinto sin más. **Propuesta:** al salir, las
-huellas de siempre desde la puerta hasta su recinto y, si no se ve, un bocadillo en el borde con su cara. Se quitan al llegar, al tocar otro
-sitio lejos o a los 20 segundos.
+**Por qué pasa.** Al comprar hay saltito y monedas, pero al salir de la tienda el animal aparece en su recinto sin más.
 
-- Con varias compras, al último animal. Luna ya va detrás y la clínica no es un animal: sin huellas. El acuario, hasta su puerta.
-- Si toca un aviso de lección, primero el aviso; si se acepta la lección, sin huellas. En el tutorial, tampoco.
-- Que se le vea ir andando gusta más, pero hay que inventar un animal suelto por los caminos (18 tipos y el delfín). Queda para más adelante.
+**Propuesta (idea de David, 2026-12-25):** al salir de la tienda después de comprar animales, se abre solo el mapa del zoo, el mismo del botón, y
+**parpadean los recintos de lo comprado**, con la cara del animal. El niño toca uno y la cuidadora va, como hoy con el mapa. Sustituye a las
+huellas: si se compran varios animales harían falta varios caminos a la vez, y en el mapa salen todos de un vistazo.
+
+- **Cuándo:** al salir, una sola vez, no con cada compra: dentro de la tienda cortaría a quien compra varios.
+- **Varios animales:** parpadean todos sus recintos. Dos del mismo recinto, uno solo. Al elegir uno, los que queden sin visitar
+  siguen parpadeando la próxima vez que se abra el mapa. Eso no se guarda: al cerrar el juego se olvida.
+- **Quien no quiere ir:** la ✕, tocar fuera o atrás, y se queda en la puerta de la tienda.
+- **El acuario** parpadea como un recinto más. Con solo Luna, la clínica o nada comprado, no se abre: Luna ya va detrás y la clínica tiene su lección.
+- **Con un aviso de lección pendiente,** primero el aviso. Si se acepta la lección, el mapa no se abre solo; el parpadeo queda para cuando lo abra.
+  En el tutorial, tampoco.
+- **El anuncio** que se podía ofrecer al salir de la tienda no sale en esa salida; queda para la siguiente pausa.
+- **El botón del mapa** sigue latiendo si el niño no lo ha tocado nunca: que se abra solo no cuenta como descubrirlo.
+- El parpadeo es un aro y un latido suaves, no un destello. El aro de la cuidadora ya es amarillo: este, de otro color.
 
 ## 7. El contador de monedas
 
@@ -83,22 +92,23 @@ color detrás, como la de los precios, que crece con el número. Mismo sitio y t
 | Pantalla baja apaisada (568×320) | Cada bloque lleva su prueba ahí |
 | Árabe | Las huellitas y la pastilla, de derecha a izquierda; los números, como hoy |
 | Textos | Ninguno nuevo. `shop.have` deja de verse, pero no se borra |
-| Montada a caballo | Las huellas y el tablón, como a pie |
+| Montada a caballo | El tablón y el mapa, como a pie |
 
 ## Estadísticas (Matomo)
 
 | Mejora | Acción | Cuándo | Nombre | Valor |
 |---|---|---|---|---|
 | 1 | `boton-tienda` (ya existe) | Toca el botón con las huellas puestas, en el tutorial | `otra-vez` (nuevo) | — |
-| 6 | `huellas-compra` (nueva, grupo `mapa`) | Salen las huellas hasta lo comprado | recinto: `panda` | — |
-| 6 | `huellas-compra-llega` (nueva, grupo `mapa`) | Llega al recinto con ellas puestas | recinto: `panda` | Segundos |
+| 6 | `plano-compra` (nueva, grupo `plano`) | El mapa se abre solo tras comprar | — | Recintos que parpadean |
+| 6 | `plano-compra-va` (nueva, grupo `plano`) | Toca un recinto que parpadea | recinto: `panda` | — |
 
 Las demás no llevan eventos nuevos: son cambios de dibujo o ya tienen con qué medirse. Para la 2, los toques a animales; para la 3, qué se
-compra; para la 4, cuántas veces se abre el tablón, que tendría que bajar. En `resumen.mjs`, dos filas en el apartado del mapa.
+compra; para la 4, cuántas veces se abre el tablón, que tendría que bajar. Cuando el mapa se abre solo no
+cuenta en `plano-abre`, para no mezclarlo con el botón; `plano-va` y `plano-cierra` siguen igual. En `resumen.mjs`, sus filas en «Mapa del zoo».
 
 ## Lo que elige David
 
 1. **Acuario en la tienda (3):** A, B o C. Recomendado: A.
 2. **Cuál se para (2):** solo el más cercano, o todos los que estén cerca. Recomendado: el más cercano; con todos, el recinto parece congelado.
-3. **Lo comprado (6):** huellas o animal andando. Recomendado: huellas, que ya existen.
+3. **Lo comprado (6):** el mapa parpadeando, idea de David del 2026-12-25. Falta que confirme los detalles de arriba.
 4. **El tablón (4):** solo arreglar que se abra sin querer y dos dibujos, o rehacerlo sin letras. Recomendado: lo primero.

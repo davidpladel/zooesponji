@@ -1,6 +1,7 @@
 # Qué va en cada versión (propuesta)
 
-Fecha: 2026-12-25 · Estado: **propuesta; decide David.**
+Fecha: 2026-12-25 · Estado: **propuesta; decide David.** El 2026-12-25 dice que aún no sabe si el 3D irá en
+la 2.14.0: queda abierto. Los arreglos, aprobados; no dependen de esto.
 
 **Recomendación:** sacar la 2.14.0 **sin el 3D**, pequeña y pronto, y dejar el 3D como la gran novedad de la siguiente.
 

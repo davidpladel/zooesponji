@@ -118,7 +118,7 @@ el libro (tarea 3 del [plan de los arreglos](../plans/2026-12-23-arreglos-2-14.m
 ## Lo que elige David
 
 1. **Sitio del cartel del acuario.** Recomendado: A, junto a la puerta.
-2. **¿Sasha cuenta en el recuento de los leones?** Recomendado: sí, «2 de 2». Tiene su página y se cuida como los demás.
+2. ✅ **Sasha cuenta en el recuento de los leones:** «2 de 2» (decidido por David, 2026-12-25).
 3. **El número de página del libro, ¿se quita en el cartel redondo?** Recomendado: sí; al lado del «3 de 5» confunde. En los de zona se queda.
 
 ## Fuera
