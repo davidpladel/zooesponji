@@ -1,0 +1,176 @@
+# Montar a caballo en 3D (spec, borrador)
+
+> Escrita el 2026-12-25 leyendo el código y los modelos, sin Blender y sin tocar el juego. La monta en 3D la pide David; **el cómo es propuesta** y lo
+> aprueba viendo una lámina quieta (paso 1). Sigue a `2026-12-24-animales-3d-design.md` (bloque 8, caballos). Los números de postura y de
+> imagen están calculados a mano: se comprueban y se afinan en la lámina.
+
+## Qué se quiere
+
+Que al subirse al caballo siga siendo **el mismo caballo**: mismo dibujo, mismo tamaño y mismo sitio, con la cuidadora 3D encima. Hoy se cambia por el dibujo de
+siempre, de 32 px, y se ve encoger.
+
+**Entra:** la cuidadora en los cuatro caballos, silla, riendas, subir, bajar, esperar, y el hueco para que monte un visitante.
+**No entra:** rehacer los caballos, cambiar tiempos, velocidades o por dónde pasa el caballo, ni los dos fallos viejos de la monta (abajo). Tampoco los modelos de los
+visitantes: son de su sesión («Visitantes en 3D»).
+
+## Cómo funciona hoy
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| El conjunto | `world/Mount.ts` | Un caballo con alguien encima. Quien lo mueve no sabe que va a caballo (`Walker`) |
+| Dibujo montado | `syncDrawn` | Una hoja con caballo y persona juntos, 32×48, cuatro lados. Copia sitio y paso del caballo |
+| Sin ese dibujo | `seat` | Por capas: caballo del pack y la mitad de arriba de la persona |
+| Caballo en 3D | `Mount`, línea 52 | Apagado a propósito: pasa `null` a `createAnimal` |
+| Cuidadora | `WorldScene.mount`, `dismount`, `leaveHorse` | El caballo llega en 0,5 s como mucho, ella salta (0,32 s) y monta 10 minutos |
+| Se baja y él espera | `leaveHorseAtDoor`, `parkHorse` | En la puerta de recintos y edificios, y en la comida o la tienda. Vuelve a subir sola |
+| Visitantes | `Pens.startRides`, `stepRides` | Suben al caballo libre más cercano, 8 segundos, dentro del establo |
+| Rutas | `WorldScene.pathTo` | A caballo no ataja en diagonal, porque su dibujo es de cuatro lados |
+| Lección | `TutorialScene` (`montar`) | Silla, subir, botón, bajar. Solo mira si se está montando: no le afecta el dibujo |
+
+Velocidades (px del mundo por segundo): a pie 64, montada 102, de vuelta al establo 128, visitante 14.
+
+## La idea: el jinete, en una hoja aparte
+
+El caballo usa **su hoja de paseo de siempre**. Encima va otra hoja con la persona, la silla y las riendas, **ya recortada por donde el caballo la tapa**: la pierna de
+allá, y el cuerpo detrás del cuello cuando viene de frente. El recorte lo hace Blender: el caballo está en la escena, pero deja un hueco (`holdout`) en vez de pintarse.
+
+Vale una sola hoja por persona porque los cuatro caballos comparten cuerpo, cuello, cabeza y pasos (`comun-3d/equino.py`): solo cambian colores, crin y flequillo. El recorte se
+hace con lo que tienen en común, **sin la crin**. Riesgo: que la persona pise unos mechones de la crin larga (Canela y Tizón). Se mira en la lámina, en los cuatro.
+
+| Opción | Hojas | Dibujos | Memoria al montar, además del caballo suelto |
+|---|---|---|---|
+| **Jinete aparte (propuesta)** | 1 por persona: 15 | 50 la cuidadora y 5 cada visitante: 120 | **2,9 MB** la cuidadora; 0,3 MB cada visitante |
+| Caballo y jinete juntos | 1 por persona y caballo: 60 | 2.700 | Unos 5,6 MB por pareja (dibujos de 176 px) |
+
+Cuentas: lado × lado × 4 × dibujos, con el jinete a 120 px. La hoja de paseo de un caballo son 8,6 MB y ya está cargada cuando el establo está cerca; **lejos se
+suelta, así que la monta tiene que sujetarla**. Las 15 personas son la cuidadora y los 14 visitantes de `2026-12-25-visitantes-3d-design.md`.
+
+**A los visitantes les bastan 5 dibujos,** uno por vista, como ya calcula su spec: van a 14 px por segundo y el lomo casi no se mueve (0,3 px). El vaivén lo pone el juego. La
+cuidadora va siete veces más deprisa y se la mira todo el rato: ella sí lleva un dibujo por paso, con coleta y botes.
+
+## Medidas
+
+Las hojas de paseo de los caballos salen con la cámara a 24° y 20 px por unidad; en el juego, 1 unidad del caballo son **6,667 px del mundo** (39 px de alto). La cuidadora se
+dibuja a 7,5. Para que mida lo mismo a pie que montada, entra en la escena del caballo a escala **1,125**.
+
+La vista B del parque (suelo al 68 %) no cambia nada de esto: los animales se quedan a 24° y el jinete también. Las posiciones las lleva el juego.
+
+### Asiento y postura (acuerdo con «Visitantes en 3D»)
+
+En unidades del caballo, que mira a -y, con el suelo en z = 0. Se mueven con el lomo en cada paso.
+
+| Punto | Sitio de partida |
+|---|---|
+| Cadera (punto medio entre los muslos) | (0, 0,45, 3,50) |
+| Rodillas | (±1,02, 0,05, 3,30) |
+| Tobillos | (±1,10, 0,20, 2,50) |
+| Manos, con las riendas | (±0,72, -0,20, 4,25) |
+
+- Espalda recta y cabeza al frente. Con las piernas cortas: misma cadera, mismas manos, y el pie hasta donde llegue.
+- Un visitante entra a escala (px del mundo por unidad de su modelo) / 6,667.
+- Cada modelo ofrece una función que lo coloca con cadera, manos, rodillas y pies dados, sin escena ni cámara. El asiento, la silla, las riendas y el recorte están una sola
+  vez, en `comun-3d/montar.py` (repo privado).
+- **Los más bajos** (`sofi`, 22 px) y el más alto (`kofi`, 40) se miran en su lámina: son los que peor pueden caer en la silla.
+- `iker` también monta: su silla de ruedas lo espera junto a la valla, y al bajar aparece otra vez en ella (lo dice su spec).
+- **Estado:** propuesto a su sesión el 2026-12-25, y casado con lo que dice su spec. Falta que confirme los puntos de la tabla; lo que cambie se apunta aquí antes de hacer hojas.
+
+Silla de cuero marrón con manta verde, como la camisa. Riendas del hocico a las manos, con la caída justa para que se vean a tamaño de juego. Sin estribos si no se
+distinguen. La silla de la valla y la del botón siguen como están.
+
+## Dibujos
+
+`monta-cuidadora`, a 120 px. Los visitantes, `monta-<nombre>` (`monta-hugo`…), solo con los cinco `pie-*`:
+
+| Dibujos | Cuántos | Para qué |
+|---|---|---|
+| `anda-{abajo,lado,arriba,bajando,subiendo}0-7` | 40 | Los mismos nombres que el caballo: van a la vez, sin cuentas aparte |
+| `pie-{…}0` | 5 | Parada, mirando hacia donde iba |
+| `silla-{…}0` | 5 | La silla vacía, para el caballo que la espera |
+
+Ocho direcciones, como el paseo: la derecha es la izquierda del revés. El nombre no empieza por `cuidadora-` porque esas hojas se cargan al arrancar (`atStart3d`), y esta solo
+hace falta con el establo.
+
+**Vida sin más dibujos:** parada, los dos respiran a la vez (se estiran un 1 %). El caballo montado no hace gestos.
+
+### Trote
+
+Con los dibujos de andar, cada vuelta de patas avanza unos 15 px. A 102 px por segundo harían falta 7 vueltas por segundo: o las patas van como un molinillo, o patinan. A
+14 px por segundo, con un visitante, cuadra.
+
+Propuesta: una hoja `caballo-*-trote` de 40 dibujos, con zancada larga y bote, solo para la cuidadora. **No rehace el caballo**: es el mismo modelo con otros pasos. Cuesta
+4 hojas, 160 dibujos y 4,1 MB más mientras se monta. En ese caso `monta-cuidadora` se dibuja sobre el trote. Se decide **antes de sacar las hojas**, con un GIF corto de los
+dos junto a la lámina. Si David no nota la diferencia, se queda el paso, con un tope de 45 ms por dibujo.
+
+## En el juego
+
+1. **`Mount` en 3D.** El caballo va con su hoja de paseo y otra imagen encima con el dibujo del jinete del mismo nombre; si no tiene pasos (visitantes), el `pie-*` de esa vista. Copia sitio, escala, giro y profundidad del caballo
+   (un pelo más), con el suelo en el mismo punto. Los sprites de siempre siguen mandando y no se ven.
+2. **Pasos por distancia:** el dibujo avanza con lo que se mueve en el mundo, entre 45 y 130 ms por dibujo. Así sirve para los 14, 102 y 128 px por segundo.
+3. **Una decisión por paseo.** Al subir se mira si están las dos hojas. Si están, 3D hasta que se baje; si falta una, el dibujo de siempre hasta que se baje. Nunca se cambia a
+   mitad: sería otra vez el salto de tamaño.
+4. **Hojas sujetas** (`hold3d`): la monta las tiene desde que se llama al caballo hasta que se baja, aunque el establo quede lejos. La del jinete se pide al acercarse al
+   establo comprado, para tenerla al tocar la silla.
+5. **Subir.** El caballo llega en 3D, del mismo tamaño que en el recinto. Ella salta desde su lado hasta el asiento (hoy la sube 5 px; en 3D, unos 11) y al
+   acabar se cambia por el jinete en el mismo fotograma. En el aire, `salta1` de su hoja.
+6. **Esperar.** Ella a pie y el caballo con la silla vacía. El hueco entre los dos pasa de 12 a unos 20 px, porque el caballo es más ancho.
+7. **Bajar.** El caballo suelto aparece en el mismo fotograma en que se va el montado, sin silla.
+8. **Diagonales.** Con la monta en 3D, tocar el suelo también ataja en diagonal (`withDiagonals`), con las mismas reglas de por dónde pasa el caballo.
+9. **Caritas del visitante:** hoy salen 24 px por encima del punto del caballo; en 3D, por encima de su cabeza.
+10. **Sin hojas o sin arte,** todo como hoy.
+
+## Casos
+
+| Caso | Qué pasa |
+|---|---|
+| Sube desde la comida o desde la valla | Igual en las dos: 3D de principio a fin |
+| Cambia de caballo sin bajarse | El primero vuelve a su recinto; el segundo, con su hoja |
+| Entra en la tienda, la clínica, el acuario o un recinto | Se baja, él espera con la silla puesta y sube al volver |
+| Se acaba el tiempo o toca el botón | Vuelven al establo y se baja allí |
+| Se acaba con ella dentro de un sitio | Él vuelve solo y ella sigue a pie |
+| Se baja a mitad del salto | Se para el salto; ni dos cuidadoras ni ninguna |
+| Se va lejos del establo | La hoja del caballo no se suelta |
+| La hoja no llega o falla | Dibujo de siempre todo el paseo, sin errores |
+| Cierra el juego montada | Al volver, a pie y con el caballo en su establo (hoy ya es así) |
+| Un visitante sin hoja 3D | Con el dibujo de siempre va como hoy; con muñeco 3D, no monta hasta tener su hoja (si David dice que sí; lo pregunta su spec) |
+| Dos paseos a la vez | Cada uno con su caballo; la hoja de una persona repetida se comparte |
+| Partida vieja | Nada nuevo que guardar |
+
+**Fallos viejos, apuntados y sin tocar:** un visitante puede montar un caballo malito, y la lección se para si el caballo se pone malito. El 3D no los
+empeora: montado, el malito se ve sano, igual que hoy.
+
+## Pruebas
+
+**De juego, un archivo nuevo (`monta3d.spec.ts`) con tres casos:**
+1. **La cuidadora:** sube, va en las ocho direcciones y baja. En cada fotograma, un solo caballo y una sola cuidadora; el jinete, con el mismo dibujo que el caballo; y el caballo,
+   del mismo alto suelto, montado y otra vez suelto.
+2. **Esperar y lejos:** se baja en una puerta, él espera con la silla, sube, se aleja del establo y sigue en 3D; se acaba el tiempo y vuelve.
+3. **Sin la hoja del jinete:** el dibujo de siempre de principio a fin, sin errores.
+
+El del visitante se añade cuando estén sus hojas.
+
+**Unitarias:** los nombres del jinete son los del caballo, y sin pasos sale el de pie; el paso según la distancia (parado, 14, 102 y 128); la decisión única por paseo; `monta-*` no se carga al arrancar.
+
+**Pruebas de hoy que chocan con lo que se pide.** Dicen que montado se ve el dibujo de siempre, y eso es justo lo que cambia:
+- `caballos3d.spec.ts`, primer caso: espera el caballo montado sin 3D. Hay que cambiar esa parte, y **se le explica antes a David**.
+- `caballos.spec.ts`, «la cuidadora montada» y «los visitantes montados»: siguen valiendo para cuando faltan las hojas. Se les impide cargar `3d-monta-*` y no se toca lo que
+  comprueban.
+
+**Estadísticas:** ninguna nueva. Solo cambia el dibujo; subir y bajar ya se cuentan (`monta`, `desmonta`, `silla-pista`).
+
+## Orden de trabajo
+
+Solo al recibir «Te toca», porque usa Blender:
+
+1. `comun-3d/montar.py` y **lámina quieta** para David: la cuidadora en los cuatro caballos, de lado, de frente y en diagonal, a tamaño grande y a tamaño de juego, con el
+   caballo suelto al lado. Con ella, el GIF de paso y trote.
+2. Hojas (50 dibujos, más 160 si hay trote), revisión de bordes, script y `.blend` en el repo privado.
+3. Conectarlo, tipos, unitarias y los tres casos.
+4. Capturas del antes y el después, documentación y pendientes al día.
+5. Los visitantes, con sus modelos.
+
+Commits locales y nada subido. El arte, solo en el repo privado.
+
+## Dudas para David
+
+- ¿Le gusta la silla marrón con la manta verde?
+- ¿Trote nuevo o vale el paso de ahora? Se ve en el GIF. Propuesta: trote.
