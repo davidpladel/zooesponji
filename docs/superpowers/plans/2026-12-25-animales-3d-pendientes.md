@@ -18,6 +18,10 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Que la cascada grande se vea andando por el parque** (David, 2026-12-25): «parece espectacular», pero hoy queda muy lejos del camino y la cuidadora no la ve.
       En el mapa grande hay un paseo hasta ella; comprobar jugando que se ve entera desde el paseo, también en móvil apaisado.
 - [ ] **Suelo equivocado al entrar** (visto en la copia de prueba el 2026-12-25): una de dos veces, la entrada salió con el suelo de otra zona, sin río ni puente. Buscar la causa.
+- [ ] **Fuentes de elefante de los caminos, sin agua en movimiento** (David, jugando, 2026-12-25): que echen agua y se mueva.
+- [ ] **Carteles del juego y la cuidadora** (David, jugando): los de comprar o abrir (la clínica, por ejemplo) le tapan la cabeza al pasar.
+      Los objetos del parque sí pueden taparla; los avisos y mensajes del juego, no. Revisarlos todos.
+- [ ] **Viento más espectacular** (David, jugando): se ve bien en algunos árboles; añadir banderines u otras cosas que se muevan.
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
       Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Falta jugarlo con el mapa puesto.
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
