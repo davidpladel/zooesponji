@@ -5,7 +5,7 @@
 
 ## 1. Reglas, sin dibujos ni Blender (cuando se abra `game/src`)
 
-- [ ] `core/pace.ts` y su prueba, primero la prueba: ¿corre?, el mando, la frenada y el dibujo según la distancia. Sin Phaser.
+- [ ] `core/pace.ts` y su prueba, primero la prueba: ¿corre?, el mando (5 segundos en `STICK_RUN_AFTER_MS`, margen de 0,3 s), la frenada y el dibujo según la distancia. Sin Phaser.
 - [ ] Partir en trozos de 8 px los pasos de las rutas y mirar la puerta en cada uno. Primero la prueba que falla con un tirón de 500 ms.
 - [ ] Luna, con la velocidad real de cada momento y sin bajar de 80. Prueba: 60 s de carrera y de trote sin perderla.
 

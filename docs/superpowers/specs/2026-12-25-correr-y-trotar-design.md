@@ -22,12 +22,14 @@ En px de pantalla por segundo, iguales en todas las direcciones (vista B: lo ver
 
 Segundos de puerta a puerta, con las rutas del juego sobre el borrador `mapa-nuevo/zoo-grande.tmj`, atajando en diagonal y sin contar arranques:
 
-| Trayecto | Distancia | Andando | Corriendo | A caballo |
-|---|---|---|---|---|
-| El más largo: acuario – cerdos | 2.548 px | 40 | 28 | 18 |
-| De la entrada a los cerdos | 1.649 px | 26 | 18 | 11 |
-| El normal entre dos sitios (mediana) | 1.064 px | 17 | 12 | 7 |
-| *Hoy, el más largo* | *1.731 px* | *27* | – | *17* |
+| Trayecto | Distancia | Andando | Corriendo (toque) | Con el mando | A caballo |
+|---|---|---|---|---|---|
+| El más largo: acuario – cerdos | 2.548 px | 40 | 28 | 30 | 18 |
+| De la entrada a los cerdos | 1.649 px | 26 | 18 | 20 | 11 |
+| El normal entre dos sitios (mediana) | 1.064 px | 17 | 12 | 13 | 7 |
+| *Hoy, el más largo* | *1.731 px* | *27* | – | *27* | *17* |
+
+Con el mando: 5 segundos andando y el resto corriendo, a tope y sin pararse.
 
 El plano que vio David dice 45 y 32 segundos: es acuario – elefantes asiáticos, 2.864 px del mapa, sin atajar en diagonal y sin la vista B. Confirmado por recintos, que da por
 buenos estos. Las curvas y el camino a la cascada pueden mover algo las distancias; las puertas no se mueven. Si cambian más de un 5 %, avisa y se rehace la tabla.
@@ -47,10 +49,21 @@ Se decide **una vez, al tocar**, con lo que se ve en ese momento. Nada de metros
 
 Vale para todo lo que la manda a un sitio: suelo, animal, puerta, tablón, pavo, silla y huellas. Pasa por `WorldScene.goTo`, así que la regla se escribe una vez.
 
-**Con el mando y el teclado no hay destino** (P): corre cuando lleva **0,9 s con el mando a tope** sin dar media vuelta; es lo que tardaría andando en llegar a la franja.
-Vuelve a andar al aflojar por debajo del 80 % o al entrar en una jaula, y para al soltar. Con el mando a medias anda más despacio, como hoy. El teclado siempre va a tope.
+### Con el mando
 
-**A caballo no hay regla:** siempre trota.
+**Decidido por David:** «cuando lleva más de 5-6 segundos moviéndose, directamente se pone a correr, por ejemplo». Corre a los **5 segundos seguidos de movimiento**. Es un solo número, `STICK_RUN_AFTER_MS` en `core/pace.ts`.
+
+- **Girar no reinicia la cuenta,** ni siquiera dar media vuelta.
+- **La reinician** soltar el mando y quedarse parada contra una valla. Rozarla y seguir avanzando de lado cuenta como moverse.
+- **Margen de 0,3 s** (P): un dedo que se levanta un instante, o un tropiezo corto con una esquina, no la reinician. Ese rato no suma.
+- **Al soltar, frena ya,** sin esperar al margen: baja a cero en 0,2 s con el dibujo de frenar, y como los pies van con la distancia, no patina. Si vuelve a tocar dentro del margen, sigue corriendo.
+- **De andar a correr,** la velocidad sube en 0,2 s y el dibujo cambia al apoyar un pie (P).
+- **Con el mando a medias** (P): cuenta como moverse, pero solo corre por encima del 80 %. Por debajo anda más despacio, como hoy, sin perder la cuenta.
+- **Dentro de una jaula** (P): anda, sin perder la cuenta. Al salir sin haberse parado, corre.
+- **Abrir una pantalla, subir al caballo o tocar un sitio** ponen la cuenta a cero.
+- **El teclado,** igual que el mando (P).
+
+**A caballo siempre trota,** desde el primer paso y también con el mando. No hay motivo en contra: ya es la forma rápida de ir, y el caballo no entra en jaulas ni edificios.
 
 **En el tutorial, a pie, anda siempre** (P): la mano guía señala sitios cercanos y conviene que no salga disparada. En la lección de montar, el caballo trota.
 
@@ -130,8 +143,16 @@ siguiente toque. A caballo se decide al subir y vale todo el paseo.
 | Sube al caballo mientras corre | Se para, el caballo llega y salta; al bajar, a pie y parada |
 | Se baja en una puerta trotando | Se baja en la puerta, no dentro. Si seguía un camino, dentro de la jaula anda |
 | Se acaba el tiempo del caballo | Trota al establo |
-| Mando a tope 0,9 s; luego afloja o suelta | Corre; anda o se para |
-| Zigzag con el mando | No llega a correr: la media vuelta pone el reloj a cero |
+| Mando: 4,9 segundos | Anda todavía |
+| Mando: 5,1 segundos | Corre |
+| Mando: gira o da media vuelta | Sigue la cuenta, o sigue corriendo |
+| Mando: suelta y vuelve antes de 0,3 s | Sigue como iba |
+| Mando: suelta y vuelve más tarde | Frena; anda otros 5 segundos |
+| Mando: contra una valla más de 0,3 s | Se para y la cuenta vuelve a cero |
+| Mando: se abre una pantalla a mitad | Al volver, cuenta de cero |
+| Mando: sube al caballo corriendo | Se para, sube y trota. Al bajar, cuenta de cero |
+| Del mando al toque | Manda la regla del toque: cerca, anda; lejos, sigue corriendo |
+| Del toque al mando, corriendo | Pasa a andar y cuenta 5 segundos (P) |
 | Visitantes o cuidadores delante | Los atraviesa, como hoy: nadie choca. Saludan si da tiempo |
 | Tutorial | A pie anda |
 | Pantalla baja apaisada (568×320) | Misma regla. Los botones mandan sobre la franja |
@@ -140,10 +161,10 @@ siguiente toque. A caballo se decide al subir y vale todo el paseo.
 
 ## Pruebas
 
-**Unitarias,** en un archivo de reglas sin dibujo (`core/pace.ts`): franja en móvil, tableta y 568×320; camino que se sale; camino corto; dentro de una jaula; el mando (0,9 s, media vuelta, aflojar); frenada final; el dibujo
+**Unitarias,** en un archivo de reglas sin dibujo (`core/pace.ts`): franja en móvil, tableta y 568×320; camino que se sale; camino corto; dentro de una jaula; el mando (4,9 y 5,1 s, giro, media vuelta, soltar 0,2 y 0,5 s, valla, roce, a medias, pantalla abierta, caballo, y del toque al mando y al revés); frenada final; el dibujo
 según la distancia; Luna sin quedarse atrás en 60 s de carrera y trote; pasos a trozos con un tirón de 500 ms frente a una puerta.
 
-**De juego, un archivo (`correr3d.spec.ts`) con tres casos:** toque cercano y toque en la franja, con cambio a mitad; caballo trotando hasta una puerta, con Luna detrás; y sin
+**De juego, un archivo (`correr3d.spec.ts`) con tres casos:** toque cercano, toque en la franja con cambio a mitad, y mando hasta que corre y suelta; caballo trotando hasta una puerta, con Luna detrás; y sin
 las hojas, todo como hoy.
 
 **Pruebas de hoy que cambian porque lo pide David** (se le explican antes de tocarlas):
@@ -157,5 +178,4 @@ cientos por partida sin decir nada nuevo.
 ## Dudas para David
 
 - ¿Le gusta 144 a caballo o lo quiere aún más rápido? Se ve en el móvil y se cambia en un número.
-- Con el mando, ¿le parece bien que corra al rato de ir a tope?
 - ¿Que dentro de las jaulas ande siempre?
