@@ -12,9 +12,11 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Jaulas más grandes** (David, 2026-12-25, tras ver las doce láminas; sustituye a «solo crece la de los pingüinos»): sobre todo las de más de dos animales, «quedan muy muy pequeñas».
       David da permiso para agrandar el zoo entero lo que haga falta. La de las jirafas, cebras y gacelas, mucho más grande. El agua donde nadan los animales, más grande todavía.
 - [ ] **Plano del zoo grande, aprobado por David** (2026-12-25): 175×109 casillas, cada jaula en su zona. Medidas en la spec del parque, «El zoo grande»; mapa en borrador, sin poner en el juego.
+      Al trazarlo con caminos y río en curva, paseo hasta la cascada, y tienda y clínica sin tapar a las cabras, queda en 184×111 casillas.
 - [ ] **La cuidadora corre cuando va lejos** (David), con su movimiento de correr. Lejos es tocar cerca de los bordes de lo que se ve, o elegir en el mapa un sitio fuera de la pantalla.
       A caballo, mucho más rápido y trotando. Spec `2026-12-25-correr-y-trotar-design.md` y su plan, escritos; láminas, cuando le toque Blender.
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
+      Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Falta jugarlo con el mapa puesto.
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
 - [ ] **Ojos de los elefantes** (David): no gustan. Enseñarle dos propuestas antes de volver a dibujar las hojas.
 - [ ] **Cabras** (David): relieve de montaña para que suban, mirando cómo es en los zoos, y una cueva que parezca una cueva.

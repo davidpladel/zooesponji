@@ -457,6 +457,7 @@ Al sacar una versión nueva, la versión se cambia a mano en estos sitios (el re
 | `game/package.json` (`version`) y `game/package-lock.json` (con `npm install`) | 2.x.y. De aquí la saca el juego para el pie del menú ⚙️ y para las estadísticas de Matomo |
 | `game/android/app/build.gradle` | `versionName` (2.x.y) y `versionCode` (+1 por cada subida a Play) |
 | Este apartado | versión y `versionCode` |
+| `game/scripts/make-partidas-viejas.mjs` | Solo si la versión publicada cambió `core/save.ts`: su etiqueta en `ETIQUETAS`, y `node scripts/make-partidas-viejas.mjs`. Así las partidas de esa versión quedan probadas (`tests/unit/partidas-viejas.test.ts`) |
 | `README.md` (raíz) | «Versión actual» de arriba, fila nueva en la tabla de versiones y la «Hoja de ruta» |
 | Etiqueta de git | `v2.x.y` |
 
