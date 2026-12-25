@@ -24,7 +24,8 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       parques de verdad, inventario completo (bancos, papeleras, fuentes, quioscos, señales…) y guía de estilo en `2026-12-25-parque-3d-inventario.md`.
 - [x] **La vista del parque:** David elige el 2026-12-25 la **B, la más tumbada** (suelo al 68 %), viendo la misma escena de tres formas.
 - [x] **Estilo aprobado por David para todo el parque** (2026-12-25), viendo la entrada, la plaza y la sabana. Faltan las mismas láminas con la vista B.
-- [ ] **El río y el parque, con vida propia** (lo pide David): que el río lleve corriente, no solo brillos; viento, cascada, fuente y bichitos. Enseñarle antes una muestra en movimiento.
+- [ ] **El río y el parque, con vida propia** (lo pide David): que el río lleve corriente, no solo brillos; viento, cascada, fuente y bichitos. El viento, en el mismo sentido para árboles, flores y todo lo
+      demás; los animalitos del agua nadan o flotan de verdad; la cascada cae sin parar, con espuma. Enseñarle antes una muestra en movimiento de la entrada y otra de la cascada.
 - [ ] **Pasar el juego a la vista B, antes de poner piezas:** posiciones, toques, joystick, cámara y pruebas. Las partidas viejas siguen valiendo. El cómo, en `2026-12-25-parque-3d-design.md`.
 - [x] **Parque nuevo, tres láminas para David antes de construir:** entrada con arco y puente, plaza y una jaula con su rincón. Hechas el 2026-12-25 con la vista A (repo privado, `art-work/parque-3d/laminas/estilo-*.png`); falta que David las vea.
 - [ ] **Tableros con el mapa** (idea de David, 2026-12-25): repartidos por caminos alejados entre sí, para el niño que no ve el icono de arriba. Al tocarlos sale
