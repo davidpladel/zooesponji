@@ -44,25 +44,27 @@ Catorce, para que **no se repita ninguno**. Son muñecos, no retratos. Ropa de c
 
 | Archivo | Quién | Por lo que se le reconoce de lejos | Gesto propio | Alto (px) |
 |---|---|---|---|---|
-| `nora` | Niña, piel oliva, media melena negra | **Gafas rojas redondas** y peto amarillo | Se sube las gafas | 28 |
+| `grupo-nina` | **Grupo de cuatro que va junto** (David): niña, la mayor de los dos niños, pelo castaño largo con raya en medio, recogido atrás | **Trencitas a los lados**, **gafas moradas**, sonrisa suave; **vestido berenjena** de terciopelo con manga abullonada, camiseta blanca de manga larga debajo, medias claras y botas negras de cordones | Se coloca las gafas | 30 |
 | `par-alto` | **Dos niños que van juntos** (David): el mayor, delgado, pelo castaño oscuro liso | **Flequillo recto**, sonrisa grande, **sudadera granate** con capucha; pantalón y zapatillas negros | Choca la mano con el otro | 30 |
 | `amara` | Niña de piel muy oscura | **Dos moños redondos** con lazos y vestido naranja | Gira y le vuela el vestido | 27 |
 | `par-bajo` | El pequeño de los dos, **una cabeza más bajo**, pelo castaño corto | Pelo **levantado por delante**, sonrisa tranquila, **jersey azul marino con muñecos de jengibre**; pantalón y zapatillas negros | Choca la mano con el otro | 24 |
-| `iker` | Niño de piel clara, rizos castaños | **Silla de ruedas** con ruedas amarillas; jersey turquesa | Levanta los brazos, contento | 26 |
+| `iker` | Niño de piel tostada, rizos negros | **Silla de ruedas** con ruedas amarillas; jersey turquesa | Levanta los brazos, contento | 26 |
 | `sofi` | La más pequeña, de rasgos asiáticos, pelo negro | Gorro con orejas de oso y **un peluche** más grande que su cabeza | Abraza al peluche | 22 |
-| `samir` | Papá de piel morena | **Barba negra** y camisa azul de cuadros | Se rasca la barba pensando | 39 |
+| `grupo-nino` | El pequeño del grupo, por debajo del hombro de la niña; pelo castaño corto **de punta** | **Gafas redondas azul oscuro**; camisa blanca de cuadritos con el cuello morado por dentro, pantalón caqui y botines oscuros | Da saltitos señalando | 19 |
 | `laila` | Mamá de piel morena | **Pañuelo lila** en la cabeza y vestido largo malva | Saluda con las dos manos | 37 |
-| `maia` | Joven de piel tostada | **Sombrero de paja** y trenza larguísima | Se abanica con el sombrero | 37 |
-| `ines` | Joven de piel clara | **Pelo corto rosa**, audífono y cámara | Hace una foto | 36 |
+| `grupo-mujer` | Mujer del grupo | **Melena pelirroja cobriza** hasta los hombros con flequillo abierto, sonrisa grande; camisa blanca remangada y vaqueros oscuros | Se ríe y aplaude | 36 |
+| `grupo-hombre` | Hombre del grupo, **alto y delgado**, pelo castaño oscuro muy corto, algo de punta | **Gafas rectangulares negras**, sonrisa tranquila; camisa blanca de manga larga, pantalón verde oliva y cinturón oscuro | Saluda con el brazo en alto | 40 |
 | `kofi` | Papá de piel muy oscura | Muy alto, jersey mostaza y **gorra al revés** | Baila un poco | 40 |
-| `carmen` | Abuela | **Moño blanco**, gafas y vestido de flores | Abre el abanico | 32 |
+| `carmen` | Abuela | **Moño blanco**, gafas, audífono y vestido de flores | Abre el abanico | 32 |
 | `wen` | Abuelo de rasgos asiáticos | **Bastón**, chaleco granate y barbita blanca | Señala con el bastón | 33 |
 | `ravi` | Abuelo de piel morena | **Bigote blanco enorme** y boina azul | Se atusa el bigote | 34 |
 
 - **En la ropa, ni letras ni marcas.** Los muñecos de jengibre del jersey, tres o cuatro y grandes: a este tamaño, muchos pequeños se ven como manchas.
-- Siete mujeres y niñas, siete hombres y niños. Cada rasgo se tiene que ver con el muñeco a su tamaño de juego: el que no se vea, se agranda o se cambia.
-- **De espaldas también se les distingue:** moños, capucha, sombrero, pañuelo, trenza, silla.
-- La cuidadora mide 36; los niños, unas tres cuartas partes. El sombrero, el moño y los moñitos no cuentan en el alto.
+- Siete niños, cuatro mayores y tres abuelos: seis mujeres y niñas, ocho hombres y niños. Ocho van sueltos, dos en pareja y cuatro en grupo.
+- Los cuatro del grupo llevan gafas (tres) y blanco (los cuatro, en parte): se les distingue por el alto, el pelo y el color de abajo. Se mira en la lámina a tamaño de juego.
+- Cada rasgo se tiene que ver con el muñeco a su tamaño de juego: el que no se vea, se agranda o se cambia.
+- **De espaldas también se les distingue:** moños, capucha, gorra, pañuelo, trencitas, melena cobriza, silla.
+- La cuidadora mide 36; los niños, unas tres cuartas partes. El moño, el gorro y los moñitos no cuentan en el alto.
 
 ## El cuerpo común
 
@@ -96,11 +98,16 @@ Siempre **uno a uno y tranquilos**: la mirada tiene que ir a los animales.
 - Durante el tutorial, solo andan y se paran, como ahora.
 - Los corazones de acariciar siguen igual. Bocadillos, ninguno.
 
-## Los dos niños que van juntos
+## Los que van juntos
+
+Una sola regla para **grupos de dos o más**: hoy, la pareja de niños y el grupo de cuatro. Uno guía y elige adónde ir; los demás acompañan y no tienen paseo propio. Cada grupo es una ficha con quiénes
+son, quién guía y quién es niño. Lo de abajo, «La pareja», vale también para el grupo mientras no se diga otra cosa.
+
+### La pareja: dos niños que van juntos
 
 **Decidido por David:** `par-alto` y `par-bajo` van siempre juntos: andan uno al lado del otro, o uno detrás donde no caben; se paran ante la misma jaula, se esperan y se van a la vez. El cómo es propuesta.
 
-**La idea:** uno guía (`par-alto`) y el otro acompaña. Solo el guía elige adónde ir; el acompañante no tiene paseo propio. Los otros doce no cambian en nada.
+**La idea:** uno guía (`par-alto`) y el otro acompaña. Solo el guía elige adónde ir; el acompañante no tiene paseo propio. Los que van sueltos no cambian en nada.
 
 - **Lado a lado:** a 14 px. Medido en el mapa: **ningún camino tiene menos de dos casillas de ancho** (1.122 de las 1.589 casillas son de caminos de dos), así que caben en todos. Si el sitio de al lado
   no se pisa (puertas, esquinas, junto a un adorno), el pequeño se pone **detrás**, a 14 px, por donde ha pasado el otro, y vuelve a su lado cuando hay sitio. Pasa de un sitio a otro andando, nunca de golpe.
@@ -121,8 +128,37 @@ Siempre **uno a uno y tranquilos**: la mirada tiene que ir a los animales.
 | **No encuentran cómo juntarse** | Si a los 10 s de bajar del caballo no hay camino, el pequeño aparece al lado del guía cuando ninguno de los dos se ve en pantalla |
 | **Tutorial** | Andan juntos; sin gestos, como los demás |
 
-En el código: la regla de dónde va el acompañante, en `core/pair.ts`, sin Phaser y con sus pruebas; `VisitorCrowd` solo la usa. Ocupan los sitios 2 y 10 de los 14, que comparten dibujo de siempre
-y dejan libre el primero, el que usan las pruebas de hoy.
+### El grupo de cuatro que va junto
+
+**Decidido por David:** dos niños (`grupo-nina`, `grupo-nino`) y dos adultos (`grupo-mujer`, `grupo-hombre`), los cuatro siempre juntos, aparte de la pareja. El cómo es propuesta.
+
+- **Andan dos y dos:** los niños en una fila y los adultos en otra, a 14 px de lado y 16 entre filas. Ocupan dos casillas de ancho: caben en todos los caminos. Guía la niña.
+- **Los niños delante,** menos cuando andan **hacia arriba** de la pantalla: ahí irían detrás de dos adultos que los taparían enteros, así que van delante los adultos. Solo cambian de orden si el tramo hacia
+  arriba tiene más de seis casillas, para no cruzarse en cada esquina. Andando de lado, el más bajo de cada fila va por abajo.
+- **Nadie se queda atrás:** si alguno está a más de 32 px de su sitio, los demás se paran. Los niños nunca quedan solos: siempre hay un adulto a menos de 48 px.
+- **Ante una jaula se ponen en una sola fila a lo largo de la valla,** los niños en medio y un adulto en cada punta. Ocupan una casilla de fondo y dejan libre el resto del camino. Se quedan de 6 a 9 s.
+- **Para no tapar:** no se paran a menos de 24 px de una puerta, un cartel redondo o un tablero, ni donde ya hay gente parada. Si la jaula queda por encima del camino y hay un animal pegado a la valla justo
+  detrás de ellos, buscan otro tramo.
+
+**Que no estorben.** Los visitantes no chocan con nadie ni se pueden tocar (comprobado en el código): la cuidadora los atraviesa y un toque sobre ellos llega al suelo. No pueden atascar nada; lo único que pueden
+hacer es taparla. Por eso, si ella está a menos de 40 px y viene de frente, pasan a fila de uno por un lado del camino. Las puertas las cruzan siempre en fila de uno y nadie se para dentro.
+
+| Dónde | Qué hace el grupo |
+|---|---|
+| **Ovejas** | Caben 3 personas: entran **los dos niños con un adulto**, y solo si no hay nadie dentro. El otro adulto espera fuera, junto a la valla y a un lado de la puerta. Eligen un animal que esté a menos de 64 px de la entrada. Si no caben los tres, otro paseo |
+| **Establo** | Igual. Dentro, monta el que esté junto a un caballo libre, de uno en uno; los demás esperan mirándolo. Salen cuando todos han bajado |
+| **Banco** | Uno con los dos sitios libres: se sientan los niños, y los adultos se quedan de pie, uno a cada lado, sin ponerse delante. Si a los lados no hay sitio, en el borde del camino |
+| **Acuario** | Hoy caben 3 a la vez y hay 4 sitios. Sigue como está hasta que se rehaga. Entonces, propuesta: el grupo entra **solo con la sala vacía** y ocupa los 4 sitios; el tope sube a 4 solo para él. Mientras no esté hecho, ninguno del grupo ni de la pareja sale allí suelto |
+| **Tope de visitantes** | Son cuatro de los 14 |
+| **Falta el dibujo de alguno** | Las cuatro hojas se piden y se sueltan juntas. Hasta tener las cuatro, los cuatro salen con el dibujo de siempre, y siguen yendo juntos |
+| **Se encuentra con la pareja** | Se cruzan y siguen: no se mezclan ni se paran en el mismo tramo de valla |
+| **Tutorial** | Andan juntos, sin gestos ni jaulas ni bancos |
+
+**¿Se verá vacío el parque?** Con 14 personas, 6 van en grupo: se reparten por el parque en **10 sitios en vez de 14**. Recomiendo empezar así y mirarlo. Si se ve vacío, subir el tope a **18** cuesta 4 hojas:
+10 MB más con todas cargadas (de 35 a 45), y normalmente entre 2,5 y 5 MB, porque solo se cargan las cercanas; en disco, medio MB. Cabrían otra vez los cuatro que han salido del reparto.
+
+**En el código:** la regla, en `core/group.ts`, sin Phaser y con sus pruebas; `VisitorCrowd` solo la usa. El dibujo de siempre de cada muñeco va escrito en su ficha, para que un niño no salga como un señor
+mayor si falta el suyo. El primero de los 14 va siempre suelto: es el que usan las pruebas de hoy.
 
 ## Los bancos
 
@@ -144,7 +180,7 @@ Hasta que los bancos nuevos estén puestos nadie se sienta: los de hoy son plano
 
 - El dibujo de siempre sigue mandando en el sitio, el paso y la profundidad. Encima va el 3D, con `dress` (`world/Leon3d.ts`), como los animales. **Si falta la hoja, o no ha llegado, se ve el de siempre.**
 - Nuevo `core/visitor3d.ts` (sin Phaser): qué dibujo toca según ande, se pare, acaricie o se siente. Nuevo `world/Visitor3d.ts`: lo viste y carga su hoja.
-- Nuevo `data/visitors3d.ts`: las fichas del juego (nombre de la hoja y alto). Los 14 de hoy cogen una cada uno, en orden, así que no se repiten.
+- Nuevo `data/visitors3d.ts`: las fichas del juego (nombre de la hoja y alto). Los 14 de hoy cogen una cada uno, así que no se repiten.
 - **La lista de 8 dibujos de siempre no se toca:** de ella dependen el acuario, las hojas de montar y sus pruebas. Cada visitante lleva dos datos: su dibujo de siempre (0–7) y su muñeco (0–13).
 - **La vista B** cambia dónde se pinta cada cosa. Los visitantes pasan por los mismos sitios que la cuidadora (`Walker`, `depthForY`), así que lo que se haga para ella les sirve. No se hace aparte.
 - **El puente** es una cuesta suave, sin escalones (mirado en su pieza): la silla pasa. Que siga así al construirlo.
@@ -156,11 +192,11 @@ Cuando esté la monta (`2026-12-25-monta-3d-design.md`), el visitante es una hoj
 
 - Se aceptan sus puntos de cadera, rodillas, tobillos y manos, y la escala `px por unidad / 6,667`. El cuerpo común ofrece la función que lo coloca con esos puntos, sin escena ni cámara.
 - Son **5 dibujos sentado, uno por vista** (`pie-abajo0`, `pie-lado0`…), en su propia hoja de 120 px (unos 0,3 MB), cargada solo para montar: no entra en las cuentas de abajo. El vaivén lo pone el juego.
-- Son **14 personas y no 8**, así que la hoja se llama por la persona (`monta-nora`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
+- Son **14 personas y no 8**, así que la hoja se llama por la persona (`monta-amara`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
 - `iker` también monta: su silla lo espera junto a la valla.
 - Todos se modelan a **7,5 px por unidad, como la cuidadora**, y cada figura ya con su tamaño: la escala sobre el caballo es 1,125 para todos, niños incluidos.
-- Montados llevan las dos manos en las riendas. Bastón, abanico y peluche no se ven; la cámara cuelga del cuello; sombrero, trenza y moños se quedan. Los vestidos largos (`laila`,
-  `carmen`, `amara`) se abren a los lados de la silla, con pantalón o mallas debajo.
+- Montados llevan las dos manos en las riendas. Bastón, abanico y peluche no se ven; gorro, gorra, capucha, trencitas y moños se quedan. Los vestidos (`laila`,
+  `carmen`, `amara`, `grupo-nina`) se abren a los lados de la silla, con pantalón o mallas debajo.
 
 **El acuario** sigue con los de siempre hasta que se rehaga por dentro, igual que la cuidadora. La spec de interiores los deja fuera a propósito; cuando le toque,
 bastan los dibujos de andar y de espaldas. El saltito ya lo hace el juego.
@@ -176,7 +212,7 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Los 14 a la vez | 14 × 2,5 | 35 MB |
 | En disco | La cuidadora, con más dibujos y más grandes, pesa 0,3 MB | De 1,5 a 2,5 MB los 14 |
 
-- **No están los 14 cargados:** se usa lo mismo que con los animales (`SheetUse`): la hoja se carga a menos de 120 px de la pantalla y se suelta lejos. Lo normal serán de 4 a 6: **10–15 MB**.
+- **No están los 14 cargados:** se usa lo mismo que con los animales (`SheetUse`): la hoja se carga a menos de 120 px de la pantalla y se suelta lejos. Lo normal serán de 4 a 6: **10–15 MB**. El grupo de cuatro se carga entero, 10 MB de una vez: con él cerca, hasta unos 20.
   El tope de 90 MB de los animales (`FAR_BUDGET_MB`) no cambia.
 - El 3D importado hoy pesa 24,4 MB en disco, con un tope de 40 para todo. Los visitantes caben, pero el parque y los interiores también tienen que caber.
 - Si no llega: primero se quitan los gestos propios, luego se baja a 80×112 por dibujo. **Nunca** se quitan las diagonales.
@@ -194,6 +230,15 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Banco que mira a cada lado | La postura y el orden de delante y detrás que tocan | Unitaria |
 | Los dos juntos: camino ancho, puerta, esquina | Al lado, detrás y otra vez al lado; nunca encima uno del otro ni por el césped | Unitaria |
 | Los dos: uno se retrasa | El guía lo espera; al salir, los dos a la vez | Unitaria |
+| Grupo de cuatro: cada dirección, esquina y subida larga o corta | Dos y dos; los niños no quedan tapados; no se cruzan en cada esquina | Unitaria |
+| Grupo: puerta, o la cuidadora de frente | Fila de uno; nadie se para en la puerta | Unitaria |
+| Grupo: uno se retrasa | Los demás esperan; ningún niño a más de 48 px de un adulto | Unitaria |
+| Grupo: se para ante una jaula por arriba, por abajo y de lado | Una fila a lo largo de la valla; lejos de puertas y carteles | Unitaria |
+| Grupo: ovejas y establo con 0, 1, 2 y 3 dentro | Entran tres, y solo con 0; un adulto espera fuera | Unitaria |
+| Grupo: monta uno, o dos seguidos | De uno en uno; no salen hasta que han bajado todos | Unitaria |
+| Grupo: banco vacío, medio lleno, sin sitio a los lados | Niños sentados y adultos de pie; el medio lleno no se usa | Unitaria |
+| Grupo: falta una hoja de las cuatro, o llega tarde | Los cuatro con el dibujo de siempre hasta tenerlas todas | Unitaria |
+| La pareja y el grupo se cruzan | No se mezclan ni cambian de guía | Unitaria |
 | Los dos: ovejas con 0, 1, 2 y 3 dentro | Entran con 0 y 1; con 2 y 3, no. Nunca más de 3 | Unitaria |
 | Los dos: monta el alto, monta el pequeño, montan los dos | El que no monta espera; no se van hasta bajar el último | Unitaria |
 | Los dos: banco vacío, con uno sentado, ocupado a la vez por otro | Solo el vacío; se sientan y se levantan juntos | Unitaria |
@@ -206,7 +251,7 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | La hoja se suelta y vuelve | De siempre, y otra vez en 3D; sin huecos | Unitaria de `SheetUse`, que ya está |
 | Partida vieja | Igual que una nueva: no se guarda nada de los visitantes | No hace falta |
 
-**Pruebas mínimas al construir:** tipos; unitarias de lo tocado; y una de juego, `visitantes3d.spec.ts`, de tres casos y con `--workers=1`: los 14 salen distintos, andan mirando hacia donde van y, durante 20 s, los dos niños no se separan; uno va a
+**Pruebas mínimas al construir:** tipos; unitarias de lo tocado; y una de juego, `visitantes3d.spec.ts`, de tres casos y con `--workers=1`: los 14 salen distintos, andan mirando hacia donde van y, durante 20 s, ni la pareja ni el grupo se separan; uno va a
 un banco, se sienta mirando al camino y se levanta; y sin las hojas sale todo como siempre. Si aún no hay bancos nuevos, el segundo caso se apunta como pendiente y no se escribe a medias.
 **Para la tanda final:** `caballos`, `repaso-213`, `retoques-213`, `revision-213`, `acuario`, `zoo-grande` y `ovejas3d`. Ninguna se cambia.
 
@@ -218,17 +263,18 @@ un banco, se sienta mirando al camino y se levanta; y sin las hojas sale todo co
 
 Cuando le toque Blender, y por partes que funcionan solas:
 
-1. **Lámina con los 14 quietos**, `art-work/visitantes-3d/visitantes.png` (repo privado): en grande y a tamaño de juego, junto a la cuidadora y un león. Los dos niños que van juntos, **uno al lado del otro**. Se enseña a David y se sigue sin esperar.
+1. **Lámina con los 14 quietos**, `art-work/visitantes-3d/visitantes.png` (repo privado): en grande y a tamaño de juego, junto a la cuidadora y un león. Los dos niños que van juntos, **uno al lado del otro**; el grupo de cuatro, también junto. Se enseña a David y se sigue sin esperar.
 2. Muestra de andar de uno de cada figura y de la silla. Se corrige una vez.
 3. Hojas, tira, GIF, script y un `.blend` por muñeco.
 4. En el juego: andar, pararse y gestos, con el repuesto. Commit.
 5. Acariciar, señalar y saludar. Commit.
-6. Los dos niños juntos. Commit.
+6. La pareja y, después, el grupo de cuatro. Commit cada uno.
 7. Bancos, cuando estén los del parque. Commit.
 8. Medir memoria y fluidez con el zoo completo, y poner al día esta spec, los pendientes y los dos README.
 
 ## Dudas para David
 
 - ¿Le gusta el reparto? ¿Cambiaría a alguien?
+- Con seis de los 14 en grupo, ¿se ve bien el parque o prefiere subir a 18?
 - ¿Pueden dejar de montar los visitantes hasta que esté la monta en 3D, para que no cambien de persona al subirse?
 - ¿Se sientan bastante, o quiere los bancos más llenos?
