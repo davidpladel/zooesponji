@@ -104,7 +104,7 @@ El juego no pasa a 3D: Blender saca los dibujos y el juego los enseña **encima 
 pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llevan su código (`core/leon3d.ts`,
 `core/cuidadora3d.ts`), salvo para estar malitos; los demás, una pieza común:
 
-- **Dibujos:** `art-work/<especie>-3d/` del repo privado, con `PROTOCOLO-3D.md`. Hojas `<look>-paseo` (128 px; 96 los pequeños, 160 los caballos y las cebras, y 192 las jirafas), `<look>-comida`
+- **Dibujos:** `art-work/<especie>-3d/` del repo privado, con `PROTOCOLO-3D.md`. Hojas `<look>-paseo` (128 px; 96 los pequeños, 160 los caballos y las cebras, y 192 las jirafas y los elefantes), `<look>-comida`
   y `<look>-cuidado` (320 px) en WebP, con su `hojas.json` (`alto` y `suelo`: cuánto ocupa el animal de pie y dónde tiene las
   patas). `art:import` coge toda carpeta `*-3d` que tenga `juego/hojas.json`. Desde un worktree, que no está junto al repo
   privado: `$env:ZOO_PRIVATE_REPO = 'C:/Projects/games/zooesponji-private'` antes de importar.
@@ -122,12 +122,12 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **Ir detrás de uno:** `follows` y `walk` en la especie (gacelas), por aspecto: quién va siempre detrás de quién (`behindTarget` en `core/flock.ts`: a un lado y algo por detrás, para que se le vea y se le pueda tocar) y cuántas veces más rápido anda. Los que nadan llevan los suyos en `swims`.
 - **Ir en rebaño:** `herd` en la especie (ovejas), de 0 a 1: cuántas veces, al echar a andar, va hacia las demás (`herdTarget` en `core/flock.ts`). Sin sus dibujos en 3D, pasean como siempre.
 - **Barro:** `wallows` (se revuelcan en el charco: dibujos, cada cuánto, quién va más y sitio que se le deja) y `soiled` (gestos de estar sucio), con la hoja `<look>-barro`, cuyos
-  dibujos empiezan por `barro-` y que solo se pide al ensuciarse. Hoy, los cerdos; valdrá para los elefantes. Sin esa hoja, los cuadraditos de siempre.
+  dibujos empiezan por `barro-` y que solo se pide al ensuciarse. Los cerdos se revuelcan; los elefantes solo se manchan al pisar el charco (`soiled`, sin `wallows`). Quien bebe y se mancha no bebe sucio: deja la orilla (`PenLife.sated`). Sin esa hoja, los cuadraditos de siempre.
 - **El baño:** si la hoja `cuidado` trae `bano-frente`, `bano-lado` y `bano-culete`, los mismos con `-barro` (misma postura exacta) y `bano-risa0-1`, `CleanScene` la usa sola:
   `bathLook` (`core/bath3d.ts`) dice qué cara toca y cuánto barro queda. Sin ellos, el dibujo de siempre.
 - **Tocar y señalar a los altos:** en 3D cuenta todo su alto (`HEIGHT_3D`), cara incluida, y si el dedo cae encima de varios gana el de delante (`tappedBody`, `core/interaction.ts`);
   la carita de malito y los corazones salen junto a su cabeza. **Montados** (`Mount.ts`), los caballos van con el dibujo de siempre: `createAnimal` con `skin` a null no viste en 3D.
-- **Dos especies con los mismos gestos:** `gallo` copia los datos de `gallina` (`...gallina`, `data/looks3d.ts`) y añade su canto y `presume`; cada una con sus hojas.
+- **Dos especies con los mismos gestos:** `gallo` copia los datos de `gallina` (`...gallina`, `data/looks3d.ts`) y añade su canto y `presume`; cada una con sus hojas. Lo mismo `elefante-africano` y `elefante-asiatico`, que solo cambian el gesto propio.
 - **Un aspecto propio solo en 3D:** `OWN_LOOK_3D` (`sombra` → `pantera-sombra`), para animales que con el dibujo de siempre son iguales (Sombra y Pompón).
 - **Beber:** `drinks` en la especie: dibujos, cada cuánto y, en px, lo que se queda de la charca (`reach`), lo que asoma el hocico (`snout`) y el sitio que se le deja (`room`). `Pens` la lleva a la orilla libre más cercana (`waterEdge` en `core/flock.ts`), mirando
   al agua y sin entrar, y mientras bebe no la mueve nadie. Los dibujos `bebe*` miran a la izquierda; `snout` se mide en ellos y tiene que pasar los 8 px de tierra pintados en el borde.

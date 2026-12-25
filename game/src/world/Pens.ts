@@ -579,7 +579,8 @@ export class Pens {
       w.roam = { ...w.roam, radius: w.radius };
       setShore3d(object, null);
     };
-    const sick = w.residentId !== null && isSick(this.care, w.residentId);
+    // Malito no bebe, y sucio tampoco: no hay dibujos de beber con barro.
+    const sick = w.residentId !== null && (isSick(this.care, w.residentId) || isDirty(this.care, w.residentId));
     if (w.shore) {
       if (sick) leave(nextThirst(w.species));
       else if (w.sipping) {

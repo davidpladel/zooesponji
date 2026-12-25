@@ -99,7 +99,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
 - **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos (hecho) → caballos (hecho) → gallinas y gallo (hecho) →
-  pingüinos (hecho) → jirafas (hecho) → cebras (hecho) → gacelas (hecho) → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
+  pingüinos (hecho) → jirafas (hecho) → cebras (hecho) → gacelas (hecho) → elefantes (hecho). **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie, lo mínimo: tipos, unitarias de lo tocado y una prueba de juego de esa
   especie, de 3 casos como mucho; ninguna de otros animales. No se quita ni se cambia ninguna; las que quedan, en la «Tanda final» del plan.
@@ -132,6 +132,8 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Caballos (2026-12-25):** Canela lleva las patas de abajo claras y Lucero, oscuras, para que no parezcan el mismo; el libro no lo dice. ¿Le gustan?
 - **Caballos:** en 3D miden 39 px y montados van con el dibujo de siempre, más pequeño: se ve encoger al subirse y crecer al bajarse. ¿Vale hasta que se haga la monta en 3D?
 - **Gallinas (2026-12-25):** Pepa es crema y Miga, blanca, para que no parezcan la misma; Clo tiene los ojos verdes y la cola marrón. El libro no lo dice. ¿Le gustan?
+- **Elefantes (2026-12-25):** no se revuelcan en el charco, solo se manchan al pisarlo: una prueba dice que revolcarse es cosa de los cerdos, y no se cambia sin él. ¿Quiere que los elefantes también se revuelquen?
+- **Elefantes:** Mali pela el plátano en su recinto, pero no al dárselo: las reacciones van por especie, y haría falta una por animal. ¿Merece la pena?
 - **Kiko:** su canto es solo un gesto, sin sonido, y no mira la hora. ¿Quiere que se le oiga?
 - **Pingüinos (2026-12-25):** Pingu es azul marino con collar amarillo, Copito azul con un montoncito de nieve en la cabeza, Tobogán verdoso con el copete amarillo y Hielo celeste. El
   libro solo habla del traje de Frac y de las plumas azuladas de Hielo. ¿Le gustan?
@@ -397,6 +399,28 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Peso:** 1,5 MB las cuatro. **Blender:** 496 dibujos, 15 minutos en dos procesos, más las muestras. El cuerpo fino son datos nuevos de `comun-3d/equino.py`; las cebras y los caballos salen igual (tres dibujos repetidos y comparados).
 - **Pruebas:** `gacelas3d.spec.ts` (3) y unitarias de sus datos, de la charca y de ir detrás. Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna nueva: beben y se siguen solas, y dar de comer y curar ya tenían las suyas.
+
+### Bloque 14 — Elefantes (2026-12-25)
+
+- Tembo, Kali, Raja y Mali están en 3D en sus dos recintos, al comer, en la clínica, en la cura y en el baño, con las cinco vistas. **Con ellos, todos los animales de los recintos** (los delfines del acuario, no). Lo investigado, en
+  `art-work/elefante-3d/COMPORTAMIENTO.md` (repo privado), con la tira, el GIF y las fotos. **Falta que David los dé por buenos.**
+- **Africano y asiático se distinguen por la silueta:** los africanos, orejas de abanico y lomo hundido; los asiáticos, orejas pequeñas, lomo redondo y dos bultos en la frente. Y por el tamaño: 49 y 48 px
+  contra 45 y 43.
+- **Cada uno, sin leer:** Tembo, gris con flequillo; Kali, de color arena, con pestañas y ojos verdes; Raja, gris azulado con cuatro pelos de punta; Mali, marrón, con motas rosas y sin colmillos.
+- **La trompa** sale de la cara sin costura y es una curva con nombre (`TROMPA` en `elefantes_juego.py`): al suelo, al agua, a la boca, en alto, hacia atrás. Con ella beben, se duchan, se echan tierra, huelen una flor,
+  comen y estornudan.
+- **Su gesto:** Tembo se abanica cada vez más deprisa hasta que casi despega; Kali se echa tierra, se queda blanca de polvo y se sacude; Raja disimula, ducha a quien pase y se ríe; Mali pela un plátano y se
+  come lo de dentro. Todos se abanican, dan una cabezada, bostezan y guiñan. La ducha de Raja es solo el dibujo: no moja a nadie.
+- **Beben por la izquierda de la charca** (`drinks`): a 21 px del agua los africanos y a 18 los asiáticos, con la trompa a 33 y a 30, medido sobre el dibujo. A la derecha no caben.
+- **Barro:** se manchan al pisar el charco, como siempre, y salen con barro en su dibujo; sucios solo se sacuden. El baño es el de los cerdos; ahí se quedaban diminutos en una pantalla baja (su dibujo de siempre solo cabía a la mitad) y ahora crecen hasta llenar su sitio, con la piscina
+  y la zona de frotar (`bathGrow`); los cerdos siguen igual. **No se revuelcan** (ver «Dudas para David»).
+- **Un fallo arreglado antes de que saliera:** son los primeros que beben y además se manchan. Uno sucio en la orilla se habría quedado allí clavado hasta el baño; ahora la deja.
+- **Comen con la trompa** (`coge`). Solo se dibuja su favorita: el plátano en los africanos y la manzana en los asiáticos.
+- **Peso:** 3,0 MB los cuatro. **Blender:** 776 dibujos, 53 minutos en dos procesos, más las muestras. La hoja del recinto, a 192 px por dibujo.
+- **Pruebas:** `elefantes3d.spec.ts` (3) y unitarias de sus datos, de las dos charcas y del sucio en la orilla. Solo en el PC: GitHub no tiene los dibujos.
+- **Pendiente, no es de este bloque:** en `cerdos3d.spec.ts`, el caso de Churro falla en este PC en `jabon bano-risa`, también con la pantalla del baño como estaba antes. La risa dura 350 ms y la prueba solo mira entre
+  pasada y pasada, así que con el PC lento se la pierde. La de los elefantes mira sin parar y pasa. Cambiar la de los cerdos lo decide David.
+- **Estadísticas:** ninguna nueva: beben solos, y dar de comer, bañar y curar ya tenían las suyas.
 
 ### Diagonales de la cuidadora (2026-12-24)
 

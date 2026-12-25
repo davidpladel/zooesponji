@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { rectContains } from '../../src/core/interaction';
 import { MIN_GAP, pickWanderTarget } from '../../src/core/obstacles';
 import { behindTarget, BODY_RADIUS, fleeTarget, followTarget, gapBetween, herdTarget, isBehind, keepsNear, penSpace, spreadPositions, stepRoamer, waterEdge, type Roamer } from '../../src/core/flock';
+import { ANIMALS } from '../../src/data/animals';
 import { SPECIES_3D } from '../../src/data/looks3d';
 import { readEnclosures, readProps, readWater, type TiledMap } from '../../src/core/tiledmap';
 
@@ -309,6 +310,33 @@ describe('beber en la orilla', () => {
     // Aunque la acacia pequeña tapa un trozo de la orilla izquierda, se bebe por las dos.
     expect(Math.min(sides.left, sides.right)).toBeGreaterThan(20);
     expect(sides.none).toBeLessThan(200);
+  });
+
+  it('en los dos recintos de los elefantes de verdad: con su compañero dentro beben por la izquierda, en seco, sin pisar el charco y la trompa toca el agua', () => {
+    for (const [pen, id] of [['elefantes-africanos', 'elefante-africano'], ['elefantes-asiaticos', 'elefante-asiatico']] as const) {
+      const { reach, snout, room } = SPECIES_3D[id]!.drinks!;
+      const radius = ANIMALS[id].radius!;
+      expect(snout - reach).toBeGreaterThan(8);
+      // Que quepa entero a este lado de la orilla, y que nadie lo empuje.
+      expect(room).toBeGreaterThan(radius);
+      const enclosure = readEnclosures(map).find((e) => e.penId === pen)!;
+      const waters = readWater(map);
+      const space = penSpace(enclosure, readProps(map), 16, waters);
+      const rng = seeded(4);
+      const sides = { left: 0, right: 0, none: 0 };
+      for (let i = 0; i < 400; i++) {
+        const [from, ...others] = spreadPositions(space, 2, rng);
+        const edge = waterEdge(space, waters, from!, others, reach);
+        sides[edge?.side ?? 'none']++;
+        if (!edge) continue;
+        expect(space.obstacles.some((r) => rectContains(r, edge.at))).toBe(false);
+        expect(edge.at.x).toBeGreaterThanOrEqual(space.inner.x + 8);
+        expect(edge.at.x).toBeLessThanOrEqual(space.inner.x + space.inner.width - 8);
+        for (const o of others) expect(distance(edge.at, o)).toBeGreaterThanOrEqual(24);
+      }
+      expect(sides.right).toBeGreaterThan(200);
+      expect(sides.left).toBe(0);
+    }
   });
 
   it('se aparta más de un grande que bebe: la gacela no va a un sitio al que no la dejaría llegar', () => {

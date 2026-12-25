@@ -260,6 +260,8 @@ export class PenLife {
     // Sucio no bebe ni pone cara de gusto: no hay dibujos de eso con barro.
     this.cuddleWait = 0;
     const { name, flip } = this.live(delta, this.grime!, walking, facing, false, calm, null, false);
+    // Si ya estaba en la orilla, que la deje: si no, se quedaría allí clavado hasta que lo bañaran.
+    this.full = shore !== null;
     return { name: name.startsWith(MUDDY) ? name : `${MUDDY}${name}`, flip };
   }
 

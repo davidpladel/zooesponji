@@ -9,7 +9,7 @@ import type { ResidentDef } from './pens';
  * pequeños, un 75 %. El panda va a 28 a propósito: el oso se tiene que ver más grande que el león.
  */
 export const HEIGHT_3D: Partial<Record<string, number>> = {
-  jirafa: 66, 'jirafa-pecas': 66, 'elefante-africano': 49, 'elefante-asiatico': 45, caballo: 39, 'caballo-lucero': 39, 'caballo-tizon': 39, 'caballo-mancha': 39, cebra: 35, 'cebra-zigzag': 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
+  jirafa: 66, 'jirafa-pecas': 66, 'elefante-africano': 49, 'elefante-africano-kali': 48, 'elefante-asiatico': 45, 'elefante-asiatico-mali': 43, caballo: 39, 'caballo-lucero': 39, 'caballo-tizon': 39, 'caballo-mancha': 39, cebra: 35, 'cebra-zigzag': 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
   leon: 26, leona: 24, gacela: 21, 'gacela-salto': 21, 'gacela-miel': 20, 'gacela-pipa': 16, pantera: 23, 'pantera-sombra': 23,
   cerdo: 18, 'cerdo-morrito': 18, 'cerdo-trufa': 17, 'cerdo-bellota': 18, 'cerdo-churro': 19,
   oveja: 20, 'oveja-bolita': 19, 'oveja-trueno': 20, 'oveja-algodon': 21, 'oveja-rizos': 20,
@@ -631,8 +631,66 @@ const gacela: Species3d = {
   },
 };
 
+/** Elefantes: de dónde sale cada gesto está en `art-work/elefante-3d/COMPORTAMIENTO.md` (repo privado). Africanos y asiáticos, dos especies con los mismos gestos. */
+const TRUNKFUL: readonly Step[] = [['bebe0', 320], ...times(3, loop('bebe', [1, 2], 260)), ['bebe3', 420], ['bebe4', 700]];
+const africano: Species3d = {
+  rest: 'pie',
+  gestures: {
+    guina: [['guino0', 80], ['guino1', 700], ['guino0', 80]],
+    // Se le escapa por la trompa, que sale disparada.
+    estornuda: [['estornuda0', 260], ['estornuda1', 560], ['estornuda2', 380], ['estornuda3', 800]],
+    bosteza: [['bosteza0', 240], ['bosteza1', 1200], ['bosteza0', 160], ['bosteza2', 700]],
+    // Llena la trompa y se ducha el lomo.
+    ducha: [['ducha0', 700], ['ducha1', 320], ...times(4, loop('ducha', [2, 3], 220)), ['ducha1', 400]],
+    // Coge tierra, ¡puf!, y se la echa por encima.
+    tierra: times(2, [['tierra0', 340], ['tierra1', 240], ['tierra0', 180], ['tierra2', 220], ['tierra3', 620]]),
+    abanica: times(5, loop('abanica', [0, 1, 2, 3], 130)),
+    // Coge una flor, la huele, y casi estornuda.
+    huele: [['huele0', 600], ['huele1', 1200], ['huele2', 620], ['huele1', 700]],
+    cabezada: [['cabezada0', 900], ['cabezada1', 1500], ['cabezada0', 350], ['cabezada1', 1200], ['cabezada2', 800]],
+  },
+  own: {
+    // Tembo tiene calor: se abanica cada vez más deprisa, hasta que casi despega.
+    'elefante-africano': [['propio0', 800], ...loop('propio', [1, 2], 260), ...loop('propio', [1, 2], 190), ...loop('propio', [1, 2], 130), ...times(3, loop('propio', [1, 2], 80)), ...times(6, loop('propio', [3, 4], 80)), ['propio5', 1300]],
+    // Kali se echa tierra hasta quedarse blanca de polvo, y se sacude.
+    'elefante-africano-kali': [['propio0', 600], ['propio1', 700], ['propio0', 400], ['propio1', 700], ['propio2', 1000], ...times(4, loop('propio', [3, 4], 110)), ['propio5', 1200]],
+  },
+  drinks: { steps: [...times(2, TRUNKFUL), ['bebe5', 1100]], every: 40_000, reach: 21, snout: 33, room: 24 },
+  soiled: { sacude: times(5, loop('barro-sacude', [0, 1, 2, 3], 90)) },
+  reactions: {
+    come: [['coge0', 200], ['coge1', 320], ...times(3, CHEW), ...loop('relame', [0, 1, 2, 1], 110), ...CHEER],
+    // Su favorita, el plátano, es lo único que sale dibujado en la trompa; en los asiáticos, la manzana.
+    especial: [['coge2', 320], ['coge3', 380], ...times(2, CHEW), ...times(3, CHEER), ...loop('relame', [0, 1, 2, 1], 110)],
+    rechaza: STOOP.rechaza,
+  },
+  sheets: {
+    paseo: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('estornuda', 4), ...range('bosteza', 3), ...WALK_FRAMES,
+      ...range('bebe', 6), ...range('ducha', 4), ...range('tierra', 4), ...range('abanica', 4), ...range('huele', 3), ...range('cabezada', 3), ...range('propio', 6),
+    ],
+    barro: muddy([...range('quieto', 4), ...range('parpadeo', 2), ...WALK_FRAMES, ...range('sacude', 4)]),
+    comida: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2),
+      ...['izq', 'cen', 'der'].flatMap((v) => [`mira-${v}`, `abre-${v}`]),
+      ...range('coge', 4), ...range('mastica', 4), ...range('relame', 3), ...range('asco', 3), ...range('feliz', 3),
+    ],
+    cuidado: [...CARE_FRAMES, ...BATH_FRAMES],
+  },
+};
+const asiatico: Species3d = {
+  ...africano,
+  // Más bajos: la trompa les llega un poco menos.
+  drinks: { ...africano.drinks!, reach: 18, snout: 30 },
+  own: {
+    // Raja llena la trompa, disimula, ¡chof!, ducha a quien pase… y le da la risa. Es solo el dibujo: no moja a nadie.
+    'elefante-asiatico': [['propio0', 800], ['propio1', 900], ...times(3, loop('propio', [2, 3], 210)), ...times(4, loop('propio', [4, 5], 210))],
+    // Mali pela un plátano con la trompa y se come lo de dentro.
+    'elefante-asiatico-mali': [['propio0', 900], ...times(3, [['propio1', 260], ['propio0', 200]]), ['propio2', 1000], ['propio3', 450], ['propio4', 1100], ['propio5', 1300]],
+  },
+};
+
 /** Las especies que ya tienen dibujos en 3D (los leones llevan su código propio: `core/leon3d.ts`). */
-export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo, gallina, gallo, pinguino, jirafa, cebra, gacela };
+export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo, gallina, gallo, pinguino, jirafa, cebra, gacela, 'elefante-africano': africano, 'elefante-asiatico': asiatico };
 
 /** Los leones, solo para estar malitos: sanos los llevan `LionLife` y `LionMeal`. */
 export const LION_3D: Species3d = {

@@ -383,29 +383,29 @@ tierra por encima. Así no se quema con el sol»; Raja, «se ducha con la trompa
 
 ### Tarea 1: Dibujar
 
-- [ ] Leer `elefante-3d/COMPORTAMIENTO.md`. Un solo modelo con dos formas (orejas, lomo, frente y colmillos). Imagen quieta de los cuatro en silueta negra: si africano y asiático no se distinguen así,
+- [x] Leer `elefante-3d/COMPORTAMIENTO.md`. Un solo modelo con dos formas (orejas, lomo, frente y colmillos). Imagen quieta de los cuatro en silueta negra: si africano y asiático no se distinguen así,
   retocar. **Una prueba de la trompa** antes que nada: enroscada, al suelo, a la boca y en alto, sin pliegues raros.
-- [ ] Las comunes, más en `paseo`: `bebe0-5` (al agua, aspira, a la boca, glup), `ducha0-3`, `tierra0-3`, `abanica0-3`, `huele0-2`, `cabezada0-2`, `revuelca0-3` y `propio0-5`.
-- [ ] La trompa se sale del cuadro al estirarla, más que ninguna otra cosa hasta ahora. Encuadre pensado para la trompa en alto, y comprobar el borde en todos los dibujos.
-- [ ] `cuidado`: los seis de baño y las risas, como los cerdos. Hoja `-barro` para el recinto.
-- [ ] `comida`: comen con la trompa, no agachándose (`coge0-2`, `mastica`). En Mali, `pela0-3` para el plátano, que en ella es `come`, no `especial`: ver la tarea 2.
+- [x] Las comunes, más en `paseo`: `bebe0-5` (al agua, aspira, a la boca, glup), `ducha0-3`, `tierra0-3`, `abanica0-3`, `huele0-2`, `cabezada0-2`, `revuelca0-3` (**no se hizo**: ver las dudas en la spec) y `propio0-5`.
+- [x] La trompa se sale del cuadro al estirarla, más que ninguna otra cosa hasta ahora. Encuadre pensado para la trompa en alto, y comprobar el borde en todos los dibujos.
+- [x] `cuidado`: los seis de baño y las risas, como los cerdos. Hoja `-barro` para el recinto.
+- [x] `comida`: comen con la trompa, no agachándose (`coge0-2`, `mastica`). **No se hizo** lo de Mali al comer: en Mali, `pela0-3` para el plátano, que en ella es `come`, no `especial`: ver la tarea 2.
 
 ### Tarea 2: En el juego
 
-- [ ] Beber con la trompa: se queda más lejos del agua (`reach` unos 18, `snout` unos 30; medir). Prueba con el mapa: encuentra sitio en los dos recintos con los dos dentro y con el charco
+- [x] Beber con la trompa: se queda más lejos del agua (`reach` unos 18, `snout` unos 30; medir). Prueba con el mapa: encuentra sitio en los dos recintos con los dos dentro y con el charco
   puesto, que también ocupa.
-- [ ] **Raja «ducha a quien pase cerca»:** las gotas van con el dibujo y caen a su lado; **no mojan a nadie** ni cambian nada. Si a David le gusta la idea de que la cuidadora se sacuda, es
+- [x] **Raja «ducha a quien pase cerca»:** las gotas van con el dibujo y caen a su lado; **no mojan a nadie** ni cambian nada. Si a David le gusta la idea de que la cuidadora se sacuda, es
   otra tarea.
-- [ ] **Mali y el plátano:** las reacciones van por especie, no por animal. Para que solo ella lo pele hace falta poder poner una reacción por aspecto y comida. Si son más de unas pocas
+- [x] **Mali y el plátano:** las reacciones van por especie, no por animal. Para que solo ella lo pele hace falta poder poner una reacción por aspecto y comida. Si son más de unas pocas
   líneas, se deja el plátano pelado en su gesto propio del recinto, y ya está.
-- [ ] Barro y baño: comprobar que `dressCleanAnimal` y la hoja `-barro` valen sin tocarlos. El elefante es el más grande en `CleanScene`: que las cuatro caras quepan en una pantalla baja apaisada, con la
+- [x] Barro y baño: comprobar que `dressCleanAnimal` y la hoja `-barro` valen sin tocarlos. El elefante es el más grande en `CleanScene`: que las cuatro caras quepan en una pantalla baja apaisada, con la
   trompa y las orejas, y que frotarle las orejas cuente.
-- [ ] La zona de toque y la carita (puntos 2 y 3), ya hechas: mirar que valen a 49 px.
+- [ ] La zona de toque y la carita (puntos 2 y 3), ya hechas: mirar que valen a 49 px (sin mirar con los elefantes).
 
 ### Tarea 3: Pruebas y enseñar
 
-- [ ] `tests/e2e/elefantes3d.spec.ts`: los cuatro con su hoja y uno que bebe sin pisar el agua; sucio y el baño entero; malito y curado. La comida, con una prueba unitaria.
-- [ ] Tira, GIF y foto de cada recinto, y una de los dos elefantes grises juntos.
+- [x] `tests/e2e/elefantes3d.spec.ts`: los cuatro con su hoja y uno que bebe sin pisar el agua; sucio y el baño entero; malito y curado. La comida, con una prueba unitaria.
+- [x] Tira, GIF y foto de cada recinto, y una de los dos elefantes grises juntos.
 
 **Puede fallar:** la trompa (es lo más difícil del zoo) y el tiempo: son dos especies, barro, baño y agua. Si a las dos horas no están los africanos, se parte.
 

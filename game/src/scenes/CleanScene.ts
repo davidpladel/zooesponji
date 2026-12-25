@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { idleFrame } from '../art/art';
+import { bathGrow } from '../core/bath3d';
 import { CLEAN_EFFORT, CLEAN_STEPS, FACES, faceFacing, isDone, isStepEnabled, startCleaning, stroke, type CleanStep, type CleaningState } from '../core/cleaning';
 import type { Vec } from '../core/movement';
 import { look3d } from '../data/looks3d';
@@ -116,7 +117,7 @@ export class CleanScene extends Phaser.Scene {
     this.drawPool();
     this.skin =
       this.animal instanceof Phaser.GameObjects.Sprite
-        ? dressCleanAnimal(this, this.animal, found.resident.species, look3d(found), () => this.cleaning, () => this.spots.clear())
+        ? dressCleanAnimal(this, this.animal, found.resident.species, look3d(found), () => this.cleaning, () => this.grow3d(height * 0.26))
         : null;
 
     addRibbonTitle(this, width / 2, top, Math.min(panelW * 0.6, 440), Phaser.Math.Clamp(height * 0.14, 40, 80), t(`book.page.${this.residentId}.title` as StringKey));
@@ -329,6 +330,14 @@ export class CleanScene extends Phaser.Scene {
     this.animal.setFlipX(facing === 'right').setAngle(facing === 'up' ? 180 : 0).setAlpha(facing === 'up' ? 0.85 : 1);
   }
 
+  /** Ya se ve en 3D: fuera las manchas de siempre y, si se había quedado pequeño, crece con su piscina y su sitio de frotar. */
+  private grow3d(target: number): void {
+    this.spots.clear();
+    this.baseScale *= bathGrow(target, this.animal.displayHeight);
+    this.animal.setScale(this.baseScale);
+    this.drawPool();
+  }
+
   /** Manchas de barro encima del animal; `amount` de 0 (limpio) a 1 (todo el barro). Siempre en el mismo sitio. */
   private drawSpots(amount: number): void {
     this.spots.clear();
@@ -356,7 +365,7 @@ export class CleanScene extends Phaser.Scene {
     const rx = this.animal.displayWidth * 0.75;
     const y = this.home.y + this.animal.displayHeight * 0.35;
     // A píxeles del retrato, fila a fila, como el charco del mundo.
-    const px = Math.max(2, this.animal instanceof Phaser.GameObjects.Sprite ? this.baseScale : 3);
+    const px = Math.max(2, this.animal instanceof Phaser.GameObjects.Sprite ? Math.round(this.baseScale) : 3);
     const spans = (cx: number, cy: number, ax: number, ay: number, color: number): void => {
       this.pool.fillStyle(color, 1);
       const rows = Math.max(1, Math.round(ay / px));

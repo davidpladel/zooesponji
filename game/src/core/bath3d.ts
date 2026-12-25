@@ -17,6 +17,11 @@ export const BATH_FRAMES: readonly string[] = [...poses.flatMap((name) => [name,
 /** ¿Trae esa especie los dibujos del baño? */
 export const hasBath = (def: Species3d): boolean => BATH_FRAMES.every((name) => def.sheets.cuidado.includes(name));
 
+/** Lo que tiene que llenar, como poco, del alto que pide la pantalla. */
+const BATH_FILL = 0.85;
+/** Cuánto crece en el baño: el retrato de siempre va a escala entera y, con un dibujo grande en una pantalla baja, se queda en la mitad. Nunca encoge. */
+export const bathGrow = (target: number, height: number): number => Math.max(1, (target * BATH_FILL) / height);
+
 /** Ms de cada dibujo de la risa y de la fiesta. */
 const LAUGH_MS = 200;
 const PARTY = ['feliz0', 'feliz1', 'feliz2', 'feliz1'] as const;

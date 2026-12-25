@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '../../src/art/manifest';
 import { CareLife, MealLife, PenLife, portraitPlace, sizeOf, type Species3d } from '../../src/core/animal3d';
-import { BATH_FRAMES, bathLook, hasBath } from '../../src/core/bath3d';
+import { BATH_FRAMES, bathGrow, bathLook, hasBath } from '../../src/core/bath3d';
 import { CLEAN_EFFORT, type CleaningState } from '../../src/core/cleaning';
 import { SheetLoader } from '../../src/core/sheetLoader';
 import { ANIMAL_IDS, ANIMALS, type AnimalId } from '../../src/data/animals';
@@ -714,6 +714,53 @@ describe('gacelas en 3D', () => {
     expect(Math.max(...Object.values(gazelle.walk!))).toBe(1.6);
     expect(gazelle.follows).toEqual({ [look3d(findResident('pipa')!)]: look3d(findResident('lola')!) });
     expect(Object.entries(SPECIES_3D).filter(([, def]) => def.walk || def.follows).map(([id]) => id)).toEqual(['gacela']);
+  });
+});
+
+describe('elefantes en 3D', () => {
+  it('en el baño no se quedan pequeños porque su dibujo de siempre no quepa a escala entera; quien ya llena, igual', () => {
+    // Pantalla de 360 y de 720: el retrato pide el 26 % del alto y el del elefante, de 48 px, se queda en 48 y en 144.
+    for (const [target, height] of [[93.6, 48], [187.2, 144]] as const) expect(height * bathGrow(target, height)).toBeCloseTo(target * 0.85);
+    // El de los cerdos (80 y 176) ya llena.
+    expect([bathGrow(93.6, 80), bathGrow(187.2, 176)]).toEqual([1, 1]);
+  });
+
+  const african = SPECIES_3D['elefante-africano']!;
+  const asian = SPECIES_3D['elefante-asiatico']!;
+  const looks = (ids: string[]): string[] => ids.map((id) => look3d(findResident(id)!));
+  it('los cuatro con su gesto; los africanos, más altos que los asiáticos', () => {
+    expect(looks(['tembo', 'kali'])).toEqual(Object.keys(african.own));
+    expect(looks(['raja', 'mali'])).toEqual(Object.keys(asian.own));
+    expect(looks(['tembo', 'kali', 'raja', 'mali']).map((look) => HEIGHT_3D[look])).toEqual([49, 48, 45, 43]);
+  });
+  it('comen con la trompa; el plátano (africanos) y la manzana (asiáticos), dibujados solo cuando los comen', () => {
+    const drawn = (id: 'elefante-africano' | 'elefante-asiatico', food: 'platano' | 'manzana' | 'lechuga'): boolean => SPECIES_3D[id]!.reactions[ANIMALS[id].reactions[food]!].some(([name]) => name === 'coge2');
+    expect([drawn('elefante-africano', 'platano'), drawn('elefante-africano', 'manzana'), drawn('elefante-africano', 'lechuga')]).toEqual([true, false, false]);
+    expect([drawn('elefante-asiatico', 'manzana'), drawn('elefante-asiatico', 'platano'), drawn('elefante-asiatico', 'lechuga')]).toEqual([true, false, false]);
+    for (const steps of Object.values(african.reactions)) for (const [name] of steps) expect(african.sheets.comida).toContain(name);
+  });
+  it('beben con la trompa: la llenan en el agua, se la llevan a la boca y, al final, contentos', () => {
+    for (const def of [african, asian]) {
+      const names = def.drinks!.steps.map(([name]) => name);
+      expect(names[0]).toBe('bebe0');
+      expect(names.indexOf('bebe1')).toBeLessThan(names.indexOf('bebe3'));
+      expect(names.at(-1)).toBe('bebe5');
+      for (const name of names) expect(def.sheets.paseo).toContain(name);
+    }
+  });
+  it('se bañan en 3D y, sucios, se sacuden: sus dibujos están en la hoja del barro', () => {
+    for (const def of [african, asian]) {
+      expect(hasBath(def)).toBe(true);
+      for (const [name] of def.soiled!.sacude!) expect(def.sheets.barro).toContain(name);
+    }
+  });
+  it('sucio en la orilla no bebe, y la deja: no se queda clavado hasta que lo bañan', () => {
+    const tembo = new PenLife(african, 'elefante-africano', seeded(7));
+    const seen = run(2000, (d) => tembo.update(d, false, 'left', false, false, 'left', false, { dirty: true }));
+    expect(seen.every((n) => n.startsWith('barro-') && !n.includes('bebe'))).toBe(true);
+    expect(tembo.sated).toBe(true);
+    tembo.update(16, true, 'left', false, false, null, false, { dirty: true });
+    expect(tembo.sated).toBe(false);
   });
 });
 
