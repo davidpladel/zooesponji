@@ -108,7 +108,7 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
   y `<look>-cuidado` (320 px) en WebP, con su `hojas.json` (`alto` y `suelo`: cuánto ocupa el animal de pie y dónde tiene las
   patas). `art:import` coge toda carpeta `*-3d` que tenga `juego/hojas.json`. Desde un worktree, que no está junto al repo
   privado: `$env:ZOO_PRIVATE_REPO = 'C:/Projects/games/zooesponji-private'` antes de importar.
-- **Datos:** `data/looks3d.ts`: `HEIGHT_3D` (alto en el recinto por aspecto) y `SPECIES_3D` (gestos de la especie, el propio de
+- **Datos:** `data/looks3d.ts`: `HEIGHT_3D` (alto en el recinto por aspecto), `SIZE_3D` (quien encoge sentado o en los retratos) y `SPECIES_3D` (gestos de la especie, el propio de
   cada animal, reacciones y qué dibujos tiene que traer cada hoja). Una especie nueva es una entrada más, sin código.
 - **Leones malitos:** `LION_3D` da sus datos a la pieza común; sanos siguen con `LionLife` y `LionMeal`. Su hoja `cuidado` se pide
   cuando enferman (`sickWatch`); si falta, van como sanos. La leona es la acompañante (`look3d` → `leona`) y enferma como

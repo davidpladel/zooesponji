@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '../../src/art/manifest';
-import { CareLife, MealLife, PenLife, portraitPlace, type Species3d } from '../../src/core/animal3d';
+import { CareLife, MealLife, PenLife, portraitPlace, sizeOf, type Species3d } from '../../src/core/animal3d';
 import { SheetLoader } from '../../src/core/sheetLoader';
 import { ANIMAL_IDS, type AnimalId } from '../../src/data/animals';
-import { atStart3d, HEIGHT_3D, LION_3D, look3d, species3d, SPECIES_3D } from '../../src/data/looks3d';
+import { atStart3d, HEIGHT_3D, LION_3D, look3d, SIZE_3D, species3d, SPECIES_3D } from '../../src/data/looks3d';
 import { findResident, PENS } from '../../src/data/pens';
 
 const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -366,6 +366,22 @@ describe('pandas en 3D', () => {
       expect([...kinds]).toEqual(expect.arrayContaining(['coge', 'mastica', 'feliz']));
       expect(kinds).not.toContain('agacha');
     }
+  });
+
+  it('sentados encogen un poco (de cuatro patas y bebiendo, no), y Jose queda bastante más pequeño que los dos adultos', () => {
+    const [mochi, pompon, jose] = ['panda', 'panda-pompon', 'panda-jose'].map((look) => SIZE_3D[look]!);
+    for (const name of ['quieto0', 'propio3', 'enfermo1', 'rueda2']) expect(sizeOf(name, mochi)).toBe(mochi!.seat);
+    for (const name of ['anda-lado3', 'pie-abajo0', 'bebe1']) expect(sizeOf(name, mochi)).toBe(1);
+    for (const adult of [mochi!, pompon!]) {
+      expect(adult.seat).toBeLessThan(1);
+      expect(adult.portrait).toBeLessThan(1);
+      expect(jose!.portrait / adult.portrait).toBeLessThan(0.75);
+      expect((HEIGHT_3D['panda-jose']! * jose!.seat) / (28 * adult.seat)).toBeLessThan(0.76);
+    }
+    // Los demás, como estaban.
+    expect(sizeOf('quieto0', SIZE_3D.pantera)).toBe(1);
+    const base = { y: 100, displayHeight: 40, originY: 0.5 };
+    expect(portraitPlace(base, 0.5)).toEqual({ feet: portraitPlace(base).feet, height: portraitPlace(base).height / 2 });
   });
 
   it('beben en la orilla, con su sitio y sus dibujos; la pantera sigue con lo suyo', () => {

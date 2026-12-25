@@ -42,6 +42,14 @@ export interface Species3d {
   sheets: Readonly<Record<Sheet3dKind, readonly string[]>>;
 }
 
+/** Cuánto encoge un animal sentado en el recinto, y cuánto en los retratos (de 0 a 1). */
+export interface Size3d {
+  seat: number;
+  portrait: number;
+}
+/** Lo que mide en el recinto con ese dibujo: a cuatro patas (anda, de pie o bebe), entero; si no, encogido. */
+export const sizeOf = (name: string, size: Size3d | undefined): number => (!size || /^(anda-|pie-|bebe)/.test(name) ? 1 : size.seat);
+
 const WALK_MS = 80;
 /** Ms de cada dibujo al nadar (son 4). */
 const SWIM_MS = 150;
@@ -279,7 +287,7 @@ export class CareLife {
 const PORTRAIT_SIZE = 1.05;
 const PORTRAIT_DROP = 0.1;
 
-/** Dónde pisa y cuánto mide de pie un retrato en 3D, según el sitio del dibujo de siempre. */
-export function portraitPlace(base: { y: number; displayHeight: number; originY: number }): { feet: number; height: number } {
-  return { feet: base.y + base.displayHeight * (1 - base.originY + PORTRAIT_DROP), height: base.displayHeight * PORTRAIT_SIZE };
+/** Dónde pisa y cuánto mide un retrato en 3D, según el sitio del dibujo de siempre. `size`: más pequeño que los demás. */
+export function portraitPlace(base: { y: number; displayHeight: number; originY: number }, size = 1): { feet: number; height: number } {
+  return { feet: base.y + base.displayHeight * (1 - base.originY + PORTRAIT_DROP), height: base.displayHeight * PORTRAIT_SIZE * size };
 }

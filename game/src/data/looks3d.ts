@@ -1,4 +1,4 @@
-import type { Species3d } from '../core/animal3d';
+import type { Size3d, Species3d } from '../core/animal3d';
 import { GESTURES, LION_FRAMES, range, REACTIONS, times, WALK_VIEWS, type Step } from '../core/leon3d';
 import type { AnimalId } from './animals';
 import type { ResidentDef } from './pens';
@@ -14,6 +14,14 @@ export const HEIGHT_3D: Partial<Record<string, number>> = {
   pinguino: 17, 'pinguino-hielo': 13, gallo: 15, gallina: 13,
   // Remo es un pato corredor, más alto y tieso; a Pluma, la pluma de la cabeza le cuenta en el alto (sin ella mide 13).
   pato: 13, 'pato-charco': 13, 'pato-pluma': 16, 'pato-remo': 16, 'pato-pio': 9,
+};
+
+/**
+ * Quien no va a su tamaño de siempre: `seat`, cuánto encoge en el recinto cuando no está a cuatro patas (sentado se ve más alto que de pie);
+ * `portrait`, cuánto mide al comer, en la clínica y en la cura, frente a los demás. Los pandas, más pequeños, y Jose, mucho más que los adultos (lo pidió David).
+ */
+export const SIZE_3D: Partial<Record<string, Size3d>> = {
+  panda: { seat: 0.9, portrait: 0.85 }, 'panda-pompon': { seat: 0.85, portrait: 0.85 }, 'panda-jose': { seat: 0.85, portrait: 0.6 },
 };
 
 const loop = (name: string, order: readonly number[], ms: number): Step[] => order.map((i): Step => [`${name}${i}`, ms]);

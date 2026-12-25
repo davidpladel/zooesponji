@@ -68,6 +68,13 @@ const watch = (page: Page, hook: 'feedLion3d' | 'cureAnimal3d', ms: number): Pro
     [hook, ms] as const,
   );
 
+/** Lo que mide el panda que está comiendo: el alto de su cuadro (los tres lo llenan casi igual). */
+const mealHeight = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const feed = (window as unknown as { __GAME__: Phaser.Game }).__GAME__.scene.getScene('Feed');
+    return (feed.children.list as Phaser.GameObjects.Image[]).find((o) => o.texture?.key.startsWith('3d-panda'))!.displayHeight;
+  });
+
 test('recinto: los tres con su hoja y su gesto; Jose, comprado a mitad; beben en la orilla sin entrar en el agua', async ({ page }) => {
   const errors = await start(page);
   await lab(page);
@@ -145,10 +152,18 @@ test('Pompón come con las manos y pone cara de asco; Jose, malito y curado', as
   await lab(page);
   await page.evaluate(() => window.__ZOO__!.openFeed('pompon'));
   await page.waitForFunction(() => window.__ZOO__!.feedLion3d() !== null);
+  const adult = await mealHeight(page);
   const carrot = await give(page, 'zanahoria', 2400);
   expect(carrot).toEqual(expect.arrayContaining(['coge', 'mastica']));
   expect(carrot).not.toContain('asco');
   expect(await give(page, 'carne', 1200)).toContain('asco');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Feed'));
+
+  // Jose, la cría, bastante más pequeño que los adultos.
+  await page.evaluate(() => window.__ZOO__!.openFeed('jose'));
+  await page.waitForFunction(() => window.__ZOO__!.feedLion3d() !== null);
+  expect((await mealHeight(page)) / adult).toBeLessThan(0.85);
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Feed'));
 

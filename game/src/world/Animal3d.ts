@@ -1,11 +1,11 @@
 import * as Phaser from 'phaser';
 import { artUrl, getArt, key3d } from '../art/art';
 import type { Sheet3d } from '../art/manifest';
-import { CareLife, MealLife, PenLife, portraitPlace, type Sheet3dKind, type Species3d } from '../core/animal3d';
+import { CareLife, MealLife, PenLife, portraitPlace, sizeOf, type Sheet3dKind, type Species3d } from '../core/animal3d';
 import type { FoodLook } from '../core/leon3d';
 import { SheetLoader } from '../core/sheetLoader';
 import type { AnimalId, Reaction } from '../data/animals';
-import { HEIGHT_3D, species3d } from '../data/looks3d';
+import { HEIGHT_3D, SIZE_3D, species3d } from '../data/looks3d';
 import { dress, headingOf, scaleFor } from './Leon3d';
 
 /**
@@ -99,6 +99,10 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
   const heading = headingOf(base);
   const lifts = def.lift?.[look];
   let lift = 0;
+  const small = SIZE_3D[look];
+  // Sus hojas se sacan con la misma cámara: mandan las medidas de la de paseo, y malito no cambia de tamaño.
+  const alto = small && getArt()?.dibujos3d[sheetName(look, 'paseo')]?.alto;
+  let size = 1;
   const isSick = sickWatch(scene, base, species, look);
   dress(
     scene,
@@ -111,18 +115,19 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
       if (life.sated) setShore3d(base, null);
       base.setData(BUSY, life.busy);
       lift += ((lifts?.[frame.name] ?? 0) - lift) * Math.min(1, delta / LIFT_MS);
+      size += (sizeOf(frame.name, small) - size) * Math.min(1, delta / LIFT_MS);
       return frame;
     },
     (skin, info) => {
-      const scale = scaleFor(info, height);
+      const scale = scaleFor(alto ? { ...info, alto } : info, height * size);
       skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y + (PEN_FEET - lift * height) * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale);
     },
   );
 }
 
 /** Con las patas donde las tiene el retrato de siempre, y siguiendo sus botes. */
-function placePortrait(base: Phaser.GameObjects.Sprite, skin: Phaser.GameObjects.Image, info: Sheet3d): void {
-  const { feet, height } = portraitPlace(base);
+function placePortrait(base: Phaser.GameObjects.Sprite, skin: Phaser.GameObjects.Image, info: Sheet3d, look: string): void {
+  const { feet, height } = portraitPlace(base, SIZE_3D[look]?.portrait);
   // A lo ancho, la proporción que tenga en ese momento el de siempre (sus botes lo aplastan y lo estiran).
   const flat = (base.scaleX / base.scaleY) * height;
   skin
@@ -146,7 +151,7 @@ export function dressMealAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Sp
   void ready(scene, base, species, look, kinds).then((ok) => {
     if (!ok) return;
     const frames = kinds.flatMap((kind) => def.sheets[kind]);
-    dress(scene, base, kinds.map((kind) => sheetName(look, kind)), frames, (delta) => life.update(delta, sick, isTutorial(scene)), (skin, info) => placePortrait(base, skin, info));
+    dress(scene, base, kinds.map((kind) => sheetName(look, kind)), frames, (delta) => life.update(delta, sick, isTutorial(scene)), (skin, info) => placePortrait(base, skin, info, look));
   });
   return life;
 }
@@ -157,7 +162,7 @@ export function dressCareAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Sp
   if (!def) return null;
   const life = new CareLife(def);
   void ready(scene, base, species, look, ['cuidado']).then((ok) => {
-    if (ok) dress(scene, base, [sheetName(look, 'cuidado')], def.sheets.cuidado, (delta) => life.update(delta), (skin, info) => placePortrait(base, skin, info));
+    if (ok) dress(scene, base, [sheetName(look, 'cuidado')], def.sheets.cuidado, (delta) => life.update(delta), (skin, info) => placePortrait(base, skin, info, look));
   });
   return life;
 }
