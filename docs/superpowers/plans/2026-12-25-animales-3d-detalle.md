@@ -299,3 +299,32 @@ Son orientativos: se miden sobre el dibujo ya sacado. La prueba de `tests/unit/f
 
 - [ ] `tests/e2e/jirafas3d.spec.ts`: las dos con su hoja, tocar la cabeza abre su ficha y una bebe sin pisar el agua; plátano, `especial`, con la cabeza entera en pantalla; malita y curada.
 - [ ] Tira, GIF y foto de la sabana con los demás animales de siempre al lado: durante dos bloques conviven los dos estilos.
+
+---
+
+## Bloque 12 — Cebras (una sesión)
+
+Raya y Zigzag (en `PENS.sabana`, especie `cebra`; aspectos `cebra` y `cebra-zigzag`). En el libro (`es.ts:280`): Raya, «tiene tantas rayas que nadie ha podido contarlas.
+¿Lo intentas tú?»; Zigzag, «nunca anda recto. Sus rayas son de color chocolate».
+
+- **Comidas** (`animals.ts:79`): lechuga y zanahoria, `come`; manzana, `especial`; pescado y piedra, `rechaza`.
+- **Altos:** `cebra` 35 (ya está) y `cebra-zigzag` 35. Radio, 11.
+- **Recinto:** la sabana. La charca, con los números y el reparto del bloque 11.
+- **Reutiliza:** el cuerpo, las patas y la manera de andar de `caballo_juego.py` (bloque 8), con otra cabeza, crin y cola. En el juego, `drinks`.
+
+### Tarea 1: Dibujar
+
+- [ ] Leer `cebra-3d/COMPORTAMIENTO.md`. **Las rayas son lo difícil.** Van pintadas sobre el cuerpo según su forma, sin seguir a la cámara. Primero solo ocho dibujos de andar de lado, reducidos
+  a 35 px, en un GIF: si las rayas bailan o parpadean, menos y más gruesas. Con eso bien, lo demás.
+- [ ] Las comunes, más en `paseo`: `polvo0-3`, `rasca0-3`, `mosca0-3`, `ladra0-1`, `cabezada0-2`, `bebe0-3` y `propio0-4`.
+
+### Tarea 2: En el juego
+
+- [ ] «Nunca anda recto»: hacer que Zigzag vaya en zigzag de verdad cambiaría los caminos y los choques. **Se hace con el dibujo:** sus `anda-*` se balancean a un lado y a otro y cruza
+  las patas. La posición no cambia, y no hay que tocar `flock.ts`.
+- [ ] Beber con los números del bloque 11, medidos sobre su dibujo.
+
+### Tarea 3: Pruebas y enseñar
+
+- [ ] `tests/e2e/cebras3d.spec.ts`: las dos con su hoja y una bebe; manzana, `especial`, y piedra, `asco`; malita y curada.
+- [ ] Tira, GIF y foto con las jirafas. Ponerla al lado de un caballo: no puede ser «un caballo pintado».
