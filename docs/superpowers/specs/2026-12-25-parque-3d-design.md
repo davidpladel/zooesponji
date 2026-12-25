@@ -306,12 +306,12 @@ dibujos nuevos: sale el de siempre.
 
 - **Hecho:** suelo entero con caminos de curva suave, río, estanque, puente y plaza; arco; setos en vez de muro; árboles, flores, farolas y las piezas del inventario; vallas, puertas que se abren
   al acercarse la cuidadora y cartel redondo de las 12 jaulas; fachadas de tienda, clínica y acuario; tablón; y el mapa del botón, con el zoo dibujado.
-- **Se mueve:** viento (siempre hacia la derecha), río, cascada con espuma y ondas, patos con estela, barca, mariposas, hojas, columpio y molino. Con «reducir movimiento» en el móvil, todo quieto.
+- **Se mueve:** viento (siempre hacia la derecha), río, cascada con espuma y ondas, patos con estela, barca, mariposas, hojas, columpio y molino; banderines, estandartes y molinillos; y el agua de la fuente grande y de las fuentes trompita. Con «reducir movimiento» en el móvil, todo quieto.
 - **Cómo funciona:** `world/Park3d.ts` (suelo por trozos y piezas cercanas), `world/ParkAlive.ts` (lo que se mueve), `core/park3d.ts` y `core/parkWind.ts`. Los sitios salen de
   `parque.json`, que hace `parque.py` en el repo privado leyendo `zoo.tmj`. Las sombras van pintadas en el suelo: no cuestan nada.
 - **Comprobado con programa en el mapa entero:** ninguna pieza pisa un camino ni tapa una puerta o un cartel redondo, y los bancos miran a su camino. Que nada tape a los animales solo se ha mirado en capturas. Se quitó una farola, junto a la puerta de las cabras.
-- **Memoria (calculada):** lámina de piezas 15,5 MB; suelo, 2,1 MB por trozo y seis como mucho en un móvil; cascada 1,5; río 0,3; mapa 1,1. En disco, 1,7 MB. **Sin medir en un móvil.**
-  En el PC, una sola pasada: 190 MB y 60 fotogramas por segundo con el parque nuevo; 128 MB y 53 sin él.
+- **Memoria (calculada):** láminas de piezas 17,5 MB (15,5 antes de los banderines); suelo, 2,1 MB por trozo y seis como mucho en un móvil; cascada 1,5; río 0,3; mapa 1,1. En disco, 1,7 MB. **Sin medir en un móvil.**
+  En el PC, una sola pasada, antes de los banderines: 190 MB y 60 fotogramas por segundo con el parque nuevo; 128 MB y 53 sin él.
 - **Decidido al construir:** el arco va en (784,1090), al norte del puente; las farolas de la entrada, en (724,1172) y (838,1172), al sur del río.
 - **Falta:** el interior de las jaulas (sesión de recintos); que los tableros abran el mapa, con su estadística (inventario, «Los tableros del mapa»); la página del portón en el libro, que sigue con el dibujo
   de siempre; y **volver a colocarlo todo en el zoo grande**. El código vale para cualquier medida, pero en `vallas.py`, `parque.py`, `sitios.json` y `verde.json` los sitios son los del mapa de hoy.
@@ -340,7 +340,7 @@ dibujos nuevos: sale el de siempre.
 
 ## El zoo grande (David, 2026-12-25)
 
-**Plano aprobado por David:** de 117×75 a **175×109 casillas**. Sustituye a «solo crece la de los pingüinos» y a la charca de elefantes de 96×80. Cada jaula sigue en su zona y con las mismas vecinas.
+**Plano aprobado por David:** de 117×75 a **184×111 casillas** (David vio 175×109; las jaulas miden lo mismo). Las casillas de más son para que tienda y clínica no tapen a las cabras y para el arroyo de la derecha. Sustituye a «solo crece la de los pingüinos» y a la charca de elefantes de 96×80. Cada jaula sigue en su zona y con las mismas vecinas.
 Borrador y programas, en el repo privado (`art-work/parque-3d/mapa-nuevo/`). `make-zoo-map.mjs` y `zoo.tmj` del juego, sin tocar.
 
 | Jaula | Animales | Suelo por dentro, en casillas | Agua, en casillas |
@@ -357,8 +357,9 @@ Borrador y programas, en el repo privado (`art-work/parque-3d/mapa-nuevo/`). `ma
 | Cerdos | 5 | 14×9 → 20×14 | charco de barro |
 | Leones | 2 | 14×9 → 18×12 | — |
 
-- **Caminos:** anillo y avenidas, de 2 a 3 casillas; la cruz, de 3 a 5.
-- **Tiempo andando a la velocidad de hoy** (rutas del juego): el viaje más largo pasa de 31 a 45 s; el medio, de 15 a 21 s. Se compensa corriendo cuando va lejos (`2026-12-25-correr-y-trotar-design.md`).
+- **Caminos:** anillo y avenidas, de 2 a 3 casillas; la cruz, de 3 a 5. **En curva, como el río** (David); el suelo se pinta con las curvas, no con las casillas (`rutas.json`, `rio.json`).
+- **La cascada grande, desde el camino** (David: «está muy lejos del camino»): el anillo pasa por delante. Al llegar, la cámara se aleja y sube para que quepa entera con la cuidadora (en 844×390, de 2 a 1,75) y vuelve sola. Probado en cálculo con tres móviles y una tableta; falta ponerlo en el juego y mirar que los botones no la tapen.
+- **Tiempo andando a la velocidad de hoy** (rutas del juego): atajando en diagonal, el viaje más largo pasa de 27 a 40 s; el medio, de 12 a 17 s. Se compensa corriendo cuando va lejos (`2026-12-25-correr-y-trotar-design.md`).
 - **Comprobado con el código del juego, en el borrador:** se llega a todas las puertas y a todo el suelo libre de cada jaula; los que tienen charca encuentran sitio para beber; pingüinos, patos y elefantes nadan sin pisarse y siempre tienen orilla para salir.
 - **Los elefantes caben en su charca:** mide 208×144 px y necesitan 84×36 de agua útil (ideal, 100×44), medido en sus dibujos por la sesión de los elefantes. Ya tienen dibujos de chapotear y de revolcarse. Juega uno cada vez.
   Falta: que usen la charca grande y no solo el charco de 48×48; repasar `low: 9` de `wallows` (`looks3d.ts`) y `PUDDLE_WATER` (`Pens.ts`) con ella puesta; y una **pieza de agua de delante**, pintada por encima de ellos, para que parezcan metidos hasta la tripa: en sus dibujos llevan las patas enteras.
@@ -369,20 +370,22 @@ David: «los niños no deben perder sus avances, monedas, animales, jaulas abier
 
 1. **Todo lo guardado se conserva** (`core/save.ts`): monedas, animales de cada jaula, tienda abierta, Luna y clínica; ajustes (música, sonidos, mando, estadísticas, idioma); libro; tutoriales ofrecidos; visitas a la tienda y a la clínica; animales sucios o malitos y charcos de barro; aviso de la silla y mapa abierto. **Los nombres internos de jaulas y animales no cambian.**
 2. **Nada de lo guardado depende del mapa:** no se guarda ninguna posición. La cuidadora sale siempre de la entrada y los animales se reparten dentro de su jaula al abrir. Hay que comprobar que el reparto del mapa nuevo no pone a nadie en una valla, en el agua o en una roca.
-3. **Pruebas antes que el código:** partidas de versiones publicadas (vacía, a medias, con todo y a mitad del tutorial). Cada una se abre, lo conserva todo y se puede jugar. Guardar y volver a abrir no cambia nada.
+3. **Pruebas antes que el código (hechas, `partidas-viejas.test.ts`):** partidas de versiones publicadas (vacía, a medias, con todo y a mitad del tutorial). Cada una se abre, lo conserva todo y se puede jugar. Guardar y volver a abrir no cambia nada.
 4. **No hace falta convertir nada** ni subir la versión del guardado, así que no puede convertirse dos veces. Si algún día se guarda un sitio, llevará su versión de mapa.
 
 ### Recintos por dentro, a la medida nueva
 
-Colocados los doce en el borrador (`recintos_grandes.py`). Las piezas nuevas están programadas y **sin dibujar en Blender**.
+**Dibujados y montados los doce** (2026-12-25), con las piezas nuevas de cabras, panteras, pandas y pingüinos. Fotos en el repo privado (`laminas/propuestas/jaula-grande-*.png`). **Fuera del juego**, y falta que David los apruebe.
 
 - **Cabras:** risco de seis repisas a cuatro alturas, cueva honda con techo que vuela y tronco puente. Idea: [ibex de Jerusalén](https://www.jpost.com/in-jerusalem/features/between-a-rock-and-a-high-place), con montículo, repisas, rocas y cuevas pequeñas; [cabras del zoo Smithsonian](https://www.nationalzoo.si.edu/node/15780), con tocones y puente.
 - **Pandas:** bosquecillo de bambú, dos tarimas con rampa, columpio de tronco, pelota de cañas y tronco. Idea: [Berlín](https://www.zoo-berlin.de/en/latest/news/detail/plans-unveiled-for-our-panda-paradise), con columpios y sitios para trepar; [Smithsonian](https://nationalzoo.si.edu/node/17413), con estructuras de madera; [Pekín](https://www.globaltimes.cn/page/202607/1366048.shtml), con pelotas de bambú.
 - **Panteras:** arroyo entre rocas, dos saltos con repisa, poza y río que cruza la jaula, con un vado para pasar.
 - **Pingüinos:** el agua sale de una boca en el hielo, corre por un canal y cae.
-- **El agua que cae, rehecha** (`salto.py`): un solo cauce desde que asoma hasta el pie. Avanza por tiempo de bajada: despacio en lo llano, y se estira al caer. Bocetos en movimiento con las rocas ya dibujadas; falta que David los vea.
+- **El agua que cae, rehecha** (`salto.py`): un solo cauce desde que asoma hasta el pie. Avanza por tiempo de bajada: despacio en lo llano, y se estira al caer. Falta pasarla al formato del juego.
 
-**Gestos.** Ya hay, en cabras, `brinco`, `topetazo`, `rasca` y `rumia`; en pandas, `rueda`, `espalda` y el gesto propio (la voltereta de Pompón, entre otros). Las cabras pueden subir con `brinco`, de repisa en repisa. **Faltan por dibujar:** panda trepando, sentado en el columpio y empujando la pelota; cabra tumbada en lo alto, si se quiere. Subirse a una repisa es código nuevo: hoy nadie se pone a otra altura, y las repisas van bloqueadas en el borrador.
+**Trepar y jugar:** en su propia spec, `2026-12-25-trepar-y-jugar-design.md`. Valen los gestos que ya hay; es código nuevo.
+
+**Retoques pendientes (Blender):** el final del río de las panteras, que se meta de verdad por el hueco; tobogán de los pingüinos, mayor y que acabe en el agua; sus piedras, menos repetidas.
 
 ### Qué arrastra en el juego
 
