@@ -28,6 +28,21 @@ Antes de una prueba de juego se mira que no haya otra en marcha. Mientras se esp
 Los elefantes dibujan en los huecos: paran entre dos tandas cuando otra sesión pide Blender y siguen cuando acaba.
 Después quedan el repaso de bocas de las 13 especies y Churro. Aparte, en la carpeta de la 2.14.0 y sin Blender: `planes-2-14`, los arreglos.
 
+## A quién se escribe
+
+- `principal`: `local_a77e6c8b-e727-4f75-af4e-28c6424c5a9e`
+- `parque-exterior`: `local_c12eab25-2ede-41d8-8682-866731936d12`
+- `parque-recintos`: `local_5892c910-11d7-4629-b79f-791e8d27d23f`
+- `elefantes-3d`: `local_39594c82-8038-4967-a7ef-cebc8c5c8f29`
+- `caballos-3d`: `local_ced3730d-b763-4c94-aad0-c32ba3db7382`
+- `visitantes-3d`: `local_40384287-cc28-40c6-9f06-4e61f7e7cc20`
+- `interior-tienda`: `local_d67ec0bd-716c-49c4-be71-a6135e33de1a`
+- `interior-clinica`: `local_595a8135-1132-4aac-90f5-3b4fa64fc386`
+- `interior-acuario`: `local_ca5a6902-57d1-40af-bc8d-428c6c0283f9`
+- `luna-3d`: `local_31faf021-f32e-4d64-a6a9-74335dd36446`
+- `menus-3d`: `local_51348aa4-b820-45d5-abb8-d976c82ae69f`
+- `planes-2-14`: `local_8cb4af78-7dfc-44bd-bd8f-2eda07da68c7`
+
 ## Decidido para no parar
 
 - **Lo que David tenía que elegir viendo una lámina:** se hace la lámina, se aplica la opción recomendada y se deja la otra guardada. Se apunta en su spec,
