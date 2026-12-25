@@ -410,6 +410,8 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Africano y asiático se distinguen por la silueta:** los africanos, orejas de abanico y lomo hundido; los asiáticos, orejas pequeñas, lomo redondo y dos bultos en la frente. Y por el tamaño: 49 y 48 px
   contra 45 y 43.
 - **Cada uno, sin leer:** Tembo, gris con flequillo; Kali, de color arena, con pestañas y ojos verdes; Raja, gris azulado con cuatro pelos de punta; Mali, marrón, con motas rosas y sin colmillos.
+- **Ojos nuevos (2026-12-25):** los de antes no gustaron: muy grandes, y de tres cuartos el del otro lado asomaba como pegado. De dos propuestas (A, pequeños y dulces; B, como los demás), David elige
+  los **A**, para los cuatro. Lámina: `elefantes-ojos-propuestas.png` (repo privado). **Falta rehacer las hojas y el cartel redondo.**
 - **La trompa** sale de la cara sin costura y es una curva con nombre (`TROMPA` en `elefantes_juego.py`): al suelo, al agua, a la boca, en alto, hacia atrás. Con ella beben, se duchan, se echan tierra, huelen una flor,
   comen y estornudan.
 - **Su gesto:** Tembo se abanica cada vez más deprisa hasta que casi despega; Kali se echa tierra, se queda blanca de polvo y se sacude; Raja disimula, ducha a quien pase y se ríe; Mali pela un plátano y se
