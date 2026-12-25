@@ -342,7 +342,8 @@ Borrador y programas, en el repo privado (`art-work/parque-3d/mapa-nuevo/`). `ma
 - **Caminos:** anillo y avenidas, de 2 a 3 casillas; la cruz, de 3 a 5.
 - **Tiempo andando a la velocidad de hoy** (rutas del juego): el viaje más largo pasa de 31 a 45 s; el medio, de 15 a 21 s. Se compensa corriendo cuando va lejos (`2026-12-25-correr-y-trotar-design.md`).
 - **Comprobado con el código del juego, en el borrador:** se llega a todas las puertas y a todo el suelo libre de cada jaula; los que tienen charca encuentran sitio para beber; pingüinos, patos y elefantes nadan sin pisarse y siempre tienen orilla para salir.
-- **Los elefantes caben los dos en su charca,** pero para que se bañen faltan sus dibujos en el agua y el gesto. Agrandarla no basta.
+- **Los elefantes caben en su charca:** mide 208×144 px y necesitan 84×36 de agua útil (ideal, 100×44), medido en sus dibujos por la sesión de los elefantes. Ya tienen dibujos de chapotear y de revolcarse. Juega uno cada vez.
+  Falta: que usen la charca grande y no solo el charco de 48×48; repasar `low: 9` de `wallows` (`looks3d.ts`) y `PUDDLE_WATER` (`Pens.ts`) con ella puesta; y una **pieza de agua de delante**, pintada por encima de ellos, para que parezcan metidos hasta la tripa: en sus dibujos llevan las patas enteras.
 
 ### Nadie pierde sus avances
 
