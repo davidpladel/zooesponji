@@ -362,3 +362,53 @@ las gacelas. Se esconde detrás de Lola».
 - [ ] Tira, GIF y foto de la sabana entera, los ocho juntos. Es buena foto para que David mire si los tamaños se ven bien entre ellos.
 
 **Puede fallar:** que parezcan las cabras de al lado. Cuello y patas largos, cuernos hacia atrás con anillos y raya negra.
+
+---
+
+## Bloque 14 — Elefantes (una sesión; si no llega, se parte: primero africanos, luego asiáticos)
+
+Tembo y Kali (`PENS['elefantes-africanos']`, especie `elefante-africano`) y Raja y Mali (`PENS['elefantes-asiaticos']`, especie `elefante-asiatico`). Aspectos: `elefante-africano`,
+`elefante-africano-kali`, `elefante-asiatico` y `elefante-asiatico-mali`. En el libro (`es.ts:294-300`): Tembo, «las orejas enormes. Se abanica con ellas cuando hace calor»; Kali, «se echa
+tierra por encima. Así no se quema con el sol»; Raja, «se ducha con la trompa. ¡Y ducha a quien pase cerca!»; Mali, «marrón y muy lista. Pela los plátanos con la trompa».
+
+- **Comidas** (`animals.ts:153` y `:163`): africanos, lechuga y manzana, `come`; plátano, `especial`; carne y calcetín, `rechaza`. Asiáticos, lechuga y plátano, `come`; manzana, `especial`; pescado y
+  piedra, `rechaza`.
+- **Altos:** `elefante-africano` 49 y `elefante-asiatico` 45 (ya están); `elefante-africano-kali` 48 y `elefante-asiatico-mali` 43. Radio, 18.
+- **Recintos:** 256×176 px cada uno, en (848,64) y (1136,64). Charca de 48×48 en (176,48) de cada uno: a su derecha solo quedan 16 px, así que **beben por la izquierda**. Además, el
+  charco de barro. En el de los africanos, un tronco tumbado y una acacia; en el de los asiáticos, palmera, árbol y bambú.
+- **Reutiliza:** el baño y el barro del bloque 7 enteros, `drinks`, y `tail` de `cuidadora_juego.py` para la trompa (mirar que llegue: la trompa se enrosca más que un pelo).
+
+### Tarea 1: Dibujar
+
+- [ ] Leer `elefante-3d/COMPORTAMIENTO.md`. Un solo modelo con dos formas (orejas, lomo, frente y colmillos). Imagen quieta de los cuatro en silueta negra: si africano y asiático no se distinguen así,
+  retocar. **Una prueba de la trompa** antes que nada: enroscada, al suelo, a la boca y en alto, sin pliegues raros.
+- [ ] Las comunes, más en `paseo`: `bebe0-5` (al agua, aspira, a la boca, glup), `ducha0-3`, `tierra0-3`, `abanica0-3`, `huele0-2`, `cabezada0-2`, `revuelca0-3` y `propio0-5`.
+- [ ] La trompa se sale del cuadro al estirarla, más que ninguna otra cosa hasta ahora. Encuadre pensado para la trompa en alto, y comprobar el borde en todos los dibujos.
+- [ ] `cuidado`: los seis de baño y las risas, como los cerdos. Hoja `-barro` para el recinto.
+- [ ] `comida`: comen con la trompa, no agachándose (`coge0-2`, `mastica`). En Mali, `pela0-3` para el plátano, que en ella es `come`, no `especial`: ver la tarea 2.
+
+### Tarea 2: En el juego
+
+- [ ] Beber con la trompa: se queda más lejos del agua (`reach` unos 18, `snout` unos 30; medir). Prueba con el mapa: encuentra sitio en los dos recintos con los dos dentro y con el charco
+  puesto, que también ocupa.
+- [ ] **Raja «ducha a quien pase cerca»:** las gotas van con el dibujo y caen a su lado; **no mojan a nadie** ni cambian nada. Si a David le gusta la idea de que la cuidadora se sacuda, es
+  otra tarea.
+- [ ] **Mali y el plátano:** las reacciones van por especie, no por animal. Para que solo ella lo pele hace falta poder poner una reacción por aspecto y comida. Si son más de unas pocas
+  líneas, se deja el plátano pelado en su gesto propio del recinto, y ya está.
+- [ ] Barro y baño: comprobar que `dressCleanAnimal` y la hoja `-barro` valen sin tocarlos. El elefante es el más grande en `CleanScene`: que las cuatro caras quepan en una pantalla baja apaisada, con la
+  trompa y las orejas, y que frotarle las orejas cuente.
+- [ ] La zona de toque y la carita (puntos 2 y 3), ya hechas: mirar que valen a 49 px.
+
+### Tarea 3: Pruebas y enseñar
+
+- [ ] `tests/e2e/elefantes3d.spec.ts`: los cuatro con su hoja y uno que bebe sin pisar el agua; sucio y el baño entero; malito y curado. La comida, con una prueba unitaria.
+- [ ] Tira, GIF y foto de cada recinto, y una de los dos elefantes grises juntos.
+
+**Puede fallar:** la trompa (es lo más difícil del zoo) y el tiempo: son dos especies, barro, baño y agua. Si a las dos horas no están los africanos, se parte.
+
+---
+
+## Cuando acaben los nueve
+
+- **Tanda final** del plan: la entera, una vez. Con todo en 3D conviene añadir una mirada a la memoria (punto 5 del principio) en el móvil más flojo que haya a mano.
+- **Lo que este documento deja fuera a propósito:** montar en 3D, la catarata y la charca grande de los pingüinos, que la ducha moje, y los sonidos por especie.
