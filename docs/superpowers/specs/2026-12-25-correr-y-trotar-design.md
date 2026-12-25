@@ -29,7 +29,8 @@ Segundos de puerta a puerta, con las rutas del juego sobre el borrador `mapa-nue
 | El normal entre dos sitios (mediana) | 1.064 px | 17 | 12 | 7 |
 | *Hoy, el más largo* | *1.731 px* | *27* | – | *17* |
 
-El plano que vio David dice 45 y 32 segundos: sale de una distancia mayor, unos 2.880 px. **Falta que recintos confirme de qué punto a qué punto.**
+El plano que vio David dice 45 y 32 segundos: es acuario – elefantes asiáticos, 2.864 px del mapa, sin atajar en diagonal y sin la vista B. Confirmado por recintos, que da por
+buenos estos. Las curvas y el camino a la cascada pueden mover algo las distancias; las puertas no se mueven. Si cambian más de un 5 %, avisa y se rehace la tabla.
 
 ## Cuándo corre
 
