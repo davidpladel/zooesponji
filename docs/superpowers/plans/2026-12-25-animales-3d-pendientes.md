@@ -40,7 +40,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       - [ ] Silla de montar de la valla del establo: sigue en píxeles. Cartel del establo: falta la gallina.
       - [ ] Postes con flechas y dibujos en cada cruce del zoo grande, y que no queden claros vacíos (casa del árbol, campamento, tobogán).
       - [ ] Botones de tienda y mapa: siguen en píxeles.
-      - [ ] La cruz roja ya está dibujada en la fachada nueva de la clínica; la decide David.
+      - [ ] **Cruz de la clínica: verde con una huella blanca** (decidido por David, 2026-12-25), en la fachada y en todo el juego (`game/src/ui/redCross.ts`).
+- [ ] **Acuario por fuera, con forma de cúpula** (David, 2026-12-25): a una niña le pareció feo; hoy es una caja larga con tejado a rayas. Gran cúpula de cristal con el agua y los peces dentro, en el estilo del juego.
+      Primero, dos propuestas para que David elija. Los edificios reales son solo referencia: ni copiarlos ni poner sus marcas.
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
       Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Abiertas también dentro del juego con el mapa grande (`mapa-grande.spec.ts`).
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
@@ -95,7 +97,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Interiores:** tienda, clínica y acuario, cada uno en su sesión. Decoración nueva, toda con Blender (David, 2026-12-25). Spec: `2026-12-25-interiores-3d-design.md`.
   - Spec escrita (2026-12-25): [interiores](../specs/2026-12-25-interiores-3d-design.md). **Falta que David la apruebe** y conteste sus seis dudas.
   - [x] Mirar cómo son las tiendas de verdad: recuerdos, estanterías y cartelería.
-  - [ ] **La cruz roja de la clínica** es un emblema protegido: decidir si pasa a verde con huella en todo el juego (`game/src/ui/redCross.ts`).
+  - [ ] **Cruz de la clínica por dentro:** verde con huella, decidido (ver el repaso del parque).
   - [ ] Pósters de los animales que ya se tienen: la tienda va creciendo con el zoo.
   - [ ] Animaciones pequeñas dentro.
   - [ ] Muy visual: muchos niños no leen. Texto, solo de adorno y nunca necesario.
