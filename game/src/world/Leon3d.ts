@@ -3,7 +3,7 @@ import { FACING_ROWS, getArt, key3d } from '../art/art';
 import type { Sheet3d } from '../art/manifest';
 import { MealLife, PenLife } from '../core/animal3d';
 import { Heading, type Facing, type Facing8 } from '../core/facing';
-import { LION_FRAMES, LionLife, LionMeal, type FoodLook, type LionFrame, type LionKind, type LionSheet } from '../core/leon3d';
+import { LION_FRAMES, LionLife, LionMeal, smoothOnce, type FoodLook, type LionFrame, type LionKind, type LionSheet } from '../core/leon3d';
 import type { Reaction } from '../data/animals';
 import { LION_3D } from '../data/looks3d';
 
@@ -50,7 +50,7 @@ export function dress(
       const key = key3d(sheet);
       const index = info?.frames.indexOf(name) ?? -1;
       if (!info || index < 0 || !scene.textures.exists(key)) continue;
-      scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR);
+      smoothOnce(scene.textures.get(key), Phaser.Textures.FilterMode.LINEAR);
       const at = { key, index, info };
       found.set(name, at);
       return at;

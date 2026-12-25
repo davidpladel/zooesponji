@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GESTURES, LION_FRAMES, LionLife, LionMeal, REACTIONS } from '../../src/core/leon3d';
+import { GESTURES, LION_FRAMES, LionLife, LionMeal, REACTIONS, smoothOnce } from '../../src/core/leon3d';
 import { parseManifest } from '../../src/art/manifest';
 import { ANIMAL_IDS } from '../../src/data/animals';
 
@@ -93,5 +93,17 @@ describe('león en 3D: las hojas', () => {
     expect(parseManifest(base)?.dibujos3d).toEqual({});
     expect(parseManifest({ ...base, dibujos3d: { 'leon-paseo': { ...sheet, frames: ['quieto0'] } } })?.dibujos3d['leon-paseo']?.frames).toEqual(['quieto0']);
     expect(parseManifest({ ...base, dibujos3d: { 'leon-paseo': sheet } })).toBeNull();
+  });
+});
+
+describe('el suavizado de las hojas', () => {
+  it('se pide una sola vez por hoja, aunque tenga cien dibujos: cada vez congela el juego en las gráficas flojas', () => {
+    const LINEAR = 0;
+    const NEAREST = 1;
+    let asked = 0;
+    const sheet = { source: [{ scaleMode: NEAREST }], setFilter: (mode: number) => { asked++; sheet.source[0]!.scaleMode = mode; } };
+    for (let i = 0; i < 100; i++) smoothOnce(sheet, LINEAR);
+    expect(asked).toBe(1);
+    expect(sheet.source[0]!.scaleMode).toBe(LINEAR);
   });
 });

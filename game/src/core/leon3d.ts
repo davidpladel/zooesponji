@@ -164,3 +164,12 @@ export const LION_FRAMES = {
 } as const;
 export type LionSheet = keyof typeof LION_FRAMES;
 export type LionKind = 'leon' | 'leona';
+
+interface Smoothable {
+  source: readonly { scaleMode: number }[];
+  setFilter(mode: number): void;
+}
+/** Suaviza una hoja la primera vez que se usa. Repetirlo por cada dibujo congelaba el juego: en una gráfica floja, 0,2 s cada vez. */
+export function smoothOnce(sheet: Smoothable, linear: number): void {
+  if (sheet.source[0]?.scaleMode !== linear) sheet.setFilter(linear);
+}
