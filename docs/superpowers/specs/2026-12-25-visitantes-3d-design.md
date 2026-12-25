@@ -178,7 +178,7 @@ mayor si falta el suyo. El primero de la lista va siempre suelto: es el que usan
 
 | Archivo | Cara y pelo | Para distinguirlos | Alto |
 |---|---|---|---|
-| `cuidador-alto` | El mayor, delgado; pelo castaño oscuro liso con **flequillo recto**, sonrisa grande | **Gorra granate** hacia atrás, con el flequillo fuera, y una escoba | 30 |
+| `cuidador-alto` | El mayor, delgado; pelo castaño oscuro liso con **flequillo recto**, sonrisa grande | **Gorra granate** con la visera delante, algo subida para que asome el flequillo, y una escoba | 30 |
 | `cuidador-bajo` | Una cabeza más bajo; pelo castaño corto **levantado por delante**, sonrisa tranquila | **Pañuelo azul marino** al cuello y una regadera | 24 |
 
 - **El mismo uniforme que la cuidadora** (David): camisa verde, pantalón corto beige, cinturón, botas y calcetines, con sus mismas piezas y colores del modelo de ella.
