@@ -17,6 +17,8 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Memoria:** medir con el zoo completo y soltar las hojas que no se usan.
 - [ ] **Parque nuevo, diseño** (lo que más le preocupa a David, 2026-12-25: que quede «chulo y bonito»): mirar qué decoración tienen por dentro los zoos y
       parques de verdad, inventario completo (bancos, papeleras, fuentes, quioscos, señales…) y guía de estilo en `2026-12-25-parque-3d-inventario.md`.
+- [ ] **La vista del parque** (David, 2026-12-25): cómo lo ve el niño, ahora que los animales son 3D. La misma escena con tres vistas: de frente como hoy, más tumbada e
+      isométrica. **La elige David viéndolas, y hasta entonces no se construye el parque.**
 - [ ] **Parque nuevo, tres láminas para David antes de construir:** entrada con arco y puente, plaza y una jaula con su rincón.
 - [ ] **Tableros con el mapa** (idea de David, 2026-12-25): repartidos por caminos alejados entre sí, para el niño que no ve el icono de arriba. Al tocarlos sale
       **el mismo mapa que con el botón**, sin añadirle nada. Con sus estadísticas.
