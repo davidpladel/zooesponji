@@ -1,4 +1,4 @@
-# Visitantes en 3D (spec)
+# Visitantes y cuidadores del parque en 3D (spec)
 
 **Estado (2026-12-25): escrita, sin dibujos ni código.** David ha pedido empezar los visitantes ya. El reparto, los gestos y los números son **propuestas**
 hasta que los vea; lo decidido por él va marcado. Sigue las normas de `../plans/2026-12-25-animales-3d-noche.md` y el estilo aprobado del parque.
@@ -8,7 +8,7 @@ hasta que los vea; lo decidido por él va marcado. Sigue las normas de `../plans
 Que la gente que pasea por el zoo sea de la misma película que la cuidadora y los animales nuevos, y que el parque parezca un sitio al que va todo el mundo:
 niños, mayores y abuelos, distintos entre sí. Un niño que no lee tiene que poder decir «ese es el abuelo del bastón».
 
-**Entra:** los visitantes del parque: andar, pararse, gestos, acariciar y sentarse en los bancos.
+**Entra:** los visitantes del parque (andar, pararse, gestos, acariciar y sentarse en los bancos) y **dos cuidadores** que trabajan por él.
 **No entra:** tocarlos o hablar con ellos, montar en 3D (tiene su propia spec), la heladería, la taquilla, y textos nuevos.
 **Sería un fracaso** aunque quede bonito: que parezcan el mismo muñeco con otra camiseta, que alguno sea una caricatura de su origen, que tapen a los animales o a la
 cuidadora, o que el móvil vaya a tirones.
@@ -39,15 +39,13 @@ cuidadora, o que el móvil vaya a tirones.
 
 ## El reparto (propuesta)
 
-Dieciocho, para que **no se repita ninguno**. Son muñecos, no retratos. Ropa de calle de hoy, nunca disfraces de un país. Los nombres son solo para los archivos: no salen en el juego.
+Dieciséis visitantes, para que **no se repita ninguno**. Los dos cuidadores van aparte, en su apartado. Son muñecos, no retratos. Ropa de calle de hoy, nunca disfraces de un país. Los nombres son solo para los archivos: no salen en el juego.
 **Nadie lleva camisa verde con pantalón beige**: eso es de la cuidadora y el niño tiene que encontrarla enseguida.
 
 | Archivo | Quién | Por lo que se le reconoce de lejos | Gesto propio | Alto (px) |
 |---|---|---|---|---|
 | `grupo-nina` | **Grupo de cuatro que va junto** (David): niña, la mayor de los dos niños, pelo castaño largo con raya en medio, recogido atrás | **Trencitas a los lados**, **gafas moradas**, sonrisa suave; **vestido berenjena** de terciopelo con manga abullonada, camiseta blanca de manga larga debajo, medias claras y botas negras de cordones | Se coloca las gafas | 30 |
-| `par-alto` | **Dos niños que van juntos** (David): el mayor, delgado, pelo castaño oscuro liso | **Flequillo recto**, sonrisa grande, **sudadera granate** con capucha; pantalón y zapatillas negros | Choca la mano con el otro | 30 |
 | `amara` | Niña de piel muy oscura | **Dos moños redondos** con lazos, audífono y vestido naranja | Gira y le vuela el vestido | 27 |
-| `par-bajo` | El pequeño de los dos, **una cabeza más bajo**, pelo castaño corto | Pelo **levantado por delante**, sonrisa tranquila, **jersey azul marino con muñecos de jengibre**; pantalón y zapatillas negros | Choca la mano con el otro | 24 |
 | `iker` | Niño de piel tostada, rizos negros | **Silla de ruedas** con ruedas amarillas; jersey turquesa | Levanta los brazos, contento | 26 |
 | `sofi` | La más pequeña, de rasgos asiáticos, pelo negro | Gorro con orejas de oso y **un peluche** más grande que su cabeza | Abraza al peluche | 22 |
 | `grupo-nino` | El pequeño del grupo, por debajo del hombro de la niña; pelo castaño corto **de punta** | **Gafas redondas azul oscuro**; camisa blanca de cuadritos con el cuello morado por dentro, pantalón caqui y botines oscuros | Da saltitos señalando | 19 |
@@ -63,13 +61,13 @@ Dieciocho, para que **no se repita ninguno**. Son muñecos, no retratos. Ropa de
 | `duo2-rizos` | **Dos mujeres que van juntas** (David): la más baja, sonrisa grande | Pelo castaño oscuro **rizado por los hombros**; jersey negro con una **franja en V** lila, naranja y verde en el pecho; pantalón negro | Baila moviendo los hombros | 35 |
 | `duo2-lunares` | La más alta, sonrisa grande | Pelo castaño liso por los hombros con las **puntas más claras**; **blusa crema de lunares negros** con pajarita negra y falda negra | Aplaude y se ríe | 38 |
 
-- **En la ropa, ni letras ni marcas.** Los muñecos de jengibre del jersey, tres o cuatro y grandes: a este tamaño, muchos pequeños se ven como manchas.
-- Siete niños, ocho mayores y tres abuelos: nueve mujeres y niñas, nueve hombres y niños. Seis van sueltos y doce en cinco grupos (dos niños, cuatro, dos adultos, dos mujeres y dos abuelos).
+- **En la ropa, ni letras ni marcas.**
+- Cinco niños, ocho mayores y tres abuelos: nueve mujeres y niñas, siete hombres y niños. Seis van sueltos y diez en cuatro grupos (cuatro, dos adultos, dos mujeres y dos abuelos).
 - El plumífero de `mayores-ella`, oliva oscuro y apagado, para que no se confunda con el verde de la cuidadora.
 - **Las dos de rizos no se confunden:** `duo-mujer` lleva la melena negra, más larga y con más volumen, y el collar; `duo2-rizos`, el pelo castaño por los hombros y la franja en V, ancha para que se vea en pequeño.
 - Los cuatro del grupo llevan gafas (tres) y blanco (los cuatro, en parte): se les distingue por el alto, el pelo y el color de abajo. Se mira en la lámina a tamaño de juego.
 - Cada rasgo se tiene que ver con el muñeco a su tamaño de juego: el que no se vea, se agranda o se cambia.
-- **De espaldas también se les distingue:** moños, capucha, gorra, pañuelo, trencitas, melena cobriza, silla.
+- **De espaldas también se les distingue:** moños, gorra, pañuelo, trencitas, melena cobriza, silla.
 - La cuidadora mide 36; los niños, unas tres cuartas partes. El moño, el gorro y los moñitos no cuentan en el alto.
 
 ## El cuerpo común
@@ -106,37 +104,40 @@ Siempre **uno a uno y tranquilos**: la mirada tiene que ir a los animales.
 
 ## Los que van juntos
 
-Una sola regla para **grupos de dos o más**: la pareja de niños, el grupo de cuatro, los dos adultos, las dos mujeres y los dos abuelos. Uno guía y elige adónde ir; los demás acompañan y no tienen paseo propio. Cada grupo es una ficha con quiénes
-son, quién guía y quién es niño. Lo de abajo, «La pareja», vale también para el grupo mientras no se diga otra cosa.
+Una sola regla para **grupos de dos o más**: el grupo de cuatro, los dos adultos, las dos mujeres y los dos abuelos. Uno guía y elige adónde ir; los demás acompañan y no tienen paseo propio. Cada grupo es una ficha con quiénes
+son, quién guía y quién es niño. Lo de abajo, «Las parejas», vale también para el grupo mientras no se diga otra cosa.
 
-### La pareja: dos niños que van juntos
+### Las parejas
 
-**Decidido por David:** `par-alto` y `par-bajo` van siempre juntos: andan uno al lado del otro, o uno detrás donde no caben; se paran ante la misma jaula, se esperan y se van a la vez. El cómo es propuesta.
+**Decidido por David:** van siempre juntas, una al lado de la otra o una persona detrás donde no caben; se paran ante la misma jaula, se esperan y se van a la vez. El cómo es propuesta.
 
-**La idea:** uno guía (`par-alto`) y el otro acompaña. Solo el guía elige adónde ir; el acompañante no tiene paseo propio. Los que van sueltos no cambian en nada.
+| Pareja | Guía | Paso |
+|---|---|---|
+| Los dos adultos: `duo-mujer` y `duo-hombre` | Ella | 28 px/s |
+| Las dos mujeres: `duo2-rizos` y `duo2-lunares` | `duo2-rizos` | 28 px/s |
+| El abuelo y la abuela: `mayores-el` y `mayores-ella` | Ella | **22 px/s**, más tranquilos: es un dato de cada grupo |
 
 - **Lado a lado:** a 14 px. Medido en el mapa: **ningún camino tiene menos de dos casillas de ancho** (1.122 de las 1.589 casillas son de caminos de dos), así que caben en todos. Si el sitio de al lado
-  no se pisa (puertas, esquinas, junto a un adorno), el pequeño se pone **detrás**, a 14 px, por donde ha pasado el otro, y vuelve a su lado cuando hay sitio. Pasa de un sitio a otro andando, nunca de golpe.
-- **El pequeño, siempre delante para quien mira:** si andan de lado, va por el lado de abajo de la pantalla; así el alto no lo tapa.
-- **Se esperan:** si el pequeño queda a más de 28 px, el guía se para hasta que llega. El pequeño puede ir un poco más deprisa (36 px/s) para alcanzarlo, sin salirse de lo que se pisa.
+  no se pisa (puertas, esquinas, junto a un adorno), quien acompaña se pone **detrás**, a 14 px, por donde ha pasado quien guía, y vuelve a su lado cuando hay sitio. Pasa de un sitio a otro andando, nunca de golpe.
+- **Quien es más bajo, siempre delante para quien mira:** andando de lado, va por abajo de la pantalla; así no se le tapa. En las tres parejas es quien guía.
+- **Se esperan:** si quien acompaña queda a más de 28 px, quien guía se para hasta que llega. Para alcanzarla puede ir un poco más deprisa (36 px/s) para alcanzarlo, sin salirse de lo que se pisa.
 - **Pararse y salir:** se paran a la vez, miran a la misma jaula y echan a andar a la vez, con un solo rato de espera para los dos. Señalan los dos, o señala uno y ríe el otro.
 - **Entrar e irse:** hoy nadie entra ni sale del parque: todos están desde el principio y no paran de pasear. Los dos aparecen juntos y siguen juntos. Entrar e irse a la vez vale para las ovejas y el
   establo y, cuando se haga en 3D, para la sala del acuario, donde ocuparán dos sitios.
-- **Chocar la mano:** cada uno tiene sus tres dibujos, de lado; salen a la vez, uno mirando a la derecha y otro a la izquierda. Solo parados y uno al lado del otro.
 
 | Dónde | Qué hacen |
 |---|---|
 | **Ovejas y establo** | Entran solo si caben los dos: caben 3, así que tiene que haber sitio para 2. Al entrar cuentan los dos desde que echan a andar. Si no caben, otro paseo |
-| **Montar** | Sube uno si hay un caballo libre; el otro se queda parado donde está, mirándolo, y no se va. Si queda otro caballo libre a su lado, puede subir también. Al bajar el último se juntan andando y salen. Vale con cualquiera de los dos |
+| **Montar** | Sube uno si hay un caballo libre; el otro se queda parado donde está, mirándolo, y no se va. Si queda otro caballo libre a su lado, puede subir también. Al bajar el último se juntan andando y salen. Vale con cualquiera de las dos personas |
 | **Banco** | Solo uno con **los dos sitios libres**; los reservan a la vez. Se sientan y se levantan juntos. Si no hay ninguno, no se sientan. Nadie ocupa el segundo sitio aunque uno tarde |
 | **Tope de visitantes** | Cuentan como dos dentro del tope |
 | **Falta el dibujo de uno** | Las dos hojas se piden y se sueltan juntas. Hasta que estén **las dos**, los dos salen con el dibujo de siempre, y siguen yendo juntos: nunca uno en 3D y otro no |
-| **No encuentran cómo juntarse** | Si a los 10 s de bajar del caballo no hay camino, el pequeño aparece al lado del guía cuando ninguno de los dos se ve en pantalla |
+| **No encuentran cómo juntarse** | Si a los 10 s de bajar del caballo no hay camino, quien acompaña aparece al lado de quien guía cuando ninguno de los dos se ve en pantalla |
 | **Tutorial** | Andan juntos; sin gestos, como los demás |
 
 ### El grupo de cuatro que va junto
 
-**Decidido por David:** dos niños (`grupo-nina`, `grupo-nino`) y dos adultos (`grupo-mujer`, `grupo-hombre`), los cuatro siempre juntos, aparte de la pareja. El cómo es propuesta.
+**Decidido por David:** dos niños (`grupo-nina`, `grupo-nino`) y dos adultos (`grupo-mujer`, `grupo-hombre`), los cuatro siempre juntos, aparte de las parejas. El cómo es propuesta.
 
 - **Andan dos y dos:** los niños en una fila y los adultos en otra, a 14 px de lado y 16 entre filas. Ocupan dos casillas de ancho: caben en todos los caminos. Guía la niña.
 - **Los niños delante,** menos cuando andan **hacia arriba** de la pantalla: ahí irían detrás de dos adultos que los taparían enteros, así que van delante los adultos. Solo cambian de orden si el tramo hacia
@@ -154,35 +155,72 @@ hacer es taparla. Por eso, si ella está a menos de 40 px y viene de frente, pas
 | **Ovejas** | Caben 3 personas: entran **los dos niños con un adulto**, y solo si no hay nadie dentro. El otro adulto espera fuera, junto a la valla y a un lado de la puerta. Eligen un animal que esté a menos de 64 px de la entrada. Si no caben los tres, otro paseo |
 | **Establo** | Igual. Dentro, monta el que esté junto a un caballo libre, de uno en uno; los demás esperan mirándolo. Salen cuando todos han bajado |
 | **Banco** | Uno con los dos sitios libres: se sientan los niños, y los adultos se quedan de pie, uno a cada lado, sin ponerse delante. Si a los lados no hay sitio, en el borde del camino |
-| **Acuario** | Hoy caben 3 a la vez y hay 4 sitios. Sigue como está hasta que se rehaga. Entonces, propuesta: el grupo entra **solo con la sala vacía** y ocupa los 4 sitios; el tope sube a 4 solo para él. Mientras no esté hecho, ninguno del grupo ni de la pareja sale allí suelto |
+| **Acuario** | Hoy caben 3 a la vez y hay 4 sitios. Sigue como está hasta que se rehaga. Entonces, propuesta: el grupo entra **solo con la sala vacía** y ocupa los 4 sitios; el tope sube a 4 solo para él. Mientras no esté hecho, nadie que vaya en grupo sale allí suelto |
 | **Tope de visitantes** | Cuentan como cuatro dentro del tope |
 | **Falta el dibujo de alguno** | Las cuatro hojas se piden y se sueltan juntas. Hasta tener las cuatro, los cuatro salen con el dibujo de siempre, y siguen yendo juntos |
-| **Se encuentra con la pareja** | Se cruzan y siguen: no se mezclan ni se paran en el mismo tramo de valla |
+| **Se encuentra con una pareja** | Se cruzan y siguen: no se mezclan ni se paran en el mismo tramo de valla |
 | **Tutorial** | Andan juntos, sin gestos ni jaulas ni bancos |
-
-### Los dos adultos que van juntos
-
-**Decidido por David:** `duo-mujer` y `duo-hombre`, siempre juntos. Todo como la pareja de niños: guía ella, andan lado a lado, se esperan, entran solo donde caben los dos y se sientan juntos. No chocan la mano.
-Andando de lado, ella va por abajo de la pantalla, para que él no la tape.
-
-### Las dos mujeres que van juntas
-
-**Decidido por David:** `duo2-rizos` y `duo2-lunares`, siempre juntas. Todo igual que los dos adultos: guía `duo2-rizos`, que es la más baja y va por abajo de la pantalla andando de lado.
-
-### Un abuelo y una abuela que van juntos
-
-**Decidido por David:** `mayores-el` y `mayores-ella`, los dos solos y siempre juntos. Igual que los dos adultos; guía ella y va por abajo de la pantalla andando de lado. Van **más tranquilos**, a 22 px/s en vez de 28:
-la velocidad es un dato de cada grupo, y no cambia nada más.
 
 ### Cuántos a la vez
 
-**Decidido por David:** de 14 se pasa a **18**, sin quitar a nadie. Se reparten por el parque en 11 sitios (6 sueltos y 5 grupos).
+**Decidido por David:** **16 visitantes** (hoy, 14) y, aparte, los dos cuidadores, que no cuentan en el tope. Los visitantes se reparten por el parque en 10 sitios (6 sueltos y 4 grupos).
 
-- **El tope es un solo número,** `VISITOR_COUNT` en `world/VisitorCrowd.ts`. La lista va en orden: uno suelto, los cinco grupos y el resto de sueltos. Al bajarlo salen los del final: hasta 13 no se parte ningún grupo.
-- **Lo que cuesta:** 10 MB más con todos cargados (de 35 a 45): 5 por cada pareja de mayores, y solo cuando está cerca.
-
+- **El tope es un solo número,** `VISITOR_COUNT` en `world/VisitorCrowd.ts`. La lista va en orden: uno suelto, los cuatro grupos y el resto de sueltos. Al bajarlo salen los del final: hasta 11 no se parte ningún grupo.
 **En el código:** la regla, en `core/group.ts`, sin Phaser y con sus pruebas; `VisitorCrowd` solo la usa. El dibujo de siempre de cada muñeco va escrito en su ficha, para que un niño no salga como un señor
 mayor si falta el suyo. El primero de la lista va siempre suelto: es el que usan las pruebas de hoy.
+
+## Los dos cuidadores
+
+**Decidido por David:** dos niños que trabajan en el zoo, `cuidador-alto` y `cuidador-bajo`. Son independientes, saludan a la cuidadora cuando la ven, se saludan entre ellos y hacen cosas graciosas.
+**No son visitantes:** ni van juntos, ni cuentan en su tope. Lo demás de este apartado es **propuesta**.
+
+| Archivo | Cara y pelo | Para distinguirlos | Alto |
+|---|---|---|---|
+| `cuidador-alto` | El mayor, delgado; pelo castaño oscuro liso con **flequillo recto**, sonrisa grande | **Gorra granate** hacia atrás, con el flequillo fuera, y una escoba | 30 |
+| `cuidador-bajo` | Una cabeza más bajo; pelo castaño corto **levantado por delante**, sonrisa tranquila | **Pañuelo azul marino** al cuello y una regadera | 24 |
+
+- **Uniforme a juego con el de la cuidadora, con los colores al revés:** camisa beige y pantalón corto verde, con su mismo cinturón, botas y calcetines. Se ve que son del mismo equipo y el jugador no los
+  confunde con ella, que es la única de camisa verde.
+- **Cada uno por su zona:** el alto, la mitad de arriba del parque; el bajo, la de abajo. Andan a 28 px/s por los caminos y se paran a trabajar junto a farolas, macetas, papeleras y vallas, de 4 a 8 s. Nunca
+  delante de una puerta, un cartel o un tablero.
+- **Se cruzan:** cada 90–150 s, uno de los dos elige un sitio de la zona del otro.
+- **Solo ambiente.** No dan de comer, ni limpian animales, ni curan, ni dan monedas, ni se tocan. En sus cubos solo hay agua, hojas o nada: nunca comida, para que nadie piense que ya está hecho. No montan, no entran en
+  ovejas, establo ni acuario, y no se sientan en bancos. Los animales no reaccionan a ellos: no están en la lista de gente que mira el recinto (`people()`).
+
+### Los saludos
+
+| Saludo | Cuándo | Cómo |
+|---|---|---|
+| **A la cuidadora** | Está a menos de 64 px, los dos en pantalla y él no está a mitad de una gracia | Se para, se vuelve hacia ella y saluda con la mano, 1 s. Luego sigue con lo suyo |
+| **Entre ellos** | A menos de 28 px uno de otro y los dos libres | Se paran, chocan la mano arriba y abajo y ríen. Un segundo y medio, y cada uno sigue su camino |
+
+- **Que no sea un tic:** cada uno espera 45 s para volver a saludarla, y además ella tiene que haberse alejado a más de 120 px. Entre ellos, 60 s. Si los dos la ven a la vez, saluda uno y, medio segundo después, el otro.
+- **Al jugador no se le para ni se le estorba:** la cuidadora sigue andando y nadie va hacia ella. Los atraviesa, como a los visitantes.
+- **Ella devuelve el saludo** solo si está quieta, con el gesto `saluda` que ya tiene. Cualquier toque lo corta, como hoy.
+- Gana el saludo a la cuidadora: si se están saludando entre ellos, terminan y luego la saludan.
+
+### Las gracias
+
+Sin palabras y sin hacerse daño. De 2 a 4 s, una cada 25–50 s, **nunca los dos a la vez en pantalla** y sin repetir hasta que salgan todas. Se cortan si hay que saludar. Lejos de la pantalla no se hacen.
+
+| `cuidador-alto` | `cuidador-bajo` |
+|---|---|
+| **Barre un montoncito de hojas,** sopla el viento, se le van todas y se encoge de hombros | **No sale agua de la regadera:** mira dentro, le cae el chorrito en la nariz y se ríe |
+| **La escoba es una guitarra:** toca con los ojos cerrados y saluda a su público | **Se pone el cubo vacío de sombrero,** le tapa los ojos y anda a tientas en un corrillo |
+| **La escoba de pie en la palma:** la sigue a un lado y a otro y la coge justo a tiempo | **Se duerme de pie** apoyado en la regadera, da una cabezada y se despierta de un salto |
+| **Lleva una torre de cubos vacíos** que se tambalea, y la salva en el último momento | **Una mariposa se le posa en la nariz:** bizquea, estornuda y la mariposa se va |
+
+### Cuándo no
+
+| Momento | Qué hacen |
+|---|---|
+| Ella da de comer, limpia, cura, está en la tienda o mira el mapa | El parque se para entero, como hoy (comprobado en el código), y ellos también. Al volver, 3 s sin saludos ni gracias |
+| Ella va a caballo | La saludan igual, mirando un poco hacia arriba. Ella no devuelve el saludo |
+| Tutorial | No aparecen. Si ya estaban, porque se repite desde el menú: solo andan, se alejan de ella y, al salir de la pantalla, se quitan hasta que acabe |
+| Falta la hoja de uno | **Ese no sale,** y el otro sigue igual, sin choque de manos. No hay dibujo de siempre para ellos, así que sin arte el parque queda como hoy |
+| Falta solo la hoja de las gracias | Anda, trabaja y saluda, sin gracias |
+
+**En el código:** `core/staff.ts` (zonas, pausas, saludos y gracias; sin Phaser) y `world/StaffCrew.ts`. No pasan por `VisitorCrowd`: así no pueden montar, acariciar ni sentarse, ni cambian las pruebas de los visitantes.
 
 ## Los bancos
 
@@ -205,7 +243,7 @@ Hasta que los bancos nuevos estén puestos nadie se sienta: los de hoy son plano
 - El dibujo de siempre sigue mandando en el sitio, el paso y la profundidad. Encima va el 3D, con `dress` (`world/Leon3d.ts`), como los animales. **Si falta la hoja, o no ha llegado, se ve el de siempre.**
 - Nuevo `core/visitor3d.ts` (sin Phaser): qué dibujo toca según ande, se pare, acaricie o se siente. Nuevo `world/Visitor3d.ts`: lo viste y carga su hoja.
 - Nuevo `data/visitors3d.ts`: las fichas del juego (nombre de la hoja y alto). Cada visitante coge una, así que no se repiten.
-- **La lista de 8 dibujos de siempre no se toca:** de ella dependen el acuario, las hojas de montar y sus pruebas. Cada visitante lleva dos datos: su dibujo de siempre (0–7) y su muñeco (0–13).
+- **La lista de 8 dibujos de siempre no se toca:** de ella dependen el acuario, las hojas de montar y sus pruebas. Cada visitante lleva dos datos: su dibujo de siempre (0–7) y su muñeco (0–15).
 - **La vista B** cambia dónde se pinta cada cosa. Los visitantes pasan por los mismos sitios que la cuidadora (`Walker`, `depthForY`), así que lo que se haga para ella les sirve. No se hace aparte.
 - **El puente** es una cuesta suave, sin escalones (mirado en su pieza): la silla pasa. Que siga así al construirlo.
 
@@ -216,10 +254,10 @@ Cuando esté la monta (`2026-12-25-monta-3d-design.md`), el visitante es una hoj
 
 - Se aceptan sus puntos de cadera, rodillas, tobillos y manos, y la escala `px por unidad / 6,667`. El cuerpo común ofrece la función que lo coloca con esos puntos, sin escena ni cámara.
 - Son **5 dibujos sentado, uno por vista** (`pie-abajo0`, `pie-lado0`…), en su propia hoja de 120 px (unos 0,3 MB), cargada solo para montar: no entra en las cuentas de abajo. El vaivén lo pone el juego.
-- Son **18 personas y no 8**, así que la hoja se llama por la persona (`monta-amara`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
+- Son **16 personas y no 8** (los cuidadores no montan), así que la hoja se llama por la persona (`monta-amara`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
 - `iker` también monta: su silla lo espera junto a la valla.
 - Todos se modelan a **7,5 px por unidad, como la cuidadora**, y cada figura ya con su tamaño: la escala sobre el caballo es 1,125 para todos, niños incluidos.
-- Montados llevan las dos manos en las riendas. Bastón, bolsito y peluche no se ven; gorro, gorra, capucha, trencitas y moños se quedan. La melena de `duo-mujer` y su collar se quedan. Los vestidos (`laila`,
+- Montados llevan las dos manos en las riendas. Bastón, bolsito y peluche no se ven; gorro, gorra, trencitas y moños se quedan. La melena de `duo-mujer` y su collar se quedan. Los vestidos (`laila`,
   `amara`, `grupo-nina`, `duo-mujer`) se abren a los lados de la silla, con pantalón o mallas debajo.
 
 **El acuario** sigue con los de siempre hasta que se rehaga por dentro, igual que la cuidadora. La spec de interiores los deja fuera a propósito; cuando le toque,
@@ -233,14 +271,18 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 |---|---|---|
 | Un dibujo | 96×128 px, unas tres veces su tamaño en el mundo | 48 KB en memoria |
 | Un visitante | 54 dibujos en 9×6: 864×768 px | **2,5 MB** |
-| Los 18 a la vez | 18 × 2,5 | 45 MB |
-| En disco | La cuidadora, con más dibujos y más grandes, pesa 0,3 MB | De 2 a 3,5 MB los 18 |
+| Los 16 a la vez | 16 × 2,5 | 40 MB |
+| Un cuidador, andar y saludar | 55 dibujos (andar 30, de pie 5, parpadeo 1, reír 2, saludar en tres vistas 9, chocar la mano 4, trabajar 4) en 9×7 | 3 MB |
+| Un cuidador, gracias | 4 gracias × 6 dibujos de 128×128, para que quepan escoba y cubos | 1,5 MB |
+| Los dos cuidadores | 2 × 4,5 | 9 MB |
+| **Todo cargado** | 40 + 9 | **49 MB** |
+| En disco | La cuidadora, con más dibujos y más grandes, pesa 0,3 MB | De 2 a 4 MB todos |
 
-- **No están los 18 cargados:** se usa lo mismo que con los animales (`SheetUse`): la hoja se carga a menos de 120 px de la pantalla y se suelta lejos. Lo normal serán de 4 a 6: **10–15 MB**. El grupo de cuatro se carga entero, 10 MB de una vez: con él cerca, hasta unos 20.
+- **No están todos cargados:** se usa lo mismo que con los animales (`SheetUse`): la hoja se carga a menos de 120 px de la pantalla y se suelta lejos. Lo normal serán de 4 a 6: **10–15 MB**. El grupo de cuatro se carga entero, 10 MB de una vez: con él cerca, hasta unos 20. Un cuidador cerca suma 4,5.
   El tope de 90 MB de los animales (`FAR_BUDGET_MB`) no cambia.
 - El 3D importado hoy pesa 24,4 MB en disco, con un tope de 40 para todo. Los visitantes caben, pero el parque y los interiores también tienen que caber.
-- Si no llega: primero se quitan los gestos propios, luego se baja a 80×112 por dibujo. **Nunca** se quitan las diagonales.
-- Blender: 972 dibujos pequeños. Por lo que tardaron los animales, entre 20 y 65 minutos en dos procesos de dos hilos, más las muestras.
+- Si no llega: primero se quitan las hojas de gracias y los gestos propios, luego se baja a 80×112 por dibujo. **Nunca** se quitan las diagonales.
+- Blender: 1.022 dibujos pequeños. Por lo que tardaron los animales, entre 20 y 70 minutos en dos procesos de dos hilos, más las muestras.
 
 ## Casos y pruebas
 
@@ -252,8 +294,8 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Echa a andar a mitad de un gesto | Lo deja al instante | Unitaria |
 | Banco libre, ocupado, medio lleno o lejos del camino | Solo se usa un sitio libre y cercano; nunca dos en el mismo | Unitaria |
 | Banco que mira a cada lado | La postura y el orden de delante y detrás que tocan | Unitaria |
-| Los dos juntos: camino ancho, puerta, esquina | Al lado, detrás y otra vez al lado; nunca encima uno del otro ni por el césped | Unitaria |
-| Los dos: uno se retrasa | El guía lo espera; al salir, los dos a la vez | Unitaria |
+| Pareja: camino ancho, puerta, esquina | Al lado, detrás y otra vez al lado; nunca encima uno del otro ni por el césped | Unitaria |
+| Pareja: uno se retrasa | Quien guía espera; al salir, a la vez | Unitaria |
 | Grupo de cuatro: cada dirección, esquina y subida larga o corta | Dos y dos; los niños no quedan tapados; no se cruzan en cada esquina | Unitaria |
 | Grupo: puerta, o la cuidadora de frente | Fila de uno; nadie se para en la puerta | Unitaria |
 | Grupo: uno se retrasa | Los demás esperan; ningún niño a más de 48 px de un adulto | Unitaria |
@@ -262,13 +304,24 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Grupo: monta uno, o dos seguidos | De uno en uno; no salen hasta que han bajado todos | Unitaria |
 | Grupo: banco vacío, medio lleno, sin sitio a los lados | Niños sentados y adultos de pie; el medio lleno no se usa | Unitaria |
 | Grupo: falta una hoja de las cuatro, o llega tarde | Los cuatro con el dibujo de siempre hasta tenerlas todas | Unitaria |
-| La pareja y el grupo se cruzan | No se mezclan ni cambian de guía | Unitaria |
-| Los dos: ovejas con 0, 1, 2 y 3 dentro | Entran con 0 y 1; con 2 y 3, no. Nunca más de 3 | Unitaria |
-| Los dos: monta el alto, monta el pequeño, montan los dos | El que no monta espera; no se van hasta bajar el último | Unitaria |
-| Los dos: banco vacío, con uno sentado, ocupado a la vez por otro | Solo el vacío; se sientan y se levantan juntos | Unitaria |
-| Los dos: falta una hoja, o llega tarde | Los dos con el dibujo de siempre hasta tener ambas | Unitaria |
-| Tope a 18, y bajado a 16, 14 y 13 | Todos cuentan dentro del tope; al bajar salen los sueltos del final y ningún grupo se parte | Unitaria |
-| Los dos adultos, las dos mujeres y los dos abuelos: al lado, detrás, banco, ovejas y monta | Como la pareja de niños, con sus mismas pruebas | Unitaria |
+| Una pareja y el grupo se cruzan | No se mezclan ni cambian de guía | Unitaria |
+| Pareja: ovejas con 0, 1, 2 y 3 dentro | Entran con 0 y 1; con 2 y 3, no. Nunca más de 3 | Unitaria |
+| Pareja: monta quien guía, monta quien acompaña, montan las dos | El que no monta espera; no se van hasta bajar el último | Unitaria |
+| Pareja: banco vacío, con uno sentado, ocupado a la vez por otro | Solo el vacío; se sientan y se levantan juntos | Unitaria |
+| Pareja: falta una hoja, o llega tarde | Los dos con el dibujo de siempre hasta tener ambas | Unitaria |
+| Tope a 16, y bajado a 14 y 11 | Todos cuentan dentro del tope; al bajar salen los sueltos del final y ningún grupo se parte | Unitaria |
+| Pareja: las tres, y los abuelos a su paso | La misma regla en todas; a 22 px/s no se separan | Unitaria |
+| Cuidador: ella se acerca, se queda al lado, se aleja y vuelve | Un saludo; ninguno más hasta que pasan 45 s **y** se ha alejado | Unitaria y juego |
+| Cuidador: la ven los dos a la vez | Primero uno y luego el otro | Unitaria |
+| Cuidador: ella pasa andando o a caballo | La saluda sin pararla; ella solo lo devuelve si está quieta y a pie | Unitaria |
+| Cuidadores: se cruzan, y se vuelven a cruzar enseguida | Chocan la mano una vez; la siguiente, pasados 60 s | Unitaria |
+| Cuidadores: se cruzan con ella delante, o uno en plena gracia | Terminan el choque y luego la saludan; la gracia se corta | Unitaria |
+| Cuidadores: sus zonas | Cada uno en la suya; se cruzan en 150 s como mucho; nunca parados en puertas ni carteles | Unitaria |
+| Cuidadores: gracias | Ninguna repetida hasta salir las cuatro; nunca las dos a la vez en pantalla | Unitaria |
+| Cuidadores: falta una hoja, la de gracias o las dos | Ese no sale, sale sin gracias, o el parque como hoy | Unitaria |
+| Cuidadores: ella come, cura o limpia, y vuelve | Todo parado; al volver, 3 s tranquilos | Unitaria |
+| Cuidadores: tutorial al empezar y repetido desde el menú | No salen, o se van sin distraer; vuelven al acabar | Unitaria |
+| Cuidadores: ovejas, establo, caballo libre y banco | No entran, no montan, no se sientan, no cuentan para el tope de 3 | Unitaria |
 | La silla | No se sienta en el banco ni se agacha | Unitaria |
 | Acaricia una oveja | Corazones como hoy y 3 dentro como mucho | Las de hoy: `ovejas3d`, `zoo-grande` |
 | Monta a caballo y se baja | No aparecen dos a la vez: el muñeco se esconde mientras se ve la hoja montada | Unitaria; `caballos`, en la tanda final |
@@ -276,30 +329,32 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | La hoja se suelta y vuelve | De siempre, y otra vez en 3D; sin huecos | Unitaria de `SheetUse`, que ya está |
 | Partida vieja | Igual que una nueva: no se guarda nada de los visitantes | No hace falta |
 
-**Pruebas mínimas al construir:** tipos; unitarias de lo tocado; y una de juego, `visitantes3d.spec.ts`, de tres casos y con `--workers=1`: los 18 salen distintos, andan mirando hacia donde van y, durante 20 s, ningún grupo se separa; uno va a
-un banco, se sienta mirando al camino y se levanta; y sin las hojas sale todo como siempre. Si aún no hay bancos nuevos, el segundo caso se apunta como pendiente y no se escribe a medias.
+**Pruebas mínimas al construir:** tipos; unitarias de lo tocado; y una de juego, `visitantes3d.spec.ts`, de tres casos y con `--workers=1`: los 16 salen distintos, andan mirando hacia donde van y, durante 20 s, ningún grupo se separa; uno va a
+un banco, se sienta mirando al camino y se levanta; y un cuidador saluda a la cuidadora al acercarse, una sola vez, sin que ella deje de andar. Que sin hojas salga todo como siempre lo miran las unitarias y las pruebas de juego de GitHub, que no tiene los dibujos. Si aún no hay bancos nuevos, el segundo caso se apunta como pendiente y no se escribe a medias.
 **Para la tanda final:** `caballos`, `repaso-213`, `retoques-213`, `revision-213`, `acuario`, `zoo-grande` y `ovejas3d`. Ninguna se cambia.
 
 ## Estadísticas (Matomo)
 
-**Ninguna nueva.** Los visitantes no se tocan, no se compran y no hacen nada que dependa del niño: lo mueve todo el juego solo. Si algún día se les puede tocar o piden algo, llevarán sus eventos.
+**Ninguna nueva.** Ni los visitantes ni los cuidadores se tocan, no se compran y no hacen nada que dependa del niño: lo mueve todo el juego solo. Si algún día se les puede tocar o piden algo, llevarán sus eventos.
 
 ## Orden de trabajo
 
 Cuando le toque Blender, y por partes que funcionan solas:
 
-1. **Lámina con los 18 quietos, ordenados por grupos**, `art-work/visitantes-3d/visitantes.png` (repo privado): en grande y a tamaño de juego, junto a la cuidadora y un león. Cada grupo junto y con un hueco antes del siguiente, en este orden: los dos niños, el
-   grupo de cuatro, los dos adultos, las dos mujeres, los dos abuelos y, en otra fila, los seis sueltos. Se enseña a David y se sigue sin esperar.
+1. **Lámina con los 18 muñecos quietos, ordenados por grupos**, `art-work/visitantes-3d/visitantes.png` (repo privado): en grande y a tamaño de juego, junto a la cuidadora y un león. Cada grupo junto y con un hueco antes del siguiente, en este orden: el
+   grupo de cuatro, los dos adultos, las dos mujeres, los dos abuelos y, en otra fila, los seis sueltos. **Los dos cuidadores, aparte, con la cuidadora al lado** para comparar. Se enseña a David y se sigue sin esperar.
 2. Muestra de andar de uno de cada figura y de la silla. Se corrige una vez.
 3. Hojas, tira, GIF, script y un `.blend` por muñeco.
 4. En el juego: andar, pararse y gestos, con el repuesto. Commit.
 5. Acariciar, señalar y saludar. Commit.
-6. La pareja de niños, los dos adultos, las dos mujeres y los dos abuelos; después, el grupo de cuatro. Commit cada uno.
-7. Bancos, cuando estén los del parque. Commit.
-8. Medir memoria y fluidez con el zoo completo, y poner al día esta spec, los pendientes y los dos README.
+6. Las parejas; después, el grupo de cuatro. Commit cada uno.
+7. Los dos cuidadores: andar y trabajar, saludos y gracias. Commit.
+8. Bancos, cuando estén los del parque. Commit.
+9. Medir memoria y fluidez con el zoo completo, y poner al día esta spec, los pendientes y los dos README.
 
 ## Dudas para David
 
 - ¿Le gusta el reparto? ¿Cambiaría a alguien?
 - ¿Pueden dejar de montar los visitantes hasta que esté la monta en 3D, para que no cambien de persona al subirse?
+- ¿Le gustan las gracias de los cuidadores y el uniforme con los colores al revés?
 - ¿Se sientan bastante, o quiere los bancos más llenos?
