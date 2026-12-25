@@ -386,7 +386,7 @@ David: «los niños no deben perder sus avances, monedas, animales, jaulas abier
 
 **Trepar y jugar:** en su propia spec, `2026-12-25-trepar-y-jugar-design.md`. Valen los gestos que ya hay; es código nuevo.
 
-**Retoques pendientes (Blender):** el final del río de las panteras, que se meta de verdad por el hueco; tobogán de los pingüinos, mayor y que acabe en el agua; sus piedras, menos repetidas.
+**Retoques hechos:** el río de las panteras se mete en una roca; tobogán de los pingüinos mayor y hasta el agua, nidos como madrigueras y nieve variada; roca alta con cueva para los leones; gallina en el cartel del establo.
 
 ### Qué arrastra en el juego
 

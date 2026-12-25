@@ -36,8 +36,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       - [ ] Bancos y papeleras de lado: no se entiende qué son.
       - [ ] Tablero del mapa: cuatro manchas de color. Que se reconozca el zoo.
       - [ ] Muchos patos y elefantes de adorno: variar con otros animales.
-      - [ ] Nidos de los pingüinos: parecen botones. Leones: una cueva o roca alta para tumbarse.
-      - [ ] Silla de montar de la valla del establo: sigue en píxeles. Cartel del establo: falta la gallina.
+      - [x] Nidos de los pingüinos: parecen botones. Leones: una cueva o roca alta para tumbarse. Hecho para el zoo grande; falta que David lo vea.
+            Que el león suba a la roca es código: con la spec de trepar y jugar.
+      - [ ] Silla de montar de la valla del establo: sigue en píxeles. Cartel del establo: gallina puesta en el del zoo grande, y sitio de la silla libre.
       - [ ] Postes con flechas y dibujos en cada cruce del zoo grande, y que no queden claros vacíos (casa del árbol, campamento, tobogán).
       - [ ] Botones de tienda y mapa: siguen en píxeles.
       - [ ] **Cruz de la clínica: verde con una huella blanca** (decidido por David, 2026-12-25), en la fachada y en todo el juego (`game/src/ui/redCross.ts`).
@@ -52,7 +53,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Pandas** (David): bambú y cosas para jugar y subirse, mirando cómo son sus jaulas en los zoos.
       Dibujadas y montadas en su jaula. Falta el código para que jueguen, con los gestos que ya hay; columpio y pelota que se muevan, en Blender. Misma spec.
 - [ ] **Cascadas de panteras y pingüinos** (David): quedan feas; mejor agua. La de las panteras acaba en un río, no en un charquito; la de los pingüinos empieza raro por arriba.
-      Agua rehecha y dos bocetos en movimiento (2026-12-25); riscos dibujados y agua con espuma. Falta retocar en Blender el final del río de las panteras y el tobogán de los pingüinos.
+      Agua rehecha y dos bocetos en movimiento (2026-12-25); riscos dibujados y agua con espuma. Hechos también el final del río, que se mete en una roca, y el tobogán, mayor y hasta el agua. Falta que David los vea.
       La puerta y el cartel, donde están. Dibujado y simulado con los cinco el 2026-12-25; falta ponerlo en el juego.
 - [ ] **Originales de Blender:** script y `.blend` de cada animal (hechos los 53) y de cada pieza del parque. Volver a sacar los de lo que cambie.
 
