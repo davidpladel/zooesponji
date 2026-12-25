@@ -51,7 +51,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Monta en 3D** (David la pide el 2026-12-25; spec en marcha): el caballo montado sigue con el dibujo de siempre y se ve encoger.
 - [ ] Ardillas y pavos reales del parque: siguen con el dibujo de siempre; preguntar a David si pasan a 3D.
 - [ ] Atardecer y luciérnagas.
-- [ ] **Visitantes en 3D:** David pide el 2026-12-25 empezarlos ya. En marcha su spec; los dibujos, cuando les toque Blender.
+- [ ] **Visitantes en 3D:** David pide el 2026-12-25 empezarlos ya. Spec escrita: [visitantes](../specs/2026-12-25-visitantes-3d-design.md), con el reparto por ver; los dibujos, cuando les toque Blender.
 
 ## Para las pruebas finales
 
