@@ -40,7 +40,7 @@ La A es la que cumple «por donde se andaba, se anda». Si luego David quiere m�
 ## Lo que hay hoy (medido en el mapa)
 
 - 117×75 casillas de 16 px (1872×1200 px). Todo sale de `game/scripts/make-zoo-map.mjs`; `zoo.tmj` no se toca a mano.
-- 526 adornos: 256 son tramos del muro gris, 62 farolas y 39 árboles fuera de las jaulas.
+- 526 adornos: 256 son tramos del muro gris, 59 farolas y 41 árboles corrientes.
 - **El río, el puente y el arco caben sin agrandar el mapa.** El boceto añadía seis filas, pero debajo del camino de abajo ya hay ocho vacías (y de 1072 a 1200), con solo la entrada, de
   32 px de ancho (x de 768 a 800). Río en y de 1104 a 1152, puente encima de la entrada y arco donde está el portón. La cuidadora empieza en (776,1096), justo antes del puente.
 - **La cascada también cabe:** arriba a la derecha hay hierba libre, x de 1408 a 1856 e y de 32 a 264.
@@ -98,7 +98,8 @@ Regla: **moverse sin dibujos nuevos siempre que se pueda**, y solo lo que se ve 
   esquina y los animales no llegan ahí: su centro se queda a 16. Los animales grandes sí pueden asomar el cuerpo: mirarlo con los elefantes. Entre ovejas y patos hay una sola casilla: ahí la valla no puede sobresalir.
 - **Delante y detrás:** como hoy, manda quién tiene el pie más abajo (`core/depth.ts`). El lado de abajo de la valla va por delante de los animales; por eso es baja.
 - **Muro gris:** se cambia por seto y bosque en el mismo sitio. No se pisaba y no se pisa.
-- **Farolas de la entrada:** las de (752,1120) y (832,1120) caen dentro del río. Se llevan a los extremos del puente. Es de lo poco que se mueve en el mapa.
+- **Farolas de la entrada:** las de (752,1120) y (832,1120) caen dentro del río. Suben 16 px, a y 1104,
+  y quedan a la entrada del puente. Comprobado con los datos del mapa: ningún camino se queda sin farola cerca. Es de lo poco que se mueve.
 - **Río y cascada nueva, solo adorno.** No se apuntan en el mapa como `agua`, porque ese tipo lo usan los animales para beber y nadar. Llevan un tipo propio.
 - **Cartel redondo de cada jaula** (`Medallion`): mismo sitio, poste y disco nuevos y, dentro, la cara 3D del animal. Obligatorio en las 12.
 - **Título del arco:** el de siempre, `t('title.name')`, ajustado al ancho en todos los idiomas, árabe incluido. Ningún texto nuevo.
@@ -134,7 +135,7 @@ Por eso, antes de dar el parque por bueno:
 | Animales nuevos sobre jaulas viejas durante días | Exterior y suelos de las 12 jaulas primero; adornos de cada jaula después |
 | Un árbol tapa una puerta, un cartel o a la cuidadora | Ningún árbol nuevo más alto que el de hoy justo debajo de una puerta o un camino; foto de las 12 puertas |
 | Camino pintado que no se pisa, o al revés | Sale del mapa por script, y con prueba |
-| Las pruebas del mapa fallan | Las de `zoomap`, `caminos` y `recintos` deben pasar sin cambiarlas, salvo lo de las dos farolas si alguna las mira: se le explica a David antes |
+| Las pruebas del mapa fallan | Las de `zoomap`, `caminos` y `recintos` deben pasar sin cambiarlas |
 | Demasiado bonito para ver al animal | Suelos apagados, sombra bajo cada animal y foto a tamaño de móvil |
 
 ## Orden de trabajo

@@ -4,6 +4,9 @@
 > bloque, sin subagentes, cinco vistas, pruebas mínimas, dos intentos por arreglo, tres horas por bloque). La sesión principal repasa cada bloque antes
 > de lanzarlo. Lo investigado de cada especie, en `art-work/<especie>-3d/COMPORTAMIENTO.md` del repo privado.
 
+**Si algo no cuadra con `2026-12-25-animales-3d-noche.md`, manda ese:** unos 60 minutos por especie. Si no da tiempo a todo, primero que se vean, coman y se curen; lo que se deja
+y se apunta es, por este orden, lo de moverse distinto (deslizarse, correr, seguir a otro) y revolcarse.
+
 Los números de línea son de la mañana del 2026-12-25, con otra sesión tocando el código a la vez: si no cuadran, buscar por el nombre.
 
 ## Lo que vale para todos (leer antes de cualquier bloque)
