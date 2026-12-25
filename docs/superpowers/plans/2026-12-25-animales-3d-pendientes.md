@@ -18,8 +18,10 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Parque nuevo, diseño** (lo que más le preocupa a David, 2026-12-25: que quede «chulo y bonito»): mirar qué decoración tienen por dentro los zoos y
       parques de verdad, inventario completo (bancos, papeleras, fuentes, quioscos, señales…) y guía de estilo en `2026-12-25-parque-3d-inventario.md`.
 - [ ] **Parque nuevo, tres láminas para David antes de construir:** entrada con arco y puente, plaza y una jaula con su rincón.
-- [ ] **Tableros con el mapa** (idea de David, 2026-12-25): repartidos por caminos alejados entre sí; al tocarlos se abre el mapa del zoo, para el niño que no ve
-      el icono de arriba. Que se entiendan sin leer, con «estás aquí», y con sus estadísticas.
+- [ ] **Tableros con el mapa** (idea de David, 2026-12-25): repartidos por caminos alejados entre sí, para el niño que no ve el icono de arriba. Al tocarlos sale
+      **el mismo mapa que con el botón**, sin añadirle nada. Con sus estadísticas.
+- [ ] **El mapa, con el diseño nuevo del parque**, y en él la cuidadora nueva en pequeño (la cabeza o algo de cuerpo) en vez de la muñequita de ahora, para saber
+      dónde está el niño.
 - [ ] **Parque nuevo, exterior:** caminos curvos, estanque con puente, arco de entrada, árboles, farolas, papeleras, fachadas, carteles y mapa. Vivo: agua, viento,
       flores y bichitos. Cada jaula, en su sitio de hoy.
 - [ ] **Parque nuevo, recintos:** todas las jaulas con el mismo estilo. En el establo, que los caballos no tapen a las gallinas en la puerta.
