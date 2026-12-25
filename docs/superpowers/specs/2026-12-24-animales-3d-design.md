@@ -397,6 +397,8 @@ Se deciden sobre la marcha y las revisa él al final.
 - **La charca, con alturas tan distintas:** quien va a beber se aparta de quien ya bebe lo que ese necesite (`gap` en `waterEdge`). Antes elegía sitios a los que luego no le dejaban llegar. Junto a una
   jirafa que bebe no cabe nadie más por ese lado: espera o va por el otro.
 - **El maíz** solo se dibuja en su boca cuando come maíz (`agacha2`).
+- **La boca, corregida (2026-12-25; David vio que sobresalía al saltar):** la quijada era la del caballo, más ancha que su hocico. Ahora tienen la suya (`quijada` en `comun-3d/equino.py`), que sale de la cara y se
+  abre menos; también al masticar, con la boca entreabierta y con la lengua fuera. 143 dibujos otra vez; mismas medidas en el juego. Caballos y cebras salen igual (12 dibujos comparados). Imagen: `gacela-3d/boca-antes-despues.png` (privado).
 - **Alto:** 21 px Brisa y Salto, 20 Miel y 16 Pipa.
 - **Peso:** 1,5 MB las cuatro. **Blender:** 496 dibujos, 15 minutos en dos procesos, más las muestras. El cuerpo fino son datos nuevos de `comun-3d/equino.py`; las cebras y los caballos salen igual (tres dibujos repetidos y comparados).
 - **Pruebas:** `gacelas3d.spec.ts` (3) y unitarias de sus datos, de la charca y de ir detrás. Solo en el PC: GitHub no tiene los dibujos.
