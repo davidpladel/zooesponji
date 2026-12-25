@@ -46,7 +46,7 @@ Dieciocho, para que **no se repita ninguno**. Son muñecos, no retratos. Ropa de
 |---|---|---|---|---|
 | `grupo-nina` | **Grupo de cuatro que va junto** (David): niña, la mayor de los dos niños, pelo castaño largo con raya en medio, recogido atrás | **Trencitas a los lados**, **gafas moradas**, sonrisa suave; **vestido berenjena** de terciopelo con manga abullonada, camiseta blanca de manga larga debajo, medias claras y botas negras de cordones | Se coloca las gafas | 30 |
 | `par-alto` | **Dos niños que van juntos** (David): el mayor, delgado, pelo castaño oscuro liso | **Flequillo recto**, sonrisa grande, **sudadera granate** con capucha; pantalón y zapatillas negros | Choca la mano con el otro | 30 |
-| `amara` | Niña de piel muy oscura | **Dos moños redondos** con lazos y vestido naranja | Gira y le vuela el vestido | 27 |
+| `amara` | Niña de piel muy oscura | **Dos moños redondos** con lazos, audífono y vestido naranja | Gira y le vuela el vestido | 27 |
 | `par-bajo` | El pequeño de los dos, **una cabeza más bajo**, pelo castaño corto | Pelo **levantado por delante**, sonrisa tranquila, **jersey azul marino con muñecos de jengibre**; pantalón y zapatillas negros | Choca la mano con el otro | 24 |
 | `iker` | Niño de piel tostada, rizos negros | **Silla de ruedas** con ruedas amarillas; jersey turquesa | Levanta los brazos, contento | 26 |
 | `sofi` | La más pequeña, de rasgos asiáticos, pelo negro | Gorro con orejas de oso y **un peluche** más grande que su cabeza | Abraza al peluche | 22 |
@@ -55,16 +55,17 @@ Dieciocho, para que **no se repita ninguno**. Son muñecos, no retratos. Ropa de
 | `grupo-mujer` | Mujer del grupo | **Melena pelirroja cobriza** hasta los hombros con flequillo abierto, sonrisa grande; camisa blanca remangada y vaqueros oscuros | Se ríe y aplaude | 36 |
 | `grupo-hombre` | Hombre del grupo, **alto y delgado**, pelo castaño oscuro muy corto, algo de punta | **Gafas rectangulares negras**, sonrisa tranquila; camisa blanca de manga larga, pantalón verde oliva y cinturón oscuro | Saluda con el brazo en alto | 40 |
 | `kofi` | Papá de piel muy oscura | Muy alto, jersey mostaza y **gorra al revés** | Baila un poco | 40 |
-| `carmen` | Abuela | **Moño blanco**, gafas, audífono y vestido de flores | Abre el abanico | 32 |
+| `mayores-el` | **Un abuelo y una abuela que van juntos** (David): él, corpulento, sonrisa tranquila | **Pelo canoso peinado hacia atrás**, gafas rectangulares azul oscuro; **chaquetón azul marino abierto** sobre chaleco acolchado gris azulado, y vaqueros | Se ajusta el chaquetón, satisfecho | 36 |
 | `wen` | Abuelo de rasgos asiáticos | **Bastón**, chaleco granate y barbita blanca | Señala con el bastón | 33 |
-| `ravi` | Abuelo de piel morena | **Bigote blanco enorme** y boina azul | Se atusa el bigote | 34 |
+| `mayores-ella` | Ella, sonrisa grande, pelo corto y muy rizado, castaño cobrizo | **Bufanda gorda de punto beis**; plumífero verde oliva, pantalón gris y bolsito beis | Se arropa con la bufanda | 32 |
 | `duo-mujer` | **Dos adultos que van juntos** (David): ella, sonrisa y labios granate | **Melena larga, negra y muy rizada**, con mucho volumen, y **collar grande de colores** (naranja, rosa, verde y morado); blusa negra ancha, falda negra y zapatos morados | Se toca el collar, contenta | 37 |
 | `duo-hombre` | Él, más alto, pelo castaño oscuro corto peinado hacia un lado | **Barba corta oscura**, gafas finas azul grisáceo, sonrisa grande; camisa blanca de rayitas azules, vaqueros y zapatos marrones | Señala y se vuelve hacia ella | 40 |
 | `duo2-rizos` | **Dos mujeres que van juntas** (David): la más baja, sonrisa grande | Pelo castaño oscuro **rizado por los hombros**; jersey negro con una **franja en V** lila, naranja y verde en el pecho; pantalón negro | Baila moviendo los hombros | 35 |
 | `duo2-lunares` | La más alta, sonrisa grande | Pelo castaño liso por los hombros con las **puntas más claras**; **blusa crema de lunares negros** con pajarita negra y falda negra | Aplaude y se ríe | 38 |
 
 - **En la ropa, ni letras ni marcas.** Los muñecos de jengibre del jersey, tres o cuatro y grandes: a este tamaño, muchos pequeños se ven como manchas.
-- Siete niños, ocho mayores y tres abuelos: nueve mujeres y niñas, nueve hombres y niños. Ocho van sueltos y diez en cuatro grupos (dos niños, cuatro, dos adultos y dos mujeres).
+- Siete niños, ocho mayores y tres abuelos: nueve mujeres y niñas, nueve hombres y niños. Seis van sueltos y doce en cinco grupos (dos niños, cuatro, dos adultos, dos mujeres y dos abuelos).
+- El plumífero de `mayores-ella`, oliva oscuro y apagado, para que no se confunda con el verde de la cuidadora.
 - **Las dos de rizos no se confunden:** `duo-mujer` lleva la melena negra, más larga y con más volumen, y el collar; `duo2-rizos`, el pelo castaño por los hombros y la franja en V, ancha para que se vea en pequeño.
 - Los cuatro del grupo llevan gafas (tres) y blanco (los cuatro, en parte): se les distingue por el alto, el pelo y el color de abajo. Se mira en la lámina a tamaño de juego.
 - Cada rasgo se tiene que ver con el muñeco a su tamaño de juego: el que no se vea, se agranda o se cambia.
@@ -105,7 +106,7 @@ Siempre **uno a uno y tranquilos**: la mirada tiene que ir a los animales.
 
 ## Los que van juntos
 
-Una sola regla para **grupos de dos o más**: la pareja de niños, el grupo de cuatro, los dos adultos y las dos mujeres. Uno guía y elige adónde ir; los demás acompañan y no tienen paseo propio. Cada grupo es una ficha con quiénes
+Una sola regla para **grupos de dos o más**: la pareja de niños, el grupo de cuatro, los dos adultos, las dos mujeres y los dos abuelos. Uno guía y elige adónde ir; los demás acompañan y no tienen paseo propio. Cada grupo es una ficha con quiénes
 son, quién guía y quién es niño. Lo de abajo, «La pareja», vale también para el grupo mientras no se diga otra cosa.
 
 ### La pareja: dos niños que van juntos
@@ -168,11 +169,16 @@ Andando de lado, ella va por abajo de la pantalla, para que él no la tape.
 
 **Decidido por David:** `duo2-rizos` y `duo2-lunares`, siempre juntas. Todo igual que los dos adultos: guía `duo2-rizos`, que es la más baja y va por abajo de la pantalla andando de lado.
 
+### Un abuelo y una abuela que van juntos
+
+**Decidido por David:** `mayores-el` y `mayores-ella`, los dos solos y siempre juntos. Igual que los dos adultos; guía ella y va por abajo de la pantalla andando de lado. Van **más tranquilos**, a 22 px/s en vez de 28:
+la velocidad es un dato de cada grupo, y no cambia nada más.
+
 ### Cuántos a la vez
 
-**Decidido por David:** de 14 se pasa a **18**, sin quitar a nadie. Se reparten por el parque en 12 sitios (8 sueltos y 4 grupos).
+**Decidido por David:** de 14 se pasa a **18**, sin quitar a nadie. Se reparten por el parque en 11 sitios (6 sueltos y 5 grupos).
 
-- **El tope es un solo número,** `VISITOR_COUNT` en `world/VisitorCrowd.ts`. La lista va en orden: uno suelto, los cuatro grupos y el resto de sueltos. Al bajarlo salen los del final: hasta 11 no se parte ningún grupo.
+- **El tope es un solo número,** `VISITOR_COUNT` en `world/VisitorCrowd.ts`. La lista va en orden: uno suelto, los cinco grupos y el resto de sueltos. Al bajarlo salen los del final: hasta 13 no se parte ningún grupo.
 - **Lo que cuesta:** 10 MB más con todos cargados (de 35 a 45): 5 por cada pareja de mayores, y solo cuando está cerca.
 
 **En el código:** la regla, en `core/group.ts`, sin Phaser y con sus pruebas; `VisitorCrowd` solo la usa. El dibujo de siempre de cada muñeco va escrito en su ficha, para que un niño no salga como un señor
@@ -213,8 +219,8 @@ Cuando esté la monta (`2026-12-25-monta-3d-design.md`), el visitante es una hoj
 - Son **18 personas y no 8**, así que la hoja se llama por la persona (`monta-amara`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
 - `iker` también monta: su silla lo espera junto a la valla.
 - Todos se modelan a **7,5 px por unidad, como la cuidadora**, y cada figura ya con su tamaño: la escala sobre el caballo es 1,125 para todos, niños incluidos.
-- Montados llevan las dos manos en las riendas. Bastón, abanico y peluche no se ven; gorro, gorra, capucha, trencitas y moños se quedan. La melena de `duo-mujer` y su collar se quedan. Los vestidos (`laila`,
-  `carmen`, `amara`, `grupo-nina`, `duo-mujer`) se abren a los lados de la silla, con pantalón o mallas debajo.
+- Montados llevan las dos manos en las riendas. Bastón, bolsito y peluche no se ven; gorro, gorra, capucha, trencitas y moños se quedan. La melena de `duo-mujer` y su collar se quedan. Los vestidos (`laila`,
+  `amara`, `grupo-nina`, `duo-mujer`) se abren a los lados de la silla, con pantalón o mallas debajo.
 
 **El acuario** sigue con los de siempre hasta que se rehaga por dentro, igual que la cuidadora. La spec de interiores los deja fuera a propósito; cuando le toque,
 bastan los dibujos de andar y de espaldas. El saltito ya lo hace el juego.
@@ -261,8 +267,8 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Los dos: monta el alto, monta el pequeño, montan los dos | El que no monta espera; no se van hasta bajar el último | Unitaria |
 | Los dos: banco vacío, con uno sentado, ocupado a la vez por otro | Solo el vacío; se sientan y se levantan juntos | Unitaria |
 | Los dos: falta una hoja, o llega tarde | Los dos con el dibujo de siempre hasta tener ambas | Unitaria |
-| Tope a 18, y bajado a 16, 14 y 11 | Todos cuentan dentro del tope; al bajar salen los sueltos del final y ningún grupo se parte | Unitaria |
-| Los dos adultos y las dos mujeres: al lado, detrás, banco, ovejas y monta | Como la pareja de niños, con sus mismas pruebas | Unitaria |
+| Tope a 18, y bajado a 16, 14 y 13 | Todos cuentan dentro del tope; al bajar salen los sueltos del final y ningún grupo se parte | Unitaria |
+| Los dos adultos, las dos mujeres y los dos abuelos: al lado, detrás, banco, ovejas y monta | Como la pareja de niños, con sus mismas pruebas | Unitaria |
 | La silla | No se sienta en el banco ni se agacha | Unitaria |
 | Acaricia una oveja | Corazones como hoy y 3 dentro como mucho | Las de hoy: `ovejas3d`, `zoo-grande` |
 | Monta a caballo y se baja | No aparecen dos a la vez: el muñeco se esconde mientras se ve la hoja montada | Unitaria; `caballos`, en la tanda final |
@@ -283,12 +289,12 @@ un banco, se sienta mirando al camino y se levanta; y sin las hojas sale todo co
 Cuando le toque Blender, y por partes que funcionan solas:
 
 1. **Lámina con los 18 quietos, ordenados por grupos**, `art-work/visitantes-3d/visitantes.png` (repo privado): en grande y a tamaño de juego, junto a la cuidadora y un león. Cada grupo junto y con un hueco antes del siguiente, en este orden: los dos niños, el
-   grupo de cuatro, los dos adultos, las dos mujeres y, en otra fila, los ocho sueltos. Se enseña a David y se sigue sin esperar.
+   grupo de cuatro, los dos adultos, las dos mujeres, los dos abuelos y, en otra fila, los seis sueltos. Se enseña a David y se sigue sin esperar.
 2. Muestra de andar de uno de cada figura y de la silla. Se corrige una vez.
 3. Hojas, tira, GIF, script y un `.blend` por muñeco.
 4. En el juego: andar, pararse y gestos, con el repuesto. Commit.
 5. Acariciar, señalar y saludar. Commit.
-6. La pareja de niños, los dos adultos y las dos mujeres; después, el grupo de cuatro. Commit cada uno.
+6. La pareja de niños, los dos adultos, las dos mujeres y los dos abuelos; después, el grupo de cuatro. Commit cada uno.
 7. Bancos, cuando estén los del parque. Commit.
 8. Medir memoria y fluidez con el zoo completo, y poner al día esta spec, los pendientes y los dos README.
 
