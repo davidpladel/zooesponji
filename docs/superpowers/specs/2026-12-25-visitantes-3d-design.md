@@ -105,7 +105,9 @@ Siempre **uno a uno y tranquilos**: la mirada tiene que ir a los animales.
 4. **Dos sitios por banco**, a 8 px a cada lado del centro. Cada sitio lo tiene una sola persona desde que echa a andar hacia él.
 5. `iker` no se cambia de asiento: se para al lado del banco, en el borde del camino, mirando igual.
 
-**Hacia dónde mira cada banco** lo dice el parque nuevo (abajo, arriba, izquierda o derecha). Si no lo dijera, es hacia la casilla de camino más cercana. Con el banco de espaldas a la
+**Lo que da el parque** (acordado el 2026-12-25; todavía no está en el juego): cada banco del mapa lleva `mira` («abajo», «arriba», «izquierda» o «derecha»), `asientos` (dos puntos
+[x, y] en px del mapa, a 8 px del centro a lo largo del banco) y `altoAsiento` (px de pantalla que sube el asiento). Un banco sin esos datos no se usa. De perfil, un asiento queda más arriba
+que el otro: las dos personas van por delante del banco y, entre ellas, la de más abajo tapa a la otra. Con el banco de espaldas a la
 pantalla, el respaldo va **por delante** de la persona y solo se le ven los hombros y la cabeza; en los demás casos, la persona va por delante.
 Hasta que los bancos nuevos estén puestos nadie se sienta: los de hoy son planos, y se vería a la gente flotando.
 
