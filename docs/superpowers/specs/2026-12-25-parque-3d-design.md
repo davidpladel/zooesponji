@@ -42,7 +42,12 @@ La 1 es la que cumple «por donde se andaba, se anda» (no confundir estas forma
 ## La vista B, en el juego
 
 **Decidido por David el 2026-12-25:** la vista más tumbada. El suelo se ve al **68 % de alto**; animales, personas, árboles y edificios se ven igual de altos que hoy. Leído en el código el mismo día.
-**No se ha programado ni probado en pantalla;** las cuentas del motor sí se han hecho con su propio código, y salen exactas.
+**Estado (2026-12-25):** programada y **apagada** (pasos 1 a 5). Tipos y unitarias, en verde; **falta verla en pantalla** (paso 6): capturas, pruebas de juego, memoria y fluidez. No se enciende hasta tener suelo y vallas nuevos.
+
+- El valor está en `GROUND_RATIO` (`core/vista.ts`): 1, la de siempre; `RATIO_B`, 0,68. En desarrollo, `?vista=b` o `?vista=a`.
+- `world/standing.ts`: `standUp(objeto, pie)` lo pone de pie, `layFlat(objeto)` dice que va tumbado. **Toda pieza nueva del parque lleva una de las dos**; `tests/e2e/vista.spec.ts` avisa si falta.
+- **Cambia también en la vista de siempre:** tocar la fachada de la tienda, la clínica o el acuario lleva a su puerta, y no a los animales que tapa.
+- Las tres pruebas con `camera.zoom` siguen sin tocar: con el valor en 1 miden bien. Se cambian a `zoomX` al encender la B, contándoselo antes a David.
 
 ### Dónde se pasa hoy del mapa a la pantalla
 
