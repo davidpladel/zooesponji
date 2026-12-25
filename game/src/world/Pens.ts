@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { getArt, propAnimKey, propKey } from '../art/art';
 import { TILE_SIZE } from '../config';
+import { showsMud } from '../core/animal3d';
 import { emptyCare, insidePuddle, isDirty, isMudPen, isSick, puddleArt, puddleSpot, type CareState, type MudPenId } from '../core/care';
 import { penCount, isPenOpen, type GameState } from '../core/economy';
 import { BODY_RADIUS, fleeTarget, followTarget, herdTarget, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
@@ -19,7 +20,7 @@ import { t } from '../data/strings';
 import { addPillButton } from '../ui/widgets';
 import { createAnimal, createCompanion, type Walker } from './Actors';
 import { frame3d } from './Leon3d';
-import { isBusy3d, isDrinking3d, setAfloat3d, setCalled3d, setPetted3d, setShore3d, setSick3d } from './Animal3d';
+import { isBusy3d, isDrinking3d, isWallowing3d, setAfloat3d, setCalled3d, setDirty3d, setPetted3d, setShore3d, setSick3d, setWallow3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
 import { Mount } from './Mount';
 import { visitorMountedPiece } from '../core/riding';
@@ -51,6 +52,9 @@ interface Wanderer {
   shore: WaterEdge | null;
   /** Ha llegado a la orilla y está bebiendo. */
   sipping: boolean;
+  /** Ms hasta que le apetezca revolcarse (solo las especies que lo hacen: `wallows`), y si va de camino al charco o ya está en él. */
+  itch: number;
+  wallow: 'no' | 'going' | 'in';
   /** El nombre de sus hojas en 3D; null en los acompañantes. */
   look: string | null;
   /** Los que nadan: iba a su aire por el agua (si se pone malito, deja lo que hacía) y la orilla por la que sale. */
@@ -70,6 +74,13 @@ const BEHIND_PADS_DEPTH = FLAT_DEPTH + 1;
 const THIRST_RETRY = 5000;
 const nextThirst = (species: AnimalId | null): number => ((species && species3d(species)?.drinks?.every) || 0) * (1 + Math.random());
 
+/** Ms que pasan, como poco, entre que uno se revuelca y le toca a otro del mismo recinto: ensuciarse no puede ser una tarea sin fin. */
+const WALLOW_GAP = 30_000;
+function nextItch(species: AnimalId | null, look: string | null): number {
+  const wallows = species && species3d(species)?.wallows;
+  return wallows ? (wallows.every * (1 + Math.random())) / (wallows.eager[look ?? ''] ?? 1) : 0;
+}
+
 interface Pen {
   id: PenId;
   rect: Rect;
@@ -88,6 +99,8 @@ interface Pen {
   /** Granja de contacto: entran visitantes y los animales reaccionan a la gente. */
   petting: boolean;
   keeperInside: boolean;
+  /** Ms hasta que otro pueda ir a revolcarse. */
+  wallowRest: number;
   /** Ms que les quedan de seguir a la cuidadora. */
   followLeft: number;
   shown: boolean;
@@ -187,6 +200,8 @@ const wanderer = (walker: Walker, residentId: string | null, species: AnimalId |
   thirst: nextThirst(species),
   shore: null,
   sipping: false,
+  itch: nextItch(species, look),
+  wallow: 'no',
   look,
   swimming: false,
   landing: null,
@@ -216,6 +231,8 @@ export class Pens {
   /** Carita de enfermo encima de cada animal malito, hasta que se cura. */
   private readonly sickIcons = new Map<string, Phaser.GameObjects.Text>();
   private soilClock = 0;
+  /** Los que acaban de ponerse a revolcarse: hay que ensuciarlos. */
+  private readonly rolling: { penId: MudPenId; residentId: string }[] = [];
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -263,7 +280,7 @@ export class Pens {
       for (const w of [...animals, ...(companion ? [companion] : [])]) w.walker.object.setAlpha(unlocked ? 1 : LOCKED_ALPHA);
 
       if (isMudPen(id)) this.addPuddle(id, space);
-      this.pens.push({ id, rect, space, pool: poolOf(rect, props, TILE_SIZE, waters), gate: gate.tile, home, animals, companion, lock, lockAt: { x: home.x, y: home.y + 14 }, lockPrice: price, petting: def.visitors === true, keeperInside: false, followLeft: 0, shown: unlocked });
+      this.pens.push({ id, rect, space, pool: poolOf(rect, props, TILE_SIZE, waters), gate: gate.tile, home, animals, companion, lock, lockAt: { x: home.x, y: home.y + 14 }, lockPrice: price, petting: def.visitors === true, keeperInside: false, followLeft: 0, wallowRest: 0, shown: unlocked });
     }
   }
 
@@ -279,6 +296,7 @@ export class Pens {
       if (!rectsOverlap(view, pen.rect, TILE_SIZE * 2)) continue;
       if (pen.petting && pen.shown) this.pet(pen, time, delta, people, art);
       const all = this.members(pen);
+      pen.wallowRest = Math.max(0, pen.wallowRest - delta);
       for (const w of all) {
         if (w.lent) continue;
         if (w.residentId !== null && w.residentId === this.held) {
@@ -427,7 +445,10 @@ export class Pens {
   /** Repinta charcos, manchas y caritas de enfermo con el estado nuevo. */
   setCare(care: CareState): void {
     this.care = care;
-    for (const pen of this.pens) for (const w of this.members(pen)) if (w.residentId) setSick3d(w.walker.object, isSick(care, w.residentId));
+    for (const pen of this.pens) for (const w of this.members(pen)) if (w.residentId) {
+      setSick3d(w.walker.object, isSick(care, w.residentId));
+      setDirty3d(w.walker.object, isDirty(care, w.residentId));
+    }
     for (const puddle of this.puddles) this.drawPuddle(puddle);
     for (const [id, mark] of this.mudMarks) {
       if (isDirty(care, id)) continue;
@@ -483,8 +504,8 @@ export class Pens {
       const w = this.find(id);
       if (!w) continue;
       const object = w.walker.object;
-      // Sin dibujarlas mientras el animal aparece (crece desde 0) o se ve en fantasma.
-      const shown = object.visible && object.alpha > 0.5 && object.scaleX > 0.9;
+      // Sin dibujarlas mientras el animal aparece (crece desde 0), se ve en fantasma o ya lleva el barro en su dibujo 3D.
+      const shown = object.visible && object.alpha > 0.5 && object.scaleX > 0.9 && !showsMud(frame3d(object));
       mark.setPosition(Math.round(w.walker.x), Math.round(w.walker.y)).setDepth(object.depth + 0.01).setVisible(shown).setScale(object.flipX ? -1 : 1, 1);
     }
     for (const [id, icon] of this.sickIcons) {
@@ -497,11 +518,11 @@ export class Pens {
 
   /**
    * Quién ha pisado el barro: cada segundo, cada animal dentro de un charco de barro tiene su probabilidad de
-   * ensuciarse. Devuelve a quiénes hay que ensuciar; los aplica quien llama.
+   * ensuciarse; quien se revuelca, se ensucia seguro. Devuelve a quiénes hay que ensuciar; los aplica quien llama.
    */
   puddleSteps(delta: number, rng: () => number = Math.random): { penId: MudPenId; residentId: string }[] {
     this.soilClock += Math.max(0, delta);
-    const steps: { penId: MudPenId; residentId: string }[] = [];
+    const steps: { penId: MudPenId; residentId: string }[] = this.rolling.splice(0);
     while (this.soilClock >= SOIL_EVERY) {
       this.soilClock -= SOIL_EVERY;
       for (const puddle of this.puddles) {
@@ -510,7 +531,8 @@ export class Pens {
         if (!pen.shown) continue;
         for (const w of pen.animals) {
           const id = w.residentId;
-          if (!id || isDirty(this.care, id) || isSick(this.care, id) || steps.some((s) => s.residentId === id)) continue;
+          // Quien va a revolcarse se ensucia al empezar: si se manchara por el camino, ya no iría.
+          if (!id || w.wallow === 'going' || isDirty(this.care, id) || isSick(this.care, id) || steps.some((s) => s.residentId === id)) continue;
           if (insidePuddle({ x: w.walker.x, y: w.walker.y }, puddle) && rng() < SOIL_CHANCE) steps.push({ penId: puddle.penId, residentId: id });
         }
       }
@@ -573,6 +595,56 @@ export class Pens {
     w.shore = waterEdge(pen.space, this.waters, w.roam.pos, taken, drinks.reach);
     if (w.shore) w.roam = { ...w.roam, target: { ...w.shore.at }, rest: 0 };
     else w.thirst = THIRST_RETRY;
+    return false;
+  }
+
+  /**
+   * El barro: de vez en cuando, uno limpio va al centro del charco y se revuelca. Cierto mientras está en ello (no se mueve de allí). Solo
+   * con sus dibujos en 3D, con el charco de barro y sin nadie más dentro.
+   */
+  private rollInMud(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): boolean {
+    const object = w.walker.object;
+    const wallows = w.species && species3d(w.species)?.wallows;
+    const id = w.residentId;
+    if (!wallows || id === null || !isMudPen(pen.id) || !frame3d(object)) return false;
+    const leave = (itch: number): void => {
+      w.wallow = 'no';
+      w.itch = itch;
+      w.roam = { ...w.roam, radius: w.radius };
+      setWallow3d(object, false);
+    };
+    if (w.wallow === 'in') {
+      if (isWallowing3d(object)) return true;
+      leave(nextItch(w.species, w.look));
+      return false;
+    }
+    const puddle = this.puddles.find((p) => p.penId === pen.id);
+    const may = puddle !== undefined && this.care.muddy.includes(puddle.penId) && !isDirty(this.care, id) && !isSick(this.care, id);
+    if (w.wallow === 'going') {
+      if (!may) leave(nextItch(w.species, w.look));
+      else if (w.roam.target === null) {
+        if (w.roam.pos.x !== puddle.x || w.roam.pos.y !== puddle.y) leave(THIRST_RETRY);
+        else {
+          w.wallow = 'in';
+          pen.wallowRest = WALLOW_GAP;
+          // Los demás lo rodean.
+          w.roam = { ...w.roam, radius: wallows.room };
+          setWallow3d(object, true);
+          this.rolling.push({ penId: puddle.penId, residentId: id });
+          return true;
+        }
+      }
+      return false;
+    }
+    if (!may) return false;
+    w.itch -= delta;
+    if (w.itch > 0 || pen.wallowRest > 0 || w.roam.target !== null || w.shore || isBusy3d(object)) return false;
+    const taken = all.some((o) => o !== w && (o.wallow !== 'no' || Math.hypot(o.roam.pos.x - puddle.x, o.roam.pos.y - puddle.y) < wallows.room + o.radius));
+    if (taken) w.itch = THIRST_RETRY;
+    else {
+      w.wallow = 'going';
+      w.roam = { ...w.roam, target: { x: puddle.x, y: puddle.y }, rest: 0 };
+    }
     return false;
   }
 
@@ -685,7 +757,7 @@ export class Pens {
 
   private roam(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): void {
     if (this.swim(pen, w, all, delta)) return;
-    if (this.drink(pen, w, all, delta)) {
+    if (this.rollInMud(pen, w, all, delta) || this.drink(pen, w, all, delta)) {
       w.walker.stop();
       return;
     }

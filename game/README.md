@@ -118,6 +118,10 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
   Si la cuidadora va a ver a uno que nada, sale a la orilla y ella lo espera (`meetingPoint` e `isComing` en `Pens.ts`).
 - **Granja de contacto:** `cuddle` en la especie (ovejas): la cara de gusto al acariciarla un visitante. `Pens` avisa con `setPetted3d` cuando salen los corazones.
 - **Ir en rebaño:** `herd` en la especie (ovejas), de 0 a 1: cuántas veces, al echar a andar, va hacia las demás (`herdTarget` en `core/flock.ts`). Sin sus dibujos en 3D, pasean como siempre.
+- **Barro:** `wallows` (se revuelcan en el charco: dibujos, cada cuánto, quién va más y sitio que se le deja) y `soiled` (gestos de estar sucio), con la hoja `<look>-barro`, cuyos
+  dibujos empiezan por `barro-` y que solo se pide al ensuciarse. Hoy, los cerdos; valdrá para los elefantes. Sin esa hoja, los cuadraditos de siempre.
+- **El baño:** si la hoja `cuidado` trae `bano-frente`, `bano-lado` y `bano-culete`, los mismos con `-barro` (misma postura exacta) y `bano-risa0-1`, `CleanScene` la usa sola:
+  `bathLook` (`core/bath3d.ts`) dice qué cara toca y cuánto barro queda. Sin ellos, el dibujo de siempre.
 - **Un aspecto propio solo en 3D:** `OWN_LOOK_3D` (`sombra` → `pantera-sombra`), para animales que con el dibujo de siempre son iguales (Sombra y Pompón).
 - **Beber:** `drinks` en la especie: dibujos, cada cuánto y, en px, lo que se queda de la charca (`reach`), lo que asoma el hocico (`snout`) y el sitio que se le deja (`room`). `Pens` la lleva a la orilla libre más cercana (`waterEdge` en `core/flock.ts`), mirando
   al agua y sin entrar, y mientras bebe no la mueve nadie. Los dibujos `bebe*` miran a la izquierda; `snout` se mide en ellos y tiene que pasar los 8 px de tierra pintados en el borde.

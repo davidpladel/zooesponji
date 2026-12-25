@@ -98,7 +98,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 ## Lo decidido por David el 2026-12-24
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
-- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos → caballos → gallinas y gallo →
+- **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos (hecho) → caballos → gallinas y gallo →
   pingüinos → jirafas → cebras → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie, lo mínimo: tipos, unitarias de lo tocado y una prueba de juego de esa
@@ -127,6 +127,8 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Panteras (2026-12-25):** miden 23 px y no 20, casi como la leona (24), porque con la cabeza tan grande el cuerpo quedaba pequeño. ¿Le vale ese tamaño?
 - **Ovejas (2026-12-25):** Algodón lleva la cara y las patas marrones, para que de lejos no se confunda con Lana; el libro no dice de qué color las tiene. ¿Le gusta?
 - **Ovejas:** van en rebaño: 8 de cada 10 veces, la que echa a andar va hacia donde están las demás. ¿Se ven demasiado juntas?
+- **Cerdos (2026-12-25):** Bellota lleva la coronilla oscura con un rabillo, como el sombrero de una bellota; Trufa, pestañas y flequillo. El libro no lo dice. ¿Le gustan?
+- **Cerdos:** se revuelcan solos cada minuto y medio o más, y nunca dos en menos de 30 segundos. ¿Se ensucian demasiado a menudo?
 
 ## Cómo quedó
 
@@ -245,6 +247,27 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Peso:** 1,9 MB las cinco. **Blender:** 645 dibujos, 20 minutos en dos procesos, más las muestras.
 - **Pruebas:** `ovejas3d.spec.ts` (3), sin azar. Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna: acariciar lo hacen los visitantes solos, y dar de comer y curar ya tenían las suyas.
+
+### Bloque 7 — Cerdos (2026-12-25)
+
+- Rosita, Morrito, Trufa, Bellota y Churro están en 3D en el recinto, al comer, en la clínica, en la cura y **en el baño**, con las cinco vistas. Lo investigado, con
+  sus enlaces, en `art-work/cerdo-3d/COMPORTAMIENTO.md` (repo privado), con la tira, el GIF y las fotos del recinto y del baño. **Falta que David los dé por buenos.**
+- **Se distinguen sin leer:** Rosita, rosa; Morrito, con manchas negras y el morro enorme; Trufa, melocotón, con flequillo y pestañas; Bellota, marrón, con su sombrero de
+  bellota; Churro, casi negro, con la cara clara, ojeras y ojos dorados medio cerrados.
+- **Su gesto:** Rosita chapotea sentada; Morrito huele algo, el morro tira de él y encuentra una zanahoria; Trufa desfila; Bellota corre en el sitio, frena, se cae de
+  culo y se ríe; Churro ronca, la burbuja crece, estalla y se despierta. Todos hozan, se rascan el culete en un poste, bostezan, estornudan y guiñan un ojo.
+- **Revolcarse** (`wallows` en la especie, `rollInMud` en `Pens.ts`): con el charco de barro, uno limpio va al centro, se tumba, patalea panza arriba y sale sucio. Se
+  ensucia al empezar, con la misma regla de siempre (`soil`), así que cuenta igual en las estadísticas; pisar el charco sigue ensuciando como antes. Cada
+  90–180 s por cerdo (Bellota, el doble) y como mucho uno cada 30 s en todo el recinto. Los demás lo rodean.
+- **Sucios:** hoja aparte `<look>-barro`, que solo se pide al ensuciarse; sus dibujos empiezan por `barro-`. Mientras llega, los cuadraditos de siempre. Sucio solo se sacude.
+- **El baño** (`core/bath3d.ts` y `dressCleanAnimal`): tres posturas, limpias y con barro, en la hoja `cuidado` (el otro lado es el mismo del revés). El de barro va encima y
+  se borra según se frota esa cara. Con jabón, agua y toalla le da la risa; al acabar, fiesta. No cambian los pasos, el esfuerzo, los sonidos ni las estadísticas.
+- **Piezas comunes para los elefantes:** `piel_pintada` (`comun-3d/piel.py`), manchas y barro que crece sobre la piel; y en el juego, `wallows`, `soiled`, la hoja `barro` y el baño, todo
+  por datos de la especie.
+- **Peso:** 2,4 MB los cinco. **Blender:** 915 dibujos, 32 minutos en dos procesos, más las muestras.
+- **Pruebas:** `cerdos3d.spec.ts` (3), sin azar. Solo en el PC: GitHub no tiene los dibujos.
+- **Estadísticas:** ninguna nueva: ensuciarse, limpiar, dar de comer y curar ya tenían las suyas, y siguen iguales.
+- **Ficha de Play:** en los países de mayoría musulmana va sin cerdos; estas imágenes no se usan ahí.
 
 ### Diagonales de la cuidadora (2026-12-24)
 

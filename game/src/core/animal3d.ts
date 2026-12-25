@@ -7,7 +7,7 @@ import type { Rng } from './wander';
  * Animales en 3D: qué dibujo toca en cada momento (sin Phaser). Vale para todas las especies: lo que hace cada una son
  * datos (`data/looks3d.ts`), con los nombres de los dibujos que saca Blender.
  */
-export type Sheet3dKind = 'paseo' | 'comida' | 'cuidado';
+export type Sheet3dKind = 'paseo' | 'comida' | 'cuidado' | 'barro';
 export type Steps3d = Readonly<Record<string, readonly Step[]>>;
 export interface Species3d {
   /** Cómo descansa: sentado (de frente) o de pie (de medio lado, hacia donde iba). */
@@ -37,14 +37,31 @@ export interface Species3d {
     gestures: Steps3d;
     own: Steps3d;
   };
+  /**
+   * Los que se revuelcan en el charco cuando está de barro (`Pens.wallow`) y salen sucios: sus dibujos, los ms mínimos entre una vez y otra
+   * (hasta el doble, al azar), quién va más a menudo (por aspecto, cuántas veces más) y su radio mientras tanto, para que los demás lo rodeen.
+   */
+  wallows?: { steps: readonly Step[]; every: number; eager: Readonly<Record<string, number>>; room: number };
+  /** Los gestos de quien está sucio: sus dibujos, como todos los de la hoja `barro`, empiezan por `barro-`. */
+  soiled?: Steps3d;
   /** La cara de gusto cuando un visitante la acaricia (granja de contacto). */
   cuddle?: readonly Step[];
   /** De 0 a 1: cuántas veces, al ir a algún sitio, va detrás de las demás. */
   herd?: number;
   reactions: Readonly<Record<Reaction, readonly Step[]>>;
   /** Dibujos que tiene que traer cada hoja. */
-  sheets: Readonly<Record<Sheet3dKind, readonly string[]>>;
+  sheets: Readonly<Record<Exclude<Sheet3dKind, 'barro'>, readonly string[]>> & { readonly barro?: readonly string[] };
 }
+
+/** El barro de un animal: si está sucio (y ya tiene sus dibujos) y si está en el charco para revolcarse. */
+export interface Mud3d {
+  dirty?: boolean;
+  wallow?: boolean;
+}
+/** El mismo dibujo, con barro. */
+const MUDDY = 'barro-';
+/** ¿Se le ve ya el barro en el propio dibujo? */
+export const showsMud = (name: string | null): boolean => name !== null && /^(barro-|revuelca)/.test(name);
 
 /** Cuánto encoge un animal sentado en el recinto, y cuánto en los retratos (de 0 a 1). */
 export interface Size3d {
@@ -166,10 +183,16 @@ export class PenLife {
   /** Ms que le quedan a una caricia que la ha pillado andando. */
   private cuddleWait = 0;
   private full = false;
+  /** Los gestos de estar sucio; null si su especie no tiene dibujos con barro. */
+  private readonly grime: Gestures | null;
+  private dirty = false;
+  private wallow: Strip | null = null;
+  private done = false;
   constructor(private readonly def: Species3d, look: string, rng: Rng = Math.random) {
     const own = def.own[look];
     this.ailing = new Ailing(rng);
     this.gestures = new Gestures(own ? { ...def.gestures, propio: own } : def.gestures, rng, PEN_FIRST, PEN_BETWEEN, own ? 'propio' : null);
+    this.grime = def.soiled ? new Gestures(def.soiled, rng, PEN_FIRST, PEN_BETWEEN) : null;
     const { swims } = def;
     const wet = swims?.own[look];
     this.splashes = swims ? new Gestures(wet ? { ...swims.gestures, propio: wet } : swims.gestures, rng, PEN_FIRST, PEN_BETWEEN, wet ? 'propio' : null) : null;
@@ -177,7 +200,7 @@ export class PenLife {
 
   /** ¿A mitad de un gesto? El recinto espera a que lo acabe antes de llevarlo a otro sitio. */
   get busy(): boolean {
-    return this.gestures.busy || this.splashes?.busy === true || this.sip !== null || this.cuddle !== null;
+    return this.gestures.busy || this.splashes?.busy === true || this.sip !== null || this.cuddle !== null || this.wallow !== null || this.grime?.busy === true;
   }
 
   /** La acarician: en cuanto esté parada, cara de gusto. */
@@ -190,20 +213,52 @@ export class PenLife {
     return this.full;
   }
 
+  /** ¿Ha acabado de revolcarse, o lo ha dejado a medias? Hasta que sale del charco. */
+  get rolled(): boolean {
+    return this.done;
+  }
+
   /**
    * `calm`: no es momento de gestos (el tutorial, o la cuidadora viene a verlo). `shore`: está en la orilla para beber, con
-   * el agua a ese lado. `afloat`: está nadando.
+   * el agua a ese lado. `afloat`: está nadando. `mud`: sucio, o en el charco para revolcarse.
    */
-  update(delta: number, walking: boolean, facing: Facing8, sick: boolean, calm = false, shore: 'left' | 'right' | null = null, afloat = false): LionFrame {
+  update(delta: number, walking: boolean, facing: Facing8, sick: boolean, calm = false, shore: 'left' | 'right' | null = null, afloat = false, mud: Mud3d = {}): LionFrame {
+    const dirty = mud.dirty === true && !sick && this.grime !== null;
+    if (dirty !== this.dirty) {
+      this.dirty = dirty;
+      this.gestures.cut();
+      this.grime?.cut();
+    }
+    if (!mud.wallow) this.done = false;
+    else if (walking || calm || sick || !this.def.wallows) this.done = true;
+    if (!mud.wallow || this.done) this.wallow = null;
+    else {
+      this.gestures.cut();
+      this.grime?.cut();
+      this.clock += delta;
+      const frame = (this.wallow ??= new Strip(this.def.wallows!.steps)).advance(delta);
+      if (frame) return { name: frame, flip: toRight(facing) };
+      this.wallow = null;
+      this.done = true;
+      delta = 0;
+    }
+    if (!dirty) return this.live(delta, this.gestures, walking, facing, sick, calm, shore, afloat);
+    // Sucio no bebe ni pone cara de gusto: no hay dibujos de eso con barro.
+    this.cuddleWait = 0;
+    const { name, flip } = this.live(delta, this.grime!, walking, facing, false, calm, null, false);
+    return { name: name.startsWith(MUDDY) ? name : `${MUDDY}${name}`, flip };
+  }
+
+  private live(delta: number, gestures: Gestures, walking: boolean, facing: Facing8, sick: boolean, calm: boolean, shore: 'left' | 'right' | null, afloat: boolean): LionFrame {
     this.clock += delta;
     const flip = toRight(facing);
     if (afloat !== this.afloat) {
       this.afloat = afloat;
-      this.gestures.cut();
+      gestures.cut();
       this.splashes?.cut();
     }
     if (afloat && this.splashes) return this.swim(delta, this.splashes, walking, facing, calm || sick);
-    if (walking || calm || sick) this.gestures.cut();
+    if (walking || calm || sick) gestures.cut();
     if (calm || sick) this.cuddleWait = 0;
     if (walking || calm || sick) this.cuddle = null;
     this.cuddleWait = Math.max(0, this.cuddleWait - delta);
@@ -219,7 +274,7 @@ export class PenLife {
     this.stopped += delta;
     if (this.stopped < STAND_FIRST) return { name: `pie-${VIEW[facing]}0`, flip };
     if (shore && !this.full) {
-      this.gestures.cut();
+      gestures.cut();
       const frame = (this.sip ??= new Strip(this.def.drinks!.steps)).advance(delta);
       if (frame) return { name: frame, flip: shore === 'right' };
       this.sip = null;
@@ -227,7 +282,7 @@ export class PenLife {
     }
     if (this.cuddleWait > 0 && !this.cuddle) {
       this.cuddleWait = 0;
-      this.gestures.cut();
+      gestures.cut();
       this.cuddle = new Strip(this.def.cuddle!);
       delta = 0;
     }
@@ -236,7 +291,7 @@ export class PenLife {
       if (frame) return { name: frame, flip: restFlip };
       this.cuddle = null;
     }
-    const gesture = calm ? null : this.gestures.play(delta);
+    const gesture = calm ? null : gestures.play(delta);
     return { name: gesture ?? this.still.frame(delta), flip: restFlip };
   }
 

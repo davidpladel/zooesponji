@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '../../src/art/manifest';
 import { CareLife, MealLife, PenLife, portraitPlace, sizeOf, type Species3d } from '../../src/core/animal3d';
+import { BATH_FRAMES, bathLook, hasBath } from '../../src/core/bath3d';
+import { CLEAN_EFFORT, type CleaningState } from '../../src/core/cleaning';
 import { SheetLoader } from '../../src/core/sheetLoader';
 import { ANIMAL_IDS, type AnimalId } from '../../src/data/animals';
 import { atStart3d, HEIGHT_3D, LION_3D, look3d, SIZE_3D, species3d, SPECIES_3D } from '../../src/data/looks3d';
@@ -36,6 +38,7 @@ describe.each(species)('%s en 3D: sus datos', (id, def) => {
 
   it('todo dibujo que se pide está en su hoja, y no hay repetidos', () => {
     for (const name of [...names(def.gestures), ...names(def.own), ...names({ cuddle: def.cuddle ?? [] })]) expect(def.sheets.paseo).toContain(name);
+    for (const name of names(def.soiled ?? {})) expect(def.sheets.barro).toContain(name);
     for (const name of names(def.reactions)) expect(def.sheets.comida).toContain(name);
     for (const sheet of Object.values(def.sheets)) expect(new Set(sheet).size).toBe(sheet.length);
   });
@@ -503,5 +506,83 @@ describe('ovejas en 3D', () => {
     const other = new PenLife(goat, 'cabra', seeded(7));
     other.petted();
     expect(run(1500, (d) => other.update(d, false, 'down', false)).some((n) => n.startsWith('gusto'))).toBe(false);
+  });
+});
+
+describe('cerdos en 3D', () => {
+  const pig = SPECIES_3D.cerdo!;
+  const life = (): PenLife => new PenLife(pig, 'cerdo', seeded(7));
+  const roll = pig.wallows!.steps.reduce((sum, [, ms]) => sum + ms, 0);
+
+  it('en el charco de barro se revuelca una vez, sale lleno de barro y lo deja', () => {
+    const rosita = life();
+    const seen = run(roll - 32, (d) => rosita.update(d, false, 'left', false, false, null, false, { wallow: true }));
+    expect(new Set(seen.map(kind))).toEqual(new Set(['revuelca']));
+    expect(rosita.busy).toBe(true);
+    expect(rosita.rolled).toBe(false);
+    run(64, (d) => rosita.update(d, false, 'left', false, false, null, false, { wallow: true, dirty: true }));
+    expect(rosita.rolled).toBe(true);
+    expect(rosita.update(16, false, 'left', false, false, null, false, { dirty: true }).name).toMatch(/^barro-/);
+    expect(rosita.rolled).toBe(false);
+  });
+
+  it('si van a verlo, o echa a andar, deja de revolcarse', () => {
+    for (const [walking, calm] of [[true, false], [false, true]] as const) {
+      const rosita = life();
+      run(500, (d) => rosita.update(d, false, 'left', false, false, null, false, { wallow: true }));
+      expect(rosita.update(16, walking, 'left', false, calm, null, false, { wallow: true, dirty: true }).name).toMatch(/^barro-/);
+      expect(rosita.rolled).toBe(true);
+    }
+  });
+
+  it('sucio: todos sus dibujos llevan barro y están en su hoja; se sacude; al lavarlo, ninguno', () => {
+    const rosita = life();
+    const dirty = [
+      ...run(2000, (d) => rosita.update(d, true, 'down-left', false, false, null, false, { dirty: true })),
+      ...run(60_000, (d) => rosita.update(d, false, 'down', false, false, null, false, { dirty: true })),
+    ];
+    for (const name of new Set(dirty)) expect(pig.sheets.barro).toContain(name);
+    expect(new Set(dirty.map(kind))).toContain('barro-sacude');
+    const clean = run(60_000, (d) => rosita.update(d, false, 'down', false));
+    expect(clean.some((n) => n.startsWith('barro-'))).toBe(false);
+  });
+
+  it('malito no está sucio: cara de enfermo, sin barro', () => {
+    const rosita = life();
+    expect(run(8000, (d) => rosita.update(d, false, 'down', true, false, null, false, { dirty: true })).some((n) => n.startsWith('barro-'))).toBe(false);
+  });
+
+  it('se revuelcan solo los que lo dicen en sus datos, y Bellota, el doble', () => {
+    expect(species.filter(([, def]) => def.wallows).map(([id]) => id)).toEqual(['cerdo']);
+    expect(pig.wallows!.eager).toEqual({ 'cerdo-bellota': 2 });
+    for (const [name] of pig.wallows!.steps) expect(pig.sheets.paseo).toContain(name);
+    expect(run(120_000, ((l) => (d: number) => l.update(d, false, 'down', false))(life())).some((n) => n.startsWith('revuelca'))).toBe(false);
+  });
+});
+
+describe('el baño en 3D', () => {
+  const at = (step: CleaningState['step'], face: CleaningState['face'] = 'frente', progress = 0): CleaningState => ({ step, face, progress });
+  it('con el cacahuete, de frente y con todo el barro', () => {
+    expect(bathLook(at('cacahuete', 'frente', 100), 0, false)).toEqual({ name: 'bano-frente', flip: false, mud: 1 });
+  });
+  it('con el cepillo, la cara que toca; su barro se va según se frota', () => {
+    expect(bathLook(at('cepillo'), 0, true)).toEqual({ name: 'bano-frente', flip: false, mud: 1 });
+    expect(bathLook(at('cepillo', 'lateral-izquierdo', CLEAN_EFFORT.cepillo / 2), 0, true)).toEqual({ name: 'bano-lado', flip: false, mud: 0.5 });
+    expect(bathLook(at('cepillo', 'lateral-derecho'), 0, true)).toEqual({ name: 'bano-lado', flip: true, mud: 1 });
+    expect(bathLook(at('cepillo', 'culete', CLEAN_EFFORT.cepillo * 0.75), 0, true)).toEqual({ name: 'bano-culete', flip: false, mud: 0.25 });
+  });
+  it('con jabón, agua y toalla, de frente y limpio; si le hacen cosquillas, se ríe', () => {
+    for (const step of ['jabon', 'agua', 'toalla'] as const) {
+      expect(bathLook(at(step), 0, false)).toEqual({ name: 'bano-frente', flip: false, mud: 0 });
+      const laughs = new Set([0, 200, 400, 600].map((ms) => bathLook(at(step), ms, true).name));
+      expect(laughs).toEqual(new Set(['bano-risa0', 'bano-risa1']));
+    }
+  });
+  it('al acabar, de fiesta; y todos sus dibujos están en la hoja', () => {
+    const names = [0, 120, 240, 360].map((ms) => bathLook(at('hecho'), ms, false).name);
+    expect(new Set(names)).toEqual(new Set(['feliz0', 'feliz1', 'feliz2']));
+    for (const name of [...names, ...BATH_FRAMES]) expect(SPECIES_3D.cerdo!.sheets.cuidado).toContain(name);
+    expect(hasBath(SPECIES_3D.cerdo!)).toBe(true);
+    expect(hasBath(goat)).toBe(false);
   });
 });

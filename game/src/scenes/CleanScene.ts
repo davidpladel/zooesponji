@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { idleFrame } from '../art/art';
 import { CLEAN_EFFORT, CLEAN_STEPS, FACES, faceFacing, isDone, isStepEnabled, startCleaning, stroke, type CleanStep, type CleaningState } from '../core/cleaning';
 import type { Vec } from '../core/movement';
+import { look3d } from '../data/looks3d';
 import { findResident } from '../data/pens';
 import { t, type StringKey } from '../data/strings';
 import { sfx } from '../systems/audio';
@@ -15,6 +16,8 @@ import { textStyle } from '../ui/theme';
 import { wrapStyle } from '../ui/wrap';
 import { HUD_COIN, addCloseBadge, addPanel, addRibbonTitle, addTile, addVeil, restartOnResize } from '../ui/widgets';
 import { animalPortrait } from '../world/Actors';
+import { bath3d, dressCleanAnimal, type Bath3d } from '../world/Animal3d';
+import { frame3d } from '../world/Leon3d';
 
 export interface CleanSceneData {
   residentId: string;
@@ -51,6 +54,8 @@ export class CleanScene extends Phaser.Scene {
   private residentId = 'rosita';
   private cleaning: CleaningState = startCleaning();
   private animal!: Portrait;
+  /** El animal en 3D, si su especie tiene los dibujos del baño. */
+  private skin: Bath3d | null = null;
   private baseScale = 1;
   private home: Vec = { x: 0, y: 0 };
   private spots!: Phaser.GameObjects.Graphics;
@@ -109,6 +114,10 @@ export class CleanScene extends Phaser.Scene {
     this.spots = this.add.graphics().setPosition(this.home.x, this.home.y);
     this.drawSpots(1);
     this.drawPool();
+    this.skin =
+      this.animal instanceof Phaser.GameObjects.Sprite
+        ? dressCleanAnimal(this, this.animal, found.resident.species, look3d(found), () => this.cleaning, () => this.spots.clear())
+        : null;
 
     addRibbonTitle(this, width / 2, top, Math.min(panelW * 0.6, 440), Phaser.Math.Clamp(height * 0.14, 40, 80), t(`book.page.${this.residentId}.title` as StringKey));
     const small = Math.round(Phaser.Math.Clamp(height * 0.045, 16, 26));
@@ -156,6 +165,11 @@ export class CleanScene extends Phaser.Scene {
     return this.cleaning;
   }
 
+  /** El dibujo del baño en 3D y cuánto barro lleva, o null si va con el de siempre (para pruebas). */
+  animal3d(): { name: string; mud: number } | null {
+    return bath3d(this.animal);
+  }
+
   /** Dónde están el animal y la herramienta del paso actual (para pruebas). */
   targetsOnScreen(): { animal: Vec; tool: Vec | null } {
     const step = this.cleaning.step;
@@ -173,6 +187,7 @@ export class CleanScene extends Phaser.Scene {
     this.cleaning = stroke(before, distance);
     if (this.cleaning === before) return;
     this.rubSound(before.step);
+    this.skin?.rubbed();
     this.trail += distance;
     while (this.trail >= TRAIL_EVERY) {
       this.trail -= TRAIL_EVERY;
@@ -317,7 +332,8 @@ export class CleanScene extends Phaser.Scene {
   /** Manchas de barro encima del animal; `amount` de 0 (limpio) a 1 (todo el barro). Siempre en el mismo sitio. */
   private drawSpots(amount: number): void {
     this.spots.clear();
-    if (amount <= 0) return;
+    // En 3D el barro va en su propio dibujo.
+    if (amount <= 0 || frame3d(this.animal) !== null) return;
     const w = this.animal.displayWidth;
     const h = this.animal.displayHeight;
     // A píxeles del retrato (que se pinta a escala entera), para que parezcan del mismo dibujo.

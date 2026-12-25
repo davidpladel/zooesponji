@@ -268,6 +268,8 @@ export interface ZooTestApi {
   /** Paso de la limpieza abierta (null si no lo está). */
   cleanState(): CleaningState | null;
   /** Dónde están el animal y la herramienta que toca en la limpieza. */
+  /** En la limpieza: el dibujo en 3D y cuánto barro lleva; null con el de siempre. */
+  cleanAnimal3d(): { name: string; mud: number } | null;
   cleanTargets(): { animal: Vec; tool: Vec | null } | null;
   isFeedBusy(): boolean;
   feedFoodsHome(): boolean;
@@ -592,6 +594,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       game.scene.start('Clean', { residentId });
     },
     cleanState: () => activeScene<CleanScene>('Clean')?.state() ?? null,
+    cleanAnimal3d: () => activeScene<CleanScene>('Clean')?.animal3d() ?? null,
     cleanTargets: () => activeScene<CleanScene>('Clean')?.targetsOnScreen() ?? null,
     isFeedBusy: () => activeScene<FeedScene>('Feed')?.isBusy() ?? false,
     feedFoodsHome: () => activeScene<FeedScene>('Feed')?.foodsAtHome() ?? false,
