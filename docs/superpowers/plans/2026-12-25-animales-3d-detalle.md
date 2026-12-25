@@ -122,3 +122,49 @@ granja»; Churro, «negro y muy dormilón. Ronca tan fuerte que despierta a las 
 **Puede fallar:** que el baño salte de tamaño al pasar de cara; que Churro, tan oscuro, no se note sucio (su barro, más claro que él); y el tutorial, que enseña a limpiar
 con un cerdo: durante la lección no hay gestos.
 **Ficha de Play:** en los países de mayoría musulmana va sin cerdos. Las imágenes de este bloque no se usan ahí.
+
+---
+
+## Bloque 8 — Caballos (una sesión)
+
+Canela, Lucero, Tizón y Mancha (en `PENS.establo`, con las gallinas; especie `caballo`; aspectos `caballo`, `caballo-lucero`, `caballo-tizon` y `caballo-mancha`). En el
+libro (`es.ts:252-266`): Canela, «marrón como la canela. Por una manzana te sigue hasta el fin del mundo»; Lucero, «una mancha blanca en la frente. Parece una estrella»;
+Tizón, «negro como el carbón. De noche solo se le ven los ojos»; Mancha, «las patas blancas. ¡Parece que lleva calcetines!».
+
+- **Comidas** (`animals.ts:116`): zanahoria y maíz, `come`; manzana, `especial`; huevo y piedra, `rechaza`.
+- **Altos:** `caballo` 39 (ya está); `caballo-lucero`, `caballo-tizon` y `caballo-mancha`, 39. Radio, 11.
+- **Recinto:** 256×176 px, **sin agua: no beben**. Estorban el refugio (48×16), el comedero, el barril, dos calabazas, el espantapájaros y el arbusto. Ocho animales dentro.
+- **Reutiliza:** la pieza común, `rest: 'pie'`, y `tail` de `cuidadora_juego.py` para crin y cola. Ni `drinks` ni `swims`.
+
+### Tarea 1: Dibujar
+
+- [ ] Leer `caballo-3d/COMPORTAMIENTO.md`. Imagen quieta de los cuatro, también a 39 px, junto a la cuidadora, Bills y Mochi, antes de sacar todo.
+- [ ] Las comunes, más en `paseo`: `mosca0-3`, `escarba0-3`, `labio0-1`, `cabezada0-2`, `relincha0-2`, `resopla0-1` y `propio0-5`. El paso, con la cabeza que sube y baja y la crin
+  que llega tarde. En `comida`, coge la manzana con los labios (`agacha`) y mastica de lado.
+- [ ] Comprobar que cola y crin no tocan el borde del cuadro. Es el primer animal largo: de lado puede hacer falta una hoja `paseo` más ancha que 128 px.
+
+### Tarea 2: Montar, con el dibujo de siempre
+
+**Lo más delicado del bloque.** `Mount` crea su caballo con `createAnimal` (`world/Mount.ts:50`), y `createAnimal` viste en 3D a todo el que tenga hojas (`world/Actors.ts`). El
+día que `caballo` entre en `SPECIES_3D`, el caballo montado saldría en 3D sin que nadie lo pida.
+
+- [ ] Prueba que falla primero: el caballo de `Mount` no lleva dibujo 3D nunca, ni con la cuidadora ni con un visitante.
+- [ ] Hacerlo con una opción de `createAnimal` para no vestirlo, que solo usa `Mount`. Con el dibujo de David, el caballo va oculto y no se notaría; por capas, o al llegar
+  y al esperar aparcado, sí: medio jinete en píxeles encima de un caballo de 39 px.
+- [ ] Mirar el cambio al subir y al bajar: en 3D mide 39 px y el de siempre, bastante menos. Se verá encoger. Es lo decidido por David (montar, al final); enseñárselo en un GIF.
+- [ ] Ida y vuelta: `lend`, `giveBack`, `callHorse` y `endRide` (`Pens.ts`) esconden y enseñan el sprite; el 3D lo sigue (`dress` copia `visible`). Probar que al volver no
+  se queda a medio gesto ni aparece dos veces.
+
+### Tarea 3: En el juego
+
+- [ ] La zona de toque y la carita, puntos 2 y 3 del principio: aquí se arreglan para todos. Prueba unitaria: tocar la cabeza de un caballo lo elige; tocar una gallina que
+  tiene delante elige a la gallina.
+- [ ] Con radio 11 y 39 px de alto tapan a las gallinas de detrás. No se tocan los radios: se mira en una foto con los ocho.
+
+### Tarea 4: Pruebas y enseñar
+
+- [ ] `tests/e2e/caballos3d.spec.ts`: los cuatro con su hoja, uno montado con el dibujo de siempre y otra vez en 3D al bajarse; manzana, `especial`, y piedra, `asco`; malito, que
+  además no se puede montar (`isRideable`, `core/riding.ts:83`), y curado.
+- [ ] Tira, GIF y foto del establo. Para la tanda final: `caballos`, `recorrido` y todo lo de los visitantes montados.
+
+**Puede fallar:** parecer burros o ponis (orejas cortas, cuello largo y arqueado); Tizón, negro sobre hierba (contorno de luz, como Noche).
