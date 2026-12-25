@@ -174,7 +174,7 @@ mayor si falta el suyo. El primero de la lista va siempre suelto: es el que usan
 ## Los dos cuidadores
 
 **Decidido por David:** dos niños que trabajan en el zoo, `cuidador-alto` y `cuidador-bajo`. Son independientes, saludan a la cuidadora cuando la ven, se saludan entre ellos y hacen cosas graciosas: **«graciosos pero no tontos»**. Llevan **el mismo uniforme que ella, con los mismos colores**, para que se note que también son cuidadores.
-**No son visitantes:** ni van juntos, ni cuentan en su tope. Lo demás de este apartado es **propuesta**.
+**No son visitantes:** ni van juntos, ni cuentan en su tope. También ha decidido **las ocho gracias** y que a la cuidadora la saluden **de dos formas como mínimo, y no siempre que se acerque**. Lo demás de este apartado es **propuesta**.
 
 | Archivo | Cara y pelo | Para distinguirlos | Alto |
 |---|---|---|---|
@@ -194,15 +194,26 @@ mayor si falta el suyo. El primero de la lista va siempre suelto: es el que usan
 
 | Saludo | Cuándo | Cómo |
 |---|---|---|
-| **A la cuidadora** | Está a menos de 64 px, los dos en pantalla y él no está a mitad de una gracia | Se para, se vuelve hacia ella y saluda con la mano, 1 s. Luego sigue con lo suyo |
+| **A la cuidadora** | Ella entra a menos de 64 px, los dos en pantalla, y toca saludar (abajo) | Se para, se vuelve hacia ella y hace uno de sus dos saludos, 1 s. Luego sigue con lo suyo |
 | **Entre ellos** | A menos de 28 px uno de otro y los dos libres | Se paran, chocan la mano arriba y abajo y ríen. Un segundo y medio, y cada uno sigue su camino |
 
-- **Que no sea un tic:** cada uno espera 45 s para volver a saludarla, y además ella tiene que haberse alejado a más de 120 px. Entre ellos, 60 s. Si los dos la ven a la vez, saluda uno y, medio segundo después, el otro.
+- **Dos formas cada uno,** que se alternan: nunca la misma dos veces seguidas. Se distinguen por la silueta, un brazo o los dos.
+
+| | Una | La otra |
+|---|---|---|
+| `cuidador-alto` | **Mano en alto:** el brazo bien estirado, de lado a lado | **Toque de gorra:** dos dedos a la visera, los lleva hacia ella y guiña un ojo; la otra mano, en la escoba plantada |
+| `cuidador-bajo` | **Mano rápida:** a la altura de la cara, con la cabeza ladeada y sonrisa | **Saltito:** un salto con los dos brazos arriba |
+
+- **No siempre: una de cada dos veces.** Se decide **una sola vez, cuando ella entra** a menos de 64 px, y vale hasta que se aleja a más de 120: si sale que no, él sigue con lo suyo aunque ella se quede al lado.
+- **Sin rachas raras:** se sortea con una bolsa de un «sí» y un «no», que se baraja al vaciarse. Así nunca hay más de dos saludos seguidos ni más de dos veces seguidas sin saludar. La primera vez de cada partida
+  es siempre «sí», para que el niño los conozca. Cada cuidador lleva su bolsa.
+- **Pausa:** tras saludarla, 45 s. Si ella vuelve antes, no saluda y esa vez no gasta bolsa. Entre ellos, 60 s. Si a los dos les toca a la vez, saluda uno y, medio segundo después, el otro.
+- **Si le tocaba y no pudo** (ella ya se había ido al acabar el choque de manos), ese «sí» se guarda para la próxima.
 - **Al jugador no se le para ni se le estorba:** la cuidadora sigue andando y nadie va hacia ella. Los atraviesa, como a los visitantes.
 - **Ella devuelve el saludo** solo si está quieta, con el gesto `saluda` que ya tiene. Cualquier toque lo corta, como hoy.
-- Gana el saludo a la cuidadora: si se están saludando entre ellos, terminan y luego la saludan.
+- Si le toca saludarla, gana a lo demás: una gracia se corta; un choque de manos se termina y luego la saluda, si sigue cerca.
 
-### Las gracias
+### Las gracias (decididas por David)
 
 Sin palabras y sin hacerse daño. De 2 a 4 s, una cada 25–50 s, **nunca los dos a la vez en pantalla** y sin repetir hasta que salgan todas. Se cortan si hay que saludar. Lejos de la pantalla no se hacen.
 
@@ -220,12 +231,12 @@ Sin palabras y sin hacerse daño. De 2 a 4 s, una cada 25–50 s, **nunca los do
 | Momento | Qué hacen |
 |---|---|
 | Ella da de comer, limpia, cura, está en la tienda o mira el mapa | El parque se para entero, como hoy (comprobado en el código), y ellos también. Al volver, 3 s sin saludos ni gracias |
-| Ella va a caballo | La saludan igual, mirando un poco hacia arriba. Ella no devuelve el saludo |
+| Ella va a caballo | La saludan igual (una de cada dos), mirando un poco hacia arriba. Ella no devuelve el saludo |
 | Tutorial | No aparecen. Si ya estaban, porque se repite desde el menú: solo andan, se alejan de ella y, al salir de la pantalla, se quitan hasta que acabe |
 | Falta la hoja de uno | **Ese no sale,** y el otro sigue igual, sin choque de manos. No hay dibujo de siempre para ellos, así que sin arte el parque queda como hoy |
 | Falta solo la hoja de las gracias | Anda, trabaja y saluda, sin gracias |
 
-**En el código:** `core/staff.ts` (zonas, pausas, saludos y gracias; sin Phaser) y `world/StaffCrew.ts`. No pasan por `VisitorCrowd`: así no pueden montar, acariciar ni sentarse, ni cambian las pruebas de los visitantes.
+**En el código:** `core/staff.ts` recibe el azar de fuera, para que las pruebas usen semillas fijas (zonas, pausas, saludos y gracias; sin Phaser) y `world/StaffCrew.ts`. No pasan por `VisitorCrowd`: así no pueden montar, acariciar ni sentarse, ni cambian las pruebas de los visitantes.
 
 ## Los bancos
 
@@ -277,17 +288,17 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Un dibujo | 96×128 px, unas tres veces su tamaño en el mundo | 48 KB en memoria |
 | Un visitante | 54 dibujos en 9×6: 864×768 px | **2,5 MB** |
 | Los 17 a la vez | 17 × 2,5 | 42,5 MB |
-| Un cuidador, andar y saludar | 55 dibujos (andar 30, de pie 5, parpadeo 1, reír 2, saludar en tres vistas 9, chocar la mano 4, trabajar 4) en 9×7 | 3 MB |
+| Un cuidador, andar y saludar | 64 dibujos (andar 30, de pie 5, parpadeo 1, reír 2, dos saludos en tres vistas 18, chocar la mano 4, trabajar 4) en 8×8 | 3,1 MB |
 | Un cuidador, gracias | 4 gracias × 6 dibujos de 128×128, para que quepan escoba y cubos | 1,5 MB |
-| Los dos cuidadores | 2 × 4,5 | 9 MB |
-| **Todo cargado** | 42,5 + 9 | **51,5 MB** |
+| Los dos cuidadores | 2 × 4,6 | 9,2 MB |
+| **Todo cargado** | 42,5 + 9,2 | **51,7 MB** |
 | En disco | La cuidadora, con más dibujos y más grandes, pesa 0,3 MB | De 2 a 4 MB todos |
 
-- **No están todos cargados:** se usa lo mismo que con los animales (`SheetUse`): la hoja se carga a menos de 120 px de la pantalla y se suelta lejos. Lo normal serán de 4 a 6: **10–15 MB**. El grupo de cuatro se carga entero, 10 MB de una vez: con él cerca, hasta unos 20. Un cuidador cerca suma 4,5.
+- **No están todos cargados:** se usa lo mismo que con los animales (`SheetUse`): la hoja se carga a menos de 120 px de la pantalla y se suelta lejos. Lo normal serán de 4 a 6: **10–15 MB**. El grupo de cuatro se carga entero, 10 MB de una vez: con él cerca, hasta unos 20. Un cuidador cerca suma 4,6.
   El tope de 90 MB de los animales (`FAR_BUDGET_MB`) no cambia.
 - El 3D importado hoy pesa 24,4 MB en disco, con un tope de 40 para todo. Los visitantes caben, pero el parque y los interiores también tienen que caber.
 - Si no llega: primero se quitan las hojas de gracias y los gestos propios, luego se baja a 80×112 por dibujo. **Nunca** se quitan las diagonales.
-- Blender: 1.076 dibujos pequeños. Por lo que tardaron los animales, entre 20 y 75 minutos en dos procesos de dos hilos, más las muestras.
+- Blender: 1.094 dibujos pequeños. Por lo que tardaron los animales, entre 20 y 75 minutos en dos procesos de dos hilos, más las muestras.
 
 ## Casos y pruebas
 
@@ -316,11 +327,16 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Pareja: falta una hoja, o llega tarde | Los dos con el dibujo de siempre hasta tener ambas | Unitaria |
 | Tope a 17, y bajado a 14 y 11 | Todos cuentan dentro del tope; al bajar salen los sueltos del final y ningún grupo se parte | Unitaria |
 | Pareja: las tres, y los abuelos a su paso | La misma regla en todas; a 22 px/s no se separan | Unitaria |
-| Cuidador: ella se acerca, se queda al lado, se aleja y vuelve | Un saludo; ninguno más hasta que pasan 45 s **y** se ha alejado | Unitaria y juego |
+| Cuidador: ella se acerca por primera vez y se queda al lado | Un saludo, y ninguno más mientras siga ahí, aunque pasen 45 s | Unitaria y juego |
+| Cuidador: se aleja y vuelve antes de 45 s, o se queda entre 64 y 120 px entrando y saliendo | No saluda ni gasta bolsa; no cuenta como otro acercamiento | Unitaria |
+| Cuidador: sale «no» y ella se queda al lado | Sigue con lo suyo; el sorteo se hace una sola vez | Unitaria |
+| Cuidador: 200 acercamientos con cada una de 20 semillas fijas | La mitad saluda (uno arriba o abajo); nunca tres «sí» ni tres «no» seguidos; el primero, «sí» | Unitaria |
+| Cuidador: formas de saludar | Salen las dos y nunca la misma dos veces seguidas, aunque haya un «no» en medio | Unitaria |
+| Cuidador: le tocaba saludar y ella se va durante el choque de manos | No saluda al aire; el «sí» queda para la próxima | Unitaria |
 | Cuidador: la ven los dos a la vez | Primero uno y luego el otro | Unitaria |
-| Cuidador: ella pasa andando o a caballo | La saluda sin pararla; ella solo lo devuelve si está quieta y a pie | Unitaria |
+| Cuidador: ella pasa andando o a caballo | Si toca, la saluda sin pararla; ella solo lo devuelve si está quieta y a pie | Unitaria |
 | Cuidadores: se cruzan, y se vuelven a cruzar enseguida | Chocan la mano una vez; la siguiente, pasados 60 s | Unitaria |
-| Cuidadores: se cruzan con ella delante, o uno en plena gracia | Terminan el choque y luego la saludan; la gracia se corta | Unitaria |
+| Cuidadores: se cruzan con ella delante, o uno en plena gracia | Si toca saludar, terminan el choque y luego la saludan, y la gracia se corta; si no toca, siguen | Unitaria |
 | Cuidadores: sus zonas | Cada uno en la suya; se cruzan en 150 s como mucho; nunca parados en puertas ni carteles | Unitaria |
 | Cuidadores: gracias | Ninguna repetida hasta salir las cuatro; nunca las dos a la vez en pantalla | Unitaria |
 | Cuidadores: falta una hoja, la de gracias o las dos | Ese no sale, sale sin gracias, o el parque como hoy | Unitaria |
@@ -335,7 +351,7 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Partida vieja | Igual que una nueva: no se guarda nada de los visitantes | No hace falta |
 
 **Pruebas mínimas al construir:** tipos; unitarias de lo tocado; y una de juego, `visitantes3d.spec.ts`, de tres casos y con `--workers=1`: los 17 salen distintos, andan mirando hacia donde van y, durante 20 s, ningún grupo se separa; uno va a
-un banco, se sienta mirando al camino y se levanta; y un cuidador saluda a la cuidadora al acercarse, una sola vez, sin que ella deje de andar. Que sin hojas salga todo como siempre lo miran las unitarias y las pruebas de juego de GitHub, que no tiene los dibujos. Si aún no hay bancos nuevos, el segundo caso se apunta como pendiente y no se escribe a medias.
+un banco, se sienta mirando al camino y se levanta; y un cuidador saluda a la cuidadora la primera vez que se acerca (siempre «sí», así no depende del azar), una sola vez, sin que ella deje de andar. Que sin hojas salga todo como siempre lo miran las unitarias y las pruebas de juego de GitHub, que no tiene los dibujos. Si aún no hay bancos nuevos, el segundo caso se apunta como pendiente y no se escribe a medias.
 **Para la tanda final:** `caballos`, `repaso-213`, `retoques-213`, `revision-213`, `acuario`, `zoo-grande` y `ovejas3d`. Ninguna se cambia.
 
 ## Estadísticas (Matomo)
@@ -361,5 +377,5 @@ Cuando le toque Blender, y por partes que funcionan solas:
 
 - ¿Le gusta el reparto? ¿Cambiaría a alguien?
 - ¿Pueden dejar de montar los visitantes hasta que esté la monta en 3D, para que no cambien de persona al subirse?
-- ¿Le gustan las ocho gracias nuevas de los cuidadores?
+- ¿Le gustan las dos formas de saludar de cada cuidador, y que saluden una de cada dos veces?
 - ¿Se sientan bastante, o quiere los bancos más llenos?
