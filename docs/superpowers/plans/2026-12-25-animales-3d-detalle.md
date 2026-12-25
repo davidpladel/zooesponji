@@ -168,3 +168,38 @@ día que `caballo` entre en `SPECIES_3D`, el caballo montado saldría en 3D sin 
 - [ ] Tira, GIF y foto del establo. Para la tanda final: `caballos`, `recorrido` y todo lo de los visitantes montados.
 
 **Puede fallar:** parecer burros o ponis (orejas cortas, cuello largo y arqueado); Tizón, negro sobre hierba (contorno de luz, como Noche).
+
+---
+
+## Bloque 9 — Gallinas y gallo (una sesión)
+
+Pepa, Clo, Miga y Kiko (en `PENS.establo`, con los caballos). Son **dos especies**: `gallina` (aspectos `gallina`, `gallina-clo` y `gallina-miga`) y `gallo` (`gallo`). En
+el libro: Pepa, «pone un huevo cada mañana. Luego lo cuenta a gritos por todo el establo»; Clo, «busca granos de maíz por todos los rincones»; Miga, «blanca y
+esponjosa. Se vuelve loca por una miga de pan»; Kiko, «canta cuando sale el sol. ¡Y despierta a todo el zoo!».
+
+- **Comidas** (`animals.ts:126` y `:135`): gallina, maíz y lechuga, `come`; pan, `especial`; pescado y piedra, `rechaza`. Gallo, maíz y pan, `come`; huevo, carne y calcetín,
+  `rechaza`; **no tiene `especial`**.
+- **Altos:** `gallina` 13 y `gallo` 15 (ya están); `gallina-clo` 13 y `gallina-miga` 13. Hojas `paseo` a 96 px, como los patos. Radio pequeño: caben entre los caballos.
+- **Recinto:** el del bloque 8, sin agua. No beben ni nadan.
+- **Reutiliza:** de `pato_juego.py`, el cuerpo de pájaro, el pico, las alas y el baño de plumas; en el juego, la pieza común.
+
+### Tarea 1: Dibujar
+
+- [ ] Leer `gallina-3d/COMPORTAMIENTO.md`. Imagen quieta de los cuatro, también a 13 px, junto a Nico y Pluma: que nadie los tome por patos (cresta, pico corto y en punta, patas con
+  dedos, cola hacia arriba).
+- [ ] Las comunes, más en `paseo`: `pica0-2`, `escarba0-3`, `peina0-2`, `polvo0-3` y `propio0-5`; en Kiko, además, `presume0-3`. Al andar, la cabeza va adelante y atrás: ocho dibujos
+  bastan si se queda quieta tres y salta en uno. En `comida`, `agacha` es picotear y `mastica`, tragar con el cuello estirado.
+
+### Tarea 2: En el juego
+
+- [ ] Dos entradas en `SPECIES_3D`, `gallina` y `gallo`, con los gestos comunes escritos una sola vez. `especial` de `gallo` no hace falta; comprobar que nada la pide.
+- [ ] El canto de Kiko es **solo un gesto**: no mira la hora ni despierta a nadie, y no suena. El amanecer del juego está apartado (David, 24 dic).
+- [ ] Que no las tape un caballo: se dibuja delante quien tiene las patas más abajo, y un caballo mide el triple. Mirarlo en la foto; si pasa mucho, es tema de la jaula nueva del
+  parque, no de este bloque.
+
+### Tarea 3: Pruebas y enseñar
+
+- [ ] `tests/e2e/gallinas3d.spec.ts`: los cuatro con su hoja y sus dos especies; pan, `especial` en Miga, y Kiko con pan, `come`; malito y curado.
+- [ ] Tira, GIF y foto con los ocho del establo.
+
+**Puede fallar:** a 13 px, los gestos pequeños (peinarse) no se ven; que manden los grandes. Un huevo de menos de 3 px tampoco se ve: exagerarlo.
