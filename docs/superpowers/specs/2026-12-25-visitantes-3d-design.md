@@ -40,7 +40,7 @@ cuidadora, o que el móvil vaya a tirones.
 ## El reparto (propuesta)
 
 Diecisiete visitantes, para que **no se repita ninguno**. Los dos cuidadores van aparte, en su apartado. Son muñecos, no retratos. Ropa de calle de hoy, nunca disfraces de un país. Los nombres son solo para los archivos: no salen en el juego.
-**Nadie lleva camisa verde con pantalón beige**: eso es de la cuidadora y el niño tiene que encontrarla enseguida.
+**Ningún visitante lleva camisa verde con pantalón beige**: es el uniforme del zoo y solo lo llevan la cuidadora y los dos cuidadores.
 
 | Archivo | Quién | Por lo que se le reconoce de lejos | Gesto propio | Alto (px) |
 |---|---|---|---|---|
@@ -173,7 +173,7 @@ mayor si falta el suyo. El primero de la lista va siempre suelto: es el que usan
 
 ## Los dos cuidadores
 
-**Decidido por David:** dos niños que trabajan en el zoo, `cuidador-alto` y `cuidador-bajo`. Son independientes, saludan a la cuidadora cuando la ven, se saludan entre ellos y hacen cosas graciosas.
+**Decidido por David:** dos niños que trabajan en el zoo, `cuidador-alto` y `cuidador-bajo`. Son independientes, saludan a la cuidadora cuando la ven, se saludan entre ellos y hacen cosas graciosas: **«graciosos pero no tontos»**. Llevan **el mismo uniforme que ella, con los mismos colores**, para que se note que también son cuidadores.
 **No son visitantes:** ni van juntos, ni cuentan en su tope. Lo demás de este apartado es **propuesta**.
 
 | Archivo | Cara y pelo | Para distinguirlos | Alto |
@@ -181,8 +181,9 @@ mayor si falta el suyo. El primero de la lista va siempre suelto: es el que usan
 | `cuidador-alto` | El mayor, delgado; pelo castaño oscuro liso con **flequillo recto**, sonrisa grande | **Gorra granate** hacia atrás, con el flequillo fuera, y una escoba | 30 |
 | `cuidador-bajo` | Una cabeza más bajo; pelo castaño corto **levantado por delante**, sonrisa tranquila | **Pañuelo azul marino** al cuello y una regadera | 24 |
 
-- **Uniforme a juego con el de la cuidadora, con los colores al revés:** camisa beige y pantalón corto verde, con su mismo cinturón, botas y calcetines. Se ve que son del mismo equipo y el jugador no los
-  confunde con ella, que es la única de camisa verde.
+- **El mismo uniforme que la cuidadora** (David): camisa verde, pantalón corto beige, cinturón, botas y calcetines, con sus mismas piezas y colores del modelo de ella.
+- **Para que el jugador no los confunda con ella:** pelo corto en vez de coleta, más bajos (30 y 24, y ella 36), la herramienta en la mano y la gorra o el pañuelo. El detalle es pequeño y **no tapa el uniforme**: el pañuelo
+  va ceñido al cuello, por encima de la camisa. Se comprueba en la lámina, los tres juntos a tamaño de juego.
 - **Cada uno por su zona:** el alto, la mitad de arriba del parque; el bajo, la de abajo. Andan a 28 px/s por los caminos y se paran a trabajar junto a farolas, macetas, papeleras y vallas, de 4 a 8 s. Nunca
   delante de una puerta, un cartel o un tablero.
 - **Se cruzan:** cada 90–150 s, uno de los dos elige un sitio de la zona del otro.
@@ -205,12 +206,14 @@ mayor si falta el suyo. El primero de la lista va siempre suelto: es el que usan
 
 Sin palabras y sin hacerse daño. De 2 a 4 s, una cada 25–50 s, **nunca los dos a la vez en pantalla** y sin repetir hasta que salgan todas. Se cortan si hay que saludar. Lejos de la pantalla no se hacen.
 
+**La gracia sale de que son hábiles, listos y alegres,** nunca de que les salga mal. Acaban siempre bien, con cara de pillo o de orgullo; ninguna de despiste, susto o torpeza.
+
 | `cuidador-alto` | `cuidador-bajo` |
 |---|---|
-| **Barre un montoncito de hojas,** sopla el viento, se le van todas y se encoge de hombros | **No sale agua de la regadera:** mira dentro, le cae el chorrito en la nariz y se ríe |
-| **La escoba es una guitarra:** toca con los ojos cerrados y saluda a su público | **Se pone el cubo vacío de sombrero,** le tapa los ojos y anda a tientas en un corrillo |
-| **La escoba de pie en la palma:** la sigue a un lado y a otro y la coge justo a tiempo | **Se duerme de pie** apoyado en la regadera, da una cabezada y se despierta de un salto |
-| **Lleva una torre de cubos vacíos** que se tambalea, y la salva en el último momento | **Una mariposa se le posa en la nariz:** bizquea, estornuda y la mariposa se va |
+| **Hojas al vuelo:** el viento levanta su montoncito, las caza todas en el aire con el recogedor y guiña un ojo | **El arcoíris:** levanta la regadera, dibuja un arco de agua, sale un arcoíris pequeño y lo presenta con el brazo |
+| **La escoba guitarra:** toca un solo, acaba con un giro y saluda a su público | **La mariposa amiga:** alarga el dedo, se le posa, sonríe y la echa a volar con un gesto suave |
+| **La escoba en equilibrio:** la sostiene de pie en la palma, la lanza, da una vuelta y la coge | **El truco del cubo:** le da la vuelta para enseñar que está vacío, saca una flor y hace una reverencia |
+| **La torre de cubos:** se inclina, la endereza con un golpe de cadera y sigue, tan orgulloso | **Riega bailando:** un paso a cada lado, un chorrito a cada maceta, una vuelta y la última sin mirar |
 
 ### Cuándo no
 
@@ -358,5 +361,5 @@ Cuando le toque Blender, y por partes que funcionan solas:
 
 - ¿Le gusta el reparto? ¿Cambiaría a alguien?
 - ¿Pueden dejar de montar los visitantes hasta que esté la monta en 3D, para que no cambien de persona al subirse?
-- ¿Le gustan las gracias de los cuidadores y el uniforme con los colores al revés?
+- ¿Le gustan las ocho gracias nuevas de los cuidadores?
 - ¿Se sientan bastante, o quiere los bancos más llenos?
