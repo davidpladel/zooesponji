@@ -7,9 +7,10 @@ import type { ResidentDef } from './pens';
 /**
  * Alto de pie en el recinto (px del mundo), por aspecto: `26 × (metros / 1,2)^0,65`, con el león en 26. Las crías y los
  * pequeños, un 75 %. El panda va a 28 a propósito: el oso se tiene que ver más grande que el león.
+ * Las jirafas pasan de los 66 que les tocan: son 8 más de cuello, para que el cuerpo no encoja (lo pidió David).
  */
 export const HEIGHT_3D: Partial<Record<string, number>> = {
-  jirafa: 66, 'jirafa-pecas': 66, 'elefante-africano': 49, 'elefante-africano-kali': 48, 'elefante-asiatico': 45, 'elefante-asiatico-mali': 43, caballo: 39, 'caballo-lucero': 39, 'caballo-tizon': 39, 'caballo-mancha': 39, cebra: 35, 'cebra-zigzag': 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
+  jirafa: 74, 'jirafa-pecas': 74, 'elefante-africano': 49, 'elefante-africano-kali': 48, 'elefante-asiatico': 45, 'elefante-asiatico-mali': 43, caballo: 39, 'caballo-lucero': 39, 'caballo-tizon': 39, 'caballo-mancha': 39, cebra: 35, 'cebra-zigzag': 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
   leon: 26, leona: 24, gacela: 21, 'gacela-salto': 21, 'gacela-miel': 20, 'gacela-pipa': 16, pantera: 23, 'pantera-sombra': 23,
   cerdo: 18, 'cerdo-morrito': 18, 'cerdo-trufa': 17, 'cerdo-bellota': 18, 'cerdo-churro': 19,
   oveja: 20, 'oveja-bolita': 19, 'oveja-trueno': 20, 'oveja-algodon': 21, 'oveja-rizos': 20,
@@ -26,8 +27,8 @@ export const HEIGHT_3D: Partial<Record<string, number>> = {
  */
 export const SIZE_3D: Partial<Record<string, Size3d>> = {
   panda: { seat: 0.9, portrait: 0.85 }, 'panda-pompon': { seat: 0.85, portrait: 0.85 }, 'panda-jose': { seat: 0.85, portrait: 0.6 },
-  // A las jirafas, el cuello les deja la cara pequeña.
-  jirafa: { seat: 1, portrait: 1.05 }, 'jirafa-pecas': { seat: 1, portrait: 1.05 },
+  // A las jirafas, el cuello largo les deja el cuerpo y la cara pequeños: todo lo que cabe bajo el cartel.
+  jirafa: { seat: 1, portrait: 1.14 }, 'jirafa-pecas': { seat: 1, portrait: 1.14 },
   // A las gacelas les cuentan los cuernos; Pipa es la pequeña.
   gacela: { seat: 1, portrait: 1.1 }, 'gacela-salto': { seat: 1, portrait: 1.15 }, 'gacela-miel': { seat: 1, portrait: 1.08 }, 'gacela-pipa': { seat: 1, portrait: 0.8 },
   'pato-pio': { seat: 1, portrait: 0.7 }, 'pinguino-hielo': { seat: 1, portrait: 0.8 }, 'pinguino-copito': { seat: 1, portrait: 1.12 }, 'pinguino-tobogan': { seat: 1, portrait: 1.12 },
@@ -511,7 +512,7 @@ const jirafa: Species3d = {
     'jirafa-pecas': [['propio0', 600], ['propio1', 420], ['propio2', 420], ['propio3', 420], ['propio4', 700], ['propio2', 320], ['propio5', 1700]],
   },
   // Las patas de delante resbalan hacia fuera en dos tiempos, ¡uy!, y por fin bebe. Va la mitad que los demás.
-  drinks: { steps: [['bebe0', 500], ['bebe1', 800], ...times(6, GIRAFFE_SIP), ['bebe1', 450], ...times(4, GIRAFFE_SIP), ['bebe1', 260], ['bebe0', 260], ['bebe4', 1100]], every: 80_000, reach: 14, snout: 30, room: 30 },
+  drinks: { steps: [['bebe0', 500], ['bebe1', 800], ...times(6, GIRAFFE_SIP), ['bebe1', 450], ...times(4, GIRAFFE_SIP), ['bebe1', 260], ['bebe0', 260], ['bebe4', 1100]], every: 80_000, reach: 20, snout: 37, room: 37 },
   reactions: {
     ...STOOP,
     // El plátano es el único que sale dibujado en su boca.

@@ -52,7 +52,7 @@ Los metros son el alto que se ve (cabeza incluida) y son aproximados: cada sesi�
 
 | Animal | Metros | Px | | Animal | Metros | Px |
 |---|---|---|---|---|---|---|
-| Jirafa | 5,0 | 66 | | Gacela | 0,85 | 21 |
+| Jirafa | 5,0 | 74 (66 y 8 más de cuello) | | Gacela | 0,85 | 21 |
 | Elefante africano | 3,2 | 49 | | Pantera | 0,8 | 23 |
 | Elefante asiático | 2,75 | 45 | | Cabra | 0,8 | 20 |
 | Caballo | 2,2 | 39 | | Oveja | 0,8 | 20 |
@@ -139,9 +139,10 @@ Se deciden sobre la marcha y las revisa él al final.
   libro solo habla del traje de Frac y de las plumas azuladas de Hielo. ¿Le gustan?
 - **Pingüinos:** nadan de dos en dos porque la charca es muy pequeña (48×48 px). ¿Una charca grande, para todos, cuando se rehaga su jaula?
 - **Jirafas (2026-12-25):** Lola lleva pestañas largas y Pecas los ojos verdes; el libro no lo dice. La lengua de Lola es rosa oscura, para que la azul sea solo de Pecas. ¿Le gustan?
-- **Jirafas:** al comer, en la clínica y en la cura salen de cuerpo entero con el cuello algo más corto, no solo cabeza y hombros como decía el plan: cortadas por abajo quedarían
-  a medias en la camilla (no se ha llegado a probar). ¿Las prefiere más de cerca?
-- **Jirafas:** la hoja del recinto va a 192 px, para que no se vean borrosas; ocupa más memoria. Falta verla en su móvil y decidir si basta con 160.
+- **Jirafas:** David vio el cuello corto y se alargó el 2026-12-25 (`cuello-antes-despues.png`, en el repo privado). ¿Así, o todavía más largo?
+- **Jirafas:** al comer, en la clínica y en la cura salen de cuerpo entero con el cuello largo, no solo cabeza y hombros como decía el plan; para que quepan, el cuerpo y la cara salen
+  algo más pequeños que antes. ¿Le parece bien?
+- **Jirafas:** la hoja del recinto va a 208 px, para que no se vean borrosas; ocupa más memoria. Falta verla en su móvil y decidir si basta con menos.
 - **Cebras (2026-12-25):** Zigzag lleva los ojos verdes y las rayas quebradas de verdad; el libro solo dice que son de color chocolate. ¿Le gusta?
 - **Cebras:** Raya tiene pocas rayas y gruesas, aunque el libro diga que nadie ha podido contarlas: con más, a su tamaño se volvían grises. En las fotos del juego se leen bien; falta ver
   en su móvil que no parpadeen al andar.
@@ -353,13 +354,14 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Se distinguen sin leer:** Lola, clara, con manchas de color caramelo y pestañas largas; Pecas, con manchas de chocolate, pecas en el hocico, ojos verdes y la lengua azul.
 - **Su gesto:** Lola estira el cuello como un periscopio, ve la comida y avisa dando saltitos; Pecas se pasa la lengua por toda la cara y se le queda fuera. Las dos vigilan desde lo alto,
   se limpian la nariz y la oreja con la lengua, dan una cabezada con todo el cuello, bostezan, estornudan y guiñan.
-- **Beben en la charca de la sabana** (`drinks`), la mitad de veces que los demás: las patas de delante resbalan en dos tiempos y por fin llega el hocico. Se plantan a 14 px del agua y el
-  hocico asoma 30, medido sobre el dibujo. Beben por las dos orillas, aunque la acacia pequeña tapa un trozo de la izquierda. Con los ocho dentro encuentran sitio tres de cada cuatro
+- **Beben en la charca de la sabana** (`drinks`), la mitad de veces que los demás: las patas de delante resbalan en dos tiempos y por fin llega el hocico. Se plantan a 20 px del agua y el
+  hocico asoma 37, medido sobre el dibujo. Beben por las dos orillas, aunque la acacia pequeña tapa un trozo de la izquierda. Con los ocho dentro encuentran sitio tres de cada cuatro
   veces; si no, lo intentan un poco después.
 - **El plátano** solo se dibuja en su boca cuando come plátano (`agacha2`).
-- **Retratos de cuerpo entero**, con el cuello algo más corto y un 5 % más grandes (`SIZE_3D`), lo que cabe. Al saltar de alegría no se meten bajo el cartel.
+- **Cuello más largo (2026-12-25):** a David le pareció corto. Tiene más manchas, no estiradas, y es más fino hacia arriba; cabeza, cuerpo y patas, iguales. Es `LARGO` en `jirafa.py`.
+- **Retratos de cuerpo entero**, con el cuello igual de largo que en el recinto y un 14 % más grandes (`SIZE_3D`), lo que cabe. Al saltar de alegría no se meten bajo el cartel.
 - **Se les toca la cabeza** y la carita de malita sale a su altura: ya lo dejaron hecho los caballos (`tappedBody`). Si una jirafa tapa a una gacela que tiene detrás, el toque es de la jirafa.
-- **Alto:** 66 px las dos, el mayor del zoo. La hoja del recinto, a 192 px por dibujo.
+- **Alto:** 74 px las dos, el mayor del zoo: 66 y lo que creció el cuello, para que el cuerpo no encoja. La hoja del recinto, a 208 px por dibujo (igual de nítida que antes a 192).
 - **Peso:** 1,2 MB las dos. **Blender:** 244 dibujos, 11 minutos en dos procesos, más las muestras.
 - **Pruebas:** `jirafas3d.spec.ts` (3) y unitarias de sus datos y de la charca. Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna nueva: beben solas, y dar de comer y curar ya tenían las suyas.

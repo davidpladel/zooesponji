@@ -262,7 +262,7 @@ Lola y Pecas (en `PENS.sabana`, especie `jirafa`; aspectos `jirafa` y `jirafa-pe
 comida»; Pecas, «las manchas más oscuras. Su lengua es larguísima… ¡y azul!».
 
 - **Comidas** (`animals.ts:69`): lechuga y manzana, `come`; plátano, `especial`; carne y calcetín, `rechaza`.
-- **Altos:** `jirafa` 66 (ya está) y `jirafa-pecas` 66. Radio, 16.
+- **Altos:** `jirafa` y `jirafa-pecas`, 74 (eran 66; el 2026-12-25 se les alargó el cuello, lo pidió David). Radio, 16.
 - **Recinto:** la sabana, 352×192 px en (224,48), con cebras y gacelas. Una charca de 48×48 en (480,160): medido en el mapa el 2026-12-25; aquí ponía (256,112). La acacia pequeña bloquea parte de la orilla izquierda (448–464 × 160–176) y a la
   derecha quedan 32 px de hierba.
 - **Reutiliza:** la pieza común y `drinks` de las panteras.
@@ -274,7 +274,7 @@ decide una vez, aquí, y los otros dos bloques solo ponen sus números:
 
 | Especie | `reach` (a cuánto del agua se planta) | `snout` (del centro al hocico, bebiendo) | `every` |
 |---|---|---|---|
-| Jirafa | 14 (hecho) | 30 (hecho) | 80 000 |
+| Jirafa | 20 (hecho) | 37 (hecho) | 80 000 |
 | Cebra | 6 (hecho) | 20 (hecho) | 40 000 |
 | Gacela | 2 (hecho) | 11 (hecho) | 40 000 |
 
@@ -287,9 +287,9 @@ Son orientativos: se miden sobre el dibujo ya sacado. La prueba de `tests/unit/f
 
 - [x] Leer `jirafa-3d/COMPORTAMIENTO.md`. Manchas lisas y grandes, pocas: a 66 px las pequeñas hacen ruido.
 - [x] **El cuadro.** Es el animal más alto: a 128 px por dibujo, y con un móvil que amplía 3 o 4 veces, se verá más borroso que los demás. Sacar una prueba a 128 y otra a 192 px antes de sacarlo
-  todo, mirarlas en el móvil de David y elegir. **Va a 192; falta verla en su móvil.** A 192, la hoja ocupa más del doble de memoria, pero solo son dos animales.
+  todo, mirarlas en el móvil de David y elegir. **Va a 208 (192 antes de alargar el cuello); falta verla en su móvil.** A 192, la hoja ocupa más del doble de memoria, pero solo son dos animales.
 - [x] Las comunes, más en `paseo`: `lengua0-3`, `cabezada0-2`, `vigila0-2`, `bebe0-4` (abre las patas en dos tiempos) y `propio0-4`.
-- [x] `comida` y `cuidado` son **retratos**: cabeza, cuello y hombros, no el cuerpo entero, o la cara saldrá diminuta. **Se hizo de cuerpo entero con el cuello más corto** (ver «Dudas para David»). Comparar con cómo se ve el retrato de hoy en `FeedScene` y `CureScene`.
+- [x] `comida` y `cuidado` son **retratos**: cabeza, cuello y hombros, no el cuerpo entero, o la cara saldrá diminuta. **Se hizo de cuerpo entero, con el cuello largo** (ver «Dudas para David»). Comparar con cómo se ve el retrato de hoy en `FeedScene` y `CureScene`.
 
 ### Tarea 2: En el juego
 

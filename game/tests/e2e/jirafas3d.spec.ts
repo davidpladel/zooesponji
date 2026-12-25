@@ -120,11 +120,11 @@ test('las dos con su hoja; Pecas bebe con las patas abiertas, el hocico llega al
   expect(gap).toBeGreaterThan(8);
   expect(gap).toBeLessThan(28);
 
-  // La cabeza de Lola queda a unos 50 px del suelo: un toque ahí es para ella.
+  // La cabeza de Lola queda a unos 57 px del suelo: un toque ahí es para ella.
   const head = await page.evaluate(() => {
     const world = (window as unknown as Lab).__GAME__.scene.getScene('World');
     const feet = window.__ZOO__!.residentScreenPos('lola')!;
-    return { x: feet.x, y: feet.y - 50 * world.cameras.main.zoom };
+    return { x: feet.x, y: feet.y - 57 * world.cameras.main.zoom };
   });
   const box = (await page.locator('canvas').boundingBox())!;
   await page.mouse.click(box.x + head.x, box.y + head.y);

@@ -654,8 +654,8 @@ describe('pingüinos en 3D', () => {
 describe('jirafas en 3D', () => {
   const giraffe = SPECIES_3D.jirafa!;
   it('Lola y Pecas, igual de altas y las más altas del zoo, cada una con su gesto', () => {
-    expect([HEIGHT_3D.jirafa, HEIGHT_3D['jirafa-pecas']]).toEqual([66, 66]);
-    expect(Math.max(...Object.values(HEIGHT_3D).map((h) => h!))).toBe(66);
+    expect([HEIGHT_3D.jirafa, HEIGHT_3D['jirafa-pecas']]).toEqual([74, 74]);
+    expect(Math.max(...Object.values(HEIGHT_3D).map((h) => h!))).toBe(74);
     expect(['lola', 'pecas'].map((id) => look3d(findResident(id)!))).toEqual(Object.keys(giraffe.own));
   });
   it('el plátano dibujado en su boca, solo con el plátano', () => {
