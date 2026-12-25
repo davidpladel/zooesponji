@@ -6,8 +6,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 ## Pedido por David el 2026-12-25, por orden
 
 - [ ] **Jirafas:** cuello más largo en el recinto, al comer, en la clínica y en la cura.
-- [x] **Gacelas:** al saltar, la quijada se sale de la cara; repasar todos los gestos con la boca abierta. Hecho el 2026-12-25; falta que David lo dé por bueno.
-- [ ] **Caballos y cebras, decidir:** al relinchar y al ladrar, casi de perfil, el rojo de la boca y la lengua se adelantan un poco al morro. Visto al repasar las gacelas; sin tocar.
+- [x] **Gacelas:** al saltar, la quijada se sale de la cara; repasar todos los gestos con la boca abierta. Hecho; **David lo da por bueno** el 2026-12-25.
 - [ ] **Elefantes:** ver en vídeos cómo se meten en las charcas y el lodo y cómo se rebozan, y hacerlo a su manera, no como los cerdos.
 - [ ] **Mali:** que pele el plátano también cuando se lo dan para comer (ahora solo cuando pasea).
 - [ ] **Pingüinos:** charca más grande, para que naden los cinco, al rehacer su recinto. La jaula, en su sitio y del mismo tamaño.
@@ -15,6 +14,10 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 
 ## Después de los animales, por orden
 
+- [ ] **Repaso de bocas de todos los animales** (David, 2026-12-25), al acabar los elefantes: mirar ampliados, en las 13 especies que quedan además de las gacelas,
+      todos los gestos con la boca abierta (saltar, bostezar, estornudar, comer, asco, contento, malito, gesto propio), de lado, en diagonal y de frente. Que la
+      quijada, la lengua o los dientes no se salgan de la cara. Una lámina por especie para David, y arreglar lo que salga.
+  - [ ] **Caballos y cebras, ya visto que les pasa:** al relinchar y al ladrar, casi de perfil, el rojo de la boca y la lengua se adelantan un poco al morro.
 - [ ] **Memoria:** medir con el zoo completo y soltar las hojas que no se usan.
 - [ ] **Parque nuevo, diseño** (lo que más le preocupa a David, 2026-12-25: que quede «chulo y bonito»): mirar qué decoración tienen por dentro los zoos y
       parques de verdad, inventario completo (bancos, papeleras, fuentes, quioscos, señales…) y guía de estilo en `2026-12-25-parque-3d-inventario.md`.
