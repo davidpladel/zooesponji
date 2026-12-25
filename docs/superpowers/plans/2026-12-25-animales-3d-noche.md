@@ -5,7 +5,7 @@ acabes, tienes todas las pautas». Este documento manda sobre lo que digan los b
 
 ## Orden
 
-Patos → pantera 1 → ovejas → cerdos → caballos → gallinas y gallo → pingüinos → jirafas → cebras → gacelas → elefantes → muestra del parque.
+Patos → pantera 1 → ovejas → cerdos → caballos → gallinas y gallo → pingüinos → jirafas → cebras → gacelas → elefantes → parque, exterior → parque, recintos.
 Cada uno en su sesión y **de uno en uno**: comparten carpeta, Blender y PC. Nadie empieza hasta que la sesión anterior le escribe «te toca».
 
 ## Qué leer
@@ -34,6 +34,20 @@ de otros animales: se apuntan en la «Tanda final». Ninguna prueba se cambia, s
 - Si algo se bloquea o se deniega, no se rodea por otra vía: se hace el resto, se apunta y se sigue.
 - Dos intentos por arreglo y unos 60 minutos por especie; tope, 2 horas. Al pasarse, se guarda lo que funcione y lo que falte queda apuntado. Lo que se guarda no
   rompe el juego: si una especie no llega, se queda con su dibujo de siempre.
+
+## El parque
+
+David (2026-12-25): «el parque no esperes ok, ponte con los nuevos recintos, árboles, etc.». No se espera su visto bueno al diseño escrito ni a la muestra: lo revisa
+después. Sigue mandando lo que ya aprobó: el boceto (`art-work/parque-3d/`, repo privado) y las decisiones de la spec. El borrador es
+`../specs/2026-12-25-parque-3d-design.md`; si no está, lo escribe la sesión del exterior antes de construir.
+
+- Cada jaula, la puerta y el sitio de cada cosa **donde están hoy**. Caminos curvos, estanque con puente, arco de entrada, árboles, flores, vallas de madera, agua y viento.
+- Piezas de Blender reutilizables, en `art-work/parque-3d/`; luz y cámara de `comun-3d`. En el juego, un dibujo nuevo tapa al de siempre; si falta, sale el de siempre.
+- No se rompen los pasos: por donde se andaba, se anda; puertas, carteles, charcas y zonas de tocar siguen igual. Un guardado viejo se lee igual.
+- El móvil manda: pocos dibujos animados a la vez y solo los que se ven. El peso total del 3D, menos de 40 MB; si va a pasarse, se para y se apunta.
+- Por partes que funcionan solas, con un commit cada una. Antes de tocar el mapa se guarda la foto del zoo entero con `foto-mapa.mjs`.
+- Pruebas mínimas: tipos, unitarias de lo tocado (con las del mapa) y una de juego que entre en el zoo, ande por un camino y llegue a una jaula. Tope: 3 horas por sesión de parte.
+- Quedan para después: Luna, los interiores, el atardecer y los visitantes.
 
 ## Al acabar
 
