@@ -24,7 +24,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       parques de verdad, inventario completo (bancos, papeleras, fuentes, quioscos, señales…) y guía de estilo en `2026-12-25-parque-3d-inventario.md`.
 - [ ] **La vista del parque** (David, 2026-12-25): cómo lo ve el niño, ahora que los animales son 3D. La misma escena con tres vistas: de frente como hoy, más tumbada e
       isométrica. **La elige David viéndolas, y hasta entonces no se construye el parque.**
-- [ ] **Parque nuevo, tres láminas para David antes de construir:** entrada con arco y puente, plaza y una jaula con su rincón.
+- [x] **Parque nuevo, tres láminas para David antes de construir:** entrada con arco y puente, plaza y una jaula con su rincón. Hechas el 2026-12-25 con la vista A (repo privado, `art-work/parque-3d/laminas/estilo-*.png`); falta que David las vea.
 - [ ] **Tableros con el mapa** (idea de David, 2026-12-25): repartidos por caminos alejados entre sí, para el niño que no ve el icono de arriba. Al tocarlos sale
       **el mismo mapa que con el botón**, sin añadirle nada. Con sus estadísticas.
 - [ ] **El mapa, con el diseño nuevo del parque**, y en él la cuidadora nueva en pequeño (la cabeza o algo de cuerpo) en vez de la muñequita de ahora, para saber
