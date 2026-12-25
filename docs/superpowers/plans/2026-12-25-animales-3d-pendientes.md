@@ -25,7 +25,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
       Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Falta jugarlo con el mapa puesto.
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
-- [ ] **Ojos de los elefantes** (David): no gustan. Enseñarle dos propuestas antes de volver a dibujar las hojas.
+- [ ] **Ojos de los elefantes** (David): elige los A, pequeños y dulces. Falta rehacer las hojas de los cuatro y el cartel.
 - [ ] **Cabras** (David): relieve de montaña para que suban, mirando cómo es en los zoos, y una cueva que parezca una cueva.
       Piezas programadas; falta dibujarlas en Blender y el código para subirse a las repisas.
 - [ ] **Pandas** (David): bambú y cosas para jugar y subirse, mirando cómo son sus jaulas en los zoos.
