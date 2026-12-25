@@ -99,7 +99,7 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 
 - **Una sesión nueva de Opus 5.6 por especie, de una en una.** La sesión principal escribe el detalle, lanza, revisa y enseña.
 - **Orden mandado:** leones malitos (hecho) → panteras (hecho) → pandas (hecho) → patos (hecho) → ovejas (hecho) → cerdos (hecho) → caballos (hecho) → gallinas y gallo (hecho) →
-  pingüinos (hecho) → jirafas → cebras → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
+  pingüinos (hecho) → jirafas (hecho) → cebras → gacelas → elefantes. **Todas seguidas, sin parar entre ellas:** al acabar una se revisa, se le enseña y
   se abre la siguiente. Los delfines se hablan con él al llegar.
 - **Las pruebas de juego largas, al acabar todos los diseños.** Por especie, lo mínimo: tipos, unitarias de lo tocado y una prueba de juego de esa
   especie, de 3 casos como mucho; ninguna de otros animales. No se quita ni se cambia ninguna; las que quedan, en la «Tanda final» del plan.
@@ -136,6 +136,10 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Pingüinos (2026-12-25):** Pingu es azul marino con collar amarillo, Copito azul con un montoncito de nieve en la cabeza, Tobogán verdoso con el copete amarillo y Hielo celeste. El
   libro solo habla del traje de Frac y de las plumas azuladas de Hielo. ¿Le gustan?
 - **Pingüinos:** nadan de dos en dos porque la charca es muy pequeña (48×48 px). ¿Una charca grande, para todos, cuando se rehaga su jaula?
+- **Jirafas (2026-12-25):** Lola lleva pestañas largas y Pecas los ojos verdes; el libro no lo dice. La lengua de Lola es rosa oscura, para que la azul sea solo de Pecas. ¿Le gustan?
+- **Jirafas:** al comer, en la clínica y en la cura salen de cuerpo entero con el cuello algo más corto, no solo cabeza y hombros como decía el plan: cortadas por abajo quedarían
+  a medias en la camilla (no se ha llegado a probar). ¿Las prefiere más de cerca?
+- **Jirafas:** la hoja del recinto va a 192 px, para que no se vean borrosas; ocupa más memoria. Falta verla en su móvil y decidir si basta con 160.
 - **Prueba cambiada:** la que decía «nadan solo los patos» (`animal3d.test.ts`) ahora dice «los patos y los pingüinos», porque es lo que se ha pedido.
 
 ## Cómo quedó
@@ -333,6 +337,24 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Peso:** 1,9 MB los cinco. **Blender:** 800 dibujos, 15 minutos en dos procesos, más las muestras.
 - **Pruebas:** `pinguinos3d.spec.ts` (3) y unitarias de la charca y de resbalar. Solo en el PC: GitHub no tiene los dibujos.
 - **Estadísticas:** ninguna nueva: dar de comer y curar ya tenían las suyas, y nadar o resbalar lo hacen ellos solos.
+
+### Bloque 11 — Jirafas (2026-12-25)
+
+- Lola y Pecas están en 3D en la sabana, al comer, en la clínica y en la cura, con las cinco vistas. Lo investigado, con sus enlaces, en
+  `art-work/jirafa-3d/COMPORTAMIENTO.md` (repo privado), con la tira, el GIF y las fotos. **Falta que David las dé por buenas.**
+- **Se distinguen sin leer:** Lola, clara, con manchas de color caramelo y pestañas largas; Pecas, con manchas de chocolate, pecas en el hocico, ojos verdes y la lengua azul.
+- **Su gesto:** Lola estira el cuello como un periscopio, ve la comida y avisa dando saltitos; Pecas se pasa la lengua por toda la cara y se le queda fuera. Las dos vigilan desde lo alto,
+  se limpian la nariz y la oreja con la lengua, dan una cabezada con todo el cuello, bostezan, estornudan y guiñan.
+- **Beben en la charca de la sabana** (`drinks`), la mitad de veces que los demás: las patas de delante resbalan en dos tiempos y por fin llega el hocico. Se plantan a 14 px del agua y el
+  hocico asoma 30, medido sobre el dibujo. Beben por las dos orillas, aunque la acacia pequeña tapa un trozo de la izquierda. Con los ocho dentro encuentran sitio tres de cada cuatro
+  veces; si no, lo intentan un poco después.
+- **El plátano** solo se dibuja en su boca cuando come plátano (`agacha2`).
+- **Retratos de cuerpo entero**, con el cuello algo más corto y un 5 % más grandes (`SIZE_3D`), lo que cabe. Al saltar de alegría no se meten bajo el cartel.
+- **Se les toca la cabeza** y la carita de malita sale a su altura: ya lo dejaron hecho los caballos (`tappedBody`). Si una jirafa tapa a una gacela que tiene detrás, el toque es de la jirafa.
+- **Alto:** 66 px las dos, el mayor del zoo. La hoja del recinto, a 192 px por dibujo.
+- **Peso:** 1,2 MB las dos. **Blender:** 244 dibujos, 11 minutos en dos procesos, más las muestras.
+- **Pruebas:** `jirafas3d.spec.ts` (3) y unitarias de sus datos y de la charca. Solo en el PC: GitHub no tiene los dibujos.
+- **Estadísticas:** ninguna nueva: beben solas, y dar de comer y curar ya tenían las suyas.
 
 ### Diagonales de la cuidadora (2026-12-24)
 

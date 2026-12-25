@@ -9,7 +9,7 @@ import type { ResidentDef } from './pens';
  * pequeños, un 75 %. El panda va a 28 a propósito: el oso se tiene que ver más grande que el león.
  */
 export const HEIGHT_3D: Partial<Record<string, number>> = {
-  jirafa: 66, 'elefante-africano': 49, 'elefante-asiatico': 45, caballo: 39, 'caballo-lucero': 39, 'caballo-tizon': 39, 'caballo-mancha': 39, cebra: 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
+  jirafa: 66, 'jirafa-pecas': 66, 'elefante-africano': 49, 'elefante-asiatico': 45, caballo: 39, 'caballo-lucero': 39, 'caballo-tizon': 39, 'caballo-mancha': 39, cebra: 35, panda: 28, 'panda-pompon': 28, 'panda-jose': 21,
   leon: 26, leona: 24, gacela: 21, 'gacela-pipa': 16, pantera: 23, 'pantera-sombra': 23,
   cerdo: 18, 'cerdo-morrito': 18, 'cerdo-trufa': 17, 'cerdo-bellota': 18, 'cerdo-churro': 19,
   oveja: 20, 'oveja-bolita': 19, 'oveja-trueno': 20, 'oveja-algodon': 21, 'oveja-rizos': 20,
@@ -26,6 +26,8 @@ export const HEIGHT_3D: Partial<Record<string, number>> = {
  */
 export const SIZE_3D: Partial<Record<string, Size3d>> = {
   panda: { seat: 0.9, portrait: 0.85 }, 'panda-pompon': { seat: 0.85, portrait: 0.85 }, 'panda-jose': { seat: 0.85, portrait: 0.6 },
+  // A las jirafas, el cuello les deja la cara pequeña.
+  jirafa: { seat: 1, portrait: 1.05 }, 'jirafa-pecas': { seat: 1, portrait: 1.05 },
   'pato-pio': { seat: 1, portrait: 0.7 }, 'pinguino-hielo': { seat: 1, portrait: 0.8 }, 'pinguino-copito': { seat: 1, portrait: 1.12 }, 'pinguino-tobogan': { seat: 1, portrait: 1.12 },
 };
 
@@ -485,8 +487,50 @@ const pinguino: Species3d = {
   },
 };
 
+/** Jirafas: de dónde sale cada gesto está en `art-work/jirafa-3d/COMPORTAMIENTO.md` (repo privado). */
+const GIRAFFE_SIP: readonly Step[] = loop('bebe', [2, 3], 230);
+const jirafa: Species3d = {
+  rest: 'pie',
+  gestures: {
+    guina: [['guino0', 80], ['guino1', 700], ['guino0', 80]],
+    estornuda: [['estornuda0', 300], ['estornuda1', 620], ['estornuda2', 360], ['estornuda3', 700]],
+    bosteza: [['bosteza0', 240], ['bosteza1', 1100], ['bosteza0', 160], ['bosteza2', 600]],
+    // Se limpia la nariz, un ojo y casi la oreja con la lengua.
+    lengua: [['lengua0', 420], ...times(2, loop('lengua', [1, 2], 420)), ['lengua3', 900], ['lengua0', 260]],
+    // El cuello se le va doblando de sueño… y vuelve de golpe.
+    cabezada: [['cabezada0', 900], ['cabezada1', 1300], ['cabezada0', 350], ['cabezada1', 1100], ['cabezada2', 900]],
+    // Estira el cuello todavía más y mira a un lado y a otro.
+    vigila: [['vigila0', 500], ['vigila1', 900], ['vigila0', 200], ['vigila2', 900], ['vigila0', 400]],
+  },
+  own: {
+    // Lola hace de periscopio, ve la comida y avisa dando saltitos.
+    jirafa: [['propio0', 450], ['propio1', 800], ['propio2', 800], ['propio3', 900], ...times(4, loop('propio', [5, 4], 170)), ['propio5', 700]],
+    // Pecas se pasa la lengua azul por toda la cara… y se le queda fuera.
+    'jirafa-pecas': [['propio0', 600], ['propio1', 420], ['propio2', 420], ['propio3', 420], ['propio4', 700], ['propio2', 320], ['propio5', 1700]],
+  },
+  // Las patas de delante resbalan hacia fuera en dos tiempos, ¡uy!, y por fin bebe. Va la mitad que los demás.
+  drinks: { steps: [['bebe0', 500], ['bebe1', 800], ...times(6, GIRAFFE_SIP), ['bebe1', 450], ...times(4, GIRAFFE_SIP), ['bebe1', 260], ['bebe0', 260], ['bebe4', 1100]], every: 80_000, reach: 14, snout: 30, room: 30 },
+  reactions: {
+    ...STOOP,
+    // El plátano es el único que sale dibujado en su boca.
+    especial: [['agacha0', 100], ['agacha2', 420], ['agacha0', 90], ...times(2, CHEW), ...times(3, CHEER), ...loop('relame', [0, 1, 2, 1], 130)],
+  },
+  sheets: {
+    paseo: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2), ...range('estornuda', 4), ...range('bosteza', 3), ...WALK_FRAMES,
+      ...range('lengua', 4), ...range('cabezada', 3), ...range('vigila', 3), ...range('bebe', 5), ...range('propio', 6),
+    ],
+    comida: [
+      ...range('quieto', 4), ...range('parpadeo', 2), ...range('guino', 2),
+      ...['izq', 'cen', 'der'].flatMap((v) => [`mira-${v}`, `abre-${v}`]),
+      ...range('agacha', 3), ...range('mastica', 4), ...range('relame', 3), ...range('asco', 3), ...range('feliz', 3),
+    ],
+    cuidado: CARE_FRAMES,
+  },
+};
+
 /** Las especies que ya tienen dibujos en 3D (los leones llevan su código propio: `core/leon3d.ts`). */
-export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo, gallina, gallo, pinguino };
+export const SPECIES_3D: Partial<Record<AnimalId, Species3d>> = { cabra, pantera, panda, pato, oveja, cerdo, caballo, gallina, gallo, pinguino, jirafa };
 
 /** Los leones, solo para estar malitos: sanos los llevan `LionLife` y `LionMeal`. */
 export const LION_3D: Species3d = {

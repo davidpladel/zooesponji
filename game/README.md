@@ -104,7 +104,7 @@ El juego no pasa a 3D: Blender saca los dibujos y el juego los enseña **encima 
 pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llevan su código (`core/leon3d.ts`,
 `core/cuidadora3d.ts`), salvo para estar malitos; los demás, una pieza común:
 
-- **Dibujos:** `art-work/<especie>-3d/` del repo privado, con `PROTOCOLO-3D.md`. Hojas `<look>-paseo` (128 px), `<look>-comida`
+- **Dibujos:** `art-work/<especie>-3d/` del repo privado, con `PROTOCOLO-3D.md`. Hojas `<look>-paseo` (128 px; 96 los pequeños, 160 los caballos y 192 las jirafas), `<look>-comida`
   y `<look>-cuidado` (320 px) en WebP, con su `hojas.json` (`alto` y `suelo`: cuánto ocupa el animal de pie y dónde tiene las
   patas). `art:import` coge toda carpeta `*-3d` que tenga `juego/hojas.json`. Desde un worktree, que no está junto al repo
   privado: `$env:ZOO_PRIVATE_REPO = 'C:/Projects/games/zooesponji-private'` antes de importar.

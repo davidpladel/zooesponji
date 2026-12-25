@@ -651,6 +651,26 @@ describe('pingüinos en 3D', () => {
   });
 });
 
+describe('jirafas en 3D', () => {
+  const giraffe = SPECIES_3D.jirafa!;
+  it('Lola y Pecas, igual de altas y las más altas del zoo, cada una con su gesto', () => {
+    expect([HEIGHT_3D.jirafa, HEIGHT_3D['jirafa-pecas']]).toEqual([66, 66]);
+    expect(Math.max(...Object.values(HEIGHT_3D).map((h) => h!))).toBe(66);
+    expect(['lola', 'pecas'].map((id) => look3d(findResident(id)!))).toEqual(Object.keys(giraffe.own));
+  });
+  it('el plátano dibujado en su boca, solo con el plátano', () => {
+    const banana = (food: 'platano' | 'lechuga' | 'manzana' | 'carne'): boolean => giraffe.reactions[ANIMALS.jirafa.reactions[food]!].some(([name]) => name === 'agacha2');
+    expect([banana('platano'), banana('lechuga'), banana('manzana'), banana('carne')]).toEqual([true, false, false, false]);
+  });
+  it('van a beber la mitad que las panteras: abren las patas en dos tiempos antes de llegar al agua, y se levantan igual', () => {
+    const { steps, every } = giraffe.drinks!;
+    expect(every).toBe(2 * SPECIES_3D.pantera!.drinks!.every);
+    const names = steps.map(([name]) => name);
+    expect(names.slice(0, 3)).toEqual(['bebe0', 'bebe1', 'bebe2']);
+    expect(names.slice(-3)).toEqual(['bebe1', 'bebe0', 'bebe4']);
+  });
+});
+
 describe('el baño en 3D', () => {
   const at = (step: CleaningState['step'], face: CleaningState['face'] = 'frente', progress = 0): CleaningState => ({ step, face, progress });
   it('con el cacahuete, de frente y con todo el barro', () => {
