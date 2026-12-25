@@ -2,8 +2,8 @@
 
 > Escrito el 2026-12-25, sin Blender y sin tocar el juego. **David ha contestado a las dudas grandes el mismo día** (están en el borrador): curvas suaves,
 > setos y árboles en vez de muro, mucha más vegetación, río y cascada, y los pingüinos a lo grande. El estilo y las piezas los verá en las láminas. Completa a `2026-12-25-parque-3d-design.md` (cómo se construye). Aquí está
-> **qué hay dentro del parque y cómo se ve**. No se construye hasta que David elija la vista y vea las tres láminas del final.
-> Los sitios están calculados con la vista de hoy; si elige otra, se vuelven a comprobar.
+> **qué hay dentro del parque y cómo se ve**. **David eligió el 2026-12-25 la vista B, la más tumbada,** y aprobó el estilo.
+> Los sitios se calcularon con la vista de antes. Repetida la comprobación con la B: casi todos valen; los que no, en «Sitios que cambian con la vista B».
 
 ## La idea, en una frase
 
@@ -233,7 +233,7 @@ Entre paréntesis, el punto de apoyo (x,y) en el mapa.
 
 ### Ritmo: dónde no se pone nada
 
-En una pantalla de móvil (unos 400×180 px del mundo) caen **5 piezas nuevas de media y 18 como mucho**, en la entrada. En 498 de los 5.952 encuadres probados no cae ninguna: es a propósito. A eso se suman los
+Contado con la vista de antes (400×180 px del mundo); con la B se ven unos 400×265, así que saldrán más a la vez. En una pantalla caen **5 piezas nuevas de media y 18 como mucho**, en la entrada. En 498 de los 5.952 encuadres probados no cae ninguna: es a propósito. A eso se suman los
 árboles y arbustos de «Más verde».
 Se dejan libres, solo con hierba y viento:
 
@@ -247,6 +247,28 @@ El este de arriba (x de 1560 a 1810) queda libre de piezas porque es el sitio de
 
 **La regla del paseo:** rincón, claro, rincón. De un rincón se ve asomar el siguiente, nunca dos enteros a la vez.
 
+### Sitios que cambian con la vista B
+
+Con la B, lo alto tapa más suelo por detrás (alto ÷ 0,68). Repetido el 2026-12-25 el programa del reparto con esa medida, **127 de las 138 piezas siguen valiendo y 11 no**:
+
+| Pieza | Punto de hoy | Qué pasa |
+|---|---|---|
+| **Tablero del mapa de la entrada** | (820,1100) | Tapa 22 px de camino. **No hay hueco cerca entre el camino y el río:** buscarle sitio al sur del puente |
+| Poste de flechas | (716,1102) | Tapa 26 px de camino; mismo problema |
+| Banderolas de la plaza | (750,838) y (834,838) | Tapan 21 px de camino |
+| Maceta, papelera y fuente de la granja | (1460,716), (1306,716) y (1520,718) | Tapan de 17 a 21 px de camino |
+| Globos | (640,622) | Se montan 22 px en la jaula de los leones |
+| Banco de los cerezos y fuente de la sabana | (838,256) y (448,266) | Se montan 9 o 10 px en la jaula de detrás |
+| Seto jirafa de la sabana | (100,104) | Su cabeza se sale por arriba del parque |
+
+- **De las 199 plantas de «Más verde», 12 no valen:** se corren o se quitan al colocarlas. Contando árboles de 60 y 46 px de alto.
+- **Farolas de hoy que pasan a molestar:** (936,320), (1248,320) y (216,720) rozan un cartel o una puerta; otras cinco se montan 17 px en una jaula. Con la B quizá haya que bajar su altura.
+- **La clínica** (suponiendo que mida lo mismo que su hueco, 64 px) taparía los 30 px de abajo de la jaula de las cabras, por su esquina izquierda (la puerta queda libre). Mirarlo
+  antes de modelar la fachada: quizá tenga que ser más baja. **La tienda**, con la misma suposición (80 px), taparía 32 px del camino de detrás.
+- Los árboles que ya hoy tapan camino o jaula (26 de 50) taparán más. Se revisan al cambiarlos por los nuevos.
+
+Todo esto son cuentas con rectángulos: falta verlo en pantalla. Se recolocan al poner cada pieza, repitiendo el programa.
+
 ## Los tableros del mapa (decidido por David el 2026-12-25)
 
 Para el niño que no ve el icono de arriba. Al tocar un tablero sale **exactamente el mismo mapa que con el botón** (`PlanScene`): ni marca «estás aquí», ni mapa distinto, ni nada nuevo dentro.
@@ -255,7 +277,7 @@ Para el niño que no ve el icono de arriba. Al tocar un tablero sale **exactamen
 
 | Tablero | Punto de apoyo | Nombre en las estadísticas |
 |---|---|---|
-| Entrada, pasado el puente | (820,1100) | `tablero/entrada` |
+| Entrada, pasado el puente | (820,1100); hay que moverlo por la vista B | `tablero/entrada` |
 | Cascada, arriba a la derecha | (1590,266) | `tablero/cascada` |
 | Rincón del mar, cerca del acuario | (376,752) | `tablero/mar` |
 | Granja, abajo a la derecha | (1550,1036) | `tablero/granja` |
@@ -341,7 +363,7 @@ Las 199 posiciones y el programa están en la carpeta de notas de estas sesiones
   un 6 y un 11 %. No se pisan y siempre encuentran orilla para salir.
 - **Al construirlo:** cambian el mapa (`make-zoo-map.mjs`), `share` y `atMost` en `looks3d.ts`, el dibujo del plano y la charca. **Las cuatro pruebas de «la charca de los pingüinos» (`swim.test.ts`) tienen escritas las medidas de hoy y el tope de dos:** hay
   que ponerlas al día porque David ha cambiado la regla, no para que pasen; decírselo entonces. Mirar también una partida guardada antes: la cuidadora no puede aparecer encima de la valla nueva.
-- Es algo más alto que la pantalla (se ven de 160 a 206 px), como ya pasa con el estanque de los patos (208).
+- **Con la vista B cabe entero en la pantalla** (se ven de 235 a 303 px de alto). La charca, 144×128 en el mapa, se verá de 144×87.
 
 ## Cuántas piezas y cuánto pesan
 
@@ -367,15 +389,14 @@ más la farola campanilla y las huellas del camino. Van detrás del suelo, los c
 
 Imágenes quietas, sin tocar el juego, **antes de construir nada**. Van solo al repo privado (`art-work/parque-3d/laminas/`).
 
-**Ángulo:** el del juego. Hoy es cámara paralela, de frente, inclinada 24°, como las hojas de paseo de los animales. La prueba de las tres vistas (de frente, más tumbada e isométrica) puede hacerse
-**con la lámina 2**; cuando David elija, las otras dos se hacen con esa.
-**Encuadre:** 400×180 px del mundo, lo que se ve en un móvil apaisado. Se sacan a 1600×720, y una copia al tamaño del móvil para juzgar de verdad.
+**Hechas,** primero con la vista A y después con la B (`estilo-b-*.png`), que es la elegida: animales y piezas vistos desde 24°, y el suelo al 68 % de alto.
+**Encuadre:** 400 px del mundo a lo ancho, lo que se ve en un móvil apaisado. A lo alto, 180 con la A y unos 265 con la B. Se sacan a 1600×720, y una copia al tamaño del móvil para juzgar de verdad.
 **En las tres:** la cuidadora (36 px), animales ya hechos con su tamaño real en el juego y la misma luz.
 
 | Lámina | Encuadre en el mapa | Qué sale | Qué tiene que decidir David |
 |---|---|---|---|
-| **1. La entrada** | x 584–984, y 1020–1200 | Abajo, el arco con flores y el nombre; el puente y la cuidadora cruzándolo; el río con la barquita y el pato dormido; bancos, papelera de león, macetas; setos de elefante y de pato; patitos de piedra; flechas y mapa al otro lado | Si da ganas de entrar; formas, madera y color |
-| **2. La plaza** | x 592–992, y 640–820 | La fuente del león en el centro; los cuatro bancos con orejas distintas; papeleras de panda y cerdito; carrito de helados; mesa bajo el girasol; fuente trompita; farolas campanilla; dos visitantes de hoy y la cuidadora | La vista, y si con tanto adorno y verde sigue estando limpia |
+| **1. La entrada** | x 584–984, y 1020–1200 | Abajo, el arco con flores y el nombre; el puente y la cuidadora cruzándolo; el río con la barquita y el pato dormido; bancos, papelera de león, macetas; setos de elefante y de pato; patitos de piedra; flechas y mapa al otro lado | Si da ganas de entrar; formas, madera y color. En las láminas el arco está al norte del puente |
+| **2. La plaza** | x 592–992, y 640–820 | La fuente del león en el centro; los cuatro bancos con orejas distintas; papeleras de panda y cerdito; carrito de helados; mesa bajo el girasol; fuente trompita; farolas campanilla; dos visitantes de hoy y la cuidadora | Si con tanto adorno y verde sigue estando limpia |
 | **3. La sabana y su campamento** | x 30–430, y 80–260 | A la derecha, media jaula con valla nueva, acacia, puerta y cartel redondo; dentro, jirafa, cebra y gacela; a la izquierda, la tienda, el jeep cebra, la banderola y los prismáticos | Si la jaula y lo de fuera son del mismo sitio, y si **al animal se le sigue viendo lo primero** |
 
 La sabana y no los leones porque enseña más: tres especies de alturas muy distintas y el rincón con más carácter. La primera jaula que se construye puede seguir siendo la de los leones.

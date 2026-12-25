@@ -7,6 +7,9 @@ Lo que ha pedido David: cambiar la decoración de todas las tiendas, hecha con B
 y sus carteles; pósters de los animales que ya hay en el zoo, para que la tienda crezca poco a poco; animaciones dentro; y todo muy
 visual, porque muchos niños no saben leer.
 
+**La vista B del parque no cambia nada aquí** (elegida por David el 2026-12-25). Cada sala es una pantalla propia, vista de frente y con sus medidas; el suelo aplastado al 68 % es solo de la cámara del parque.
+Lo que se comparte es la luz y el estilo.
+
 **Fuera de esta spec:** los delfines, el cristal y lo que hay dentro de los tanques (David quiere hablarlo), la pantalla de curar y los
 visitantes en 3D.
 

@@ -1,11 +1,10 @@
 # El parque en 3D (spec, borrador)
 
-> Borrador del 2026-12-25, escrito sin Blender y sin tocar el juego. **David no lo ha aprobado todavía.** Al principio dijo que se
-> construyera sin esperar (`../plans/2026-12-25-animales-3d-noche.md`); después pidió ver antes la vista y las láminas, y eso es lo que vale. Lo aprobado es el boceto (`art-work/parque-3d/`, repo privado) y las
-> decisiones de `2026-12-24-animales-3d-design.md`. Lo demás son propuestas; las que solo puede decidir él están en «Dudas para David».
+> Borrador del 2026-12-25, escrito sin Blender y sin tocar el juego. **Decidido por David ese mismo día:** la **vista B**, la más tumbada; el estilo de las láminas; y lo de «Lo que ha decidido David».
+> Lo demás son propuestas; las que solo puede decidir él están en «Dudas para David». Láminas y boceto, en `art-work/parque-3d/` (repo privado).
 >
 > **Qué hay dentro y cómo se ve** (guía de estilo, bancos, papeleras, señales, rincones, reparto por zonas y las tres láminas para David) está en
-> **`2026-12-25-parque-3d-inventario.md`**. Primero David elige la vista y ve las láminas; **hasta entonces no se construye** (lista de pendientes).
+> **`2026-12-25-parque-3d-inventario.md`**. **Antes de poner ninguna pieza en el juego** va el cambio de vista: «La vista B, en el juego».
 
 ## Qué se quiere y por qué
 
@@ -34,11 +33,121 @@ Solo enlaces: ninguna foto ni mapa se copia al proyecto. Leídos el 2026-12-24 y
 
 | Forma | A favor | En contra |
 |---|---|---|
-| **A. El mapa de siempre por debajo y el dibujo nuevo por encima** (recomendada) | Se anda, se toca y se guarda igual; si falta un dibujo, sale el de siempre; se puede hacer a trozos | Las curvas son suaves: el camino no puede irse lejos de sus casillas |
-| B. Mapa nuevo con caminos curvos de verdad | Curvas como en el boceto | Cambian rutas, visitantes, tutorial, ardillas y casi todas las pruebas del mapa |
-| C. Una sola imagen gigante del parque | Lo más parecido al boceto | Más grande de lo que aceptan muchos móviles, y nada se mueve ni pasa por delante |
+| **1. El mapa de siempre por debajo y el dibujo nuevo por encima** (recomendada) | Se anda, se toca y se guarda igual; si falta un dibujo, sale el de siempre; se puede hacer a trozos | Las curvas son suaves: el camino no puede irse lejos de sus casillas |
+| 2. Mapa nuevo con caminos curvos de verdad | Curvas como en el boceto | Cambian rutas, visitantes, tutorial, ardillas y casi todas las pruebas del mapa |
+| 3. Una sola imagen gigante del parque | Lo más parecido al boceto | Más grande de lo que aceptan muchos móviles, y nada se mueve ni pasa por delante |
 
-La A es la que cumple «por donde se andaba, se anda». Si luego David quiere más curva, se añaden casillas de camino **junto a las de hoy**, sin quitar ninguna.
+La 1 es la que cumple «por donde se andaba, se anda» (no confundir estas formas con las vistas A, B y C). Si luego David quiere más curva, se añaden casillas de camino **junto a las de hoy**, sin quitar ninguna.
+
+## La vista B, en el juego
+
+**Decidido por David el 2026-12-25:** la vista más tumbada. El suelo se ve al **68 % de alto**; animales, personas, árboles y edificios se ven igual de altos que hoy. Leído en el código el mismo día.
+**No se ha programado ni probado en pantalla;** las cuentas del motor sí se han hecho con su propio código, y salen exactas.
+
+### Dónde se pasa hoy del mapa a la pantalla
+
+En un solo sitio: la **cámara** de `WorldScene`. Un punto del mapa es el mismo número en la lógica, en el dibujo y en el guardado, y la cámara lo agranda igual a lo ancho y a lo alto (`applyZoom`,
+`WorldScene.ts:1585`). La vuelta, del dedo al mapa, la hace la misma cámara (`getWorldPoint`, `:786`). Solo dos cuentas van aparte: `worldToScreen` (`:640`) y `textReport.ts`.
+
+### Tres formas de conseguirla
+
+| Forma | Qué se toca | Riesgo |
+|---|---|---|
+| **1. La cámara aplasta y lo que está de pie se endereza** (recomendada) | La cámara, una función para lo que está de pie, los toques y las velocidades. El mapa y las posiciones, nada | **Bajo.** Si se olvida algo, se ve chafado pero **en su sitio** |
+| 2. Convertir cada posición al dibujar | Todo lo que coloca o lee algo: hoy la posición de un animal **es** la de su dibujo (`Walker.x/y`, `Actors.ts`). `Pens`, `ParkLife`, `Mount`, visitantes, adornos, animaciones y los límites de la cámara | Alto. Un olvido deja una cosa hasta 380 px fuera de su sitio, o que no se puede tocar |
+| 3. Cambiar las medidas del mapa | `zoo.tmj`, casillas, recintos, charcas, rutas y casi todas las pruebas | El más alto. Las jaulas se quedarían en dos tercios y los animales no cabrían |
+
+**Cómo es la 1.** La cámara de Phaser admite un aumento a lo ancho y otro a lo alto (`zoomX`, `zoomY`): basta con `zoomY = 0,68 × zoomX`. Los toques en el suelo, los límites, lo que se ve
+(`worldView`) y seguir a la cuidadora salen bien solos, porque el motor ya usa los dos.
+Lo que está de pie se endereza al pintarlo: una función `dePie(objeto, pie)` le pasa al motor una matriz que estira lo mismo que la cámara aplasta, **alrededor del punto donde pisa**.
+
+- No toca posición, escala ni giro del objeto, así que sus animaciones (crecer al comprarlo, chafarse al comer, menearse) siguen como están.
+- Lo que va por encima del suelo (corazones, carita, nombre, quien monta) usa **el pie de su dueño**, no el suyo. Así «24 px por encima» sigue siendo 24 px en pantalla.
+- Comprobado con las matrices del motor: el pie cae en su sitio, un adorno 24 px por encima queda justo 24 px por encima y una figura girada 12° sale sin deformar. Cambiando solo la escala, se torcería.
+- Se engancha en el pintado de cada objeto (`renderWebGLStep`), como `dress` ya hace con `willRender`. Vale para imágenes, textos y grupos. Es una parte interna de Phaser 4.2.1: **al subir de versión hay
+  que repasarla**, y una prueba lo vigila. Sin WebGL, Phaser dibuja de otra forma (`renderCanvas`): ahí se queda la vista de hoy, con 1.
+
+El valor vive en un solo sitio (`SUELO_ALTO` en `config.ts`). Con **1** el juego es exactamente el de hoy; con **0,68**, la B. Eso permite ir por pasos y volver atrás.
+
+### Todo lo que toca
+
+**De pie:** se endereza. **Tumbado:** se deja, y se aplasta solo.
+
+| Qué | Cómo está hoy | Qué hay que hacer |
+|---|---|---|
+| Animales, visitantes, pavos y Luna | `Walker` en `Actors.ts` | De pie, desde los cuatro `create…` |
+| Vestidos 3D, manchas de barro | `dress` (`Leon3d.ts:43`), `followCare` | El vestido, con el pie de su base; la mancha, con el de su animal |
+| Cuidadora | Punto a los pies, vestido 4 px más abajo | De pie |
+| Quién va delante | `depthForY`: manda el pie más bajo | **Nada:** el orden no cambia |
+| Árboles, farolas, bancos, carteles redondos, portón, tablón, edificios | `Decor.ts`, `Medallion`, `Board`, los tres `…Building` | De pie, con su base |
+| Hierba, caminos, suelos de jaula, agua, charcos, huellas, círculo de destino | `TerrainArt`, `Decor`, `PawTrail`, `marker` | Tumbado |
+| Lo que hoy va «plano» o «se pisa» (`propDepth`) | Todo junto por debajo | Uno a uno: agua y meseta, tumbadas; **hierba alta y rocas, de pie** aunque sigan debajo |
+| Vallas | Una capa de casillas | Las viejas se verán chafadas. Las nuevas son piezas: postes y tablas de pie, colocados a lo largo de la línea |
+| Textos, candados y emojis del mapa | `sparkle`, `buildLock`, nombres | De pie, con el pie de su dueño. El candado vuelve a tener su tamaño exacto en pantalla |
+| Carita, corazones y reacción | `anchorOf`, `topOf`, `hearts`, `celebrate` | Con el pie del animal. Las alturas no cambian |
+| Destellos al comprar (`burst`) | Círculo de 30 px | De pie: sigue siendo un círculo |
+| Ardilla que trepa, saltito al montar, quien va a caballo | `s.tree.y - …`, `horse.y - SEAT` | El pie es el del árbol o el del caballo. Si no, treparía o iría sentada a dos tercios de altura |
+| **Tocar un animal** | `tappedBody` mide en px del mapa | Contar lo vertical × 0,68: la cara de la jirafa queda 57 px por encima de los pies, que en el mapa pasan a ser 84. El margen del dedo sigue siendo un círculo de 14 |
+| Tocar pavo, ardilla, tablón y silla de la valla | Distancias, `HIT` y `getBounds` | Lo mismo. La silla se compara ya enderezada |
+| **Tocar un edificio** | Se va a la casilla más cercana, y hoy la imagen casi coincide con su hueco | Tocar cualquier parte de la fachada lleva a **su puerta**. Si no, tocar el tejado la mandaría detrás del edificio |
+| Tocar jaula cerrada, camino o hierba | Punto del mapa | Nada |
+| **Joystick y teclado** | 64 px por segundo en el mapa | Misma velocidad **en pantalla** en todas las direcciones: lo vertical se divide entre 0,68 (94 en el mapa). El dedo a 45° anda a 45° |
+| Rutas, caballo (× 1,6), vuelta al establo y Luna | `stepAlongPath`, `followTrail` | La misma cuenta en todas, o Luna y el caballo se quedarían atrás. El camino elegido no cambia |
+| Pasos muy largos | Con un tirón, un paso puede pasar de una casilla | Partirlo en trozos de 8 px como mucho: ahora sube más deprisa y no puede saltarse una valla |
+| Animales, visitantes y pavos andando | Su velocidad de siempre | **Se deja:** suben y bajan algo más despacio en pantalla. Así no cambian rebaños, charcas ni sus pruebas |
+| Hacia dónde mira en diagonal | `Heading`, con lo andado en el mapa | Con lo andado en pantalla. Solo en el parque |
+| Cámara y límites | Se ven de 160 a 206 px de alto en móviles | Se ven de **235 a 303**: cabe una jaula entera. El mapa mide 816 de alto en pantalla y siempre sobra |
+| Mano guía, bocadillo del borde, sonidos «si se ve» | `worldToScreen` | Corregir esa función con los dos aumentos y quedan bien. La mano apunta a los pies, como hoy |
+| Medir textos (`textReport`) | Usa `camera.zoom` | Con aumentos distintos, `zoom` devuelve la media. Usar los dos y contar lo enderezado |
+| Charcas, orillas, nado, revolcarse y tobogán | Medidas del mapa | La lógica, igual. Beber es siempre de lado, y a lo ancho nada cambia. **Mirar en pantalla** cada charca y el barro, porque el agua se ve más baja junto a un animal igual de alto |
+| Hojas en memoria | Las de jaulas a menos de 120 px de la pantalla (`nearSheets.ts`) | El margen se deja, pero caben más jaulas a la vez: **subirá la memoria**. Medir el pico de los elefantes |
+| Mapa del botón | Dibujo propio, no usa la cámara | Paso aparte: con el suelo al 68 %, en un móvil de 844×390 el zoo sale un tercio más ancho y se parece al parque |
+| Tienda, clínica, acuario, comer, curar y limpiar | Pantallas propias | **Nada** |
+
+**Lo que más cambia al mirar:** lo alto tapa más suelo. Algo de 60 px tapa 88 del mapa por detrás; la valla de 14 tapa 21; la cuidadora, 53. La regla para colocar es **alto ÷ 0,68**, y con ella hay
+cosas que ya no valen (inventario, «Sitios que cambian con la vista B»).
+
+### Partidas guardadas
+
+No cambia nada. El guardado no lleva posiciones ni nada del mapa: la cuidadora empieza siempre en la entrada. Ni campos nuevos ni conversión.
+
+### Pruebas
+
+**Las que hay.** Las unitarias siguen igual, porque lo nuevo lleva 1 por defecto. De juego, 21 archivos preguntan al juego dónde está algo en pantalla: les vale lo mismo.
+Solo tres hacen su propia cuenta con `camera.zoom`, para tocar por encima de los pies: `cebras3d` (24 px), `gacelas3d` (8) y `jirafas3d` (57). Con la B esa propiedad da la media de los dos aumentos y
+tocarían más abajo de lo que dicen. **Hay que ponerles `zoomX`,** que hoy vale lo mismo. No es para que pasen: es que miden mal. Se le explica a David antes de tocarlas.
+Puede que alguna que cronometra a la cuidadora subiendo cambie: se mira al llegar, y no se toca sin explicárselo.
+
+**Nuevas, unitarias:** ida y vuelta entre mapa y pantalla con 1 y con 0,68 · la matriz de pie: pie en su sitio, altura exacta, girado sin torcer y, con 1, nada · `tappedBody`: cara de la jirafa, gallina
+delante del caballo, y dedo justo dentro y justo fuera · velocidad igual en ocho direcciones, a pie y a caballo · Luna no se queda atrás · un tirón largo no cruza una valla · mirar en diagonal.
+**Nuevas, de juego:** tocar la cara de una jirafa abre su comida · tocar el tejado de cada edificio lleva a su puerta · joystick arriba y a la derecha, la misma distancia en pantalla · carita sobre la
+cabeza y corazones · montar, bajarse y volver · la mano del tutorial encima de su animal · 568×320 y móvil de pie · una partida vieja abre igual · un barrido de lo que se ve en el mapa: todo dicho
+**de pie** o **tumbado**, para que una pieza nueva no se olvide.
+
+### Orden de trabajo
+
+El juego funciona tras cada paso. Hasta el 5 se ve **igual que hoy**.
+
+1. **La cuenta en un solo sitio** (`core/vista.ts`), `worldToScreen` y `textReport` con los dos aumentos, y las tres pruebas con `zoomX`. Valor: 1.
+2. **`dePie`** en personajes, vestidos y todo lo que va con ellos.
+3. **`dePie`** en adornos, carteles, edificios, textos y candados. El barrido, en verde.
+4. **Toques:** animales, pavos, ardillas, tablón, silla y fachadas.
+5. **Andar:** joystick, rutas, caballo, Luna, pasos partidos y diagonales.
+6. **Encender la B solo para probar** (`?vista=b`, en desarrollo): pruebas de juego de lo tocado, memoria y fluidez, y capturas para David.
+7. **Dejarla puesta,** a la vez que entren el suelo y las vallas nuevos. Antes no: los de hoy, chafados, se ven feos y pueden salir rayitas entre casillas.
+
+**Exterior y recintos no ponen piezas en el juego hasta acabar el 6.** Sí pueden modelar antes, con estas reglas: el suelo se pinta **visto desde arriba, sin aplastar**, y lo aplasta la cámara; lo que está de
+pie se saca como los animales, desde 24° y a su tamaño; cada pieza dice si va de pie o tumbada y cuál es su punto de apoyo; y se coloca contando alto ÷ 0,68.
+
+### Riesgos de la vista
+
+| Riesgo | Qué se hace |
+|---|---|
+| El dibujo de siempre se ve borroso o con saltos, porque el aumento a lo alto ya no es entero | Lo de pie recupera el entero; el suelo se cambia por el nuevo. Mirar si algo tiembla al andar hacia arriba |
+| Más jaulas a la vista: más memoria y más que pintar | Medir en el paso 6. Si se pasa, bajar el tope de 90 MB de las hojas que no están cerca |
+| La cuidadora se pierde detrás de una copa o un tejado | Recolocar. Si aún pasa, que lo que la tape se vuelva medio transparente |
+| El arco tapa a quien pasa por detrás | Con 70 px de alto tapa 103 del mapa. Decidir su sitio viéndolo en el juego |
+| Phaser cambia por dentro | La prueba de la matriz y la del barrido |
 
 ## Lo que hay hoy (medido en el mapa)
 
@@ -51,7 +160,7 @@ La A es la que cumple «por donde se andaba, se anda». Si luego David quiere m�
 
 ## Las piezas de Blender
 
-Mismas luz, cámara y materiales que los animales (`comun-3d`), en `art-work/parque-3d/`. **Un modelo, varias copias:** se sacan una vez y el juego las repite, dándoles la vuelta y cambiando algo el tamaño.
+Mismas luz, cámara (24°) y materiales que los animales (`comun-3d`), en `art-work/parque-3d/`. Lo tumbado —suelos, agua, orillas, tablones del puente— se saca **visto desde arriba** y lo aplasta la cámara del juego. **Un modelo, varias copias:** se sacan una vez y el juego las repite, dándoles la vuelta y cambiando algo el tamaño.
 
 | Familia | Piezas | Sirve para |
 |---|---|---|
@@ -71,7 +180,7 @@ Mismas luz, cámara y materiales que los animales (`comun-3d`), en `art-work/par
 Unas 60 piezas, más las del inventario. Los suelos y las vallas se hacen primero: son lo que más se ve.
 
 - **Color, detalles repetidos y qué se evita:** guía de estilo del inventario.
-- **Tamaños frente a los animales:** la cuidadora mide 36 px; valla, 12–14; arbusto, 14; farola, 44; árbol, 50–60; arco, unos 70, con 40 de paso libre; puerta de edificio, 40.
+- **Tamaños frente a los animales:** la cuidadora mide 36 px; valla, 12–14; arbusto, 14; farola, 44; árbol, 50–60; arco, unos 70, con 40 de paso libre; puerta de edificio, 40. Son px de pantalla: **por detrás tapan ese alto ÷ 0,68** del mapa.
 - **Sin negro ni blanco puros**, y suelos más apagados que los animales: la mirada tiene que ir al animal.
 - **Arte nuestro.** Nada copiado ni calcado de los packs de VectoRaith. Los dibujos, solo en el repo privado.
 
@@ -81,13 +190,16 @@ Regla: **moverse sin dibujos nuevos siempre que se pueda**, y solo lo que se ve 
 
 | Qué | Cómo | Cuánto, como mucho en pantalla |
 |---|---|---|
-| Viento en árboles y flores | La misma imagen se balancea 1 o 2 grados desde el pie. Una racha cruza el parque de izquierda a derecha, y cada árbol se mueve cuando le toca | Lo que se vea; ninguna textura más |
-| Río, charcas y estanque | El agua está quieta; encima, brillos y ondas que aparecen y se van | 12 brillos |
-| Cascadas y fuente | Una tira de agua que se desliza hacia abajo, y tres dibujos de espuma | 2 |
+| Viento en árboles, flores, hierba, juncos y banderines | La misma imagen se inclina 1 o 2 grados desde el pie. Una racha cruza de izquierda a derecha y cada uno se mueve cuando le llega; **siempre hacia el mismo lado**, y al pasar vuelve a su sitio, nunca al contrario (David) | Lo que se vea; ninguna textura más |
+| Río | **Corre despacio en un sentido** (David): dos tiras de ondas que se repiten y se deslizan a distinta velocidad **por debajo** del suelo, que lleva el hueco del río; así no hace falta máscara. Nenúfares y barca se mecen | 2 tiras |
+| Charcas y estanque | Tranquilos: brillos que aparecen y se van | 12 brillos |
+| Patos, barca y peces | Los del agua **nadan o flotan de verdad** (David): los patos avanzan con sus dibujos de nadar y dejan estela, el agua a su altura; los peces, por debajo | Los que se vean |
+| Cascada y fuente | La cascada **cae sin parar** (David): una tira que baja, espuma y salpicadura abajo, y ondas que salen de ahí y siguen por el río | 1 cascada, 1 fuente |
 | Bichitos | Mariposa de dos dibujos, de flor en flor; se aparta si pasas cerca | 5 |
-| Hojas y pétalos | Caen con la racha, sobre todo en los cerezos | 8 |
+| Hojas y pétalos | Caen hacia donde sopla la racha, sobre todo en los cerezos | 8 |
 | Ardillas y pavos | Los de hoy (`world/ParkLife.ts`), sin tocar | Los de hoy |
 
+- **Memoria del agua,** calculada y sin medir: dos tiras de 256×128 y 384×128 px, unos 0,3 MB. Falta la de la cascada.
 - El que tenga **«reducir movimiento»** en su móvil ve el parque quieto, si el juego puede saberlo; si no, se apunta y ya está.
 - Los bichitos **no se tocan ni dan nada**: así no distraen de cuidar animales ni hay que explicarlos.
 - Phaser 4 trae dos capas rápidas, `SpriteGPULayer` y `TilemapGPULayer`. Su propia guía avisa de que la segunda va mal en algunos móviles. **No se usan de entrada:** se empieza por
@@ -95,14 +207,16 @@ Regla: **moverse sin dibujos nuevos siempre que se pueda**, y solo lo que se ve 
 
 ## Qué cambia en el mapa y en el código
 
-- **Suelo y caminos.** Un script lee `zoo.tmj` y pinta el suelo con las piezas: hierba, orillas y caminos de borde curvo. Sale en 12 trozos de unos 936×800, al doble de tamaño. Como sale del
+- **Suelo y caminos.** Un script lee `zoo.tmj` y pinta el suelo con las piezas: hierba, orillas y caminos de borde curvo. Sale en 12 trozos, cada uno de unos 468×400 px del mapa. Como en pantalla se ve al 68 % de alto, basta guardarlo a unos 936×544: al doble de lo que se ve. Como sale del
   mapa, camino pintado y camino pisable no se pueden separar. Reglas, con prueba: toda casilla pisable queda pintada entera, y la pintura sobresale 10 px como mucho. Tocar ese borde ya
   vale hoy: la cuidadora va a la casilla más cercana (`findPathOrNearest`, `core/pathfinding.ts:130`).
 - **`world/TerrainArt.ts` (:63) y `world/Decor.ts` (:58):** si está el dibujo nuevo se usa; si no, el de siempre. Como con los animales.
 - **Vallas curvas, solo dibujadas.** Las jaulas siguen siendo rectángulos para el juego (`penSpace`, puertas, toques). Con esquinas de hasta 40 px de radio, la valla entra unos 12 px en la
   esquina y los animales no llegan ahí: su centro se queda a 16. Los animales grandes sí pueden asomar el cuerpo: mirarlo con los elefantes. Entre ovejas y patos hay una sola casilla: ahí la valla no puede sobresalir.
-- **Delante y detrás:** como hoy, manda quién tiene el pie más abajo (`core/depth.ts`). El lado de abajo de la valla va por delante de los animales; por eso es baja.
+- **Delante y detrás:** como hoy, manda quién tiene el pie más abajo (`core/depth.ts`). El lado de abajo de la valla va por delante de los animales; por eso es baja. Con 14 px tapa 21 del mapa: mirar los pies de los animales más pequeños pegados a ella.
 - **Muro gris:** se cambia por seto y bosque en el mismo sitio. No se pisaba y no se pisa.
+- **Arco y puente:** el inventario pone el arco en (784,1200) y las láminas lo suben a (784,1090), al norte del puente, para que el letrero no tape el puente ni a la cuidadora. Por detrás tapa hasta y 987, con
+  el camino de abajo incluido. Se decide en el juego, ya con la vista B.
 - **Farolas de la entrada:** las de (752,1120) y (832,1120) caen dentro del río. Suben 16 px, a y 1104,
   y quedan a la entrada del puente. Comprobado con los datos del mapa: ningún camino se queda sin farola cerca. Es de lo poco que se mueve.
 - **Río y cascada nueva, solo adorno.** No se apuntan en el mapa como `agua`, porque ese tipo lo usan los animales para beber y nadar. Llevan un tipo propio.
@@ -122,12 +236,13 @@ Ningún evento nuevo por la decoración: no hay nada nuevo que tocar ni que comp
 Dos medidas distintas, y la segunda es la peligrosa:
 
 - **En disco:** tope de 40 MB para todo el 3D. Los 17 primeros animales pesan 7,5 MB. Las piezas del parque son pocas y se repiten; **estimación sin medir**, 3–6 MB.
-- **En la memoria del móvil:** los 17 animales ya ocupan unos 89 MB solo con sus hojas de paseo; los 52, unos 270. El suelo entero al doble de tamaño serían **36 MB** más, y una lámina de piezas de
+- **En la memoria del móvil:** con el zoo completo hay 173 MB abiertos en reposo y hasta 303 recorriéndolo (medido el 2026-12-25 con la vista de hoy, antes del último ajuste; con la B se ven más jaulas a la vez y hay que repetirlo).
+  El suelo entero, al 68 % de alto, serían **24 MB** más, y una lámina de piezas de
   2048×2048, 16 MB.
 
 Por eso, antes de dar el parque por bueno:
 
-1. Solo se cargan los trozos de suelo cercanos a la cámara (3 MB cada uno; de 4 a 6 a la vez).
+1. Solo se cargan los trozos de suelo cercanos a la cámara (2 MB cada uno; de 4 a 6 a la vez).
 2. Se sueltan las hojas de los animales de jaulas lejanas, y las de comer y curar al cerrar su pantalla. **Programado el 2026-12-25, pruebas a medias:** con el zoo completo, de 409 a 173 MB parado. Los trozos de suelo pueden
    usar lo mismo (`SheetUse`), y hay que abrir las imágenes con `createImageBitmap`: subir una hoja grande de la forma normal para el juego hasta 0,2 s.
 3. Se mide con un recorrido de dos minutos por todo el zoo: fotogramas por segundo y memoria, antes y después. En el PC con el móvil simulado sirve para comparar; **lo que vale es el
@@ -139,16 +254,17 @@ Por eso, antes de dar el parque por bueno:
 |---|---|
 | Un móvil barato se queda sin memoria y se cierra | Lo de arriba; si la muestra ya va mal, se para |
 | Animales nuevos sobre jaulas viejas durante días | Exterior y suelos de las 12 jaulas primero; adornos de cada jaula después |
-| Un árbol tapa una puerta, un cartel o a la cuidadora | Ningún árbol nuevo más alto que el de hoy justo debajo de una puerta o un camino; foto de las 12 puertas |
+| Un árbol tapa una puerta, un cartel o a la cuidadora | Con la B lo alto tapa casi la mitad más de suelo: se coloca contando alto ÷ 0,68, y foto de las 12 puertas |
 | Camino pintado que no se pisa, o al revés | Sale del mapa por script, y con prueba |
-| Las pruebas del mapa fallan | Las de `zoomap`, `caminos` y `recintos` deben pasar sin cambiarlas |
+| Las pruebas del mapa fallan | Las de `zoomap`, `caminos` y `recintos` deben pasar sin cambiarlas. Las tres que sí cambian por la vista, en «La vista B, en el juego» |
 | Demasiado bonito para ver al animal | Suelos apagados, sombra bajo cada animal y foto a tamaño de móvil |
 
 ## Orden de trabajo
 
 Cada paso funciona solo y lleva su guardado. No se sube nada.
 
-0. **Las tres láminas del inventario,** quietas y sin tocar el juego: entrada, plaza y sabana. David elige vista y estilo, y se sigue con eso.
+0. **Las tres láminas,** quietas y sin tocar el juego. Hechas; David eligió la vista B y el estilo. **Después, la vista B en el juego: pasos 1 a 6 de su apartado.** Se deja puesta con el suelo y las
+   vallas nuevos (pasos 2 y 4 de aquí).
 1. **Muestra:** foto del mapa de hoy, piezas de valla, camino, agua y dos árboles; arco, puente y río, un trozo de camino curvo y la jaula de los leones entera. Medir memoria y fluidez. Se deja un GIF
    para David y **se sigue si la medida es buena**.
 2. **Suelo entero,** caminos, plaza y fuente, y el borde de setos.
@@ -178,5 +294,8 @@ dibujos nuevos: sale el de siempre.
 
 ## Dudas para David
 
-- **¿Qué vista?** La elige viendo la misma escena de tres formas.
+- **Andar hacia arriba y hacia abajo:** la cuidadora irá igual de rápido en pantalla en todas las direcciones. Como el suelo se ve más corto, cruzar el zoo de arriba abajo durará un tercio menos que hoy.
+  Propuesta: así, para que no parezca lenta.
+- **Si un árbol o un tejado tapa a la cuidadora,** ¿se vuelve medio transparente? Propuesta: primero recolocar, y transparente solo si aún pasa.
+- **El mapa del botón, ¿también más tumbado?** Se vería un tercio más ancho y parecido al parque. Propuesta: sí, al rehacer su dibujo.
 - **¿Qué móvil manda?** Hace falta saber en cuál lo va a probar, y si hay a mano uno viejo o barato.
