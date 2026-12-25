@@ -127,6 +127,9 @@ Cuando esté la monta (`2026-12-25-monta-3d-design.md`), el visitante es una hoj
 - Sus 45 dibujos van en su propia hoja (2,6 MB), cargada solo mientras monta: no entra en las cuentas de abajo.
 - Son **14 personas y no 8**, así que la hoja se llama por la persona (`monta-visitante-nora`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
 - `iker` también monta: su silla lo espera junto a la valla.
+- Todos se modelan a **7,5 px por unidad, como la cuidadora**, y cada figura ya con su tamaño: la escala sobre el caballo es 1,125 para todos, niños incluidos.
+- Montados llevan las dos manos en las riendas. Bastón, abanico y peluche no se ven; los prismáticos y la cámara cuelgan del cuello; mochila, sombrero, trenza y moños se quedan. Los vestidos largos (`laila`,
+  `carmen`, `amara`) se abren a los lados de la silla, con pantalón o mallas debajo.
 
 **El acuario** sigue con los de siempre hasta que se rehaga por dentro, igual que la cuidadora. La spec de interiores los deja fuera a propósito; cuando le toque,
 bastan los dibujos de andar y de espaldas. El saltito ya lo hace el juego.
