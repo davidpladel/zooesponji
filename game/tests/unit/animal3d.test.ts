@@ -446,4 +446,10 @@ describe('patos en 3D', () => {
       expect([...kinds]).toEqual(expect.arrayContaining(['agacha', 'mastica', 'traga', 'feliz']));
     }
   });
+
+  it('Pío, al comer y al curarse, se ve más pequeño que los mayores; en el estanque, a su tamaño', () => {
+    expect(SIZE_3D['pato-pio']!.portrait).toBeLessThan(0.8);
+    for (const name of ['quieto0', 'flota1', 'nada-lado2']) expect(sizeOf(name, SIZE_3D['pato-pio'])).toBe(1);
+    for (const look of ['pato', 'pato-charco', 'pato-pluma', 'pato-remo']) expect(SIZE_3D[look]).toBeUndefined();
+  });
 });

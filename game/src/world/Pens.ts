@@ -638,7 +638,10 @@ export class Pens {
     const moved = next.pos.x !== w.roam.pos.x || next.pos.y !== w.roam.pos.y;
     w.roam = next;
     if (moved) this.placeSwimmer(pool, w, next.pos);
-    else w.walker.stop();
+    else {
+      w.walker.stop();
+      setAfloat3d(w.walker.object, isAfloat(pool, next.pos));
+    }
     return true;
   }
 

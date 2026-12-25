@@ -22,6 +22,7 @@ export const HEIGHT_3D: Partial<Record<string, number>> = {
  */
 export const SIZE_3D: Partial<Record<string, Size3d>> = {
   panda: { seat: 0.9, portrait: 0.85 }, 'panda-pompon': { seat: 0.85, portrait: 0.85 }, 'panda-jose': { seat: 0.85, portrait: 0.6 },
+  'pato-pio': { seat: 1, portrait: 0.7 },
 };
 
 const loop = (name: string, order: readonly number[], ms: number): Step[] => order.map((i): Step => [`${name}${i}`, ms]);
