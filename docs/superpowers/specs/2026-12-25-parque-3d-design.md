@@ -300,6 +300,25 @@ dibujos nuevos: sale el de siempre.
 8. **Cuatro tableros con el mapa,** que abren el mismo mapa que el botón, sin «estás aquí» ni nada añadido. Ese mapa se pone al día con el parque nuevo y lleva a la **cuidadora 3D en
    pequeño** donde está el niño. Sitios, casos y estadísticas, en el inventario.
 
+## Los recintos por dentro: cómo quedó (2026-12-25)
+
+**Dibujados y montados los doce, fuera del juego.** Piezas, reparto y fotos, en el repo privado (`art-work/parque-3d/`, notas en `RECINTOS.md`). **Falta ponerlos en el juego** y que David los vea.
+
+- **Mismos pasos:** cada adorno de hoy se cambia por su pieza nueva en el mismo punto y con el mismo bloqueo. Lo añadido no bloquea y mide 20 px como mucho. Lo comprueba un programa contra `zoo.tmj`: nada pisa
+  el agua, tapa la puerta o el cartel, ni se mete en la valla.
+- **Con su carácter:** cascada y selva (panteras), acacias y roca (leones), cueva y losas (cabras), bambú (pandas), lago con juncos (patos), charco de barro (cerdos), caseta de paja (establo y cerdos).
+- **Pingüinos, decidido por David:** recinto de 320×224 y charca de 144×128. Detrás de la charca va una franja de rocas de 144×48 que no se pisa, con los nidos, la cascada de hielo y el tobogán.
+  Simulado con el código del juego, tres veces 15 minutos, con `share` 0,5 y tope de cinco: hay tres o más nadando cerca de la mitad del rato (48–60 %) y los cinco a la vez, el 4–6 %; ninguno se pisa ni sube a las rocas, y siempre hay orilla para salir.
+- **Peso:** 41 dibujos para 207 adornos: 1,1 MB de memoria al doble de tamaño (calculado de sus medidas), sin contar suelos ni agua.
+
+**Al ponerlos en el juego:**
+
+- Los adornos, con `standUp`; lo tumbado (`placa_hielo`, `meseta`, `nenufar`, charcas y charcos), con `layFlat`. La cascada, con las tiras de `agua_cae.py`.
+- Pingüinos: `make-zoo-map.mjs`, `share` y `atMost` en `looks3d.ts`, y quitar el árbol de (376,544). Las cuatro pruebas de su charca (`swim.test.ts`) llevan las medidas viejas: se ponen al día porque David cambió la
+  regla. Pruebas nuevas: los cinco nadando, salir a la orilla si va la cuidadora o se ponen malitos, y una partida vieja sin animales en el agua ni la cuidadora sobre la valla.
+- El charco de cerdos y elefantes mantiene su tamaño (48×48, se pisa hasta 18 px del centro).
+- Establo: que los caballos no tapen a las gallinas en la puerta. Es de cómo se colocan los animales, no de los dibujos. Sin resolver.
+
 ## Dudas para David
 
 - **Andar hacia arriba y hacia abajo:** la cuidadora irá igual de rápido en pantalla en todas las direcciones. Como el suelo se ve más corto, cruzar el zoo de arriba abajo durará un tercio menos que hoy.

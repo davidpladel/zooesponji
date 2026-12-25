@@ -137,7 +137,6 @@ Se deciden sobre la marcha y las revisa él al final.
 - **Kiko:** su canto es solo un gesto, sin sonido, y no mira la hora. ¿Quiere que se le oiga?
 - **Pingüinos (2026-12-25):** Pingu es azul marino con collar amarillo, Copito azul con un montoncito de nieve en la cabeza, Tobogán verdoso con el copete amarillo y Hielo celeste. El
   libro solo habla del traje de Frac y de las plumas azuladas de Hielo. ¿Le gustan?
-- **Pingüinos:** nadan de dos en dos porque la charca es muy pequeña (48×48 px). ¿Una charca grande, para todos, cuando se rehaga su jaula?
 - **Jirafas (2026-12-25):** Lola lleva pestañas largas y Pecas los ojos verdes; el libro no lo dice. La lengua de Lola es rosa oscura, para que la azul sea solo de Pecas. ¿Le gustan?
 - **Jirafas:** David vio el cuello corto y se alargó el 2026-12-25 (`cuello-antes-despues.png`, en el repo privado). ¿Así, o todavía más largo?
 - **Jirafas:** al comer, en la clínica y en la cura salen de cuerpo entero con el cuello largo, no solo cabeza y hombros como decía el plan; para que quepan, el cuerpo y la cara salen

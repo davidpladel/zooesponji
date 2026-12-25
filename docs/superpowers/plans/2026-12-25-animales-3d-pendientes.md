@@ -10,7 +10,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] (2026-12-25, falta que David lo vea) **Elefantes:** ver en vídeos cómo se meten en las charcas y el lodo y cómo se rebozan, y hacerlo a su manera, no como los cerdos.
 - [x] (2026-12-25, falta que David lo vea) **Mali:** que pele el plátano también cuando se lo dan para comer (ahora solo cuando pasea).
 - [ ] **Pingüinos:** charca y recinto más grandes, para que naden los cinco, al rehacer su jaula. Es la única que cambia de tamaño; ninguna se mueve de sitio.
-      La puerta y el cartel, donde están.
+      La puerta y el cartel, donde están. Dibujado y simulado con los cinco el 2026-12-25; falta ponerlo en el juego.
 - [ ] **Originales de Blender:** script y `.blend` de cada animal (hechos los 53) y de cada pieza del parque. Volver a sacar los de lo que cambie.
 
 ## Después de los animales, por orden
@@ -42,6 +42,8 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Parque nuevo, exterior:** caminos curvos, estanque con puente, arco de entrada, árboles, farolas, papeleras, fachadas, carteles y mapa. Vivo: agua, viento,
       flores y bichitos. Cada jaula, en su sitio de hoy.
 - [ ] **Parque nuevo, recintos:** todas las jaulas con el mismo estilo. En el establo, que los caballos no tapen a las gallinas en la puerta.
+  - [x] Dibujadas y montadas las doce por dentro (2026-12-25), fuera del juego. Falta que David las vea.
+  - [ ] Ponerlas en el juego, después de la vista B («Los recintos por dentro» en `2026-12-25-parque-3d-design.md`).
 - [ ] Foto del zoo entero para el histórico del mapa, al acabar el parque.
 - [ ] **Luna, la perrita, en 3D:** lo más parecida posible a la perra de verdad. Primero, imágenes quietas para que David diga si se parece.
 - [ ] **Interiores:** tienda, clínica y acuario, cada uno en su sesión. Decoración nueva, toda con Blender (David, 2026-12-25). Spec: `2026-12-25-interiores-3d-design.md`.
