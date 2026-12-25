@@ -125,7 +125,7 @@ export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, 
     const key = animalKey(lookOr(look, species));
     const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75).setDepth(5);
     if (skin !== null && species === 'leon') dressPenLion(scene, sprite, 'leon', sickWatch(scene, sprite, 'leon', 'leon'));
-    else if (skin !== null) void dressPenAnimal(scene, sprite, species, skin);
+    else if (skin !== null) dressPenAnimal(scene, sprite, species, skin);
     return new SpriteWalker(sprite, key);
   }
   return new PlainWalker(

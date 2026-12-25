@@ -135,8 +135,14 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **Hacia dónde mira:** al andar, ocho direcciones (`Heading` en `core/facing.ts`), también leones y cuidadora; el sprite de siempre sigue con cuatro.
   Tocando el suelo, la cuidadora a pie ataja en diagonal (`withDiagonals`); a caballo y los visitantes van por casillas. Toda hoja de andar trae las vistas de `WALK_VIEWS`, con las diagonales `bajando` y `subiendo`.
 - **Comportamiento:** `core/animal3d.ts`, sin Phaser: `PenLife` (recinto), `MealLife` (comida) y `CareLife` (clínica y cura).
-- **En pantalla:** `world/Animal3d.ts`. Las hojas se cargan al hacer falta (`ensure3d`); mientras llegan, o si falta un solo
+- **En pantalla:** `world/Animal3d.ts`. Las hojas se cargan al hacer falta (`hold3d`) y se sueltan cuando no las usa nadie; mientras llegan, o si falta un solo
   dibujo, ese animal sale con el de siempre. A mitad de un gesto no echa a andar; si la cuidadora va a verlo, lo deja.
+- **Memoria:** cada hoja abierta ocupa de 3 a 15 MB. Las reglas, en `core/`:
+  - `sheetUse.ts` apunta quién usa cada hoja y la suelta 1,5 s después de que la deje el último. Antes, quien la lleve puesta se la quita (`undressFrom`) y se ve el dibujo de siempre.
+  - `nearSheets.ts` decide las de paseo: siempre las de los recintos a menos de 120 px de la pantalla y, hasta 90 MB en total, las de los recién comprados y las más próximas. `Pens` lo repasa cada 200 ms.
+  - Las de malito y barro se piden al hacer falta, y solo de los que tienen la de paseo. Las que se cargan al arrancar (`atStart3d`) no se sueltan.
+  - Las imágenes se abren con `createImageBitmap`: de la forma normal, subir una hoja grande paraba el juego hasta 0,2 s.
+  - `penLion3d` (pruebas) dice qué dibujo le toca al animal; lejos de la pantalla puede no estar pintado. Prueba: `memoria3d.spec.ts`.
 
 ### Animales distintos dentro de un recinto
 

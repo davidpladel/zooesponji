@@ -118,6 +118,11 @@ export function tappedBody<T extends TapBody>(bodies: readonly T[], point: Vec, 
   return best;
 }
 
+/** Lo que separa dos rectángulos en línea recta; 0 si se tocan. */
+export function rectsDistance(a: Rect, b: Rect): number {
+  return Math.hypot(Math.max(0, b.x - a.x - a.width, a.x - b.x - b.width), Math.max(0, b.y - a.y - a.height, a.y - b.y - b.height));
+}
+
 export function rectsOverlap(a: Rect, b: Rect, margin = 0): boolean {
   return (
     a.x - margin < b.x + b.width && a.x + a.width + margin > b.x && a.y - margin < b.y + b.height && a.y + a.height + margin > b.y

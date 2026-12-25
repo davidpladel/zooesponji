@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approachTile, gateAtDoorstep, isDropOnTarget, nearestWithin, rectContains, rectsOverlap, tapBodyDistance, tapDistance, tappedBody } from '../../src/core/interaction';
+import { approachTile, gateAtDoorstep, isDropOnTarget, nearestWithin, rectContains, rectsDistance, rectsOverlap, tapBodyDistance, tapDistance, tappedBody } from '../../src/core/interaction';
 import { gridFromAscii } from './helpers';
 
 const gates = [
@@ -112,6 +112,13 @@ describe('tappedBody', () => {
     expect(id([caballo], 130, 90)).toBeUndefined();
     expect(id([{ ...gallina, id: 'a', x: 0, y: 0 }, { ...gallina, id: 'b', x: 20, y: 0 }], 11, 0)).toBe('b');
   });
+});
+
+it('rectsDistance: 0 si se tocan; si no, en línea recta, también en diagonal', () => {
+  const a = { x: 0, y: 0, width: 100, height: 50 };
+  expect(rectsDistance(a, { x: 90, y: 40, width: 20, height: 20 })).toBe(0);
+  expect(rectsDistance(a, { x: 130, y: 0, width: 20, height: 20 })).toBe(30);
+  expect(rectsDistance({ x: 130, y: 90, width: 20, height: 20 }, a)).toBe(50);
 });
 
 describe('rectsOverlap', () => {

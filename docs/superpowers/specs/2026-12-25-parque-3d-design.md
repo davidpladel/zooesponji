@@ -128,7 +128,8 @@ Dos medidas distintas, y la segunda es la peligrosa:
 Por eso, antes de dar el parque por bueno:
 
 1. Solo se cargan los trozos de suelo cercanos a la cámara (3 MB cada uno; de 4 a 6 a la vez).
-2. Se sueltan las hojas de los animales de jaulas lejanas, y las de comer y curar al cerrar su pantalla. Es trabajo aparte y **hace falta aunque no se haga el parque**.
+2. Se sueltan las hojas de los animales de jaulas lejanas, y las de comer y curar al cerrar su pantalla. **Programado el 2026-12-25, pruebas a medias:** con el zoo completo, de 409 a 173 MB parado. Los trozos de suelo pueden
+   usar lo mismo (`SheetUse`), y hay que abrir las imágenes con `createImageBitmap`: subir una hoja grande de la forma normal para el juego hasta 0,2 s.
 3. Se mide con un recorrido de dos minutos por todo el zoo: fotogramas por segundo y memoria, antes y después. En el PC con el móvil simulado sirve para comparar; **lo que vale es el
    móvil de David**, y si puede ser uno barato. Si baja de 50 fotogramas, primero se quitan bichitos y pétalos, luego brillos y por último el viento.
 

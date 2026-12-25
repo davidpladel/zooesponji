@@ -29,9 +29,16 @@ const MEAL_SIZE = 1.35;
 /** Escala para que, sano y sin gestos, mida `height`. */
 export const scaleFor = (info: Sheet3d, height: number): number => height / ((info.alto ?? 1) * info.frameHeight);
 
+/** Los vestidos de ahora. Antes de soltar una hoja, quien la lleve puesta se la quita y vuelve a verse el dibujo de siempre. */
+const worn = new Set<{ skin: Phaser.GameObjects.Image; undress: () => void }>();
+export function undressFrom(texture: Phaser.Textures.Texture): void {
+  for (const one of worn) if (one.skin.texture === texture) one.undress();
+}
+
 /**
  * Viste `base` con los dibujos de `sheets` (una hoja o varias: cada dibujo sale de la primera cargada que lo tenga). Si falta
- * alguno de `frames`, no lo viste. Una hoja puede llegar más tarde: se empieza a usar en cuanto se pida un dibujo suyo.
+ * alguno de `frames`, no lo viste. Una hoja puede llegar más tarde: se empieza a usar en cuanto se pida un dibujo suyo. Y se
+ * puede soltar: mientras no esté, se ve `base`.
  */
 export function dress(
   scene: Phaser.Scene,
@@ -44,7 +51,7 @@ export function dress(
   const found = new Map<string, { key: string; index: number; info: Sheet3d }>();
   const find = (name: string): { key: string; index: number; info: Sheet3d } | null => {
     const known = found.get(name);
-    if (known) return known;
+    if (known && scene.textures.exists(known.key)) return known;
     for (const sheet of typeof sheets === 'string' ? [sheets] : sheets) {
       const info = getArt()?.dibujos3d[sheet];
       const key = key3d(sheet);
@@ -59,12 +66,26 @@ export function dress(
   };
   if (frames.some((name) => !find(name))) return false;
   const skin = scene.add.image(base.x, base.y, find(frames[0]!)!.key, 0);
-  base.willRender = () => false;
+  let shown = true;
+  const usual = base.willRender;
+  base.willRender = (camera) => !shown && usual.call(base, camera);
+  const undress = (): void => {
+    shown = false;
+    skin.setTexture('__DEFAULT').setVisible(false);
+  };
+  const wearing = { skin, undress };
+  worn.add(wearing);
   const follow = (_time: number, delta: number): void => {
     const frame = next(delta);
     base.setData(DATA, frame.name);
-    const at = find(frame.name)!;
-    if (skin.texture.key !== at.key) skin.setTexture(at.key, at.index);
+    const at = find(frame.name);
+    if (!at) {
+      if (shown) undress();
+      return;
+    }
+    shown = true;
+    // Por la textura y no por su nombre: si se soltó y ha vuelto, es otra.
+    if (skin.texture !== scene.textures.get(at.key)) skin.setTexture(at.key, at.index);
     else skin.setFrame(at.index);
     skin.setFlipX(frame.flip);
     skin.setVisible(base.visible).setAlpha(base.alpha).setAngle(base.angle).setDepth(base.depth);
@@ -78,6 +99,7 @@ export function dress(
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
   base.once(Phaser.GameObjects.Events.DESTROY, () => {
     off();
+    worn.delete(wearing);
     skin.destroy();
   });
   return true;

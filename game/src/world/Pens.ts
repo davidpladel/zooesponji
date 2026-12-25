@@ -7,7 +7,7 @@ import { penCount, isPenOpen, type GameState } from '../core/economy';
 import { behindTarget, BODY_RADIUS, fleeTarget, followTarget, herdTarget, isBehind, keepsNear, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
 import { isAfloat, isAshore, landing, padInFront, poolOf, slidesTo, stepSwimmer, type Pool } from '../core/swim';
 import { FLAT_DEPTH } from '../core/depth';
-import { gateAtDoorstep, nearestWithin, rectContains, rectsOverlap, tappedBody, type Rect } from '../core/interaction';
+import { gateAtDoorstep, nearestWithin, rectContains, rectsDistance, rectsOverlap, tappedBody, type Rect } from '../core/interaction';
 import { MIN_GAP } from '../core/obstacles';
 import type { Vec } from '../core/movement';
 import type { Point } from '../core/pathfinding';
@@ -20,7 +20,7 @@ import { t } from '../data/strings';
 import { addPillButton } from '../ui/widgets';
 import { createAnimal, createCompanion, type Walker } from './Actors';
 import { frame3d } from './Leon3d';
-import { isBusy3d, isDrinking3d, isWallowing3d, setAfloat3d, setCalled3d, setDirty3d, setPetted3d, setShore3d, setSliding3d, setSick3d, setWallow3d } from './Animal3d';
+import { isBusy3d, isDrinking3d, isWallowing3d, setAfloat3d, setCalled3d, setDirty3d, setFresh3d, setPetted3d, setShore3d, setSliding3d, setSick3d, setWallow3d, stock3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
 import { Mount } from './Mount';
 import { visitorMountedPiece } from '../core/riding';
@@ -218,6 +218,9 @@ const HEARTS_UP = 14;
 const TOP_3D = 0.9;
 const radiusOf = (species: AnimalId): number => ANIMALS[species].radius ?? BODY_RADIUS;
 
+/** Cada cuánto se repasa qué hojas en 3D hay que tener. */
+const STOCK_EVERY_MS = 200;
+
 /** Recintos: animales, candado con precio y la puerta donde se da de comer. */
 export class Pens {
   private readonly pens: Pen[] = [];
@@ -240,6 +243,8 @@ export class Pens {
   /** Carita de enfermo encima de cada animal malito, hasta que se cura. */
   private readonly sickIcons = new Map<string, Phaser.GameObjects.Text>();
   private soilClock = 0;
+  /** Ms hasta el próximo repaso de las hojas en 3D. */
+  private stockRest = 0;
   /** Los que acaban de ponerse a revolcarse: hay que ensuciarlos. */
   private readonly rolling: { penId: MudPenId; residentId: string }[] = [];
 
@@ -299,6 +304,7 @@ export class Pens {
    */
   update(time: number, delta: number, view: Rect, people: People): void {
     const art = getArt() !== null;
+    this.stockSheets(delta, view);
     for (const pen of this.pens) {
       // Los visitantes se suben a los caballos también fuera de la cámara (es barato: un vistazo por visitante).
       if (art && pen.petting && pen.shown) this.startRides(pen, people);
@@ -322,6 +328,15 @@ export class Pens {
     }
     this.stepRides(delta);
     this.followCare();
+  }
+
+  /** Las hojas en 3D de los animales, según lo cerca que esté su recinto de la pantalla. */
+  private stockSheets(delta: number, view: Rect): void {
+    this.stockRest -= delta;
+    // En el primer fotograma la cámara aún no sabe qué se ve.
+    if (this.stockRest > 0 || view.width === 0) return;
+    this.stockRest = STOCK_EVERY_MS;
+    stock3d(this.scene, this.pens.flatMap((pen) => this.members(pen).map((w) => ({ base: w.walker.object, distance: rectsDistance(view, pen.rect) }))));
   }
 
   /** Paseos de visitantes a caballo: despacio por dentro, con caritas; al acabar, se bajan. */
@@ -1103,6 +1118,7 @@ export class Pens {
       if (!isPenOpen(state, pen.id)) continue;
       if (!pen.shown) {
         pen.shown = true;
+        for (const w of pen.animals) setFresh3d(w.walker.object);
         this.playUnlock(pen);
       }
       while (pen.animals.length < penCount(state, pen.id)) this.addAnimal(pen);
@@ -1130,6 +1146,7 @@ export class Pens {
     if (!resident) return;
     const w = wanderer(createAnimal(this.scene, resident.species, entry.x, entry.y, resident.look, look3d({ resident })), resident.id, resident.species, radiusOf(resident.species), look3d({ resident }), 800);
     pen.animals.push(w);
+    setFresh3d(w.walker.object);
     w.walker.object.setScale(0);
     this.scene.tweens.add({ targets: w.walker.object, scale: 1, duration: 600, delay: 300, ease: 'Back.easeOut' });
     this.burst(entry);

@@ -19,7 +19,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       todos los gestos con la boca abierta (saltar, bostezar, estornudar, comer, asco, contento, malito, gesto propio), de lado, en diagonal y de frente. Que la
       quijada, la lengua o los dientes no se salgan de la cara. Una lámina por especie para David, y arreglar lo que salga.
   - [ ] **Caballos y cebras, ya visto que les pasa:** al relinchar y al ladrar, casi de perfil, el rojo de la boca y la lengua se adelantan un poco al morro.
-- [ ] **Memoria:** medir con el zoo completo y soltar las hojas que no se usan.
+- [ ] **Memoria:** medir con el zoo completo y soltar las hojas que no se usan. Programado el 2026-12-25: de 409 a 173 MB parado (punto 5 del plan de detalle).
+  - [ ] Acabar sus pruebas de juego: pasan las de memoria, caballos y cabras y las tres de cebras se habían lanzado sin fallos; faltan los demás animales y repetir la medida.
+  - [ ] Soltar también las de comer de los leones (30 MB): hoy se cargan al arrancar.
 - [ ] **Parque nuevo, diseño** (lo que más le preocupa a David, 2026-12-25: que quede «chulo y bonito»): mirar qué decoración tienen por dentro los zoos y
       parques de verdad, inventario completo (bancos, papeleras, fuentes, quioscos, señales…) y guía de estilo en `2026-12-25-parque-3d-inventario.md`.
 - [x] **La vista del parque:** David elige el 2026-12-25 la **B, la más tumbada** (suelo al 68 %), viendo la misma escena de tres formas.

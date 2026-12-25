@@ -5,15 +5,16 @@ import { CareLife, MealLife, PenLife, portraitPlace, sizeOf, treatFrames, type M
 import type { FoodLook } from '../core/leon3d';
 import { bathLook, hasBath, muddyOf } from '../core/bath3d';
 import type { CleaningState } from '../core/cleaning';
-import { SheetLoader } from '../core/sheetLoader';
+import { wantedSheets } from '../core/nearSheets';
+import { SheetUse } from '../core/sheetUse';
 import type { AnimalId, Reaction } from '../data/animals';
 import type { FoodId } from '../data/foods';
-import { HEIGHT_3D, SIZE_3D, species3d } from '../data/looks3d';
-import { dress, frame3d, headingOf, scaleFor } from './Leon3d';
+import { atStart3d, HEIGHT_3D, SIZE_3D, species3d } from '../data/looks3d';
+import { dress, frame3d, headingOf, scaleFor, undressFrom } from './Leon3d';
 
 /**
  * Animales en 3D encima del sprite de siempre, que sigue mandando (posición, toques, efectos). Sus hojas se cargan al hacer
- * falta: mientras llegan, o si falta alguna, se ve el de siempre.
+ * falta y se sueltan cuando nadie las usa: mientras llegan, o si falta alguna, se ve el de siempre.
  */
 const SICK = 'malito';
 const CALLED = 'llamado';
@@ -31,7 +32,26 @@ const PEN_FEET = 4;
 /** Ms que tarda, más o menos, en subir o bajar de un salto que se sale del dibujo. */
 const LIFT_MS = 70;
 
-let loader: { textures: Phaser.Textures.TextureManager; sheets: SheetLoader } | null = null;
+let loader: { textures: Phaser.Textures.TextureManager; sheets: SheetUse } | null = null;
+/** Las hojas suben a la gráfica de una en una, con un respiro entre medias: varias a la vez dan un tirón. */
+let turn: Promise<unknown> = Promise.resolve();
+const UPLOAD_GAP_MS = 30;
+
+/**
+ * La imagen, ya abierta y colocada como la quiere la gráfica (del revés y con la transparencia multiplicada). Se prepara fuera
+ * del hilo del juego: subir una jirafa pasa de 180 ms a 20. Donde no se pueda, la imagen normal.
+ */
+async function openImage(url: string): Promise<HTMLImageElement | ImageBitmap> {
+  if (typeof createImageBitmap === 'function') {
+    const answer = await fetch(url);
+    if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
+    return createImageBitmap(await answer.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'premultiply' });
+  }
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
 
 /** La imagen se carga por su cuenta, sin el cargador de la escena: si la ventana se cierra a medias, no deja nada colgado. */
 async function loadSheet(textures: Phaser.Textures.TextureManager, name: string): Promise<boolean> {
@@ -39,19 +59,43 @@ async function loadSheet(textures: Phaser.Textures.TextureManager, name: string)
   if (textures.exists(key)) return true;
   const info = getArt()?.dibujos3d[name];
   if (!info) return false;
-  const image = new Image();
-  image.src = artUrl(info.file);
-  await image.decode();
-  if (!textures.exists(key)) textures.addSpriteSheet(key, image, { frameWidth: info.frameWidth, frameHeight: info.frameHeight });
+  const image = await openImage(artUrl(info.file));
+  await (turn = turn.then(() => new Promise((resolve) => setTimeout(resolve, UPLOAD_GAP_MS))));
+  if (!textures.exists(key)) textures.addSpriteSheet(key, image as HTMLImageElement, { frameWidth: info.frameWidth, frameHeight: info.frameHeight });
   return textures.exists(key);
 }
 
-/** Carga las hojas que falten; `false` si alguna no está en el arte o no se ha podido cargar. */
-export function ensure3d(scene: Phaser.Scene, sheets: readonly string[]): Promise<boolean> {
-  const { textures } = scene;
-  if (loader?.textures !== textures) loader = { textures, sheets: new SheetLoader((name) => loadSheet(textures, name)) };
-  return loader.sheets.ensure(sheets);
+/** Suelta una hoja que ya no usa nadie (menos las que se cargan al arrancar, que se quedan). */
+function freeSheet(textures: Phaser.Textures.TextureManager, name: string): void {
+  const key = key3d(name);
+  if (atStart3d(name) || !textures.exists(key)) return;
+  const texture = textures.get(key);
+  undressFrom(texture);
+  const image = texture.source[0]?.image as unknown;
+  textures.remove(key);
+  if (typeof ImageBitmap === 'function' && image instanceof ImageBitmap) image.close();
 }
+
+function sheetsOf(scene: Phaser.Scene): SheetUse {
+  const { textures } = scene;
+  if (loader?.textures !== textures) loader = { textures, sheets: new SheetUse((name) => loadSheet(textures, name), (name) => freeSheet(textures, name)) };
+  return loader.sheets;
+}
+
+const holders = new WeakSet<Phaser.GameObjects.GameObject>();
+/**
+ * `base` usa esas hojas: carga las que falten y son suyas hasta que las deja (`drop3d`) o desaparece. `false` si alguna no
+ * está en el arte o no se ha podido cargar.
+ */
+function hold3d(scene: Phaser.Scene, base: Phaser.GameObjects.GameObject, sheets: readonly string[]): Promise<boolean> {
+  const use = sheetsOf(scene);
+  if (!holders.has(base)) {
+    holders.add(base);
+    base.once(Phaser.GameObjects.Events.DESTROY, () => use.drop(base));
+  }
+  return use.hold(base, sheets);
+}
+const drop3d = (scene: Phaser.Scene, base: Phaser.GameObjects.GameObject, sheets: readonly string[]): void => sheetsOf(scene).drop(base, sheets);
 
 /** ¿Sigue en pantalla? Mientras se cargaba la hoja se ha podido cerrar la ventana. */
 const alive = (base: Phaser.GameObjects.GameObject): boolean => (base.scene as Phaser.Scene | undefined) !== undefined;
@@ -67,7 +111,7 @@ async function ready(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, speci
     const frames = art.dibujos3d[sheetName(look, kind)]?.frames;
     return frames !== undefined && def.sheets[kind]?.every((name) => frames.includes(name)) === true;
   });
-  if (!whole || !(await ensure3d(scene, kinds.map((kind) => sheetName(look, kind)))) || !alive(base)) return null;
+  if (!whole || !(await hold3d(scene, base, kinds.map((kind) => sheetName(look, kind)))) || !alive(base)) return null;
   return def;
 }
 
@@ -97,26 +141,95 @@ export const isBusy3d = (base: Phaser.GameObjects.GameObject): boolean => base.g
 export const sickWatch = (scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string): (() => boolean) =>
   sheetWatch(scene, base, species, look, 'cuidado', () => base.getData(SICK) === true);
 
-/** ¿`needed` y ya está su hoja? Se pide la primera vez que hace falta. */
+/** ¿`needed` y ya está su hoja? Se pide cuando hace falta y se deja cuando ya no. */
 function sheetWatch(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string, kind: Sheet3dKind, needed: () => boolean): () => boolean {
   let sheet: 'no' | 'pedida' | 'lista' = 'no';
   return () => {
-    if (!needed()) return false;
+    if (!needed()) {
+      if (sheet !== 'no') drop3d(scene, base, [sheetName(look, kind)]);
+      sheet = 'no';
+      return false;
+    }
     if (sheet === 'no') {
       sheet = 'pedida';
       void ready(scene, base, species, look, [kind]).then((ok) => {
-        if (ok) sheet = 'lista';
+        if (ok && sheet === 'pedida') sheet = 'lista';
       });
     }
     return sheet === 'lista';
   };
 }
 
-/** En el recinto. Se pide al crear el animal y se viste cuando llega su hoja. */
-export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string): Promise<void> {
-  const def = await ready(scene, base, species, look, ['paseo']);
-  const height = HEIGHT_3D[look];
-  if (!def || !height) return;
+/** Un animal de recinto y su hoja de paseo, que se tiene o no según lo cerca que esté de la pantalla (`stock3d`). */
+interface Walker3d {
+  readonly name: string;
+  readonly mb: number;
+  /** Recién llegado y aún sin ver: su hoja tiene preferencia. */
+  fresh: boolean;
+  wanted: boolean;
+  /** Antes de este momento (`scene.time.now`) no se vuelve a pedir: la última vez falló. */
+  retryAt: number;
+  dressed: boolean;
+  dress(): Promise<boolean>;
+}
+const walkers = new WeakMap<Phaser.GameObjects.GameObject, Walker3d>();
+const RETRY_MS = 10_000;
+
+/** Acaba de llegar (o de abrirse su recinto): que esté listo cuando vayan a verlo. */
+export function setFresh3d(base: Phaser.GameObjects.GameObject): void {
+  const walker = walkers.get(base);
+  if (walker) walker.fresh = true;
+}
+
+/** Repasa qué hojas de paseo hay que tener. `distance`: de la pantalla a su recinto. Se llama cada poco, no en cada fotograma. */
+export function stock3d(scene: Phaser.Scene, animals: readonly { base: Phaser.GameObjects.GameObject; distance: number }[]): void {
+  const all = animals.flatMap(({ base, distance }) => {
+    const walker = walkers.get(base);
+    return walker ? [{ base, distance, walker }] : [];
+  });
+  const wanted = wantedSheets(all.map(({ distance, walker: { name, mb, fresh } }) => ({ name, mb, fresh, distance, loaded: scene.textures.exists(key3d(name)) })));
+  for (const { base, distance, walker } of all) {
+    if (distance <= 0) walker.fresh = false;
+    const want = wanted.has(walker.name);
+    if (want === walker.wanted || (want && scene.time.now < walker.retryAt)) continue;
+    walker.wanted = want;
+    if (!want) {
+      drop3d(scene, base, [walker.name]);
+      continue;
+    }
+    void (walker.dressed ? hold3d(scene, base, [walker.name]) : walker.dress()).then((ok) => {
+      if (ok) return;
+      walker.wanted = false;
+      if (alive(base)) walker.retryAt = scene.time.now + RETRY_MS;
+    });
+  }
+}
+
+/** En el recinto. Se apunta al crear el animal y se viste cuando toca tener su hoja y llega. */
+export function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string): void {
+  const name = sheetName(look, 'paseo');
+  const info = getArt()?.dibujos3d[name];
+  if (!info || !species3d(species) || !HEIGHT_3D[look]) return;
+  const walker: Walker3d = {
+    name,
+    mb: (info.frames.length * info.frameWidth * info.frameHeight * 4) / 1e6,
+    fresh: false,
+    wanted: false,
+    retryAt: 0,
+    dressed: false,
+    dress: async () => {
+      const def = await ready(scene, base, species, look, ['paseo']);
+      if (!def) return false;
+      // Se ha podido alejar y volver mientras llegaba: vestido, solo una vez.
+      if (!walker.dressed) walker.dressed = dressWalker(scene, base, species, look, def, () => walker.wanted);
+      return true;
+    },
+  };
+  walkers.set(base, walker);
+}
+
+function dressWalker(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string, def: Species3d, wanted: () => boolean): boolean {
+  const height = HEIGHT_3D[look]!;
   const life = new PenLife(def, look);
   const heading = headingOf(base);
   const lifts = def.lift?.[look];
@@ -125,10 +238,11 @@ export async function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjec
   // Sus hojas se sacan con la misma cámara: mandan las medidas de la de paseo, y malito no cambia de tamaño.
   const alto = small && getArt()?.dibujos3d[sheetName(look, 'paseo')]?.alto;
   let size = 1;
-  const isSick = sickWatch(scene, base, species, look);
+  // De lejos no hacen falta ni la de malito ni la de barro.
+  const isSick = sheetWatch(scene, base, species, look, 'cuidado', () => wanted() && base.getData(SICK) === true);
   // La hoja con barro se va pidiendo mientras se revuelca, para tenerla al salir del charco.
-  const hasMud = sheetWatch(scene, base, species, look, 'barro', () => base.getData(DIRTY) === true || base.getData(WALLOW) === true);
-  dress(
+  const hasMud = sheetWatch(scene, base, species, look, 'barro', () => wanted() && (base.getData(DIRTY) === true || base.getData(WALLOW) === true));
+  return dress(
     scene,
     base,
     [sheetName(look, 'paseo'), sheetName(look, 'cuidado'), sheetName(look, 'barro')],
