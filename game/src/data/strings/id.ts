@@ -29,7 +29,7 @@ export const STRINGS_ID: Record<StringKey, string> = {
   'settings.stats': 'Statistik',
   'settings.language': 'Bahasa Indonesia',
   'credits.madeBy': 'Dibuat dengan cinta oleh Daniela dan Adrián',
-  'credits.copyright': '© 2026 davidpladel · Hak cipta dilindungi',
+  'credits.copyright': '© 2026-2027 davidpladel · Hak cipta dilindungi',
   'animal.leon': 'Singa',
   'animal.cabra': 'Kambing',
   'animal.pantera': 'Macan kumbang',

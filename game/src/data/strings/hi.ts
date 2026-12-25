@@ -29,7 +29,7 @@ export const STRINGS_HI: Record<StringKey, string> = {
   'settings.stats': 'आँकड़े',
   'settings.language': 'हिन्दी',
   'credits.madeBy': 'Daniela और Adrián ने प्यार से बनाया',
-  'credits.copyright': '© 2026 davidpladel · सर्वाधिकार सुरक्षित',
+  'credits.copyright': '© 2026-2027 davidpladel · सर्वाधिकार सुरक्षित',
   'animal.leon': 'शेर',
   'animal.cabra': 'बकरी',
   'animal.pantera': 'काला तेंदुआ',

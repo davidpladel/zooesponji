@@ -24,7 +24,7 @@ export const STRINGS_ES = {
   'settings.stats': 'Estadísticas',
   'settings.language': 'Español',
   'credits.madeBy': 'Hecho con cariño por Daniela y Adrián',
-  'credits.copyright': '© 2026 davidpladel · Todos los derechos reservados',
+  'credits.copyright': '© 2026-2027 davidpladel · Todos los derechos reservados',
   'animal.leon': 'León',
   'animal.cabra': 'Cabra',
   'animal.pantera': 'Pantera negra',

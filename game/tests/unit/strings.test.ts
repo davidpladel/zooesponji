@@ -117,3 +117,22 @@ describe('aviso de actualizar', () => {
     expect(STRINGS.en['update.title']).not.toBe(STRINGS.es['update.title']);
   });
 });
+
+describe('año del copyright', () => {
+  it.each(LANGUAGES)('en %s empieza por «© 2026-2027 davidpladel · »', (lang) => {
+    expect(STRINGS[lang]['credits.copyright']).toMatch(/^© 2026-2027 davidpladel · \S/);
+  });
+
+  // Las páginas de privacidad del juego, las de la web, la licencia y el README: el mismo año en todas.
+  // El aviso legal no está en git (lleva datos privados): su año se cambia a mano en el PC de David.
+  const root = new URL('../../../', import.meta.url);
+  const web = readdirSync(fileURLToPath(new URL('web/paginas/', root)))
+    .filter((name) => name.endsWith('.html') && !['aviso-legal.html', 'legal-notice.html'].includes(name))
+    .map((name) => `web/paginas/${name}`);
+  it.each(['game/public/privacidad.html', 'game/public/privacidad-en.html', 'LICENSE', 'README.md', ...web])('%s pone 2026-2027', (path) => {
+    const text = readFileSync(fileURLToPath(new URL(path, root)), 'utf8');
+    const marks = text.match(/(?:©|&copy;|\(C\))\s*\d{4}(?:-\d{4})?/g) ?? [];
+    expect(marks.length, 'lleva su copyright').toBeGreaterThan(0);
+    for (const mark of marks) expect(mark).toMatch(/2026-2027$/);
+  });
+});

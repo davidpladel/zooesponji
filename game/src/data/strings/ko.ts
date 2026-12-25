@@ -30,7 +30,7 @@ export const STRINGS_KO: Record<StringKey, string> = {
   'settings.stats': '통계',
   'settings.language': '한국어',
   'credits.madeBy': 'Daniela와 Adrián이 사랑을 담아 만들었어요',
-  'credits.copyright': '© 2026 davidpladel · 모든 권리 보유',
+  'credits.copyright': '© 2026-2027 davidpladel · 모든 권리 보유',
   'animal.leon': '사자',
   'animal.cabra': '염소',
   'animal.pantera': '흑표범',

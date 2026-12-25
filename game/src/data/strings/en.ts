@@ -29,7 +29,7 @@ export const STRINGS_EN: Record<StringKey, string> = {
   'settings.stats': 'Stats',
   'settings.language': 'English',
   'credits.madeBy': 'Made with love by Daniela and Adrián',
-  'credits.copyright': '© 2026 davidpladel · All rights reserved',
+  'credits.copyright': '© 2026-2027 davidpladel · All rights reserved',
   'animal.leon': 'Lion',
   'animal.cabra': 'Goat',
   'animal.pantera': 'Black panther',
