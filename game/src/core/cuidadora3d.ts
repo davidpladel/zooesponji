@@ -28,6 +28,10 @@ export const KEEPER_FRAMES: readonly string[] = [
   ...range('salta', 3), ...range('libro', 6), ...range('baila', 6), ...range('malabares', 6), ...range('aro', 6),
 ];
 
+/** Cómo va cuando no anda sin más: el dibujo de la carrera (0–7), frenando o saltando al caballo. Los de correr y frenar están en otra hoja. */
+export type Gait = number | 'frena' | 'salta';
+export const RUN_FRAMES: readonly string[] = WALK_VIEWS.flatMap((v) => [...range(`corre-${v}`, 8), `frena-${v}0`]);
+
 const WALK_MS = 75;
 const STAND_MS = 260;
 /** Ms que sigue mirando hacia donde iba, antes de volverse hacia el jugador. */
@@ -60,12 +64,14 @@ export class KeeperLife {
   }
 
   /** `calm`: no es momento de travesuras (el tutorial está enseñando algo). */
-  update(delta: number, walking: boolean, facing: Facing8, calm = false): LionFrame {
+  update(delta: number, walking: boolean, facing: Facing8, calm = false, gait: Gait | null = null): LionFrame {
     this.clock += delta;
     const flip = toRight(facing);
+    if (gait === 'salta') return { name: 'salta1', flip: false };
     if (walking) {
       this.stopped = 0;
       this.interrupt();
+      if (gait !== null) return { name: gait === 'frena' ? `frena-${VIEW[facing]}0` : `corre-${VIEW[facing]}${gait}`, flip };
       return { name: `anda-${VIEW[facing]}${Math.floor(this.clock / WALK_MS) % 8}`, flip };
     }
     if (calm) this.interrupt();

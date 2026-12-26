@@ -1,4 +1,4 @@
-# Montar a caballo en 3D (spec, borrador)
+# Montar a caballo en 3D (spec; la cuidadora, hecha; faltan los visitantes)
 
 > Escrita el 2026-12-25 leyendo el código y los modelos, sin Blender y sin tocar el juego. La monta en 3D la pide David; **el cómo es propuesta** y lo
 > aprueba viendo una lámina quieta (paso 1). Sigue a `2026-12-24-animales-3d-design.md` (bloque 8, caballos). Los números de postura y de
@@ -39,10 +39,10 @@ hace con lo que tienen en común, **sin la crin**. Riesgo: que la persona pise u
 
 | Opción | Hojas | Dibujos | Memoria al montar, además del caballo suelto |
 |---|---|---|---|
-| **Jinete aparte (propuesta)** | 1 por persona: 18 | 50 la cuidadora y 5 cada visitante: 135 | **2,9 MB** la cuidadora; 0,3 MB cada visitante |
+| **Jinete aparte (propuesta)** | 1 por persona: 18 | 50 la cuidadora y 5 cada visitante: 135 | **4,1 MB** la cuidadora; 0,4 MB cada visitante |
 | Caballo y jinete juntos | 1 por persona y caballo: 72 | 3.240 | Unos 5,6 MB por pareja (dibujos de 176 px) |
 
-Cuentas: lado × lado × 4 × dibujos, con el jinete a 120 px. La hoja de paseo de un caballo son 8,6 MB y ya está cargada cuando el establo está cerca; **lejos se
+Cuentas: lado × lado × 4 × dibujos, con el jinete a 144 px. La hoja de paseo de un caballo son 8,6 MB y ya está cargada cuando el establo está cerca; **lejos se
 suelta, así que la monta tiene que sujetarla**. Las 18 personas son la cuidadora y los 17 visitantes que montan de `2026-12-25-visitantes-3d-design.md`.
 
 **A los visitantes les bastan 5 dibujos,** uno por vista, como ya calcula su spec: van a 14 px por segundo y el lomo casi no se mueve (0,3 px). El vaivén lo pone el juego. La
@@ -59,12 +59,12 @@ La vista B del parque (suelo al 68 %) no cambia nada de esto: los animales se qu
 
 En unidades del caballo, que mira a -y, con el suelo en z = 0. Se mueven con el lomo en cada paso.
 
-| Punto | Sitio de partida |
+| Punto | Sitio (afinado en la lámina, 2026-12-26) |
 |---|---|
-| Cadera (punto medio entre los muslos) | (0, 0,45, 3,50) |
-| Rodillas | (±1,02, 0,05, 3,30) |
-| Tobillos | (±1,10, 0,20, 2,50) |
-| Manos, con las riendas | (±0,72, -0,20, 4,25) |
+| Cadera (punto medio entre los muslos) | (0, 0,60, 3,50) |
+| Rodillas | (±1,02, 0,05, 3,26) |
+| Tobillos | (±1,13, 0,22, 2,50) |
+| Manos, con las riendas | (±0,50, -0,32, 4,20) |
 
 - Espalda recta y cabeza al frente. Con las piernas cortas: misma cadera, y manos y pies hasta donde lleguen.
 - Los visitantes también se dibujan a 7,5 px por unidad, cada uno ya a su tamaño: escala **1,125 para todos**, niños incluidos.
@@ -82,7 +82,7 @@ distinguen. La silla de la valla y la del botón siguen como están.
 
 ## Dibujos
 
-`monta-cuidadora`, a 120 px. Los visitantes, `monta-<nombre>` (`monta-amara`…), solo con los cinco `pie-*`. Si con los de 40 px no queda
+`monta-cuidadora`, a **144 px** (a 120 se cortaba la coleta). Los visitantes, `monta-<nombre>` (`monta-amara`…), solo con los cinco `pie-*`. Si con los de 40 px no queda
 margen, todos los visitantes a 144 px (0,4 MB cada uno); que no se corte nada en ninguna vista:
 
 | Dibujos | Cuántos | Para qué |
@@ -173,3 +173,20 @@ Commits locales y nada subido. El arte, solo en el repo privado.
 ## Dudas para David
 
 - ¿Le gusta la silla marrón con la manta verde?
+
+## Cómo quedó (2026-12-26)
+
+La cuidadora va en 3D en los cuatro caballos: `world/Monta3d.ts` (el dibujo), `world/Mount.ts` (cuándo) y `art-work/comun-3d/montar.py` (los dibujos; cómo se usa, en `monta-3d/LEEME.md`).
+
+- **La decisión se toma al subirse** (`Mount.prepared`): el caballo llega y se espera a sus tres hojas, como mucho 2 segundos. Si están antes, sube antes. Si no llegan, todo el paseo va con el dibujo
+  de siempre y a la velocidad de siempre.
+- **La hoja de la jinete no se pide al acercarse al establo,** como decía esta spec: se pide al llamar al caballo. La primera vez, en el PC y con otros programas en marcha, tardaron
+  0,9 segundos entre tocar y estar sentada. En un móvil está sin medir.
+- **Esperando,** la silla vacía; el hueco entre los dos, 20 px.
+- **La silla** lleva estribos y los colores de la del caballete de recintos.
+
+**Falta:** los visitantes montados y sus caritas (punto 9), cuando su sesión tenga las hojas.
+
+## Para que David lo revise
+
+- `zooesponji-private/art-work/monta-3d/lamina-monta.png`: la cuidadora en los cuatro caballos, la silla vacía y el caballo suelto. ¿Le gusta la silla marrón con la manta verde?

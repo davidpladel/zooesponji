@@ -46,7 +46,7 @@ export function worldToTile(pos: Vec, tileSize: number): Point {
 }
 
 /** Lo más que se anda de una vez: con un tirón, un paso de más de una casilla se saltaría una valla. */
-const MAX_STRIDE = 8;
+export const MAX_STRIDE = 8;
 
 /** Como `tryMove`, pero los pasos largos van a trozos. */
 export function walkBy(grid: WalkGrid, tileSize: number, pos: Vec, dx: number, dy: number): Vec {

@@ -101,6 +101,7 @@ export function dress(
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
   base.once(Phaser.GameObjects.Events.DESTROY, () => {
     off();
+    scene.events.off(Phaser.Scenes.Events.SHUTDOWN, off);
     worn.delete(wearing);
     skin.destroy();
   });

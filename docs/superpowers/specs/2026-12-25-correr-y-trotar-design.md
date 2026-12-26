@@ -1,4 +1,4 @@
-# Correr a pie y trotar a caballo (spec, borrador)
+# Correr a pie y trotar a caballo (spec, hecha; falta que David lo vea)
 
 > Escrita el 2026-12-25 leyendo el código, sin Blender y sin tocar el juego. Hermana de `2026-12-25-monta-3d-design.md` (silla, jinete, subir y bajar).
 > **Decidido por David:** que corra cuando va lejos, qué es «lejos», y que a caballo vaya mucho más rápido y trotando. **Los números y todo lo marcado con (P) son
@@ -7,7 +7,7 @@
 En palabras de David: «que corra cuando va lejos, que tenga movimiento de correr cuando va lejos; lejos es cerca de los bordes que ve en pantalla o si ha pinchado más allá de su zona que ve en el juego
 dentro del mapa. Y con el caballo irá mucho más rápido, trotando».
 
-**Por qué:** el zoo pasa de 117×75 a 175×109 casillas. **No entra:** el mapa nuevo (sesión de recintos), correr dentro de la tienda, la clínica o el acuario, y rehacer dibujos de andar.
+**Por qué:** el zoo pasa de 117×75 a 184×111 casillas. **No entra:** el mapa nuevo (sesión de recintos), correr dentro de la tienda, la clínica o el acuario, y rehacer dibujos de andar.
 
 ## Velocidades y tiempos
 
@@ -20,13 +20,13 @@ En px de pantalla por segundo, iguales en todas las direcciones (vista B: lo ver
 | A caballo | 102 | **144** (P): 1,6 veces la carrera, la misma ventaja que hoy sobre andar |
 | De vuelta al establo | 128 | **144** (P): si no, volvería más lento que la ida |
 
-Segundos de puerta a puerta, con las rutas del juego sobre el borrador `mapa-nuevo/zoo-grande.tmj`, atajando en diagonal y sin contar arranques:
+Segundos de puerta a puerta, con las rutas del juego sobre `mapa-nuevo/zoo-grande.tmj` (184×111, recalculado el 2026-12-26), atajando en diagonal y sin contar arranques:
 
 | Trayecto | Distancia | Andando | Corriendo (toque) | Con el mando | A caballo |
 |---|---|---|---|---|---|
-| El más largo: acuario – cerdos | 2.548 px | 40 | 28 | 30 | 18 |
-| De la entrada a los cerdos | 1.649 px | 26 | 18 | 20 | 11 |
-| El normal entre dos sitios (mediana) | 1.064 px | 17 | 12 | 13 | 7 |
+| El más largo: acuario – cerdos | 2.626 px | 41 | 29 | 31 | 18 |
+| De la entrada a los cerdos | 1.697 px | 27 | 19 | 20 | 12 |
+| El normal entre dos sitios (mediana) | 1.090 px | 17 | 12 | 14 | 8 |
 | *Hoy, el más largo* | *1.731 px* | *27* | – | *27* | *17* |
 
 Con el mando: 5 segundos andando y el resto corriendo, a tope y sin pararse.
@@ -119,7 +119,7 @@ modelo**: no se rehace nada.
 |---|---|---|---|---|
 | `cuidadora-corre` | 45 | 160 px | **4,6 MB** | En el parque, siempre |
 | `caballo-*-trote` | 40 | 160 px | **4,1 MB**, solo el que se monta | De subir a bajar |
-| `monta-cuidadora` (ya contada en la monta) | 50 | 120 px | 2,9 MB | De subir a bajar |
+| `monta-cuidadora` (ya contada en la monta) | 50 | 144 px | 4,1 MB | De subir a bajar |
 
 - A 200 px, como la de andar, la carrera ocuparía 7,2 MB. En la lámina se comprueba que a 160 no se ve borrosa al lado, también en tableta.
 - `cuidadora-corre` se pide al empezar, **sin alargar la carga**: `atStart3d` hoy cargaría cualquier `cuidadora-*` al arrancar, y hay que dejarlo solo para `cuidadora-parque`.
@@ -179,3 +179,34 @@ cientos por partida sin decir nada nuevo.
 
 - ¿Le gusta 144 a caballo o lo quiere aún más rápido? Se ve en el móvil y se cambia en un número.
 - ¿Que dentro de las jaulas ande siempre?
+
+## Cómo quedó (2026-12-26)
+
+Hecho como dice esta spec, con los números propuestos: 90 corriendo, 144 al trote y 5 segundos con el mando. Las reglas, en `core/pace.ts`; quien las usa, `WorldScene.moveKeeper`.
+
+- **La carrera** se ve en el parque con `cuidadora-corre` (46 dibujos: uno es para medir). Llega después de arrancar el juego: hasta entonces, anda.
+- **De andar a correr** la velocidad sube en 0,2 s, pero el dibujo cambia en el mismo momento, no al apoyar un pie. En el juego no se nota.
+- **Del toque al mando, corriendo:** en vez de pasar a andar de golpe, frena en 0,2 s y cuenta 5 segundos.
+- **Luna** va 1,25 veces lo que la cuidadora en cada momento y no afloja hasta alcanzarla.
+- **Medido en el juego** (2026-12-26, PC, zoo grande con la vista nueva): de la entrada a los cerdos, 19,0 s corriendo; de los cerdos a los leones, 19,9 s corriendo y 12,4 al trote. Luna, nunca a más de 33 px.
+- **Memoria de las hojas en 3D** en ese recorrido, con todas las jaulas compradas: 151 MB a pie y 161 a caballo, como mucho. En un móvil está sin medir.
+- **Un arreglo de paso:** cada dibujo en 3D que desaparecía dejaba un aviso sin quitar en la escena (`dress`, `world/Leon3d.ts`). Lo cazó «montar y bajarse muchas veces…», de `repaso-213.spec.ts`.
+- **Pasos partidos** en trozos de 8 px también en las rutas: ni una valla ni la puerta donde se baja del caballo se saltan con un tirón.
+
+## Para que David lo revise
+
+Todo en `zooesponji-private/art-work/monta-3d/`:
+- `carrera.gif` y `lamina-pasos.png`: ¿le gusta cómo corre?
+- `trote.gif`: ¿144 a caballo, o más rápido?
+- `capturas/`: en el juego, en móvil, tableta, 568×320 y con la vista nueva.
+- En su móvil: si marea a caballo, y si con el mando 5 segundos son muchos o pocos.
+
+**Pruebas viejas que tendrán que cambiar (sin tocar, falta su sí).** Fallan solo con los dibujos importados; en GitHub, sin ellos, valen igual que hoy:
+
+| Prueba | Espera hoy | Qué comprobaría después |
+|---|---|---|
+| `caballos.spec.ts`, «la cuidadora montada: el dibujo de su caballo, en el sitio del caballo y al paso de él» | El dibujo de siempre montada | Lo mismo que hoy, impidiendo antes que cargue `3d-monta-cuidadora`: es lo que se ve si falta una hoja. El 3D ya lo mira `monta3d.spec.ts` |
+| `caballos3d.spec.ts`, «los cuatro con su hoja y se les toca la cara; montado, el dibujo de siempre…» | Montado, el caballo sin 3D | Montado, el caballo también en 3D, y en cada fotograma un solo Canela, nunca dos ni ninguno |
+| `repaso-213.spec.ts`, «cambiar de idioma con el caballo esperando: la montura siguiente va a su velocidad» | 1,6 veces andar | 2,25 veces andar (144 frente a 64) con las hojas; 1,6 sin ellas |
+
+«Montada: va más deprisa…» (`caballos.spec.ts`), que esta spec daba por chocada, pasa sin tocarla: mide antes de que ella acabe de subirse.

@@ -11,7 +11,7 @@ import { boughtAnimal, isPenOpen, type GameState } from '../core/economy';
 import { facingFromDelta } from '../core/facing';
 import { approachTile, rectContains } from '../core/interaction';
 import { inJoystickZone } from '../core/joystick';
-import { stepAlongPath, tileCenter, walkBy, worldToTile, type Vec } from '../core/movement';
+import { MAX_STRIDE, stepAlongPath, tileCenter, walkBy, worldToTile, type Vec } from '../core/movement';
 import { lookoutView, readLookouts, type Lookout } from '../core/lookout';
 import { besideStanding, groundRatio, mapToScreen, stepOnMap } from '../core/vista';
 import { layFlat, ratioOf, standUp, undeclared } from '../world/standing';
@@ -20,6 +20,7 @@ import { withPenInteriors } from '../core/penGrid';
 import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
 import type { PlanPlace } from '../core/zooPlan';
+import { easeSpeed, isFar, pathLength, petPace, RUN_SPEED, StickRun, TROT_SPEED, WALK_LAST_PX } from '../core/pace';
 import { PET_SPEED, followTrail, recordTrail } from '../core/petFollow';
 import { HORSE_PEN, HORSE_REACH_AT_DOOR, RIDE_SPEED, canRide, hasRideableHorse, horseMayStep, shouldRemount, isRideable, mountedPiece, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
 import { noPen, stepNear, type NearState } from '../core/penNear';
@@ -38,7 +39,7 @@ import { LESSON_SKIP_WAIT_MS, LESSON_START_MS, pendingLessonOffers } from '../co
 import type { TutorialOfferSceneData } from './TutorialOfferScene';
 import { computeZoom } from '../systems/viewport';
 import { createKeeper, createPet, type Walker } from '../world/Actors';
-import { dressKeeper } from '../world/Cuidadora3d';
+import { canRun3d, dressKeeper, setGait3d } from '../world/Cuidadora3d';
 import { frame3d } from '../world/Leon3d';
 import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
@@ -156,6 +157,14 @@ export class WorldScene extends Phaser.Scene {
   private petTrail: Vec[] = [];
   /** Rato (ms) que Luna lleva sin avanzar: solo se sienta pasado PET_REST_MS (si no, se cortan los pasos). */
   private petIdle = 0;
+  /** A lo que va Luna ahora (px de pantalla por segundo). */
+  private petSpeed = PET_SPEED;
+  /** Lo deprisa que va ahora a pie (0, parada), y si el sitio adonde la mandan está lejos: entonces corre. */
+  private pace = 0;
+  private runs = false;
+  /** Lo que lleva seguido con el mando, y hacia dónde iba al soltarlo (frena unos pasos). */
+  private readonly stick = new StickRun();
+  private heading: Vec = { x: 0, y: 0 };
   /** Huellas de Luna hasta la tienda (botón de la tienda, antes de la primera visita). */
   private trail!: PawTrail;
   /** El exterior en 3D; null, el parque de siempre. */
@@ -221,7 +230,8 @@ export class WorldScene extends Phaser.Scene {
     this.fenceSaddle = this.buildFenceSaddle();
     // El reloj de la montura corre con el juego, también con la tienda o la comida abiertas (el mundo en pausa).
     this.game.events.on(Phaser.Core.Events.STEP, this.onStep, this);
-    this.route = [];
+    this.stopWalking();
+    this.petSpeed = PET_SPEED;
     this.feedTarget = null;
     this.near = noPen();
     this.controlsUsed.clear();
@@ -526,15 +536,17 @@ export class WorldScene extends Phaser.Scene {
       return false;
     }
     this.route = path.slice(1).map((tile) => tileCenter(tile, TILE_SIZE));
+    this.runs = isFar(this.keeper, this.route, this.cameras.main.worldView, ratioOf(this));
+    this.stick.reset();
     const last = this.route[this.route.length - 1]!;
     this.marker.setPosition(last.x, last.y).setVisible(true);
     return true;
   }
 
-  /** El camino que andaría hasta esa casilla: a pie ataja en diagonal; a caballo (dibujo de cuatro lados), no. */
+  /** El camino que andaría hasta esa casilla: a pie, o a caballo en 3D, ataja en diagonal; con el caballo de siempre (dibujo de cuatro lados), no. */
   private pathTo(tile: Point): Point[] | null {
     const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), tile);
-    return path && this.keeper === this.onFoot ? withDiagonals(this.grid, path) : path;
+    return path && (this.keeper === this.onFoot || this.mounted?.in3d) ? withDiagonals(this.grid, path) : path;
   }
 
   goToTile(x: number, y: number): boolean {
@@ -732,29 +744,86 @@ export class WorldScene extends Phaser.Scene {
 
   private moveKeeper(delta: number): void {
     if (this.mounting) return;
-    const speed = this.keeperSpeed();
     // De vuelta al establo el caballo la lleva: ni joystick ni teclado.
     const direction = this.ride?.returning ? { x: 0, y: 0 } : this.inputDirection();
-    const length = Math.hypot(direction.x, direction.y);
-    if (length > 0) {
+    const power = Math.min(1, Math.hypot(direction.x, direction.y));
+    if (power > 0) {
       this.route = [];
       this.marker.setVisible(false);
       if (this.feedTarget) this.cancelFeedTarget();
       this.dropPeacockTarget();
-      const step = stepOnMap(direction, ((speed * delta) / 1000) * Math.min(1, length), ratioOf(this));
-      const next = walkBy(this.grid, TILE_SIZE, this.keeper, step.x, step.y);
-      if (next.x === this.keeper.x && next.y === this.keeper.y) this.keeper.stop();
-      else this.stepKeeper(next.x, next.y);
+      this.heading = direction;
+      const before = { x: this.keeper.x, y: this.keeper.y };
+      this.walkTowards(direction, this.speedNow(this.runs, delta) * power, delta);
+      const moved = this.keeper.x !== before.x || this.keeper.y !== before.y;
+      if (!moved) this.keeper.stop();
+      this.runs = this.stick.update(delta, moved, power);
       return;
     }
+    this.stick.update(delta, false, 0);
     if (this.route.length > 0) {
-      const step = stepAlongPath(this.keeper, this.route, speed, delta, ratioOf(this));
-      this.stepKeeper(step.pos.x, step.pos.y);
-      this.route = step.remaining;
-      if (this.route.length === 0) this.marker.setVisible(false);
+      const last = pathLength(this.keeper, this.route, ratioOf(this)) <= WALK_LAST_PX;
+      const speed = this.speedNow(this.runs && !last, delta);
+      this.inStrides(speed, delta, (ms) => {
+        const step = stepAlongPath(this.keeper, this.route, speed, ms, ratioOf(this));
+        this.stepKeeper(step.pos.x, step.pos.y);
+        this.route = step.remaining;
+        return this.route.length > 0;
+      });
+      if (this.route.length === 0) {
+        this.marker.setVisible(false);
+        this.runs = false;
+      }
       return;
     }
+    // Ha soltado el mando corriendo: frena en unos pasos, no de golpe.
+    if (this.pace > 0 && this.runs && this.keeper === this.onFoot) {
+      this.pace = easeSpeed(this.pace, 0, delta, KEEPER_SPEED);
+      if (this.pace > 0) {
+        setGait3d(this.onFoot.object, 'frena');
+        this.walkTowards(this.heading, this.pace, delta);
+        return;
+      }
+    }
+    this.runs = false;
+    this.standStill();
     this.keeper.stop();
+  }
+
+  /** Lo deprisa que va en este fotograma. A pie pasa de andar a correr (y al revés) poco a poco; dentro de una jaula y en el tutorial, anda siempre. */
+  private speedNow(wantsRun: boolean, delta: number): number {
+    if (this.keeper !== this.onFoot) {
+      this.pace = 0;
+      return this.keeperSpeed();
+    }
+    const body = this.onFoot.object;
+    const run = wantsRun && canRun3d(body) && this.pens.penAt(this.onFoot) === null && !this.scene.isActive('Tutorial');
+    this.pace = easeSpeed(this.pace, run ? RUN_SPEED : KEEPER_SPEED, delta, KEEPER_SPEED);
+    setGait3d(body, run ? 'corre' : this.pace > KEEPER_SPEED ? 'frena' : null);
+    return this.pace;
+  }
+
+  private standStill(): void {
+    this.pace = 0;
+    // Subiéndose, el saltito manda.
+    if (this.keeper === this.onFoot) setGait3d(this.onFoot.object, null);
+  }
+
+  /** Un fotograma largo (un tirón del móvil) va a trozos: si no, de un paso se saltaría una valla o la puerta donde se baja del caballo. */
+  private inStrides(speed: number, delta: number, step: (ms: number) => boolean): void {
+    const who = this.keeper;
+    const parts = Math.max(1, Math.ceil((speed * delta) / 1000 / MAX_STRIDE));
+    for (let i = 0; i < parts; i++) if (!step(delta / parts) || this.keeper !== who || this.mounting) return;
+  }
+
+  private walkTowards(direction: Vec, speed: number, delta: number): void {
+    this.inStrides(speed, delta, (ms) => {
+      const step = stepOnMap(direction, (speed * ms) / 1000, ratioOf(this));
+      const next = walkBy(this.grid, TILE_SIZE, this.keeper, step.x, step.y);
+      if (next.x === this.keeper.x && next.y === this.keeper.y) return false;
+      this.stepKeeper(next.x, next.y);
+      return true;
+    });
   }
 
   /**
@@ -1086,6 +1155,9 @@ export class WorldScene extends Phaser.Scene {
   private stopWalking(): void {
     this.route = [];
     this.marker.setVisible(false);
+    this.runs = false;
+    this.stick.reset();
+    this.standStill();
   }
 
   /** Pone el mundo al día con el estado: recintos recién abiertos, animales nuevos y por dónde se anda. */
@@ -1337,7 +1409,8 @@ export class WorldScene extends Phaser.Scene {
     const keeper = this.keeperPosition();
     const tile = worldToTile(keeper, TILE_SIZE);
     this.petTrail = recordTrail(this.petTrail, keeper, isWalkable(this.pathGrid, tile.x, tile.y));
-    const step = followTrail({ x: this.pet.x, y: this.pet.y }, this.petTrail, delta, (PET_SPEED * this.keeperSpeed()) / KEEPER_SPEED, ratioOf(this));
+    const step = followTrail({ x: this.pet.x, y: this.pet.y }, this.petTrail, delta, this.petSpeed, ratioOf(this));
+    this.petSpeed = petPace(this.petSpeed, this.keeperSpeed(), step.moving, PET_SPEED);
     this.petTrail = step.trail;
     if (step.pos.x !== this.pet.x || step.pos.y !== this.pet.y) this.pet.moveTo(step.pos.x, step.pos.y);
     // Pegada a la cuidadora avanza a tirones (un fotograma sí y otro no): pararla en cada uno cortaba la animación de las patas.
@@ -1456,9 +1529,10 @@ export class WorldScene extends Phaser.Scene {
     return this.worldToScreen({ x: c.x ?? this.fenceSaddle.x, y: foot + ((c.y ?? foot) - foot) / ratioOf(this) });
   }
 
-  /** Velocidad de la cuidadora: andando, montada (1,6 ×) o de vuelta al establo al galope. */
+  /** Velocidad de la cuidadora: a pie (andando o corriendo), al trote en 3D o, con el dibujo de siempre, montada (1,6 ×) o de vuelta al establo al galope. */
   keeperSpeed(): number {
-    if (!this.ride || this.horseWaiting) return KEEPER_SPEED;
+    if (!this.ride || this.horseWaiting) return Math.max(KEEPER_SPEED, this.pace);
+    if (this.mounted?.in3d) return TROT_SPEED;
     return KEEPER_SPEED * (this.ride.returning ? RETURN_SPEED : RIDE_SPEED);
   }
 
@@ -1499,7 +1573,7 @@ export class WorldScene extends Phaser.Scene {
     this.cancelFeedTarget();
     this.ride = startRide(residentId, via);
     bus.emit('ride-started', { residentId, via });
-    const mount = new Mount(this, this.onFoot, look, from.x, from.y, false, mountedPiece(look));
+    const mount = new Mount(this, this.onFoot, look, from.x, from.y, false, mountedPiece(look), 'cuidadora');
     this.mounted = mount;
     this.mounting = true;
     // El caballo llega justo donde está ella (por donde se anda) y se sube de un salto.
@@ -1515,8 +1589,11 @@ export class WorldScene extends Phaser.Scene {
         mount.stop();
         this.keeper = mount;
         this.cameras.main.startFollow(mount.object, true);
-        mount.hop(() => {
-          this.mounting = false;
+        mount.prepared(() => {
+          if (this.mounted !== mount) return;
+          mount.hop(() => {
+            this.mounting = false;
+          });
         });
       },
     });

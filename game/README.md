@@ -129,7 +129,10 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **El baño:** si la hoja `cuidado` trae `bano-frente`, `bano-lado` y `bano-culete`, los mismos con `-barro` (misma postura exacta) y `bano-risa0-1`, `CleanScene` la usa sola:
   `bathLook` (`core/bath3d.ts`) dice qué cara toca y cuánto barro queda. Sin ellos, el dibujo de siempre.
 - **Tocar y señalar a los altos:** en 3D cuenta todo su alto (`HEIGHT_3D`), cara incluida, y si el dedo cae encima de varios gana el de delante (`tappedBody`, `core/interaction.ts`);
-  la carita de malito y los corazones salen junto a su cabeza. **Montados** (`Mount.ts`), los caballos van con el dibujo de siempre: `createAnimal` con `skin` a null no viste en 3D.
+  la carita de malito y los corazones salen junto a su cabeza. **Montados por un visitante** (`Mount.ts`), los caballos van con el dibujo de siempre: `createAnimal` con `skin` a null no viste en 3D.
+- **La cuidadora corre y trota** (`core/pace.ts`, sin dibujo; spec `2026-12-25-correr-y-trotar-design.md`): corre si el camino llega al 20 % del borde de lo que se ve o si lleva 5 s seguidos con el mando (`STICK_RUN_AFTER_MS`). Dentro
+  de las jaulas y en el tutorial, anda. Los pasos van con la distancia (`Stride`), no con el reloj. Montada (`Monta3d.ts`), caballo y jinete son dos dibujos con el mismo nombre (`caballo-*-trote` y `monta-cuidadora`). Se decide al subirse:
+  si falta una hoja, todo el paseo va con el dibujo y la velocidad de siempre.
 - **Dos especies con los mismos gestos:** `gallo` copia los datos de `gallina` (`...gallina`, `data/looks3d.ts`) y añade su canto y `presume`; cada una con sus hojas. Lo mismo `elefante-africano` y `elefante-asiatico`, que cambian el gesto propio y la forma de rebozarse.
 - **Uno que come algo a su manera:** `treats` en la especie, por aspecto y comida (Mali pela el plátano). Sus dibujos van solo en su hoja de comida (`treatFrames`).
 - **Un aspecto propio solo en 3D:** `OWN_LOOK_3D` (`sombra` → `pantera-sombra`), para animales que con el dibujo de siempre son iguales (Sombra y Pompón).

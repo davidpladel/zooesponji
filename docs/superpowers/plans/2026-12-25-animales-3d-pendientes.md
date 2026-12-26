@@ -13,8 +13,8 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       David da permiso para agrandar el zoo entero lo que haga falta. La de las jirafas, cebras y gacelas, mucho más grande. El agua donde nadan los animales, más grande todavía.
 - [ ] **Plano del zoo grande, aprobado por David** (2026-12-25): 175×109 casillas, cada jaula en su zona. Medidas en la spec del parque, «El zoo grande»; mapa puesto en el juego, apagado (`?vista=b&mapa=grande`), con su parque dibujado (2026-12-26). Falta que David lo vea.
       Al trazarlo con caminos y río en curva, paseo hasta la cascada, y tienda y clínica sin tapar a las cabras, queda en 184×111 casillas.
-- [ ] **La cuidadora corre cuando va lejos** (David), con su movimiento de correr. Lejos es tocar cerca de los bordes de lo que se ve, o elegir en el mapa un sitio fuera de la pantalla.
-      A caballo, mucho más rápido y trotando. Spec `2026-12-25-correr-y-trotar-design.md` y su plan, escritos; láminas, cuando le toque Blender.
+- [x] **La cuidadora corre cuando va lejos** (David), con su movimiento de correr. Lejos es tocar cerca de los bordes de lo que se ve, o elegir en el mapa un sitio fuera de la pantalla.
+      A caballo, mucho más rápido y trotando. Hecho el 2026-12-26 (también con el mando, a los 5 segundos); falta que David lo vea: `2026-12-25-correr-y-trotar-design.md`, «Para que David lo revise».
 - [ ] **Que la cascada grande se vea andando por el parque** (David, 2026-12-25): «parece espectacular», pero hoy queda muy lejos del camino y la cuidadora no la ve.
       En el mapa grande hay un paseo hasta ella; la cámara se aleja delante de ella para que quepa entera, también en móvil apaisado. Falta verla con su dibujo.
 - [ ] **Suelo equivocado al entrar** (visto en la copia de prueba el 2026-12-25): una de dos veces, la entrada salió con el suelo de otra zona, sin río ni puente. Buscar la causa.
@@ -125,7 +125,8 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
   - [ ] Animaciones pequeñas dentro.
   - [ ] Muy visual: muchos niños no leen. Texto, solo de adorno y nunca necesario.
 - [ ] **Delfines y acuario:** hablarlo con David antes de empezar.
-- [ ] **Monta en 3D** (David la pide el 2026-12-25; spec escrita, `2026-12-25-monta-3d-design.md`; lámina y hojas, cuando le toque Blender): el caballo montado sigue con el dibujo de siempre y se ve encoger.
+- [x] **Monta en 3D de la cuidadora** (David la pide el 2026-12-25; hecha el 2026-12-26, `2026-12-25-monta-3d-design.md`): el caballo montado es el mismo que suelto. Falta que David la vea.
+- [ ] **Visitantes montados en 3D,** cuando estén sus hojas. Hasta entonces, sobre el caballo de siempre.
 - [ ] Ardillas y pavos reales del parque: siguen con el dibujo de siempre; preguntar a David si pasan a 3D.
 - [ ] Atardecer y luciérnagas.
 - [ ] **Visitantes en 3D:** David pide el 2026-12-25 empezarlos ya. Spec escrita: [visitantes](../specs/2026-12-25-visitantes-3d-design.md), con el reparto por ver; los dibujos, cuando les toque Blender.
@@ -142,7 +143,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 ## Gustos que David todavía no ha dicho
 
 - [ ] Kiko: ¿que se oiga su canto?
-- [ ] Caballos: ¿vale que se vean encoger al montarlos hasta hacer la monta en 3D?
+- [x] Caballos: ¿vale que se vean encoger al montarlos hasta hacer la monta en 3D? Ya no encogen con la cuidadora; con los visitantes, sí.
 - [ ] Colores y detalles inventados, y tamaños de pandas, Pío y panteras: en la spec.
 - [x] Parque: David contestó el 2026-12-25. Curvas suaves, setos y árboles en vez de muro, mucha más vegetación, río y cascada solo para mirar, «Zoo Esponji» en el arco
       igual en todos los idiomas y bichitos que no se tocan (spec `2026-12-25-parque-3d-design.md`).

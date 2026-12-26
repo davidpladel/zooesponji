@@ -73,7 +73,7 @@ const holders = new WeakSet<Phaser.GameObjects.GameObject>();
  * `base` usa esas hojas: carga las que falten y son suyas hasta que las deja (`drop3d`) o desaparece. `false` si alguna no
  * está en el arte o no se ha podido cargar.
  */
-function hold3d(scene: Phaser.Scene, base: Phaser.GameObjects.GameObject, sheets: readonly string[]): Promise<boolean> {
+export function hold3d(scene: Phaser.Scene, base: Phaser.GameObjects.GameObject, sheets: readonly string[]): Promise<boolean> {
   const use = sheetsOf(scene);
   if (!holders.has(base)) {
     holders.add(base);
@@ -81,7 +81,7 @@ function hold3d(scene: Phaser.Scene, base: Phaser.GameObjects.GameObject, sheets
   }
   return use.hold(base, sheets);
 }
-const drop3d = (scene: Phaser.Scene, base: Phaser.GameObjects.GameObject, sheets: readonly string[]): void => sheetsOf(scene).drop(base, sheets);
+export const drop3d = (scene: Phaser.Scene, base: Phaser.GameObjects.GameObject, sheets: readonly string[]): void => sheetsOf(scene).drop(base, sheets);
 
 /** ¿Sigue en pantalla? Mientras se cargaba la hoja se ha podido cerrar la ventana. */
 const alive = (base: Phaser.GameObjects.GameObject): boolean => (base.scene as Phaser.Scene | undefined) !== undefined;

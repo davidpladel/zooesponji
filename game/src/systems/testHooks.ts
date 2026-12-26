@@ -209,8 +209,10 @@ export interface ZooTestApi {
     drawnBottom: number | null;
     horseFrame: string;
     drawnFrame: string | null;
-    /** Montado, siempre null: va con el dibujo de siempre. */
+    /** El dibujo del caballo montado en 3D; null si va con el de siempre. */
     horse3d: string | null;
+    /** El dibujo de la jinete en 3D (`pie-…`, `trota-…`, o `silla-…` si el caballo la espera), o null. */
+    rider3d: string | null;
   } | null;
   /** Visitantes a caballo en el establo: los caballos que han montado y los paseos en marcha. */
   visitorRideHorses(): string[];

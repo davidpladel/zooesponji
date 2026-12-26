@@ -1,5 +1,5 @@
-/** Hasta esta distancia de la pantalla (px del mundo), las hojas de un recinto se tienen siempre: a caballo, casi un segundo de margen. */
-export const NEAR_PX = 120;
+/** Hasta esta distancia de la pantalla (px del mundo), las hojas de un recinto se tienen siempre: a caballo, al trote, un segundo de margen. */
+export const NEAR_PX = 145;
 /** MB de hojas de paseo que se guardan en total si caben; las de cerca no tienen tope. */
 export const FAR_BUDGET_MB = 90;
 /** Ventaja (px) de la que ya está cargada, para no cambiar una por otra a cada paso. */
