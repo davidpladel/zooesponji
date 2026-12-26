@@ -66,7 +66,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
       Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Abiertas también dentro del juego con el mapa grande (`mapa-grande.spec.ts`).
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
-- [ ] **Ojos de los elefantes** (David): elige los A, pequeños y dulces. Falta rehacer las hojas de los cuatro y el cartel.
+- [x] **Ojos de los elefantes** (David): los A, pequeños y dulces. Rehechas las hojas de los cuatro y los dos carteles, y puestos en el juego (2026-12-26).
 - [ ] **Cabras** (David): relieve de montaña para que suban, mirando cómo es en los zoos, y una cueva que parezca una cueva.
       Dibujadas y montadas en su jaula. Ya suben (zoo grande, apagado): spec `2026-12-25-trepar-y-jugar-design.md`.
 - [ ] **Pandas** (David): bambú y cosas para jugar y subirse, mirando cómo son sus jaulas en los zoos.
