@@ -131,8 +131,7 @@ Las reglas del juego no cambian: hacen lo mismo que hoy, con otro dibujo.
 
 ## Paquete D · Luna
 
-Lo primero sigue siendo que David diga que se parece: **solo cuatro imágenes quietas** (de frente, de lado, tumbada y al lado de la cuidadora). Cómo es ella está en las notas
-privadas; aquí no se describe. Al dar el sí:
+**Aprobada por David el 2026-12-26** («Luna perfecta») con sus cuatro imágenes quietas: no se cambia su forma, su color ni su tamaño. Lo que falta:
 
 | Postura | Dibujos |
 |---|---|
@@ -169,6 +168,7 @@ Valen la [spec de interiores](2026-12-25-interiores-3d-design.md), sus medidas y
   Cada uno: quieto respirando (4), parpadeo, saludo (6) y, el tendero, andar en cinco vistas (6 × 5), porque acompaña por la tienda. Cuerpo y tamaño de la cuidadora.
 - **Las reservas de la spec ya no valen:** «si una lámina no llega, se ven los muebles de siempre» pasa a: se espera a que cargue antes de abrir la puerta; si falla, se vuelve a pedir y se
   queda la sala lisa con el color nuevo de pared y suelo. La tienda sigue pudiéndose usar.
+- **Tienda, aprobada por David** (2026-12-26). Pide que siga el **libro secreto con su animación**, en el mismo sitio y redibujado, y **luces con un poco de brillo**: lámpara, bombillas y sol por las ventanas.
 - El cristal y los delfines entran con el paquete E.
 - Los visitantes del acuario, de espaldas a contraluz, salen de las hojas nuevas de visitantes, teñidas de azul oscuro.
 - **Antes de Blender, cada sala deja hechos:** lista final de piezas con su sitio y tamaño, los guiones de Blender y, escrito, qué se ve en cada momento
@@ -200,7 +200,7 @@ Un solo Blender, y el juego de una sesión en una. Mientras no toca, cada sesió
 | 9 | `luna-3d`: sus hojas, con el sí de David | `parque-recintos`: paquete C, ovejas que suben y jirafas que comen de lo alto |
 | 10 | — | `luna-3d`, y el libro con Luna y delfines |
 
-Las cuatro imágenes de Luna se pueden adelantar a cualquier hueco: son cortas y esperan una respuesta.
+**Cambio del 2026-12-26 en Blender:** tienda → visitantes (cejas y pestañas, corregidas por David: van sobre la piel, nunca sobre pelo, velo o gorro) → Luna → menús → clínica → acuario → recintos → bocas y Churro.
 
 ## Para cerrarla
 
