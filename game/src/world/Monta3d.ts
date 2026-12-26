@@ -11,8 +11,8 @@ import { ratioOf } from './standing';
 
 /**
  * El caballo montado en 3D: su hoja de paseo (al llegar y parado) y la de trote, y encima la jinete, que va en una hoja aparte ya
- * recortada con el cuerpo del caballo (`monta-*`, con los mismos nombres de dibujo). Sin alguna de las tres, todo el paseo va con el
- * dibujo de siempre: nunca se cambia a mitad.
+ * recortada con el cuerpo del caballo (`monta-*`, con los mismos nombres de dibujo). El caballo de
+ * siempre no se ve ni un momento (David, 2026-12-26): mientras llegan, va con la de paseo, y nadie se sube sin las tres.
  */
 export type RiderPose = 'nadie' | 'encima' | 'silla';
 
@@ -25,6 +25,9 @@ const BREATH = 0.01;
 const BREATH_MS = 1600;
 /** Más despacio que esto (px por fotograma) está parado. */
 const STILL = 0.01;
+/** Si una hoja falla se vuelve a pedir, y tras estas veces no hay paseo. */
+const TRIES = 3;
+const RETRY_MS = 500;
 
 const riderSheet = (who: string): string => `monta-${who}`;
 export const mountSheets = (look: string, who: string): string[] => [`${look}-paseo`, `${look}-trote`, riderSheet(who)];
@@ -54,10 +57,25 @@ export class MountSkin {
     private readonly look: string,
     private readonly who: string,
   ) {
-    const sheets = mountSheets(look, who);
-    this.settled = hold3d(scene, base, sheets).then((ok) => {
-      if (ok && !this.gone && (base.scene as Phaser.Scene | undefined)) this.ready = this.put();
+    // El caballo de siempre manda, pero no se ve nunca: ni antes de que llegue la primera hoja.
+    base.willRender = () => false;
+    void hold3d(scene, base, [`${look}-paseo`]).then((ok) => {
+      if (ok && this.alive) this.dressHorse();
     });
+    this.settled = this.load();
+  }
+
+  private get alive(): boolean {
+    return !this.gone && (this.base.scene as Phaser.Scene | undefined) !== undefined;
+  }
+
+  private async load(): Promise<void> {
+    for (let i = 0; i < TRIES && this.alive; i++) {
+      if (i > 0) await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+      if (!this.alive || !(await hold3d(this.scene, this.base, mountSheets(this.look, this.who))) || !this.alive) continue;
+      this.ready = this.dressHorse() && this.dressRider();
+      return;
+    }
   }
 
   /** ¿Se ve en 3D? */
@@ -65,12 +83,17 @@ export class MountSkin {
     return this.ready;
   }
 
+  /** El dibujo del caballo que se ve ahora, o null si aún no ha llegado ninguna hoja (para pruebas). */
+  get horseFrame(): string | null {
+    return this.horseOn ? this.frame.name : null;
+  }
+
   /** El dibujo de la jinete que se ve ahora (para pruebas). */
   get riderFrame(): string | null {
     return this.ready && this.pose !== 'nadie' ? this.riderName() : null;
   }
 
-  /** Ya no va en 3D (faltaba una hoja al subirse) o se ha acabado el paseo: se sueltan las hojas. */
+  /** Se ha acabado el paseo, o no ha llegado a empezar: se sueltan las hojas. */
   giveUp(): void {
     this.gone = true;
     this.ready = false;
@@ -81,35 +104,47 @@ export class MountSkin {
     return this.pose === 'silla' ? this.frame.name.replace(/^[a-z]+-([a-z]+)\d$/, 'silla-$10') : this.frame.name;
   }
 
-  private put(): boolean {
+  private horse: Sheet3d | null = null;
+  private horseOn = false;
+
+  private breath(): number {
+    return this.frame.name.startsWith('pie-') ? 1 + BREATH * Math.sin((this.clock / BREATH_MS) * Math.PI * 2) : 1;
+  }
+
+  private dressHorse(): boolean {
+    if (this.horseOn) return true;
     const { scene, base, look } = this;
     const height = HEIGHT_3D[look]!;
     const heading = headingOf(base);
     const stride = new Stride(TROT_STRIDE);
     let at = { x: base.x, y: base.y };
-    let horse: Sheet3d | null = null;
-    const breath = (): number => (this.frame.name.startsWith('pie-') ? 1 + BREATH * Math.sin((this.clock / BREATH_MS) * Math.PI * 2) : 1);
     const next = (delta: number): LionFrame => {
       this.clock += delta;
       const facing = heading();
       const px = seenDistance(base.x - at.x, base.y - at.y, ratioOf(scene));
       at = { x: base.x, y: base.y };
       const step = stride.advance(px);
-      this.frame = { name: px > STILL || base.anims.isPlaying ? `trota-${VIEW[facing]}${step}` : `pie-${VIEW[facing]}0`, flip: toRight(facing) };
+      this.frame = { name: px > STILL || base.anims.isPlaying ? `${this.ready ? 'trota' : 'anda'}-${VIEW[facing]}${step}` : `pie-${VIEW[facing]}0`, flip: toRight(facing) };
       return this.gone ? { name: '', flip: false } : this.frame;
     };
-    const worn = dress(scene, base, [`${look}-trote`, `${look}-paseo`], ['trota-lado0', 'pie-abajo0'], next, (skin, info) => {
-      horse = info;
+    this.horseOn = dress(scene, base, [`${look}-trote`, `${look}-paseo`], ['anda-lado0', 'pie-abajo0'], next, (skin, info) => {
+      this.horse = info;
       const scale = scaleFor(info, height);
-      skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y + FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale * breath());
+      skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y + FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale * this.breath());
     });
-    if (!worn) return false;
+    return this.horseOn;
+  }
+
+  private dressRider(): boolean {
+    const { scene, base, look } = this;
+    const height = HEIGHT_3D[look]!;
     return dress(scene, base, riderSheet(this.who), ['trota-lado0', 'pie-abajo0'], () => ({ name: this.gone || this.pose === 'nadie' ? '' : this.riderName(), flip: this.frame.flip }), (skin) => {
+      const { horse } = this;
       if (!horse) return;
       const scale = scaleFor(horse, height);
       const ground = ((horse.suelo ?? 1) - 0.5) * horse.frameHeight + RIDER_UP;
       // El origen, en el suelo del caballo: así estiran a la vez al respirar.
-      skin.setOrigin(0.5, 0.5 + ground / skin.height).setPosition(base.x, base.y + FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale * breath()).setDepth(base.depth + 0.01);
+      skin.setOrigin(0.5, 0.5 + ground / skin.height).setPosition(base.x, base.y + FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale * this.breath()).setDepth(base.depth + 0.01);
     });
   }
 }

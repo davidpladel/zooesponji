@@ -50,7 +50,8 @@ test('va en 3D y al trote en los cuatro caballos, siempre con el mismo dibujo qu
       const to = free.sort((a, b) => Math.abs(Math.hypot(a[0] - from.x, a[1] - from.y) - 14) - Math.abs(Math.hypot(b[0] - from.x, b[1] - from.y) - 14))[0]!;
       const watch = (): void => {
         const now = window.__ZOO__!.riderLook();
-        if (now?.rider3d) w.__VISTO__.push(`${now.horse3d} ${now.rider3d}`);
+        // Si el camino acaba en una jaula se baja en la puerta, y ahí el caballo espera con la silla vacía.
+        if (now?.rider3d && window.__ZOO__!.riderSeated()) w.__VISTO__.push(`${now.horse3d} ${now.rider3d}`);
       };
       world.events.on('postupdate', watch);
       setTimeout(() => world.events.off('postupdate', watch), 1500);
@@ -82,14 +83,24 @@ test('al entrar a dar de comer se baja y el caballo espera con la silla puesta; 
   expect(errors).toEqual([]);
 });
 
-test('si falta una hoja, todo el paseo va con el dibujo de siempre y a la velocidad de siempre', async ({ page }) => {
+test('si una hoja no llega, no hay paseo: nunca se ve el caballo de siempre, ella sigue a pie y puede andar', async ({ page }) => {
   await page.route('**/3d-monta-cuidadora.webp*', (route) => route.abort());
   const errors = await start(page);
-  await mount(page, 'canela');
-  await page.waitForTimeout(1200);
-  expect(await look(page)).toMatchObject({ horse3d: null, rider3d: null });
-  expect((await look(page)).piece).not.toBeNull();
-  expect(await page.evaluate(() => window.__ZOO__!.keeperSpeed())).toBeCloseTo(64 * 1.6, 5);
-  expect(await sheets(page)).toEqual([]);
+  await page.evaluate(() => {
+    const w = window as unknown as Lab;
+    w.__VISTO__ = [];
+    w.__GAME__.scene.getScene('World').events.on('postupdate', () => {
+      if (window.__ZOO__!.riderLook()?.classic) w.__VISTO__.push('el de siempre');
+      if (window.__ZOO__!.riderSeated()) w.__VISTO__.push('subida');
+    });
+  });
+  expect(await page.evaluate(() => window.__ZOO__!.mount('canela', 'comida'))).toBe(true);
+  await page.waitForFunction(() => window.__ZOO__!.ride() === null, undefined, { timeout: 30_000 });
+  expect(await page.evaluate(() => (window as unknown as Lab).__VISTO__)).toEqual([]);
+  expect(await page.evaluate(() => window.__ZOO__!.keeperVisible())).toBe(true);
+  expect(await page.evaluate(() => window.__ZOO__!.keeperSpeed())).toBe(64);
+  const gate = (await page.evaluate(() => window.__ZOO__!.gateApproachTile('leon')))!;
+  expect(await page.evaluate(([x, y]) => window.__ZOO__!.goToTile(x!, y!), [gate.x, gate.y])).toBe(true);
+  await expect.poll(() => sheets(page)).toEqual([]);
   expect(errors).toEqual([]);
 });

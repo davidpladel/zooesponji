@@ -373,7 +373,12 @@ export class Pens {
     // En el primer fotograma la cámara aún no sabe qué se ve.
     if (this.stockRest > 0 || view.width === 0) return;
     this.stockRest = STOCK_EVERY_MS;
-    stock3d(this.scene, this.pens.flatMap((pen) => this.members(pen).map((w) => ({ base: w.walker.object, distance: rectsDistance(view, pen.rect) }))));
+    // El que vuelve a su recinto cuenta desde donde va, no desde el recinto: puede estar en pantalla y su establo, lejos.
+    const from = (pen: Pen, w: Wanderer): number => {
+      const home = rectsDistance(view, pen.rect);
+      return w.coming ? Math.min(home, rectsDistance(view, { x: w.walker.x, y: w.walker.y, width: 0, height: 0 })) : home;
+    };
+    stock3d(this.scene, this.pens.flatMap((pen) => this.members(pen).map((w) => ({ base: w.walker.object, distance: from(pen, w) }))));
   }
 
   /** Paseos de visitantes a caballo: despacio por dentro, con caritas; al acabar, se bajan. */

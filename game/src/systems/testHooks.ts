@@ -213,6 +213,8 @@ export interface ZooTestApi {
     horse3d: string | null;
     /** El dibujo de la jinete en 3D (`pie-…`, `trota-…`, o `silla-…` si el caballo la espera), o null. */
     rider3d: string | null;
+    /** ¿Se ve ahora el caballo de siempre, suelto o con ella encima? */
+    classic: boolean;
   } | null;
   /** Visitantes a caballo en el establo: los caballos que han montado y los paseos en marcha. */
   visitorRideHorses(): string[];

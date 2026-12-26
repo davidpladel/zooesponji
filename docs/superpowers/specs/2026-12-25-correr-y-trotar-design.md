@@ -127,7 +127,7 @@ modelo**: no se rehace nada.
 
 ## Sin las hojas, como hoy
 
-Velocidad y dibujo van juntos: **sin la hoja de correr, anda a 64; sin las del trote y la jinete, va a 102 con el dibujo de siempre.** Nunca un andar acelerado. A pie, si la hoja llega a mitad de un camino, se usa en el
+Velocidad y dibujo van juntos: **sin la hoja de correr, anda a 64; sin el arte 3D importado, monta a 102 con el dibujo de siempre.** Con él, si una hoja no llega no hay paseo (spec de la monta, «Cómo quedó»). Nunca un andar acelerado. A pie, si la hoja llega a mitad de un camino, se usa en el
 siguiente toque. A caballo se decide al subir y vale todo el paseo.
 
 ## Casos
@@ -201,12 +201,13 @@ Todo en `zooesponji-private/art-work/monta-3d/`:
 - `capturas/`: en el juego, en móvil, tableta, 568×320 y con la vista nueva.
 - En su móvil: si marea a caballo, y si con el mando 5 segundos son muchos o pocos.
 
-**Pruebas viejas que tendrán que cambiar (sin tocar, falta su sí).** Fallan solo con los dibujos importados; en GitHub, sin ellos, valen igual que hoy:
+**Pruebas viejas cambiadas** (David lo aprueba el 2026-12-26: «los test tienen que cambiarse en coherencia con TODO lo nuevo»):
 
-| Prueba | Espera hoy | Qué comprobaría después |
+| Prueba | Antes | Ahora |
 |---|---|---|
-| `caballos.spec.ts`, «la cuidadora montada: el dibujo de su caballo, en el sitio del caballo y al paso de él» | El dibujo de siempre montada | Lo mismo que hoy, impidiendo antes que cargue `3d-monta-cuidadora`: es lo que se ve si falta una hoja. El 3D ya lo mira `monta3d.spec.ts` |
-| `caballos3d.spec.ts`, «los cuatro con su hoja y se les toca la cara; montado, el dibujo de siempre…» | Montado, el caballo sin 3D | Montado, el caballo también en 3D, y en cada fotograma un solo Canela, nunca dos ni ninguno |
-| `repaso-213.spec.ts`, «cambiar de idioma con el caballo esperando: la montura siguiente va a su velocidad» | 1,6 veces andar | 2,25 veces andar (144 frente a 64) con las hojas; 1,6 sin ellas |
+| `caballos3d.spec.ts`, «los cuatro con su hoja…» | Montado, el dibujo de siempre | En cada fotograma, un solo Canela en 3D: suelto, montado y otra vez suelto |
+| `caballos3d.spec.ts`, «sin sus hojas…» | Sin hojas, montaba con el dibujo de siempre | No monta: ella sigue a pie, el caballo vuelve y el dibujo de siempre no sale al montar. En el recinto, sin sus hojas, sigue el de siempre |
+| `repaso-213.spec.ts`, «cambiar de idioma con el caballo esperando…» | 1,6 veces andar | 2,25 con los dibujos en 3D; 1,6 sin ellos |
+| `caballos.spec.ts`, «la cuidadora montada…» | El dibujo de siempre montada | Una nueva, en 3D: con la hoja tardando, espera a pie, y en ningún fotograma sale el de siempre ni se separan jinete y caballo. La vieja queda solo para cuando hay arte sin los dibujos en 3D |
 
-«Montada: va más deprisa…» (`caballos.spec.ts`), que esta spec daba por chocada, pasa sin tocarla: mide antes de que ella acabe de subirse.
+«Montada: va más deprisa…» (`caballos.spec.ts`) pasa sin tocarla: mide antes de que ella acabe de subirse.

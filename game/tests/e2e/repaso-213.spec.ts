@@ -176,9 +176,11 @@ test('cambiar de idioma con el caballo esperando: la montura siguiente va a su v
     await until(() => Z.horsesInStable().includes('canela'));
     Z.mount('canela', 'valla');
     await until(() => Z.riderSeated());
-    return Z.keeperSpeed() / walking;
+    const art = await fetch('/art/manifest.json').then((m) => m.json(), () => ({}));
+    return { times: Z.keeperSpeed() / walking, trots: 'monta-cuidadora' in (art.dibujos3d ?? {}) };
   });
-  expect(r).toBeCloseTo(1.6, 5);
+  // Con los dibujos en 3D, al trote; sin ellos (GitHub), como siempre.
+  expect(r.times).toBeCloseTo(r.trots ? 2.25 : 1.6, 5);
 });
 
 test('pecera: un aviso con el mismo tamaño no la rehace; con otro, sí, y el acuario sigue en pausa debajo', async () => {

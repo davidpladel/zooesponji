@@ -278,10 +278,79 @@ const artHas = (page: Page, section: string, piece: string) =>
     [section, piece] as const,
   );
 
+// David, 2026-12-26: con los dibujos en 3D no se ve nunca el caballo de siempre, tampoco mientras llegan las hojas.
+test('la cuidadora montada en 3D: espera a pie a que lleguen sus hojas y el caballo de siempre no se ve en ningún fotograma', async ({ page }) => {
+  await startGame(page);
+  test.skip(!(await artHas(page, 'dibujos3d', 'monta-cuidadora')), 'Solo con los dibujos en 3D importados');
+  await page.evaluate(() => window.__ZOO__!.addCoins(3000));
+  await buyStable(page, 7);
+  await expect.poll(() => stable(page), { timeout: 60_000 }).toEqual(expect.arrayContaining(['canela', 'lucero', 'tizon', 'mancha']));
+  // La hoja de la jinete tarda: hasta que llega, nadie se sube.
+  await page.route('**/art/3d-monta-cuidadora*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await route.continue();
+  });
+  // En cada fotograma, y con el dibujo de la jinete donde el del caballo: sin saltos al subirse ni al bajarse.
+  await page.evaluate(async () => {
+    const w = window as any;
+    const world = w.__GAME__.scene.getScene('World');
+    const { dibujos3d } = await (await fetch('/art/manifest.json')).json();
+    // El nombre del dibujo que de verdad hay en pantalla.
+    const name = (o: any): string => dibujos3d[o.texture.key.slice(3)].frames[Number(o.frame.name)];
+    w.__MAL__ = [];
+    w.__PASOS__ = [];
+    // Justo antes de pintar, con todo ya en su sitio.
+    w.__GAME__.events.on('prerender', () => {
+      const l = window.__ZOO__!.riderLook();
+      if (!l) return;
+      if (l.classic) w.__MAL__.push('el de siempre');
+      if (window.__ZOO__!.riderSeated() && !l.rider3d) w.__MAL__.push('subida sin hoja');
+      if (!window.__ZOO__!.riderSeated()) return;
+      const seen = (key: RegExp): any => world.children.list.find((o: any) => o.visible && key.test(o.texture?.key ?? '') && Math.abs(o.x - l.x) < 0.01);
+      const [horse, rider] = [seen(/^3d-caballo.*-(paseo|trote)$/), seen(/^3d-monta-cuidadora$/)];
+      if (!horse || !rider) return w.__MAL__.push('falta uno de los dos');
+      w.__PASOS__.push(name(rider));
+      if (horse.y !== rider.y || horse.flipX !== rider.flipX || name(horse) !== name(rider)) w.__MAL__.push(`${name(horse)} y ${name(rider)}, separados`);
+    });
+  });
+  const wrong = () => page.evaluate(() => [...new Set((window as any).__MAL__ as string[])]);
+  for (const horse of ['canela', 'lucero', 'tizon', 'mancha']) {
+    await expect.poll(() => stable(page), { timeout: 60_000 }).toContain(horse);
+    expect(await page.evaluate((h) => window.__ZOO__!.mount(h, 'comida'), horse)).toBe(true);
+    if (horse === 'canela') {
+      await page.waitForTimeout(1200);
+      expect(await seated(page)).toBe(false);
+      expect(await page.evaluate(() => window.__ZOO__!.keeperVisible())).toBe(true);
+    }
+    await expect.poll(() => seated(page)).toBe(true);
+    const l = (await page.evaluate(() => window.__ZOO__!.riderLook()))!;
+    expect(l).toMatchObject({ piece: null, classic: false, riderVisible: false });
+    expect(l.rider3d).toBe(l.horse3d);
+  }
+  // Andando, el dibujo cambia (no va quieto).
+  await page.evaluate(() => ((window as any).__PASOS__ = []));
+  const start = (await page.evaluate(() => window.__ZOO__!.keeperPosition()))!;
+  const tile = { x: Math.floor(start.x / 16), y: Math.floor(start.y / 16) };
+  let going = false;
+  for (const [dx, dy] of [[0, 6], [6, 0], [-6, 0], [0, -6], [0, 3], [3, 0]]) {
+    going = await page.evaluate(([x, y]) => window.__ZOO__!.goToTile(x, y), [tile.x + dx, tile.y + dy] as const);
+    if (going) break;
+  }
+  expect(going).toBe(true);
+  await expect.poll(() => page.evaluate(() => new Set(((window as any).__PASOS__ as string[]).filter((n) => n.startsWith('trota'))).size)).toBeGreaterThan(1);
+  // Al bajarse con el botón, ella vuelve a verse entera.
+  await tap(page, await page.evaluate(() => window.__ZOO__!.dismountButtonPos()));
+  await expect.poll(() => ride(page), { timeout: 90_000 }).toBeNull();
+  expect(await page.evaluate(() => window.__ZOO__!.riderLook())).toBeNull();
+  expect(await page.evaluate(() => window.__ZOO__!.keeperVisible())).toBe(true);
+  expect(await wrong()).toEqual([]);
+});
+
 // Revisión de David (fase B): la cuidadora montada es el dibujo de David de cada caballo, no la mitad de arriba de ella.
 test('la cuidadora montada: el dibujo de su caballo, en el sitio del caballo y al paso de él', async ({ page }) => {
   await startGame(page);
   test.skip(!(await artHas(page, 'caballos', 'montada-mancha')), 'Solo con los dibujos de David importados');
+  test.skip(await artHas(page, 'dibujos3d', 'monta-cuidadora'), 'Con los dibujos en 3D no sale nunca: lo mira la prueba de arriba');
   await page.evaluate(() => window.__ZOO__!.addCoins(3000));
   // Los 4 caballos (con las gallinas y el gallo de por medio: 7 compras tras Canela).
   await buyStable(page, 7);

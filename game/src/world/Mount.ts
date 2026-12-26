@@ -17,8 +17,8 @@ const PARK_GAP = 12;
 /** En 3D el caballo es más grande: ella, algo más lejos, y el salto, más alto. */
 const PARK_GAP_3D = 20;
 const SEAT_3D = 11;
-/** Lo que se espera, como mucho, a las hojas en 3D antes de subirse con el dibujo de siempre (en cuanto están, se sube). */
-const SHEETS_WAIT_MS = 2000;
+/** Lo que se espera, como mucho, a las hojas en 3D (en cuanto están, se sube). Sin ellas no hay paseo: con el dibujo de siempre, nunca. */
+const SHEETS_WAIT_MS = 20_000;
 /** Subirse: un saltito de menos de un segundo. */
 const HOP_MS = 320;
 
@@ -78,8 +78,8 @@ export class Mount implements Walker {
     return this.threeD;
   }
 
-  /** Antes de subirse: espera un poco a sus hojas en 3D y decide, para todo el paseo, si va en 3D o con el dibujo de siempre. */
-  prepared(done: () => void): void {
+  /** Antes de subirse: espera a sus hojas en 3D. `failed`, si no llegan. Si el arte no las trae (GitHub), se sube ya, con el dibujo de siempre. */
+  prepared(done: () => void, failed: () => void): void {
     const skin = this.skin;
     if (!skin) return done();
     let decided = false;
@@ -88,11 +88,8 @@ export class Mount implements Walker {
       decided = true;
       wait.remove();
       this.threeD = skin.on;
-      if (!this.threeD) {
-        skin.giveUp();
-        this.skin = null;
-      }
-      done();
+      if (this.threeD) done();
+      else failed();
     };
     const wait = this.scene.time.delayedCall(SHEETS_WAIT_MS, decide);
     void skin.settled.then(decide, decide);
@@ -210,7 +207,7 @@ export class Mount implements Walker {
   }
 
   /** Para pruebas: qué se ve del caballo montado y dónde (el caballo cuenta aunque esté oculto bajo el dibujo). */
-  debugLook(): { piece: string | null; horseVisible: boolean; riderVisible: boolean; x: number; horseBottom: number; drawnX: number | null; drawnBottom: number | null; horseFrame: string; drawnFrame: string | null; horse3d: string | null; rider3d: string | null } {
+  debugLook(): { piece: string | null; horseVisible: boolean; riderVisible: boolean; x: number; horseBottom: number; drawnX: number | null; drawnBottom: number | null; horseFrame: string; drawnFrame: string | null; horse3d: string | null; rider3d: string | null; classic: boolean } {
     const horse = this.horse.object;
     const drawn = this.showingDrawn ? this.drawn : null;
     return {
@@ -224,8 +221,9 @@ export class Mount implements Walker {
       drawnBottom: drawn ? (drawn.getBottomCenter().y ?? 0) : null,
       horseFrame: String((horse as Phaser.GameObjects.Sprite).frame?.name ?? ''),
       drawnFrame: drawn ? String(drawn.frame.name) : null,
-      horse3d: frame3d(horse),
+      horse3d: this.skin ? this.skin.horseFrame : frame3d(horse),
       rider3d: this.skin?.riderFrame ?? null,
+      classic: drawn !== null || (horse.visible && horse.willRender(this.scene.cameras.main)),
     };
   }
 

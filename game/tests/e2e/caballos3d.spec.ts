@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type * as Phaser from 'phaser';
 
-/** Canela, Lucero, Tizón y Mancha en 3D: solo con sus dibujos importados (GitHub no los tiene). Montados, con el dibujo de siempre. */
+/** Canela, Lucero, Tizón y Mancha en 3D: solo con sus dibujos importados (GitHub no los tiene). También montados. */
 const CABALLOS = ['canela', 'lucero', 'tizon', 'mancha'] as const;
 const LOOKS = ['caballo', 'caballo-lucero', 'caballo-mancha', 'caballo-tizon'];
 const SICK = /^(enfermo|estornuda)/;
@@ -62,7 +62,7 @@ async function give(page: Page, food: 'zanahoria' | 'manzana' | 'piedra', ms: nu
   }, 'feedLion3d', ms);
 }
 
-test('los cuatro con su hoja y se les toca la cara; montado, el dibujo de siempre, y al bajarse otra vez en 3D: siempre uno, nunca dos ni ninguno', async ({ page }) => {
+test('los cuatro con su hoja y se les toca la cara; suelto, montado y otra vez suelto, en 3D: siempre un solo Canela, nunca dos ni ninguno, ni el de siempre', async ({ page }) => {
   const errors = await start(page);
   await dressed(page, CABALLOS);
   const keys = await page.evaluate(() => {
@@ -93,9 +93,9 @@ test('los cuatro con su hoja y se les toca la cara; montado, el dibujo de siempr
     const world = w.__GAME__.scene.getScene('World');
     w.__SEEN__ = [];
     w.__GAME__.events.on('prerender', () => {
-      const skins = (world.children.list as Phaser.GameObjects.Image[]).filter((o) => /^3d-caballo-(paseo|cuidado)$/.test(o.texture?.key ?? '') && o.visible).length;
+      const skins = (world.children.list as Phaser.GameObjects.Image[]).filter((o) => /^3d-caballo-(paseo|cuidado|trote)$/.test(o.texture?.key ?? '') && o.visible).length;
       const rider = window.__ZOO__!.riderLook();
-      const now = `${skins} en 3D, ${rider && (rider.horseVisible || rider.piece !== null) ? 1 : 0} montado${rider?.horse3d ? ' EN 3D' : ''}`;
+      const now = `${skins} en 3D, ${rider ? 'llamado o montado' : 'suelto'}${rider?.classic ? ' Y EL DE SIEMPRE' : ''}`;
       if (w.__SEEN__.at(-1) !== now) w.__SEEN__.push(now);
     });
   });
@@ -103,13 +103,15 @@ test('los cuatro con su hoja y se les toca la cara; montado, el dibujo de siempr
   expect(await page.evaluate(() => window.__ZOO__!.mount('canela', 'comida'))).toBe(true);
   await page.waitForFunction(() => window.__ZOO__!.riderSeated());
   await page.waitForTimeout(1500);
-  expect(await page.evaluate(() => window.__ZOO__!.riderLook()!.horse3d)).toBeNull();
+  const mounted = await page.evaluate(() => window.__ZOO__!.riderLook()!);
+  expect(mounted.horse3d).toMatch(/^(pie|trota)-/);
+  expect(mounted.rider3d).toBe(mounted.horse3d);
   // Escondido no se queda a medias de ningún gesto.
   expect(await page.evaluate(() => window.__ZOO__!.penLion3d('canela'))).toMatch(/^(quieto|parpadeo|pie-)/);
   await page.evaluate(() => window.__ZOO__!.advanceRide(600_000));
   await page.waitForFunction(() => window.__ZOO__!.ride() === null && window.__ZOO__!.horsesInStable().includes('canela'), undefined, { timeout: 90_000 });
   await page.waitForTimeout(500);
-  expect(await page.evaluate(() => (window as unknown as Lab).__SEEN__)).toEqual(['1 en 3D, 0 montado', '0 en 3D, 1 montado', '1 en 3D, 0 montado']);
+  expect(await page.evaluate(() => (window as unknown as Lab).__SEEN__)).toEqual(['1 en 3D, suelto', '1 en 3D, llamado o montado', '1 en 3D, suelto']);
   expect(await page.evaluate(() => window.__ZOO__!.penLion3d('canela'))).not.toBeNull();
   expect(errors).toEqual([]);
 });
@@ -154,7 +156,7 @@ test('Tizón: con la manzana, fiesta y la coge con los labios; zanahoria, sin ma
   expect(errors).toEqual([]);
 });
 
-test('sin sus hojas: los caballos de siempre, también al montar, sin errores', async ({ page }) => {
+test('sin sus hojas: en su recinto, los de siempre; al montar no sale el dibujo de siempre: sigue a pie y el caballo vuelve, sin errores', async ({ page }) => {
   await page.route('**/art/3d-caballo*', (route) => route.abort());
   const errors = await start(page);
   await page.evaluate(() => window.__ZOO__!.openFeed('canela'));
@@ -165,7 +167,25 @@ test('sin sus hojas: los caballos de siempre, también al montar, sin errores', 
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Feed'));
   expect(await page.evaluate(() => window.__ZOO__!.mount('canela', 'valla'))).toBe(true);
-  await page.waitForFunction(() => window.__ZOO__!.riderSeated());
-  expect(await page.evaluate(() => window.__ZOO__!.riderLook()!.horse3d)).toBeNull();
+  const seen = await page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const all = new Set<string>();
+        const world = (window as unknown as Lab).__GAME__.scene.getScene('World');
+        const look = (): void => {
+          const rider = window.__ZOO__!.riderLook();
+          if (rider?.classic) all.add('el de siempre');
+          if (window.__ZOO__!.riderSeated()) all.add('subida');
+          if (rider) return;
+          world.events.off('postupdate', look);
+          resolve([...all]);
+        };
+        world.events.on('postupdate', look);
+      }),
+  );
+  expect(seen).toEqual([]);
+  expect(await page.evaluate(() => window.__ZOO__!.ride())).toBeNull();
+  expect(await page.evaluate(() => window.__ZOO__!.keeperVisible())).toBe(true);
+  await page.waitForFunction(() => window.__ZOO__!.horsesInStable().includes('canela'), undefined, { timeout: 60_000 });
   expect(errors).toEqual([]);
 });

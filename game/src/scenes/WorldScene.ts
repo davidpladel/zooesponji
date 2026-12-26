@@ -1589,12 +1589,18 @@ export class WorldScene extends Phaser.Scene {
         mount.stop();
         this.keeper = mount;
         this.cameras.main.startFollow(mount.object, true);
-        mount.prepared(() => {
-          if (this.mounted !== mount) return;
-          mount.hop(() => {
-            this.mounting = false;
-          });
-        });
+        mount.prepared(
+          () => {
+            if (this.mounted !== mount) return;
+            mount.hop(() => {
+              this.mounting = false;
+            });
+          },
+          // Sin sus dibujos no hay paseo: el caballo se vuelve al establo y ella sigue a pie.
+          () => {
+            if (this.mounted === mount) this.sendHorseHome('boton');
+          },
+        );
       },
     });
     return true;

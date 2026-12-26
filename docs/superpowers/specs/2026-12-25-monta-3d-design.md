@@ -178,14 +178,17 @@ Commits locales y nada subido. El arte, solo en el repo privado.
 
 La cuidadora va en 3D en los cuatro caballos: `world/Monta3d.ts` (el dibujo), `world/Mount.ts` (cuándo) y `art-work/comun-3d/montar.py` (los dibujos; cómo se usa, en `monta-3d/LEEME.md`).
 
-- **La decisión se toma al subirse** (`Mount.prepared`): el caballo llega y se espera a sus tres hojas, como mucho 2 segundos. Si están antes, sube antes. Si no llegan, todo el paseo va con el dibujo
-  de siempre y a la velocidad de siempre.
+- **La decisión se toma al subirse** (`Mount.prepared`): el caballo llega y se espera a sus tres hojas, y sube en cuanto están.
+- **El caballo de siempre no se ve nunca** (David, 2026-12-26: «no puede haber ya NADA […] de la antigua versión que se vea en el juego»). Mientras llegan las hojas, ella espera a pie y el caballo va con
+  su hoja de paseo. Si una falla, se pide tres veces; si aun así no llega (o pasan 20 segundos), no hay paseo: el caballo vuelve al establo y ella sigue a pie. En Matomo queda como una bajada
+  con el botón, de 0 minutos. Con el arte sin importar (GitHub), como siempre. Esto sustituye a los puntos 3 y 10 de «En el juego» y a «La hoja no llega o falla» de «Casos».
+- **El que vuelve solo al establo** desde lejos tiene su hoja mientras está en pantalla (`Pens.stockSheets`).
 - **La hoja de la jinete no se pide al acercarse al establo,** como decía esta spec: se pide al llamar al caballo. La primera vez, en el PC y con otros programas en marcha, tardaron
   0,9 segundos entre tocar y estar sentada. En un móvil está sin medir.
 - **Esperando,** la silla vacía; el hueco entre los dos, 20 px.
 - **La silla** lleva estribos y los colores de la del caballete de recintos.
 
-**Falta:** los visitantes montados y sus caritas (punto 9), cuando su sesión tenga las hojas.
+**Falta:** los visitantes montados (hoy, con el dibujo de siempre, caballo incluido) y sus caritas (punto 9), cuando su sesión tenga las hojas.
 
 ## Para que David lo revise
 
