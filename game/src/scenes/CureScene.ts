@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { CURE_DOSES, MEDICINES, type MedicineId } from '../core/care';
+import { HEARTS, MEDICINE_COSA } from '../core/cosas';
 import { isDropOnTarget } from '../core/interaction';
 import type { Vec } from '../core/movement';
 import { findResident } from '../data/pens';
@@ -9,9 +10,10 @@ import { medicineSound } from '../core/sounds';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import { sceneryTexture } from '../ui/paint';
-import { addEmoji, addUiText, fitText, type UiText } from '../ui/text';
+import { CosaPool, cosa, setCosa, type Cosa } from '../ui/cosas';
+import { addUiText, fitText, type UiText } from '../ui/text';
 import { textStyle } from '../ui/theme';
-import { HUD_COIN, addCloseBadge, addPanel, addRibbonTitle, addTile, addVeil, restartOnResize } from '../ui/widgets';
+import { addCloseBadge, addPanel, addRibbonTitle, addTile, addVeil, flyCoins, restartOnResize } from '../ui/widgets';
 import { animalPortrait } from '../world/Actors';
 import { look3d } from '../data/looks3d';
 import { dressCareAnimal } from '../world/Animal3d';
@@ -25,7 +27,6 @@ export interface CureSceneData {
   done?: boolean;
 }
 
-const MEDICINE_EMOJI: Readonly<Record<MedicineId, string>> = { pastilla: '💊', vendaje: '🩹', jarabe: '🧴', termometro: '🌡️' };
 /** Margen (px) alrededor del animal para que soltar «cerca» cuente. */
 const DROP_MARGIN = 48;
 const FX_DEPTH = 60;
@@ -45,13 +46,13 @@ export class CureScene extends Phaser.Scene {
   private animal!: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
   /** El animal en 3D, con su cara de malito hasta que se cura (null si su especie no lo tiene todavía). */
   private skin: CareLife | null = null;
-  private sad!: Phaser.GameObjects.Text;
+  private sad!: Cosa;
   private label!: UiText;
   private bar!: Phaser.GameObjects.Graphics;
   private barRect = { x: 0, y: 0, w: 0, h: 0 };
-  private readonly medicines = new Map<MedicineId, Phaser.GameObjects.Text>();
+  private readonly medicines = new Map<MedicineId, Cosa>();
   private readonly homes = new Map<MedicineId, Vec>();
-  private fx: Phaser.GameObjects.Text[] = [];
+  private fx!: CosaPool;
 
   constructor() {
     super('Cure');
@@ -66,7 +67,7 @@ export class CureScene extends Phaser.Scene {
     this.mountedTimes += 1;
     this.medicines.clear();
     this.homes.clear();
-    this.fx = [];
+    this.fx = new CosaPool(this, FX_DEPTH);
   }
 
   create(): void {
@@ -81,7 +82,7 @@ export class CureScene extends Phaser.Scene {
     this.add.image(width / 2, height * 0.4, sceneryTexture(this, panelW * 0.9, height * 0.42));
     this.animal = animalPortrait(this, found.resident.species, width / 2, height * 0.42, height * 0.26, found.resident.look, found.companion);
     // Se ve que está malito: carita triste encima hasta que se cura.
-    this.sad = addEmoji(this, this.animal.x + this.animal.displayWidth * 0.45, this.animal.y - this.animal.displayHeight * 0.45, '🤒', height * 0.07).setDepth(20);
+    this.sad = cosa(this, 'malita', this.animal.x + this.animal.displayWidth * 0.45, this.animal.y - this.animal.displayHeight * 0.45, height * 0.08).setDepth(20);
     this.tweens.add({ targets: this.sad, scale: 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     // Malito: pálido y quieto, respirando despacio. En 3D no se tiñe: ya trae su cara pachucha.
     this.skin = null;
@@ -152,7 +153,7 @@ export class CureScene extends Phaser.Scene {
     if (this.done) return;
     this.doses = Math.min(CURE_DOSES, this.doses + 1);
     sfx.play(medicineSound(id));
-    const item = this.pooled(MEDICINE_EMOJI[id], Math.round(this.scale.height * 0.06)).setPosition(this.animal.x, this.animal.y);
+    const item = this.fx.get(MEDICINE_COSA[id], Math.round(this.scale.height * 0.06)).setPosition(this.animal.x, this.animal.y);
     this.tweens.add({ targets: item, y: item.y - 60, alpha: 0, duration: 700, onComplete: () => item.setVisible(false) });
     this.tweens.add({ targets: this.animal, y: this.animal.y - 10, duration: 120, yoyo: true });
     this.drawBar();
@@ -167,25 +168,25 @@ export class CureScene extends Phaser.Scene {
     MEDICINES.forEach((id, index) => {
       const x = width / 2 + (index - (MEDICINES.length - 1) / 2) * gap;
       addTile(this, x, y, tile, tile);
-      const item = addEmoji(this, x, y, MEDICINE_EMOJI[id], size).setInteractive({ draggable: true, useHandCursor: true }).setDepth(10);
+      const item = cosa(this, MEDICINE_COSA[id], x, y, size).setInteractive({ draggable: true, useHandCursor: true }).setDepth(10);
       item.setData('medicine', id);
       this.medicines.set(id, item);
       this.homes.set(id, { x, y });
     });
   }
 
-  private onDragStart(_pointer: Phaser.Input.Pointer, item: Phaser.GameObjects.Text): void {
+  private onDragStart(_pointer: Phaser.Input.Pointer, item: Cosa): void {
     if (this.done) return;
     this.tweens.killTweensOf(item);
     item.setScale(1.2).setDepth(40);
     sfx.play('tap');
   }
 
-  private onDrag(_pointer: Phaser.Input.Pointer, item: Phaser.GameObjects.Text, dragX: number, dragY: number): void {
+  private onDrag(_pointer: Phaser.Input.Pointer, item: Cosa, dragX: number, dragY: number): void {
     if (!this.done) item.setPosition(dragX, dragY);
   }
 
-  private onDragEnd(pointer: Phaser.Input.Pointer, item: Phaser.GameObjects.Text): void {
+  private onDragEnd(pointer: Phaser.Input.Pointer, item: Cosa): void {
     const id = item.getData('medicine') as MedicineId;
     const b = this.animal.getBounds();
     if (!this.done && isDropOnTarget({ x: pointer.x, y: pointer.y }, { x: b.x, y: b.y, width: b.width, height: b.height }, DROP_MARGIN)) this.give(id);
@@ -212,32 +213,17 @@ export class CureScene extends Phaser.Scene {
     sfx.play('especial');
     this.skin?.cured();
     this.tweens.killTweensOf(this.sad);
-    this.sad.setText('😊');
+    setCosa(this.sad, 'contenta', this.scale.height * 0.08);
     if (this.animal instanceof Phaser.GameObjects.Sprite) this.animal.clearTint();
     this.label.setText(t('cure.done'));
     fitText(this.label, this.scale.width * 0.8);
     this.tweens.add({ targets: this.animal, y: this.animal.y - 24, duration: 160, yoyo: true, repeat: 2, ease: 'Quad.easeOut' });
     for (let i = 0; i < 8; i++) {
-      const heart = this.pooled(['❤️', '💕', '💖'][i % 3]!, Math.round(this.scale.height * 0.06)).setPosition(this.animal.x + Phaser.Math.Between(-60, 60), this.animal.y);
+      const heart = this.fx.get(HEARTS[i % HEARTS.length]!, Math.round(this.scale.height * 0.06)).setPosition(this.animal.x + Phaser.Math.Between(-60, 60), this.animal.y);
       heart.setScale(0);
       this.tweens.add({ targets: heart, y: heart.y - 80, scale: 1, alpha: 0, delay: i * 100, duration: 1000, onComplete: () => heart.setVisible(false) });
     }
-    for (let i = 0; i < coins; i++) {
-      const coin = this.pooled('🪙', 36).setPosition(this.animal.x, this.animal.y);
-      this.tweens.add({ targets: coin, x: HUD_COIN.x, y: HUD_COIN.y, scale: 0.6, delay: i * 120, duration: 600, ease: 'Cubic.easeIn', onComplete: () => {
-        coin.setVisible(false);
-        sfx.play('coin');
-      } });
-    }
+    flyCoins(this, this.fx, coins, this.animal);
     this.time.delayedCall(1800, () => this.close());
-  }
-
-  private pooled(text: string, fontSize: number): Phaser.GameObjects.Text {
-    let item = this.fx.find((candidate) => !candidate.visible);
-    if (!item) {
-      item = this.add.text(0, 0, '').setOrigin(0.5).setDepth(FX_DEPTH);
-      this.fx.push(item);
-    }
-    return item.setText(text).setFontSize(fontSize).setVisible(true).setAlpha(1).setScale(1).setAngle(0);
   }
 }

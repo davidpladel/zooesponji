@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { idleFrame } from '../art/art';
 import { bathGrow } from '../core/bath3d';
 import { CLEAN_EFFORT, CLEAN_STEPS, FACES, faceFacing, isDone, isStepEnabled, startCleaning, stroke, type CleanStep, type CleaningState } from '../core/cleaning';
+import { TOOL_COSA, TRAIL_COSA } from '../core/cosas';
 import type { Vec } from '../core/movement';
 import { look3d } from '../data/looks3d';
 import { findResident } from '../data/pens';
@@ -12,10 +13,11 @@ import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import { sceneryTexture } from '../ui/paint';
 import { addTowel } from '../ui/towel';
-import { addEmoji, addUiText, fitText, type UiText } from '../ui/text';
+import { CosaPool, cosa, cosaTexture, setCosa, type Cosa } from '../ui/cosas';
+import { addUiText, fitText, type UiText } from '../ui/text';
 import { textStyle } from '../ui/theme';
 import { wrapStyle } from '../ui/wrap';
-import { HUD_COIN, addCloseBadge, addPanel, addRibbonTitle, addTile, addVeil, restartOnResize } from '../ui/widgets';
+import { addCloseBadge, addPanel, addRibbonTitle, addTile, addVeil, flyCoins, restartOnResize } from '../ui/widgets';
 import { animalPortrait } from '../world/Actors';
 import { bath3d, dressCleanAnimal, type Bath3d } from '../world/Animal3d';
 import { frame3d } from '../world/Leon3d';
@@ -26,11 +28,6 @@ export interface CleanSceneData {
   cleaning?: CleaningState;
 }
 
-/** Herramienta de cada paso. */
-/** Herramienta de cada paso. La toalla no tiene emoji: se dibuja a píxeles (`ui/towel.ts`). */
-const TOOL_EMOJI: Readonly<Record<Exclude<CleanStep, 'toalla'>, string>> = { cacahuete: '🥜', cepillo: '🪥', jabon: '🧼', agua: '🚿' };
-/** Lo que sale al pasar la herramienta: miguitas, polvo de barro, burbujas, gotas y brillos. */
-const TRAIL_EMOJI: Readonly<Record<CleanStep, string>> = { cacahuete: '😋', cepillo: '💨', jabon: '🫧', agua: '💧', toalla: '✨' };
 /** Margen (px) alrededor del animal: frotar "casi encima" también cuenta. */
 const RUB_MARGIN = 24;
 /** Lo más que cuenta un solo movimiento del dedo (px). */
@@ -45,8 +42,6 @@ const FX_DEPTH = 60;
 
 type Portrait = Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
 const baseScale = (tool: Phaser.GameObjects.GameObject): number => (tool.getData('base') as number | undefined) ?? 1;
-/** Una herramienta de la bandeja: emoji o, la toalla, imagen a píxeles. */
-type Tool = Phaser.GameObjects.Text | Phaser.GameObjects.Image;
 
 /**
  * La limpieza: como dar de comer, pero con 5 herramientas en orden. Solo se puede usar la del paso que toca
@@ -68,7 +63,7 @@ export class CleanScene extends Phaser.Scene {
   private stepText!: UiText;
   private whyText!: UiText;
   private faceText!: UiText;
-  private readonly tools = new Map<CleanStep, Tool>();
+  private readonly tools = new Map<CleanStep, Cosa>();
   private readonly toolHomes = new Map<CleanStep, Vec>();
   private dragging: { step: CleanStep; last: Vec | null } | null = null;
   /** Marco amarillo de la herramienta que toca. */
@@ -84,7 +79,8 @@ export class CleanScene extends Phaser.Scene {
   private again = false;
   /** Veces que se ha montado: lo que quedara a medias de la vez anterior no toca la de ahora. */
   private mountedTimes = 0;
-  private fx: Phaser.GameObjects.Text[] = [];
+  private toolSize = 0;
+  private fx!: CosaPool;
 
   constructor() {
     super('Clean');
@@ -101,7 +97,7 @@ export class CleanScene extends Phaser.Scene {
     this.dragging = null;
     this.trail = 0;
     this.finished = isDone(this.cleaning);
-    this.fx = [];
+    this.fx = new CosaPool(this, FX_DEPTH);
   }
 
   create(): void {
@@ -228,6 +224,7 @@ export class CleanScene extends Phaser.Scene {
     const size = Phaser.Math.Clamp(Math.round(height * 0.1), 44, 80);
     const tile = Math.round(size * 1.4);
     this.tileSize = tile;
+    this.toolSize = size;
     const y = height * 0.82;
     const gap = Math.min((panelW * 0.9) / CLEAN_STEPS.length, tile * 1.15);
     CLEAN_STEPS.forEach((step, index) => {
@@ -236,7 +233,8 @@ export class CleanScene extends Phaser.Scene {
       if (index === 0) this.glow = this.add.graphics().setDepth(4);
       // El número del paso, para que se vea el orden aunque no se sepa leer.
       addUiText(this, x - tile * 0.36, y - tile * 0.36, String(index + 1), textStyle(Math.max(16, Math.round(size * 0.32)), '#ffffff', '#4e342e')).setOrigin(0.5).setDepth(5);
-      const art: Tool = step === 'toalla' ? addTowel(this, x, y, size) : addEmoji(this, x, y, TOOL_EMOJI[step], size);
+      // Sin dibujos importados, la toalla no tiene emoji: va a píxeles.
+      const art: Cosa = step === 'toalla' && !cosaTexture(this, 'toalla', size) ? addTowel(this, x, y, size) : cosa(this, TOOL_COSA[step], x, y, size);
       const tool = art.setInteractive({ draggable: true, useHandCursor: true }).setDepth(10);
       tool.setData('step', step);
       // Su tamaño normal: la toalla es una imagen ampliada, no un emoji de escala 1.
@@ -246,7 +244,7 @@ export class CleanScene extends Phaser.Scene {
     });
   }
 
-  private onDragStart(_pointer: Phaser.Input.Pointer, tool: Tool): void {
+  private onDragStart(_pointer: Phaser.Input.Pointer, tool: Cosa): void {
     const step = tool.getData('step') as CleanStep;
     if (this.finished || !isStepEnabled(this.cleaning, step)) {
       // La que no toca tiembla un poquito: «esta todavía no».
@@ -254,12 +252,21 @@ export class CleanScene extends Phaser.Scene {
       return;
     }
     this.tweens.killTweensOf(tool);
+    this.unfold(step, tool, true);
     tool.setAngle(0).setScale(baseScale(tool) * 1.2).setDepth(40);
     this.dragging = { step, last: null };
     sfx.play('tap');
   }
 
-  private onDrag(pointer: Phaser.Input.Pointer, tool: Tool, dragX: number, dragY: number): void {
+  /** La toalla se abre al cogerla y vuelve doblada a su sitio. */
+  private unfold(step: CleanStep, tool: Cosa, open: boolean): void {
+    if (step !== 'toalla' || !cosaTexture(this, 'toalla', this.toolSize)) return;
+    const scale = tool.scale;
+    setCosa(tool, open ? 'toalla_abierta' : 'toalla', this.toolSize);
+    tool.setScale(scale);
+  }
+
+  private onDrag(pointer: Phaser.Input.Pointer, tool: Cosa, dragX: number, dragY: number): void {
     if (!this.dragging || this.dragging.step !== tool.getData('step')) return;
     // La herramienta va un poco por encima del dedo, para que se vea lo que se frota.
     tool.setPosition(dragX, dragY - tool.displayHeight * 0.3);
@@ -273,11 +280,12 @@ export class CleanScene extends Phaser.Scene {
     if (over) this.rub(Math.min(MAX_RUB_STEP, Math.hypot(at.x - last.x, at.y - last.y)), at);
   }
 
-  private onDragEnd(_pointer: Phaser.Input.Pointer, tool: Tool): void {
+  private onDragEnd(_pointer: Phaser.Input.Pointer, tool: Cosa): void {
     const step = tool.getData('step') as CleanStep;
     if (this.dragging?.step === step) this.dragging = null;
     const home = this.toolHomes.get(step);
     if (!home) return;
+    this.unfold(step, tool, false);
     tool.setDepth(10);
     this.tweens.add({ targets: tool, x: home.x, y: home.y, scale: baseScale(tool), duration: 250, ease: 'Back.easeOut', onComplete: () => this.refresh() });
   }
@@ -397,7 +405,7 @@ export class CleanScene extends Phaser.Scene {
 
   /** Un adorno que sube y se desvanece donde se frota. */
   private sparkle(step: CleanStep, at: Vec): void {
-    const item = this.pooled(TRAIL_EMOJI[step], Math.round(this.scale.height * 0.05)).setPosition(at.x, at.y);
+    const item = this.fx.get(TRAIL_COSA[step], Math.round(this.scale.height * 0.05)).setPosition(at.x, at.y);
     item.setScale(0.4);
     this.tweens.add({
       targets: item,
@@ -423,22 +431,7 @@ export class CleanScene extends Phaser.Scene {
     // Mientras se guardaba se cerró o cambió de tamaño: esta ventana ya no es la que se ve.
     if (mounted !== this.mountedTimes || !this.scene.isActive()) return;
     for (let i = 0; i < 8; i++) this.time.delayedCall(i * 90, () => this.sparkle('toalla', { x: this.home.x + Phaser.Math.Between(-60, 60), y: this.home.y }));
-    for (let i = 0; i < coins; i++) {
-      const coin = this.pooled('🪙', 36).setPosition(this.home.x, this.home.y);
-      this.tweens.add({ targets: coin, x: HUD_COIN.x, y: HUD_COIN.y, scale: 0.6, delay: i * 120, duration: 600, ease: 'Cubic.easeIn', onComplete: () => {
-        coin.setVisible(false);
-        sfx.play('coin');
-      } });
-    }
+    flyCoins(this, this.fx, coins, this.home);
     this.time.delayedCall(1800, () => this.close());
-  }
-
-  private pooled(text: string, fontSize: number): Phaser.GameObjects.Text {
-    let item = this.fx.find((candidate) => !candidate.visible);
-    if (!item) {
-      item = this.add.text(0, 0, '').setOrigin(0.5).setDepth(FX_DEPTH);
-      this.fx.push(item);
-    }
-    return item.setText(text).setFontSize(fontSize).setVisible(true).setAlpha(1).setScale(1).setAngle(0);
   }
 }
