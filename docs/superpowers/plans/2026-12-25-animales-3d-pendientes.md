@@ -121,8 +121,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
   - Spec escrita (2026-12-25): [interiores](../specs/2026-12-25-interiores-3d-design.md). Valen sus seis recomendaciones.
   - [x] **Tienda** (2026-12-26): dibujos aprobados por David y código montado, con `?vista=b`. Falta lanzar sus pruebas de juego y que David la vea en el móvil.
     Quedan a píxeles dentro: Luna (en la peana y andando). El delfín no tiene retrato para su peana.
+  - [ ] **Clínica** (2026-12-26): código montado con `?vista=b` y sus tres pruebas de juego pasadas. Falta el turno de Blender: los dibujos de ahora son de muestra. **No sacar versión con ellos.** Y que David la vea.
   - [x] Mirar cómo son las tiendas de verdad: recuerdos, estanterías y cartelería.
-  - [ ] **Cruz de la clínica por dentro:** verde con huella, decidido (ver el repaso del parque).
+  - [x] **Cruz de la clínica por dentro:** verde con huella, en el farolillo de la pared (2026-12-26).
   - [x] Pósters de los animales que ya se tienen: la tienda va creciendo con el zoo.
   - [ ] Animaciones pequeñas dentro.
   - [ ] Muy visual: muchos niños no leen. Texto, solo de adorno y nunca necesario.
@@ -138,6 +139,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Churro en el baño:** su prueba (`cerdos3d.spec.ts`) falla porque la risa dura un instante y no llega a verla. Que mire sin parar, como la de los
       elefantes, sin dejar de exigir que se ría. David lo deja para el final (2026-12-25); comprobar también a ojo que se ríe.
 - [ ] Tanda completa de pruebas de juego con todos los animales (lista en el plan, «Tanda final completa»), incluidas limpieza, montar y visitantes.
+  - Por la clínica en 3D (2026-12-26), sin pasar con el código nuevo: `cuidados`, `leon3d-malito`, `sasha-malita`, `cruz-enfermo` y `tienda3d` (usa `Room3d`, que ha cambiado un poco). Se cortaron a medias, sin resultado. `clinica3d` sí pasó, sus tres casos, con los dibujos de muestra.
 - [x] (2026-12-25) Elefantes: zona de toque y carita con el tamaño nuevo. Bien las dos.
 - [ ] Baño en pantallas muy bajas: el letrero del cacahuete roza las orejas.
 - [ ] En el móvil de David: memoria y fluidez, que las rayas de las cebras no parpadeen y que las jirafas se vean nítidas.

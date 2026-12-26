@@ -337,8 +337,8 @@ Las piezas de los menús (píldoras, paneles, carteles, chapa de cerrar, monedas
   carga junto con la normal (`ui/font.ts`). `ui/wrap.ts` corta letra a letra en chino y japonés sin dejar «「（» al
   final de línea (el coreano lleva espacios y se corta por palabras), y parte con guion las palabras más anchas que su sitio (alemán). La lista de idiomas de
   Ajustes es una rejilla (`ui/pickerLayout.ts`) que cabe con los 18 en 568×320.
-- **Salas por dentro en 3D** (vista nueva; hoy, la tienda): `art:import` coge de `art-work/interiores-3d/<sala>/` la lámina, el fondo y el plano (`sala.json`: piezas, sitios y luces) y los deja en
-  `salas` del manifiesto. Para montar otra (clínica, acuario):
+- **Salas por dentro en 3D** (vista nueva; hoy, la tienda y la clínica): `art:import` coge de `art-work/interiores-3d/<sala>/` la lámina, el fondo y el plano (`sala.json`: piezas, sitios y luces) y los deja en
+  `salas` del manifiesto. Para montar otra (acuario):
   1. En la escena, `preload() { awaitRoom(this, '<sala>') }`: no se crea hasta que estén los dibujos, y se sueltan al salir (`world/roomArt.ts`).
   2. `new ShopInterior(this, map, { sala: { name, plain, open } })`: pone fondo, muebles y luces (`world/Room3d.ts`; `add`, `put`, `swap`, `light`, `rest`). Sin dibujos, sala lisa con los colores de `plain`.
   3. Quien atiende: `new Shopkeeper(…, { skin: { prefix, height } })`, con los nombres de `core/attendant.ts`. La cuidadora ya sale en 3D.

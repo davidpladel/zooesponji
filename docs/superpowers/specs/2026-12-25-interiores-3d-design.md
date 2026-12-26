@@ -291,6 +291,22 @@ peana y andando) y los delfines en la peana.
 
 **Estadísticas:** ninguna nueva. Pósters, peluches y luces ni se tocan ni le pasan al niño; comprar, mirar y abrir el libro siguen con sus eventos de siempre.
 
+## Estado de la clínica (2026-12-26)
+
+**Montada en el juego con `?vista=b`, con dibujos de muestra (8 pasadas).** Faltan los dibujos buenos, que van en el siguiente turno de Blender, y que David la vea.
+
+- **Cómo está hecha:** igual que la tienda (`awaitRoom`, `ShopInterior` con `sala`, `Shopkeeper` con `skin`). Las camillas no van en `sala.json`: las pone la escena con su animal.
+- **Curar no cambia:** tocar la camilla, ir andando y dar las medicinas, con uno o dos malitos.
+- **Se mueven** el pez, el farolillo de la cruz y la aguja de la báscula cuando la cuidadora pasa cerca. Con algún malito, todo quieto. También quieto con «reducir movimiento».
+- **Los veterinarios** respiran, parpadean, saludan y miran a la cuidadora: 12 dibujos cada uno, no 11.
+- **Sin cartel con letras:** el farolillo de la cruz verde hace de cartel. La palabra «Malito» bajo la camilla se queda, como antes. La carita es `malita`, no el emoji.
+- **Si no llegan los dibujos:** sala lisa en verde agua y crema, con las camillas de siempre; los veterinarios no se ven, pero se cura igual.
+- **La sala se va cargando** al acercarse a su puerta, solo si la clínica ya está comprada.
+- **Estadísticas:** ninguna nueva; siguen `clinic-opened` y `clinic-closed`.
+- **Pruebas:** `tests/e2e/clinica3d.spec.ts` (tres casos) y el contenido de la lámina en `roomPlan.test.ts`.
+
+**Muestra provisional:** solo hay tres posturas dibujadas de cada veterinario; las demás son copias, así que aún no respiran ni mueven la mano de verdad. El mural y las huellas del suelo ya están corregidos en el guion, pero no redibujados.
+
 ## Dudas para David
 
 1. **¿Un póster por recinto o uno por animal?** Recomiendo **por recinto (13)**: caben grandes y se entienden. Con más de cincuenta serían sellos.

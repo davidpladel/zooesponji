@@ -269,6 +269,8 @@ export interface ZooTestApi {
   openClinic(): void;
   /** Quién hay en cada camilla de la clínica abierta. */
   clinicBeds(): (string | null)[] | null;
+  /** La clínica por dentro en 3D: piezas puestas y si se mueve algún adorno. Null: sala lisa, o cerrada. */
+  clinicRoom(): ReturnType<ClinicScene['roomSeen']>;
   /** Dónde tocar una camilla de la clínica abierta. */
   clinicBedPos(index: number): Vec | null;
   /** En la cura abierta: dosis dadas, y dónde están el animal y las medicinas. */
@@ -601,6 +603,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     },
     openClinic: () => game.scene.getScene<WorldScene>('World').openClinic(),
     clinicBeds: () => activeScene<ClinicScene>('Clinic')?.bedResidents() ?? null,
+    clinicRoom: () => activeScene<ClinicScene>('Clinic')?.roomSeen() ?? null,
     clinicBedPos: (index) => activeScene<ClinicScene>('Clinic')?.bedScreenPos(index) ?? null,
     openCure: (id) => activeScene<ClinicScene>('Clinic')?.openCure(id),
     cureResident: async (residentId) => void (await getSession().cureAnimal(residentId)),

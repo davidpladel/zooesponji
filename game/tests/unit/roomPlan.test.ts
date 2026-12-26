@@ -61,6 +61,17 @@ describe('las salas del manifiesto', () => {
     ]));
     expect(Object.keys(tienda.plano.grupos.posters!).sort()).toEqual([...PEN_IDS].sort());
   });
+  it('la clínica importada lleva todo lo que el juego pide', () => {
+    const file = 'public/art/manifest.json';
+    const clinica = existsSync(file) ? parseManifest(JSON.parse(readFileSync(file, 'utf8')))?.salas.clinica : null;
+    if (!clinica) return;
+    const vets = ['vet-hombre-', 'vet-mujer-'].flatMap((v) => [...ATTENDANT_FRAMES, 'pie-bajando0'].map((f) => v + f));
+    expect(Object.keys(clinica.recortes)).toEqual(expect.arrayContaining(['camilla', 'aguja', 'pez0', 'pez1', 'pez2', 'pez3', ...vets]));
+    const placed = clinica.plano.sitios.map((s) => s.pieza);
+    expect(placed).toEqual(expect.arrayContaining(['cruz', 'bascula', 'aguja', 'pecera', 'pez', 'mostrador', 'felpudo']));
+    // Las camillas las pone la escena, con su animal encima.
+    expect(placed).not.toContain('camilla');
+  });
 });
 
 describe('quien atiende', () => {

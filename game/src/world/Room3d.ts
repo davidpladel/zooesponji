@@ -15,7 +15,7 @@ const BACK_DEPTH = -1000;
 /** Hasta dónde se repite la sala a cada lado (px de la sala): más allá empezaría la alfombra. */
 const SIDE = 90;
 
-/** Colores de la sala lisa (los del fondo de la tienda): lo que se ve si no llegan los dibujos. */
+/** Colores de la sala lisa (los de su fondo): lo que se ve si no llegan los dibujos. */
 export interface PlainColors {
   wall: number;
   skirting: number;
@@ -150,6 +150,11 @@ export class Room3d {
     this.showing.set(piece, frame);
   }
 
+  /** Una pieza ya puesta, para moverla la escena. */
+  piece(name: string): Phaser.GameObjects.Image | null {
+    return this.placed.get(name) ?? null;
+  }
+
   /** Para pruebas: el dibujo que lleva una pieza, y las piezas puestas. */
   shows(piece: string): string | null {
     return this.showing.get(piece) ?? (this.placed.has(piece) ? piece : null);
@@ -198,7 +203,7 @@ export class Room3d {
 
   /** Para pruebas: ¿se mueve algo ahora? */
   get moving(): boolean {
-    return !this.still && !this.resting && this.lights.length > 0;
+    return !this.still && !this.resting && this.lights.length + this.spinning.length > 0;
   }
 
   private update(_time: number, delta: number): void {

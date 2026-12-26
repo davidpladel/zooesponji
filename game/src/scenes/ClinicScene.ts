@@ -13,6 +13,7 @@ import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { joystickState } from '../systems/joystickState';
 import { getSession } from '../systems/session';
+import { cosa } from '../ui/cosas';
 import { textStyle } from '../ui/theme';
 import { addUiText } from '../ui/text';
 import { addCloseBadge, restartOnResize } from '../ui/widgets';
@@ -21,6 +22,8 @@ import { animalPortrait } from '../world/Actors';
 import { look3d } from '../data/looks3d';
 import { dressCareAnimal } from '../world/Animal3d';
 import { frame3d } from '../world/Leon3d';
+import { wantsStill } from '../world/ParkAlive';
+import { awaitRoom } from '../world/roomArt';
 import { ShopInterior } from '../world/ShopInterior';
 import { ShopKeeperWalker } from '../world/ShopKeeperWalker';
 import { ShopPet } from '../world/ShopPet';
@@ -29,6 +32,14 @@ import type { CureSceneData } from './CureScene';
 
 /** Si el dedo se desplaza más que esto entre pulsar y soltar, no es un toque. */
 const TAP_MAX_DISTANCE = 12;
+
+/** Con el aspecto nuevo: la sala lisa, si no llegan los dibujos, y los veterinarios (de pie, 46 px en su cuadro; ella es más baja dentro del suyo). */
+const PLAIN = { wall: 0xc6ead7, skirting: 0xfdd89e, floor: 0xfcf5d9 } as const;
+const VET_SKINS = [{ prefix: 'vet-hombre-', height: 46 }, { prefix: 'vet-mujer-', height: 46 }] as const;
+/** La camilla en 3D: cuánto baja su base desde donde se apoya el animal (px de la sala). */
+const BED_DROP = 11;
+/** Al pasar así de cerca de la báscula (px de la sala), se mueve su aguja. */
+const SCALE_REACH = 34;
 
 type WasdKeys = Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
 
@@ -84,6 +95,7 @@ export class ClinicScene extends Phaser.Scene {
   private secondVet: Vec = { x: 0, y: 0 };
   /** Camilla hacia la que va la cuidadora para curar (se abre la cura al llegar). */
   private target: number | null = null;
+  private byScale = false;
 
   constructor() {
     super('Clinic');
@@ -97,7 +109,13 @@ export class ClinicScene extends Phaser.Scene {
     this.armed = false;
     this.closing = false;
     this.target = null;
+    this.byScale = false;
     this.pet = null;
+  }
+
+  /** Hasta que no estén sus dibujos no se abre la puerta: se sigue viendo el parque. */
+  preload(): void {
+    awaitRoom(this, 'clinica');
   }
 
   create(): void {
@@ -106,16 +124,17 @@ export class ClinicScene extends Phaser.Scene {
     this.backdrop = this.add.rectangle(0, 0, width, height, 0x1b120c).setOrigin(0).setDepth(-2000).setInteractive();
     const cached = this.cache.tilemap.get(MAPS.clinic) as { data?: TiledMap } | undefined;
     const map = cached?.data ?? null;
-    this.interior = new ShopInterior(this, map, { sign: t('shop.clinic.name'), cross: true });
+    this.interior = new ShopInterior(this, map, { sign: t('shop.clinic.name'), cross: true, sala: { name: 'clinica', plain: PLAIN } });
     this.baseGrid = map ? buildWalkGrid(map) : openInteriorGrid();
     const vets = getArt()?.vets ?? [];
     const second = mapPoint(map, 'veterinaria') ?? { x: this.interior.spots.shopkeeper.x + 28, y: this.interior.spots.shopkeeper.y };
     this.secondVet = second;
     this.vets = [
-      new Shopkeeper(this, this.interior, { texture: vets[0] ? vetKey(0) : undefined, emoji: '🧑‍⚕️' }),
-      new Shopkeeper(this, this.interior, { at: second, texture: vets[1] ? vetKey(1) : undefined, emoji: '👩‍⚕️' }),
+      new Shopkeeper(this, this.interior, { texture: vets[0] ? vetKey(0) : undefined, emoji: '🧑‍⚕️', skin: VET_SKINS[0] }),
+      new Shopkeeper(this, this.interior, { at: second, texture: vets[1] ? vetKey(1) : undefined, emoji: '👩‍⚕️', skin: VET_SKINS[1] }),
     ];
     this.renderBeds();
+    this.breatheCross();
 
     const start = this.restored ?? tileCenter(this.interior.spots.doorTile, 16);
     this.keeper = new ShopKeeperWalker(this, this.interior, this.grid, start);
@@ -167,6 +186,7 @@ export class ClinicScene extends Phaser.Scene {
     }
     const feet = this.keeper.feet;
     for (const vet of this.vets) vet.lookAt(this.keeper.screen.x);
+    this.swingNeedle(feet);
     if (this.target !== null && productInReach(feet, this.beds.map((b) => b.base)) === this.target) {
       const bed = this.beds[this.target];
       this.target = null;
@@ -236,6 +256,42 @@ export class ClinicScene extends Phaser.Scene {
     this.scene.launch('Cure', data);
   }
 
+  // --- Adornos de la sala en 3D ---
+
+  /** El farolillo de la cruz respira, si no hay ningún malito. */
+  private breatheCross(): void {
+    const cross = this.interior.room?.piece('cruz');
+    if (!cross || wantsStill()) return;
+    const scale = cross.scale;
+    const beat = this.tweens.add({ targets: cross, scale: { from: scale, to: scale * 1.04 }, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    beat.on('repeat', () => {
+      if (this.anySick()) beat.pause();
+    });
+    if (this.anySick()) beat.pause();
+    const wake = (): void => {
+      if (!this.anySick() && beat.isPaused()) beat.resume();
+    };
+    this.events.on(Phaser.Scenes.Events.RESUME, wake);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, wake));
+  }
+
+  private anySick(): boolean {
+    return this.beds.some((b) => b.residentId);
+  }
+
+  /** La aguja de la báscula se balancea una vez cada vez que la cuidadora se acerca. */
+  private swingNeedle(feet: Vec): void {
+    const needle = this.interior.room?.piece('aguja');
+    const scale = this.interior.room?.piece('bascula');
+    if (!needle || !scale || wantsStill()) return;
+    const at = this.interior.screen(feet);
+    const near = Math.hypot(at.x - scale.x, at.y - scale.y) < SCALE_REACH * this.interior.layout.scale;
+    if (near && !this.byScale && !this.anySick()) {
+      this.tweens.chain({ targets: needle, tweens: [40, -28, 16, 0].map((angle) => ({ angle, duration: 240, ease: 'Sine.InOut' })) });
+    }
+    this.byScale = near;
+  }
+
   // --- Camillas ---
 
   private renderBeds(): void {
@@ -244,13 +300,22 @@ export class ClinicScene extends Phaser.Scene {
     const bases = this.interior.spots.pedestals.slice(0, slots.length);
     this.beds = bases.map((base, i) => this.addBed(base, slots[i] ?? null, i));
     this.grid = shopWalkGrid(this.baseGrid, this.beds.map((b) => b.base));
+    // Con un malito, los adornos se quedan quietos: que se le mire a él.
+    this.interior.room?.rest(slots.some((id) => id));
   }
 
-  /** Camilla de madera con sábana blanca y almohada; encima, el animal malito con su carita. */
-  private addBed(base: Point, residentId: string | null, index: number): Bed {
+  /** La camilla en 3D con su sombra, o null si no han llegado los dibujos. */
+  private drawnBed(base: Point, depth: number): Phaser.GameObjects.GameObject[] | null {
+    const bed = this.interior.room?.add('camilla', base.x, base.y + BED_DROP, depth);
+    if (!bed) return null;
     const s = this.interior.layout.scale;
     const c = this.interior.screen(base);
-    const depth = base.y - 1;
+    return [this.add.ellipse(c.x, c.y + BED_DROP * s, 43 * s, 5 * s, 0x46281a, 0.22).setDepth(-450), bed];
+  }
+
+  /** Camilla de madera con sábana blanca y almohada: la de siempre y la de la sala lisa. */
+  private plainBed(c: Point, depth: number): Phaser.GameObjects.Graphics {
+    const s = this.interior.layout.scale;
     const g = this.add.graphics().setDepth(depth);
     const w = 40 * s;
     const h = 14 * s;
@@ -260,7 +325,16 @@ export class ClinicScene extends Phaser.Scene {
     g.fillStyle(0x90caf9).fillRect(c.x - w / 2 + s, c.y - h / 2 + h * 0.45, w - 2 * s, h * 0.35);
     g.fillStyle(0xffffff).fillRect(c.x - w / 2 + 3 * s, c.y - h / 2 + 2 * s, 8 * s, 5 * s);
     g.lineStyle(Math.max(1, s / 2), 0x5d4037).strokeRect(c.x - w / 2, c.y - h / 2, w, h + 2 * s);
-    const parts: Phaser.GameObjects.GameObject[] = [g];
+    return g;
+  }
+
+  /** Una camilla y, encima, el animal malito con su carita. */
+  private addBed(base: Point, residentId: string | null, index: number): Bed {
+    const s = this.interior.layout.scale;
+    const c = this.interior.screen(base);
+    const depth = base.y - 1;
+    const drawn = this.drawnBed(base, depth);
+    const parts: Phaser.GameObjects.GameObject[] = drawn ?? [this.plainBed(c, depth)];
     let animal: Bed['animal'] = null;
     if (residentId) {
       const found = findResident(residentId);
@@ -269,9 +343,9 @@ export class ClinicScene extends Phaser.Scene {
         animal = portrait;
         if (portrait instanceof Phaser.GameObjects.Sprite) dressCareAnimal(this, portrait, found.resident.species, look3d(found));
         this.tweens.add({ targets: portrait, scaleY: portrait.scaleY * 0.96, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-        const sad = this.add.text(c.x + 12 * s, c.y - portrait.displayHeight * 0.8, '🤒', { fontSize: `${Math.round(9 * s)}px`, padding: { x: 4, y: 4 } }).setOrigin(0.5).setDepth(depth + 1);
-        this.tweens.add({ targets: sad, scale: 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-        const label = addUiText(this, c.x, c.y + 10 * s, t('clinic.sick'), textStyle(Math.round(Math.max(16, 5.5 * s)), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500);
+        const sad = cosa(this, 'malita', c.x + 12 * s, c.y - portrait.displayHeight * 0.8, Math.round(11 * s), { res: 1 }).setDepth(depth + 1);
+        this.tweens.add({ targets: sad, scale: sad.scale * 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+        const label = addUiText(this, c.x, c.y + (drawn ? BED_DROP + 1 : 10) * s, t('clinic.sick'), textStyle(Math.round(Math.max(16, 5.5 * s)), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500);
         parts.push(portrait, sad, label);
       }
     }
@@ -302,6 +376,12 @@ export class ClinicScene extends Phaser.Scene {
   }
 
   // --- Pruebas ---
+
+  /** La sala en 3D: piezas puestas y si se mueve algún adorno. Null: lisa o la de siempre. */
+  roomSeen(): { pieces: string[]; moving: boolean } | null {
+    const { room } = this.interior;
+    return room?.art ? { pieces: room.pieces(), moving: room.moving } : null;
+  }
 
   /** Quién está en cada camilla. */
   bedResidents(): (string | null)[] {

@@ -186,7 +186,7 @@ acaba el dedo (`punta`). Si la hoja no ha llegado, se espera o no se enseña nad
 
 - Las **dos hojas se cargan con el parque** y se quedan (solo en la vista nueva), en vez de soltar la A al cerrar: unos 3,5 MB más de memoria gráfica, y a cambio nada espera ni se queda en blanco.
 - Los emojis de reserva están en un solo sitio, `core/cosas.ts`; se pinta siempre con `cosa`, `CosaPool` o `flyCoins`.
-- **Tienda y puerta de las salas**, puestas por `interior-tienda` (2026-12-26). **Quedan**, con las piezas ya listas: clínica (`ClinicScene`) y acuario (`AquariumScene`, `TankScene`).
+- **Tienda y puerta de las salas**, puestas por `interior-tienda` (2026-12-26). Clínica (`ClinicScene`), puesta por `interior-clinica` (2026-12-26). **Queda**, con las piezas ya listas: acuario (`AquariumScene`, `TankScene`).
 - Mirado en el navegador, sin pasar pruebas de juego: comer, limpiar, curar, malito en su jaula, mapa, tutorial, libro, girar el móvil y error. **Sin ver todavía:** el tablón y el aviso de votar (necesitan servidor), las huellas, el aro, el botón de la clínica y el de bajarse del caballo.
 - `cosas3d` no cubre aún la cura y el baño enteros, el conejo con el león, acariciar, los granos ni la moneda de los visitantes: se añaden al pasar las pruebas.
 
