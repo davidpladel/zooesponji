@@ -63,7 +63,8 @@ Después quedan el repaso de bocas de las 13 especies y Churro. Aparte, en la ca
 - No se sube nada a GitHub ni a Play, no se fusiona ni se crean ramas. Nada del servidor.
 - Lo privado no sale de su carpeta: ni a un repo, ni a un `.blend`, ni a una lámina.
 - Capturas y arte, solo en el repo privado.
-- Freno: con el límite semanal al 90 %, cada sesión guarda lo que tenga y para.
+- **Sin freno al 90 %** (David, 2026-12-26: «no pares al 90 %, sigue sacando el máximo»): se sigue hasta agotar el límite. Por eso se guarda en local cada parte que
+  funcione, para que un corte no se lleve nada.
 
 ## Si se corta
 
