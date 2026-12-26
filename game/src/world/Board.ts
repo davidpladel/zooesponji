@@ -9,6 +9,7 @@ import { getCommunity } from '../systems/community';
 import { besideStanding } from '../core/vista';
 import { parkPiece } from './Park3d';
 import { ratioOf, standUp } from './standing';
+import { WORLD_RES, cosa, type Cosa } from '../ui/cosas';
 import { placeLabel } from '../ui/theme';
 
 /** Alrededor del tablón, un toque cuenta como tocarlo (px de mundo). */
@@ -21,7 +22,7 @@ const HIT = 14;
  */
 export class Board {
   private readonly group: Phaser.GameObjects.Container;
-  private readonly star: Phaser.GameObjects.Text;
+  private readonly star: Cosa;
   private readonly starTween: Phaser.Tweens.Tween;
   private atBoard = false;
   private readonly center: Vec;
@@ -35,9 +36,9 @@ export class Board {
     this.center = { x, y: base - 10 };
     const art = this.paint(scene);
     const label = scene.add.text(0, -30, t('board.label'), placeLabel()).setOrigin(0.5).setResolution(4);
-    this.star = scene.add.text(14, -30, '⭐', { fontSize: '10px' }).setOrigin(0.5).setResolution(4);
+    this.star = cosa(scene, 'estrella', 14, -30, 11, { res: WORLD_RES });
     this.group = standUp(scene.add.container(x, base, [art, label, this.star])).setDepth(depthForY(base));
-    this.starTween = scene.tweens.add({ targets: this.star, scale: 1.4, alpha: 0.5, duration: 600, yoyo: true, repeat: -1 });
+    this.starTween = scene.tweens.add({ targets: this.star, scale: this.star.scale * 1.4, alpha: 0.5, duration: 600, yoyo: true, repeat: -1 });
     this.sync();
   }
 

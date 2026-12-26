@@ -15,6 +15,8 @@ import { getLanguage, isRtl } from '../systems/language';
 import { getSession } from '../systems/session';
 import { textStyle } from '../ui/theme';
 import { addUiText } from '../ui/text';
+import { addClinicCross } from '../ui/clinicCross';
+import { cosa, cosaTexture } from '../ui/cosas';
 import { addHudButton, addShopBubble, clinicIconTexture, mapIconTexture, setBubbleTail, shopIconTexture } from '../ui/pixelArt';
 import { toastPlace } from '../core/toastPlace';
 import { newLook } from '../ui/look';
@@ -91,7 +93,7 @@ export class HudScene extends Phaser.Scene {
     // La tienda está abierta desde el principio: el botón lleva a ella (huellas la primera vez, andando después).
     this.shopButton = addHudButton(this, GUIDE_SCALE, shopIconTexture(this), 'tienda_fachada').setPosition(HUD_SHOP.x, HUD_SHOP.y);
     makePressable(this.shopButton, () => this.tapShop());
-    this.clinicButton = addHudButton(this, GUIDE_SCALE, clinicIconTexture(this)).setPosition(HUD_CLINIC.x, HUD_CLINIC.y);
+    this.clinicButton = addHudButton(this, GUIDE_SCALE, clinicIconTexture(this), undefined, newLook() ? addClinicCross(this, 0, 0, 38) : undefined).setPosition(HUD_CLINIC.x, HUD_CLINIC.y);
     makePressable(this.clinicButton, () => this.tapClinic());
     this.planButton = addHudButton(this, GUIDE_SCALE, mapIconTexture(this), 'tablero_mapa').setPosition(HUD_PLAN.x, HUD_PLAN.y);
     makePressable(this.planButton, () => this.tapPlan());
@@ -99,7 +101,7 @@ export class HudScene extends Phaser.Scene {
     this.planPulse = getSession().plan.opened
       ? null
       : this.tweens.add({ targets: this.planButton, y: HUD_PLAN.y - 7, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.dismountButton = addHudButton(this, GUIDE_SCALE, saddleIconTexture(this)).setVisible(false);
+    this.dismountButton = addHudButton(this, GUIDE_SCALE, saddleIconTexture(this), undefined, cosaTexture(this, 'silla', 40) ? cosa(this, 'silla', 0, 0, 40) : undefined).setVisible(false);
     makePressable(this.dismountButton, () => this.tapDismount());
     this.shopEdge = addShopBubble(this, GUIDE_SCALE, 'up').setVisible(false);
     this.layout();

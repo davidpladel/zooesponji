@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { getArt } from '../art/art';
 import type { Rect } from '../core/bubbleLayout';
 import { NewPens } from '../core/newPens';
+import { WORLD_RES, cosaTexture } from '../ui/cosas';
 import { newLook } from '../ui/look';
 import type { PlanSceneData } from './PlanScene';
 import { KEEPER_SPEED, MAPS, TEXTURES, TILE_SIZE } from '../config';
@@ -221,7 +222,8 @@ export class WorldScene extends Phaser.Scene {
     this.trail = new PawTrail(this, TILE_SIZE);
 
     const spawn = tileCenter(readSpawn(mapData), TILE_SIZE);
-    this.marker = layFlat(this.add.image(0, 0, TEXTURES.marker)).setVisible(false).setDepth(3);
+    const goal = cosaTexture(this, 'destino', 16 * WORLD_RES);
+    this.marker = layFlat(goal ? this.add.image(0, 0, goal).setScale(1 / WORLD_RES) : this.add.image(0, 0, TEXTURES.marker)).setVisible(false).setDepth(3);
     this.keeper = createKeeper(this, spawn.x, spawn.y);
     dressKeeper(this, this.keeper.object);
     this.onFoot = this.keeper;

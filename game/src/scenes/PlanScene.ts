@@ -23,6 +23,7 @@ import type { PenId } from '../data/pens';
 import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
+import { cosa, cosaTexture } from '../ui/cosas';
 import { addIcon } from '../ui/icons';
 import { smooth } from '../ui/paint';
 import { newLook } from '../ui/look';
@@ -191,7 +192,9 @@ export class PlanScene extends Phaser.Scene {
       } else {
         addEmoji(this, c.x, c.y, icon.emoji, size * 0.7).setOrigin(0.5).setAlpha(p.locked ? 0.55 : 1);
       }
-      if (p.locked && wood) {
+      if (p.locked && wood && cosaTexture(this, 'candado', size * 0.5)) {
+        cosa(this, 'candado', c.x + size * 0.28, c.y + size * 0.26, size * 0.5);
+      } else if (p.locked && wood) {
         this.add.circle(c.x + size * 0.28, c.y + size * 0.28, size * 0.22, 0x4a4f55).setStrokeStyle(2, 0xffffff);
         addIcon(this, c.x + size * 0.28, c.y + size * 0.27, 'lock', size * 0.28);
       } else if (p.locked) addIcon(this, c.x + size * 0.32, c.y + size * 0.3, 'lock', size * 0.42, 0x5b6770);

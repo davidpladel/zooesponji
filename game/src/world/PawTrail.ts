@@ -2,6 +2,7 @@ import type * as Phaser from 'phaser';
 import { PAW } from '../core/guideArt';
 import type { Point } from '../core/pathfinding';
 import { pawRows, pawSteps, type PawFacing } from '../core/pawTrail';
+import { WORLD_RES, cosaTexture } from '../ui/cosas';
 import { pixelTexture } from '../ui/pixelArt';
 import { layFlat } from './standing';
 
@@ -13,7 +14,15 @@ const STEP_MS = 110;
 const SIDE_PX = 3;
 const ALPHA = 0.85;
 
-const textureOf = (scene: Phaser.Scene, facing: PawFacing): string => pixelTexture(scene, `guide-paw-${facing}`, pawRows(PAW, facing));
+/** Lo que mide una huella (px de mapa) y hacia dónde se gira la nueva, que está dibujada mirando arriba. */
+const PAW_SIZE = 10;
+const PAW_ANGLE: Readonly<Record<PawFacing, number>> = { up: 0, right: 90, down: 180, left: -90 };
+
+function pawPrint(scene: Phaser.Scene, x: number, y: number, facing: PawFacing): Phaser.GameObjects.Image {
+  const drawn = cosaTexture(scene, 'huella_clara', PAW_SIZE * WORLD_RES);
+  if (drawn) return scene.add.image(x, y, drawn).setScale(1 / WORLD_RES).setAngle(PAW_ANGLE[facing]);
+  return scene.add.image(x, y, pixelTexture(scene, `guide-paw-${facing}`, pawRows(PAW, facing)));
+}
 
 /**
  * Huellas de Luna por el camino de verdad (el mismo que andaría la cuidadora) hasta la puerta de la tienda.
@@ -49,7 +58,7 @@ export class PawTrail {
       const horizontal = step.facing === 'left' || step.facing === 'right';
       const x = step.tile.x * t + t / 2 + (horizontal ? 0 : step.side * SIDE_PX);
       const y = step.tile.y * t + t / 2 + (horizontal ? step.side * SIDE_PX : 0);
-      const print = layFlat(this.scene.add.image(Math.round(x), Math.round(y), textureOf(this.scene, step.facing))).setDepth(DEPTH).setAlpha(0);
+      const print = layFlat(pawPrint(this.scene, Math.round(x), Math.round(y), step.facing)).setDepth(DEPTH).setAlpha(0);
       print.setData('tile', step.tile);
       this.scene.tweens.add({ targets: print, alpha: ALPHA, duration: 200, delay: i * STEP_MS });
       this.prints.push(print);

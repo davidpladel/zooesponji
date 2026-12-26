@@ -24,9 +24,10 @@ import { findResident } from '../data/pens';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import { edgeHint } from '../core/guideArt';
-import { addHand } from '../ui/hand';
+import { addHand, pressHand } from '../ui/hand';
 import { addIcon } from '../ui/icons';
-import { addShopBubble, pawTexture, setBubbleTail } from '../ui/pixelArt';
+import { cosa } from '../ui/cosas';
+import { addShopBubble, setBubbleTail } from '../ui/pixelArt';
 import { addEmoji } from '../ui/text';
 import { HUD_CLINIC, HUD_COIN, HUD_SHOP, addCloseBadge } from '../ui/widgets';
 import type { CleanScene } from './CleanScene';
@@ -126,13 +127,12 @@ export class TutorialScene extends Phaser.Scene {
 
   create(): void {
     this.ring = this.add.circle(0, 0, 20, 0xffffff, 0).setStrokeStyle(4, 0xffffff, 0.9).setVisible(false);
-    this.bubble = addShopBubble(this, BUBBLE_SCALE, 'up', pawTexture(this)).setVisible(false);
-    (this.bubble.list[1] as Phaser.GameObjects.Image).setTint(0x8d5a3b);
+    this.bubble = addShopBubble(this, BUBBLE_SCALE, 'up', 'huella').setVisible(false);
     this.hand = addHand(this).setVisible(false);
     this.handScale = this.hand.scaleX;
     // Junto al engranaje: el joystick existe, y se enciende ahí (paso de moverse).
     const stick = addIcon(this, 0, 0, 'joystick', 40);
-    const toGear = addEmoji(this, -46, 0, '⬅️', 30);
+    const toGear = cosa(this, 'flecha', -46, 0, 32).setAngle(-90);
     this.joystick = this.add.container(0, 0, [toGear, stick]).setVisible(false);
     this.tweens.add({ targets: toGear, x: -54, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     // Debajo de las monedas: arriba en el centro tapaba el título de la ventana de comer.
@@ -458,6 +458,7 @@ export class TutorialScene extends Phaser.Scene {
       const u = (this.clock % TAP_MS) / TAP_MS;
       // Baja, aprieta (baja un poco más y sale un anillo) y vuelve a subir.
       const lift = u < 0.35 ? (1 - u / 0.35) * 26 : u < 0.6 ? -2 : ((u - 0.6) / 0.4) * 26;
+      pressHand(this.hand, u >= 0.35 && u < 0.6);
       this.hand.setPosition(at.x, at.y + lift).setScale(this.handScale).setAlpha(1);
       if (u >= 0.35) {
         const r = Math.min(1, (u - 0.35) / 0.5);
@@ -473,6 +474,7 @@ export class TutorialScene extends Phaser.Scene {
       const pressed = u >= 0.08 && u <= 0.9;
       const x = g.from.x + (g.to.x - g.from.x) * k + wiggle;
       const y = g.from.y + (g.to.y - g.from.y) * k;
+      pressHand(this.hand, pressed);
       this.hand.setPosition(x, y + (pressed ? 0 : 14)).setScale(this.handScale).setAlpha(u > 0.92 ? 1 - (u - 0.92) / 0.08 : 1);
       return;
     }
@@ -482,6 +484,7 @@ export class TutorialScene extends Phaser.Scene {
     const x = g.from.x + (g.to.x - g.from.x) * k;
     const y = g.from.y + (g.to.y - g.from.y) * k;
     const pressed = u >= 0.15 && u <= 0.85;
+    pressHand(this.hand, pressed);
     this.hand.setPosition(x, y + (pressed ? 0 : 14)).setScale(this.handScale).setAlpha(u > 0.9 ? 1 - (u - 0.9) / 0.1 : 1);
   }
 

@@ -15,7 +15,9 @@ import { MIN_GAP } from '../core/obstacles';
 import type { Vec } from '../core/movement';
 import type { Point } from '../core/pathfinding';
 import type { EnclosureInfo, GateInfo, PropInfo, WaterInfo } from '../core/tiledmap';
+import { HEARTS, REACTION_COSA, type CosaName } from '../core/cosas';
 import { ANIMALS, type AnimalId, type Reaction } from '../data/animals';
+import { CosaPool, WORLD_RES, cosa, type Cosa } from '../ui/cosas';
 import { PENS, isPenId, residentsIn, type PenId, type ResidentDef } from '../data/pens';
 import { HEIGHT_3D, look3d, species3d } from '../data/looks3d';
 import { PERCHES } from '../data/perches';
@@ -208,9 +210,11 @@ const RIDING_PENS: readonly PenId[] = ['establo'];
 const VISITOR_RIDE_MS = 8000;
 const VISITOR_RIDE_SPEED = 14;
 const SMILE_EVERY = 1600;
-const SMILES = ['😄', '😊', '🤩'];
+const SMILES = ['encantada', 'contenta', 'ojos_estrella'] as const satisfies readonly CosaName[];
 const HORSE_REST_MS = 5000;
-const REACTION_EMOJI: Record<Reaction, string> = { come: '😋', rechaza: '🤢', especial: '🤩' };
+/** Lo que mide una carita encima de un animal, y lo que sube y se va (px de mapa). */
+const SICK_SIZE = 13;
+const SPARKLE_SIZE = 12;
 
 const LABEL_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
   fontFamily: 'sans-serif',
@@ -258,7 +262,7 @@ const STOCK_EVERY_MS = 200;
 /** Recintos: animales, candado con precio y la puerta donde se da de comer. */
 export class Pens {
   private readonly pens: Pen[] = [];
-  private readonly sparklePool: Phaser.GameObjects.Text[] = [];
+  private readonly sparkles: CosaPool;
   /** Recinto en cuya puerta está la cuidadora (para avisar solo al llegar, no en cada fotograma). */
   private atDoorstep: PenId | null = null;
   /** Residente al que va a dar de comer la cuidadora: se queda quieto esperándola. */
@@ -277,7 +281,7 @@ export class Pens {
   /** Manchas de barro de cada animal sucio, que van con él. */
   private readonly mudMarks = new Map<string, Phaser.GameObjects.Graphics>();
   /** Carita de enfermo encima de cada animal malito, hasta que se cura. */
-  private readonly sickIcons = new Map<string, Phaser.GameObjects.Text>();
+  private readonly sickIcons = new Map<string, Cosa>();
   private soilClock = 0;
   /** Ms hasta el próximo repaso de las hojas en 3D. */
   private stockRest = 0;
@@ -294,6 +298,7 @@ export class Pens {
     private readonly waters: WaterInfo[] = [],
   ) {
     this.zoom = zoom;
+    this.sparkles = new CosaPool(scene, UI_DEPTH, WORLD_RES);
     for (const enclosure of enclosures) {
       if (!isPenId(enclosure.penId)) continue;
       const id = enclosure.penId;
@@ -583,8 +588,8 @@ export class Pens {
     for (const id of care.sick) {
       const ill = this.find(id);
       if (ill && !this.sickIcons.has(id)) {
-        const icon = standUp(this.scene.add.text(0, 0, '🤒', { fontSize: '11px' }), ill.walker.object).setOrigin(0.5, 1).setResolution(4).setDepth(UI_DEPTH - 1);
-        this.scene.tweens.add({ targets: icon, scale: 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+        const icon = standUp(cosa(this.scene, 'malita', 0, 0, SICK_SIZE, { res: WORLD_RES }), ill.walker.object).setOrigin(0.5, 1).setDepth(UI_DEPTH - 1);
+        this.scene.tweens.add({ targets: icon, scale: icon.scale * 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
         this.sickIcons.set(id, icon);
       }
     }
@@ -1297,7 +1302,7 @@ export class Pens {
 
   /** Corazones que suben, como en la reacción especial de la ventana de dar de comer. */
   private hearts(at: Vec, up = HEARTS_UP): void {
-    ['❤️', '💕', '💖'].forEach((shape, i) => {
+    [HEARTS[0], HEARTS[1], HEARTS[0]].forEach((shape, i) => {
       const heart = this.sparkle(shape, at.y).setPosition(at.x + (i - 1) * 6, at.y - up);
       this.scene.tweens.add({ targets: heart, y: heart.y - 16, alpha: 0, delay: i * 120, duration: 900, onComplete: () => heart.setVisible(false) });
     });
@@ -1338,7 +1343,7 @@ export class Pens {
   celebrate(residentId: string, reaction: Reaction): void {
     for (const w of [this.find(residentId)].filter((a) => a !== null)) {
       const object = w.walker.object;
-      const emoji = this.sparkle(REACTION_EMOJI[reaction], w.walker.y).setPosition(w.walker.x, w.walker.y - this.topOf(w, 16));
+      const emoji = this.sparkle(REACTION_COSA[reaction], w.walker.y).setPosition(w.walker.x, w.walker.y - this.topOf(w, 16));
       this.scene.tweens.add({ targets: emoji, y: emoji.y - 10, alpha: 0, duration: 1200, onComplete: () => emoji.setVisible(false) });
       if (reaction === 'rechaza') {
         this.scene.tweens.add({ targets: object, angle: 12, duration: 70, yoyo: true, repeat: 3, onComplete: () => object.setAngle(0) });
@@ -1404,7 +1409,7 @@ export class Pens {
   private burst(at: Vec): void {
     for (let i = 0; i < 6; i++) {
       const angle = (i / 6) * Math.PI * 2;
-      const sparkle = this.sparkle('✨', at.y).setPosition(at.x, at.y);
+      const sparkle = this.sparkle('brillo', at.y).setPosition(at.x, at.y);
       this.scene.tweens.add({
         targets: sparkle,
         x: at.x + Math.cos(angle) * 30,
@@ -1418,13 +1423,8 @@ export class Pens {
   }
 
   /** `foot`: dónde pisa su dueño (con la vista tumbada, lo que sube se mide desde ahí). */
-  private sparkle(text: string, foot: number): Phaser.GameObjects.Text {
-    let item = this.sparklePool.find((s) => !s.visible);
-    if (!item) {
-      item = this.scene.add.text(0, 0, '', { fontSize: '10px' }).setOrigin(0.5).setResolution(4).setDepth(UI_DEPTH);
-      this.sparklePool.push(item);
-    }
-    return standUp(item, foot).setText(text).setVisible(true).setAlpha(1);
+  private sparkle(name: CosaName, foot: number): Cosa {
+    return standUp(this.sparkles.get(name, SPARKLE_SIZE), foot);
   }
 
   private pen(id: PenId): Pen {

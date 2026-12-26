@@ -19,6 +19,7 @@ export const GUIDE_PALETTE: Readonly<Record<string, string>> = {
   o: '#3c3c3c', // puerta
   p: '#fff6dc', // huella
   q: '#5fa8e0', // agua del mapa
+  v: '#2e9650', // cruz de la clínica
 };
 
 /** La tiendita: toldo amarillo, rayas, mostrador con fruta y puerta (14x11). */
@@ -36,17 +37,17 @@ export const SHOP_ICON: readonly string[] = [
   '.ffffffffffff.',
 ];
 
-/** La cruz roja del botón de la clínica, con borde claro y contorno (11x11, del alto de la tiendita). */
+/** La cruz del botón de la clínica: verde con una huella, con borde claro y contorno (11x11, del alto de la tiendita). La roja está protegida. */
 export const CLINIC_ICON: readonly string[] = [
   '..fffffff..',
   '..fhhhhhf..',
-  'fffhlllhfff',
-  'fhhhlllhhhf',
-  'fhlllllllhf',
-  'fhlllllllhf',
-  'fhlllllllhf',
-  'fhhhlllhhhf',
-  'fffhlllhfff',
+  'fffhvvvhfff',
+  'fhhhpvphhhf',
+  'fhvpvpvpvhf',
+  'fhvvpppvvhf',
+  'fhvvpppvvhf',
+  'fhhhvvvhhhf',
+  'fffhvvvhfff',
   '..fhhhhhf..',
   '..fffffff..',
 ];

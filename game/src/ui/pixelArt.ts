@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import { parkKey } from '../art/art';
+import { cosa, cosaTexture } from './cosas';
 import { newLook } from './look';
 import { fitted, parkCut } from './parkCut';
 import { smooth } from './paint';
@@ -31,16 +32,34 @@ export const bubbleTexture = (scene: Phaser.Scene, tail: BubbleSide | null): str
   pixelTexture(scene, `guide-bubble-${tail ?? 'none'}`, bubbleRows(tail));
 
 /**
- * Bocadillo crema con un dibujo dentro (la tiendita, si no se dice otro), a escala entera `scale`. (x, y) es el
+ * Bocadillo crema con la tiendita o la huella dentro, a escala entera `scale`. (x, y) es el
  * centro del círculo; la colita, si la hay, sale hacia `tail`.
  */
-export function addShopBubble(scene: Phaser.Scene, scale: number, tail: BubbleSide | null, content?: string): Phaser.GameObjects.Container {
+export function addShopBubble(scene: Phaser.Scene, scale: number, tail: BubbleSide | null, content: 'tienda' | 'huella' = 'tienda'): Phaser.GameObjects.Container {
+  const disc = cosaTexture(scene, 'bocadillo', BUBBLE_ROUND * scale);
+  if (disc) {
+    const shop = content === 'tienda' ? parkCut(scene, 'tienda_fachada') : null;
+    const inside = shop ? scene.add.image(0, 0, fitted(scene, shop, BUBBLE_ROUND * scale * 0.62)) : cosa(scene, content === 'huella' ? 'huella_color' : 'bolsa', 0, 0, BUBBLE_ROUND * scale * 0.56);
+    const point = scene.add.graphics();
+    const r = (BUBBLE_ROUND * scale) / 2;
+    point.fillStyle(0x5b3a22).fillTriangle(-r * 0.36, -r * 0.94, r * 0.36, -r * 0.94, 0, -r * 1.42);
+    point.fillStyle(0xc9945c).fillTriangle(-r * 0.24, -r * 0.92, r * 0.24, -r * 0.92, 0, -r * 1.26);
+    const container = scene.add.container(0, 0, [scene.add.image(0, 0, disc), inside, point]);
+    setBubbleTail(container, tail);
+    return container;
+  }
   const bubble = scene.add.image(0, 0, bubbleTexture(scene, tail)).setScale(scale);
-  const icon = scene.add.image(0, 0, content ?? shopIconTexture(scene));
+  const icon = scene.add.image(0, 0, content === 'huella' ? pawTexture(scene) : shopIconTexture(scene));
+  if (content === 'huella') icon.setTint(0x8d5a3b);
   // Un dibujo más grande que los de píxeles (el mapa de David, 24×24) se ajusta para no tapar el círculo (que ocupa unos 2/3 de su imagen).
   icon.setScale(Math.min(scale, (bubble.displayWidth * 0.5) / Math.max(icon.width, icon.height)));
   return scene.add.container(0, 0, [bubble, icon]);
 }
+
+/** Diámetro del bocadillo nuevo, en las mismas unidades que el de píxeles. */
+const BUBBLE_ROUND = 27;
+/** Hacia dónde mira la colita del bocadillo nuevo, que está dibujada hacia arriba. */
+const TAIL_ANGLE: Readonly<Record<BubbleSide, number>> = { up: 0, right: 90, down: 180, left: -90 };
 
 /** Lado (px) del dibujo dentro de un botón de arriba, el mismo para todos. */
 const BUTTON_ICON = 36;
@@ -50,10 +69,15 @@ const WOOD_BUTTON = 64;
 /**
  * Botón redondo de arriba (tienda, clínica, mapa y bajarse del caballo): el mismo círculo para todos y el dibujo ajustado
  * al mismo hueco, sean 11 u 24 los píxeles con que está hecho. Con los menús nuevos, una rodaja de madera y, dentro, la pieza `piece`
- * del parque en 3D (o el dibujo de siempre, si no está).
+ * del parque en 3D, o `drawn` (o el dibujo de siempre, si no están).
  */
-export function addHudButton(scene: Phaser.Scene, scale: number, content: string, piece?: string): Phaser.GameObjects.Container {
+export function addHudButton(scene: Phaser.Scene, scale: number, content: string, piece?: string, drawn?: Phaser.GameObjects.GameObject): Phaser.GameObjects.Container {
   if (newLook()) {
+    if (drawn) {
+      const wood = scene.add.image(0, 0, discTexture(scene, WOOD_BUTTON, 'papel'));
+      wood.setOrigin(0.5, WOOD_BUTTON / 2 / wood.height);
+      return scene.add.container(0, 0, [wood, drawn]).setSize(WOOD_BUTTON, WOOD_BUTTON);
+    }
     const cut = piece ? parkCut(scene, piece) : null;
     const disc = scene.add.image(0, 0, discTexture(scene, WOOD_BUTTON, 'papel'));
     disc.setOrigin(0.5, WOOD_BUTTON / 2 / disc.height);
@@ -91,6 +115,11 @@ function buttonIcon(scene: Phaser.Scene, content: string): string {
 
 /** Cambia el lado de la colita de un bocadillo hecho con `addShopBubble`. */
 export function setBubbleTail(container: Phaser.GameObjects.Container, tail: BubbleSide | null): void {
+  const point = container.list[2] as Phaser.GameObjects.Graphics | undefined;
+  if (point) {
+    point.setVisible(tail !== null).setAngle(tail ? TAIL_ANGLE[tail] : 0);
+    return;
+  }
   const bubble = container.list[0] as Phaser.GameObjects.Image;
   bubble.setTexture(bubbleTexture(container.scene, tail));
 }

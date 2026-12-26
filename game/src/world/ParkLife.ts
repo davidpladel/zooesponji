@@ -30,6 +30,7 @@ import { getSession } from '../systems/session';
 import { PlainWalker, SpriteWalker, type Walker } from './Actors';
 import { besideStanding } from '../core/vista';
 import { ratioOf, standUp } from './standing';
+import { WORLD_RES, cosa, cosaTexture, spinCoin } from '../ui/cosas';
 import { toyTexture } from './tankArt';
 
 /** Fila de la cola abierta en la hoja del pavo (las 4 de antes son las de andar). */
@@ -376,17 +377,16 @@ export class ParkLife {
 
   private dropGrain(at: Vec): void {
     if (!this.grain) {
-      const tex = toyTexture(this.scene, 'grano');
-      this.grain = tex
-        ? this.scene.add.image(0, 0, tex.key, tex.frame).setScale(0.75)
-        : this.scene.add.text(0, 0, '🌽', { fontSize: '9px' }).setOrigin(0.5).setResolution(4);
+      const tex = cosaTexture(this.scene, 'granos', 1) ? null : toyTexture(this.scene, 'grano');
+      this.grain = tex ? this.scene.add.image(0, 0, tex.key, tex.frame).setScale(0.75) : cosa(this.scene, 'granos', 0, 0, 10, { res: WORLD_RES });
     }
     standUp(this.grain).setPosition(at.x, at.y).setDepth(depthForY(at.y) - 2).setAlpha(1).setVisible(true);
     this.scene.tweens.add({ targets: this.grain, alpha: 0.3, delay: PECK_MS - 400, duration: 400 });
   }
 
   private floatCoin(p: Peacock): void {
-    const coin = standUp(this.scene.add.text(p.walker.x, p.walker.y - 24, '🪙', { fontSize: '10px' }), p.walker.y).setOrigin(0.5).setResolution(4).setDepth(depthForY(p.walker.y) + 50);
+    const coin = standUp(cosa(this.scene, 'moneda0', p.walker.x, p.walker.y - 24, 11, { res: WORLD_RES }), p.walker.y).setDepth(depthForY(p.walker.y) + 50);
+    spinCoin(coin, 11, WORLD_RES);
     this.scene.tweens.add({ targets: coin, y: coin.y - 12, alpha: 0, duration: 1100, onComplete: () => coin.destroy() });
   }
 
