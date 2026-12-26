@@ -82,9 +82,23 @@ y `tests/e2e/menus3d.spec.ts`.
 - [ ] Mesa de madera detrás; tocarla sigue cerrando. Marco de madera por fuera del zoo, sin quitarle sitio.
 - [ ] `keeperIcon` devuelve la cabeza: recorte de `quieta0` (el 56 % de arriba), en un círculo de papel con aro amarillo. A caballo, la cara del caballo al lado. El centro del círculo es su sitio.
 - [ ] Lo cerrado: gris y candado en un círculo oscuro, dentro de su icono.
-- [ ] Al comprar, el mapa se abre y parpadean los recintos (elegido por David; «sin leer», mejora 6). Eso se construye en la 2.14.0: aquí solo se deja sitio a un aro que no sea amarillo.
 - [ ] De juego: con `vista=b&mapa=grande` se abre, la cabeza está donde la cuidadora y tocar pandas la lleva. Repetir `mapa.spec.ts` y las del mapa de `parque3d.spec.ts`.
 - [ ] Commit `feat(mapa): mesa de madera y la cabeza de la cuidadora`.
+
+**Parte 3 bis: al comprar, el mapa se abre y parpadea dónde está** (elegido por David; se hace aquí y **no** en la 2.14.0, dicho por la principal). Solo con la vista nueva. Reglas: spec «sin leer»,
+mejora 6, y bloque 6 de su plan.
+
+**Ficheros:** crear `src/core/newPens.ts`, `tests/unit/newPens.test.ts` y `tests/e2e/mapa-compra.spec.ts`; `ShopScene.ts`, `WorldScene.ts` (`onResume`, `openPlan`), `PlanScene.ts`, `systems/events.ts`,
+`systems/analyticsEvents.ts`, `core/eventCatalog.ts` y sus dos pruebas, `systems/testHooks.ts`, `tools/matomo/resumen.mjs`.
+
+- [ ] Unitarias de `newPens` (solo en memoria): se añade; dos compras del mismo recinto, uno; se quita al llegar, también sin mapa; Luna y la clínica no entran.
+- [ ] Unitarias: `plan-bought` → `plano | plano-compra` con cuántos; `plan-bought-go` → `plano | plano-compra-va | panda`, además de `plano-va`; abierto solo no manda `plano-abre`. La spec, en la
+  lista de `eventCatalog.test.ts`.
+- [ ] La tienda devuelve `{ from: 'shop', bought }`, que también viaja al cambiar de tamaño. Orden al salir: aviso de lección, mapa, y en esa salida no hay anuncio. En el tutorial no se abre.
+- [ ] `PlanScene`: aro coral y latido suave en esos recintos; quietos con «reducir movimiento». Abierto solo no cuenta como descubrir el botón, que sigue latiendo.
+- [ ] De juego: panda, y parpadea solo panda; tocarlo lleva a su puerta; dos recintos, parpadean los dos y luego queda el no visitado; acuario; solo Luna, solo la clínica o nada, no se abre; ✕ deja en la
+  puerta de la tienda; con lección pendiente, primero el aviso; cambio de tamaño; 568×320; con `vista=a`, no se abre.
+- [ ] Repetir `shop.spec.ts`, `lecciones.spec.ts` y `mapa.spec.ts`. Commit `feat(mapa): al comprar se abre y parpadea dónde está`.
 
 ### Parte 4: portada y carga
 

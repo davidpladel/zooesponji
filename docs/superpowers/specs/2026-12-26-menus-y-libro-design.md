@@ -87,6 +87,8 @@ con las hojas que ya existen y vale también para los carteles, los avisos y la 
 El zoo grande dibujado, sobre una mesa de madera. En vez de la cuidadora entera, **su cabeza dentro de un aro amarillo que late**. Lo cerrado, en gris y con un candado redondo
 encima. A caballo, la cabeza y la del caballo al lado. Mismos sitios que tocar que hoy.
 
+**Al salir de la tienda con animales nuevos** (elegido por David), el mapa se abre solo y sus recintos parpadean con un aro coral. Tocar uno lleva allí.
+
 ### Ajustes, avisos y salir
 - **Ajustes:** cinco rodajas y tres botones. Apagado: gris **y tachado**. Los nombres se quedan: aquí también entran los padres.
 - **¿Aprendemos? y lecciones:** animal en 3D, la mano y dos botones, ▶ y ✕, sin letras. La lección de limpieza y la de clínica pierden la frase de la
@@ -114,7 +116,7 @@ ramas). **Lo que hace el juego es suyo; cómo se ve es de aquí.**
 | Tablón que se abre sin querer | Todo | Solo el marco |
 | Mano y globito en el tutorial | Adónde señalan y qué esquivan | El dibujo del globito y de la mano |
 | Huellitas «1 de 5» en la tienda | Todo | Nada |
-| Mapa que parpadea tras comprar | Cuándo se abre y qué parpadea | Que el aro se vea sobre el dibujo nuevo, y no sea amarillo: ese es el de la cuidadora |
+| Mapa que parpadea tras comprar | Nada: solo quedan escritas sus reglas (mejora 6) | **Todo** (parte 3 bis), solo con la vista nueva y con el aro coral: el amarillo es el de la cuidadora |
 | Carteles que abren el libro | La ventana `SignScene`, qué páginas y sus estadísticas | Las hojas que hereda de `BookScene`, y el retrato y la silueta del recuento |
 
 `BookScene` gana aquí una función para el dibujo de una página (`bookPicture`) y `SignScene` la hereda. Quien junte las ramas tiene un choque seguro en `picture()`:
@@ -141,8 +143,14 @@ Los interiores de tienda, clínica y acuario son de [su spec](2026-12-25-interio
 
 ## Estadísticas (Matomo)
 
-**Ninguna acción nueva:** no hay nada nuevo que tocar, solo cambia cómo se ve. Por eso esta spec no entra en la lista de `eventCatalog.test.ts`. Las que ya hay
-sirven para saber si ha mejorado, comparando la versión anterior con la nueva:
+Dos acciones nuevas, las del mapa que se abre al comprar (grupo `plano`). Esta spec entra en la lista de `eventCatalog.test.ts`.
+
+| Acción | Cuándo | Nombre | Valor |
+|---|---|---|---|
+| `plano-compra` | El mapa se abre solo al salir de la tienda | — | Recintos que parpadean |
+| `plano-compra-va` | Se toca un recinto que parpadea | `panda` | — |
+
+Al abrirse solo no cuenta en `plano-abre`; `plano-va` y `plano-cierra` siguen igual. En `resumen.mjs`, sus filas en «Mapa del zoo». Lo demás solo cambia cómo se ve, y se mide con lo que ya hay:
 
 | Pregunta | Acción que ya existe |
 |---|---|
