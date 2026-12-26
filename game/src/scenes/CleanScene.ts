@@ -18,6 +18,8 @@ import { animalPortrait } from '../world/Actors';
 
 export interface CleanSceneData {
   residentId: string;
+  /** Solo al volver a montarse por un cambio de tamaño: por dónde iba. */
+  cleaning?: CleaningState;
 }
 
 /** Herramienta de cada paso. */
@@ -72,6 +74,10 @@ export class CleanScene extends Phaser.Scene {
   /** De qué herramienta fue el último sonido: al cambiar de herramienta, la nueva suena enseguida. */
   private lastRubStep: CleanStep | null = null;
   private finished = false;
+  /** Se ha vuelto a montar por un cambio de tamaño: no cuenta como abrirla otra vez. */
+  private again = false;
+  /** Veces que se ha montado: lo que quedara a medias de la vez anterior no toca la de ahora. */
+  private mountedTimes = 0;
   private fx: Phaser.GameObjects.Text[] = [];
 
   constructor() {
@@ -81,12 +87,14 @@ export class CleanScene extends Phaser.Scene {
   init(data: CleanSceneData): void {
     if (!findResident(data.residentId)) throw new Error(`Residente desconocido: ${data.residentId}`);
     this.residentId = data.residentId;
-    this.cleaning = startCleaning();
+    this.cleaning = data.cleaning ?? startCleaning();
+    this.again = data.cleaning !== undefined;
+    this.mountedTimes += 1;
     this.tools.clear();
     this.toolHomes.clear();
     this.dragging = null;
     this.trail = 0;
-    this.finished = false;
+    this.finished = isDone(this.cleaning);
     this.fx = [];
   }
 
@@ -123,7 +131,7 @@ export class CleanScene extends Phaser.Scene {
     this.createTools(width, height, panelW);
     const badge = Phaser.Math.Clamp(height * 0.13, 44, 64);
     addCloseBadge(this, width / 2 + panelW / 2 - badge * 0.35, top + badge * 0.35, () => this.close(), badge);
-    restartOnResize(this);
+    restartOnResize(this, () => this.resizeData());
     this.refresh();
 
     this.input.on(Phaser.Input.Events.DRAG_START, this.onDragStart, this);
@@ -136,7 +144,14 @@ export class CleanScene extends Phaser.Scene {
       this.input.off(Phaser.Input.Events.DRAG_END, this.onDragEnd, this);
       this.input.keyboard?.off('keydown-ESC', this.close, this);
     });
-    bus.emit('clean-opened', { residentId: this.residentId });
+    if (!this.again) bus.emit('clean-opened', { residentId: this.residentId });
+    // Cambió de tamaño ya limpio (y pagado): se cierra sola.
+    if (this.finished) this.time.delayedCall(0, () => this.close());
+  }
+
+  /** Lo que se lleva al volver a montarse por un cambio de tamaño. */
+  private resizeData(): CleanSceneData {
+    return { residentId: this.residentId, cleaning: this.cleaning };
   }
 
   close(): void {
@@ -378,7 +393,10 @@ export class CleanScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.animal);
     this.animal.setScale(this.baseScale).setPosition(this.home.x, this.home.y);
     this.tweens.add({ targets: this.animal, y: this.home.y - 24, duration: 160, yoyo: true, repeat: 2, ease: 'Quad.easeOut' });
+    const mounted = this.mountedTimes;
     const coins = await getSession().cleanAnimal(this.residentId);
+    // Mientras se guardaba se cerró o cambió de tamaño: esta ventana ya no es la que se ve.
+    if (mounted !== this.mountedTimes || !this.scene.isActive()) return;
     for (let i = 0; i < 8; i++) this.time.delayedCall(i * 90, () => this.sparkle('toalla', { x: this.home.x + Phaser.Math.Between(-60, 60), y: this.home.y }));
     for (let i = 0; i < coins; i++) {
       const coin = this.pooled('🪙', 36).setPosition(this.home.x, this.home.y);
