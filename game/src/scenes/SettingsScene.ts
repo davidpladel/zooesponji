@@ -12,6 +12,7 @@ import { askQuit } from '../systems/platform';
 import { getSession } from '../systems/session';
 import { menuLessons } from '../core/lessons';
 import type { TutorialSceneData } from './TutorialScene';
+import { newLook } from '../ui/look';
 import { addIcon, type IconName } from '../ui/icons';
 import { makePressable } from '../ui/press';
 import { addUiText } from '../ui/text';
@@ -205,13 +206,26 @@ export class SettingsScene extends Phaser.Scene {
     chip.setData('on', on);
   }
 
+  /** Raya coral de lado a lado de la rodaja. */
+  private slash(size: number, cy: number): Phaser.GameObjects.Graphics {
+    const r = size * 0.28;
+    const g = this.add.graphics({ y: cy });
+    for (const [width, color] of [[0.11, 0xffffff], [0.06, 0xe8493c]] as const) {
+      g.lineStyle(size * width, color).lineBetween(-r, r, r, -r);
+      g.fillStyle(color).fillCircle(-r, r, (size * width) / 2).fillCircle(r, -r, (size * width) / 2);
+    }
+    return g;
+  }
+
   /** Repinta una ficha cuadrada (el contenedor se conserva: es el que recibe los toques). */
   private paintChip(chip: Phaser.GameObjects.Container, o: Chip): void {
     const size = chip.width;
     const cy = -size * 0.04;
     chip.removeAll(true);
     chip.add(pillImage(this, size, size, o.color, size * 0.26));
-    if (o.icon) chip.add(addIcon(this, 0, cy, o.icon, size * 0.56).setAlpha(o.dim ? 0.55 : 1));
+    if (o.icon) chip.add(addIcon(this, 0, cy, o.icon, size * 0.56).setAlpha(o.dim ? (newLook() ? 0.85 : 0.55) : 1));
+    // Con los menús nuevos, lo apagado va además tachado: el gris solo no lo decía.
+    if (o.dim && newLook()) chip.add(this.slash(size, cy));
     if (o.text) chip.add(addUiText(this, 0, cy, o.text, textStyle(Math.round(size * 0.4), '#ffffff', PILL[o.color].stroke)).setOrigin(0.5));
     // El nombre va debajo y, si no cabe en su hueco, en dos líneas (nunca más pequeño de 16 px).
     const labelSize = Math.max(16, Math.round(size * 0.22));

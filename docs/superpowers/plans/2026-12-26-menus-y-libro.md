@@ -114,11 +114,11 @@ mejora 6, y bloque 6 de su plan.
 
 **Ficheros:** `SettingsScene.ts`, `TutorialOfferScene.ts`, `QuitScene.ts`, `AdOfferScene.ts`, `UpdateNoticeScene.ts`, `PollNoticeScene.ts`.
 
-- [ ] Ajustes: rodajas; apagado, gris y tachado. Lista de idiomas, con tablillas; su reparto (`pickerLayout`) no cambia.
-- [ ] Aprender y lecciones: retrato de la cabra, del cerdo embarrado (hoja `barro`) y de la cabra malita (hoja `cuidado`); la mano del juego y ▶ y ✕ sin letras. Sin dibujos, lo de hoy.
-- [ ] Salir: ▶ grande y puerta. Los demás ya tienen el marco: mirar que nada se salga.
-- [ ] De juego: apagar la música la deja tachada y apagada; ▶ y ✕ hacen lo de siempre; ajustes a 568×320 en alemán y árabe. Repetir `lecciones.spec.ts` y `languages.spec.ts`.
-- [ ] Commit `feat(menus): ajustes y avisos que se entienden sin leer`.
+- [x] Ajustes: rodajas; apagado, gris y tachado. Lista de idiomas, con tablillas; su reparto (`pickerLayout`) no cambia.
+- [x] Aprender y lecciones: retrato de la cabra, del cerdo embarrado (hoja `barro`) y de la cabra malita (hoja `cuidado`); la mano del juego y ▶ y ✕ sin letras. Sin dibujos, lo de hoy.
+- [x] Salir: ▶ grande y puerta. Los demás ya tienen el marco: mirar que nada se salga.
+- [x] De juego: apagar la música la deja tachada y apagada; ▶ y ✕ hacen lo de siempre; ajustes a 568×320 en alemán y árabe. Repetir `lecciones.spec.ts` y `languages.spec.ts`.
+- [x] Commit `feat(menus): ajustes y avisos que se entienden sin leer`.
 
 ### Parte 6: comer, limpiar y curar (**Blender**)
 

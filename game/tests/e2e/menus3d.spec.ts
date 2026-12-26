@@ -129,3 +129,63 @@ test('mapa: la cabeza de la cuidadora está donde ella, y tocar los pandas la ll
     .toBeLessThanOrEqual(1);
   expect(errors).toEqual([]);
 });
+
+for (const size of [[568, 320], [1280, 800], [1024, 768]] as [number, number][])
+  test(`portada: el arco se ve entero, ▶ entra y su fondo se suelta (${size.join('×')})`, async ({ page }) => {
+    await needsArt(page);
+    await page.setViewportSize({ width: size[0], height: size[1] });
+    await page.goto('/?sin-tutorial&vista=b');
+    await page.waitForFunction(() => window.__ZOO__?.titlePlayPos());
+    const bg = await page.evaluate(() => {
+      const image = ((window as unknown as Lab).__GAME__.scene.getScene('Title').children.list as Phaser.GameObjects.Image[]).find((o) => o.texture?.key === 'title-bg-3d')!;
+      return { left: image.x - image.displayWidth / 2, top: image.y, w: image.displayWidth, h: image.displayHeight };
+    });
+    // El arco ocupa ese trozo del dibujo (`portada_fondo.py`).
+    expect(bg.left + bg.w * 0.365).toBeGreaterThanOrEqual(0);
+    expect(bg.left + bg.w * 0.635).toBeLessThanOrEqual(size[0]);
+    expect(bg.top + bg.h * 0.17).toBeGreaterThanOrEqual(0);
+    expect(bg.top + bg.h * 0.63).toBeLessThanOrEqual(size[1]);
+    const play = (await page.evaluate(() => window.__ZOO__!.titlePlayPos()))!;
+    await page.mouse.click(play.x, play.y);
+    await expect.poll(() => page.evaluate(() => window.__ZOO__!.activeScenes())).toContain('World');
+    expect(await page.evaluate(() => (window as unknown as Lab).__GAME__.textures.exists('title-bg-3d'))).toBe(false);
+  });
+
+test('ajustes: la música apagada queda en gris y tachada; al encenderla, no', async ({ page }) => {
+  await enter(page, 'b');
+  await page.mouse.click(44, 390 - 44);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.activeScenes())).toContain('Settings');
+  const look = () =>
+    page.evaluate(() => {
+      const scene = (window as unknown as Lab).__GAME__.scene.getScene<Phaser.Scene & { toggles: Map<string, Phaser.GameObjects.Container> }>('Settings');
+      const chip = scene.toggles.get('music')!;
+      return { on: chip.getData('on') as boolean, slashed: chip.list.some((o) => o.type === 'Graphics') };
+    });
+  const at = await page.evaluate(() => (window as unknown as Lab).__GAME__.scene.getScene<Phaser.Scene & { togglePos(k: string): { x: number; y: number } }>('Settings').togglePos('music'));
+  const first = await look();
+  expect(first.slashed).toBe(!first.on);
+  await page.mouse.click(at.x, at.y);
+  await expect.poll(look).toEqual({ on: !first.on, slashed: first.on });
+});
+
+for (const lesson of ['inicio', 'limpieza', 'clinica', 'montar'])
+  test(`el aviso de aprender (${lesson}) no lleva letras, y ✕ vuelve al parque`, async ({ page }) => {
+    await needsArt(page);
+    const errors = await enter(page, 'b');
+    await page.evaluate((l) => {
+      const world = (window as unknown as Lab).__GAME__.scene.getScene('World');
+      world.scene.pause();
+      world.scene.launch('TutorialOffer', { lesson: l });
+    }, lesson);
+    await page.waitForFunction(() => window.__ZOO__!.tutorialOfferPos('skip') !== null);
+    const parts = () => page.evaluate(() => {
+      const list: { type: string; texture?: { key: string }; list?: { type: string }[] }[] = (window as unknown as Lab).__GAME__.scene.getScene('TutorialOffer').children.list as never;
+      return { texts: list.flatMap((o) => [o, ...(o.list ?? [])]).filter((o) => o.type === 'Text').length, animal: list.some((o) => o.texture?.key === 'madera-retratos') };
+    });
+    await expect.poll(parts).toEqual({ texts: 0, animal: true });
+    const skip = (await page.evaluate(() => window.__ZOO__!.tutorialOfferPos('skip')))!;
+    await page.mouse.click(skip.x, skip.y);
+    await expect.poll(() => page.evaluate(() => window.__ZOO__!.activeScenes())).not.toContain('TutorialOffer');
+    expect(await page.evaluate(() => window.__ZOO__!.activeScenes())).toContain('World');
+    expect(errors).toEqual([]);
+  });
