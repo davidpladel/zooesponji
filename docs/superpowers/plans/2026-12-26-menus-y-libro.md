@@ -7,6 +7,9 @@
 **Turnos** ([noche del 26](2026-12-26-noche-parque.md)): las partes 0 a 5 y la 7 solo necesitan «Te toca el juego». La 6 necesita además «Te toca Blender». Cada parte
 funciona sola y acaba en su commit: se puede parar entre dos cualesquiera.
 
+**Orden de esta noche (la principal, 2026-12-26):** se empieza cuando `parque-recintos` escriba «Te toca el juego», con las partes 0 a 5 y la 7. Cuando `elefantes-3d` pida
+el juego, se acaba la parte en marcha, se guarda y se le cede con «Te toca el juego»; después se vuelve.
+
 ## Normas
 
 - Con la vista de siempre no cambia nada: el interruptor es **uno**, `newLook()`, y se mira dentro de las piezas de `ui/`, no en cada escena, siempre que se pueda.
@@ -47,7 +50,7 @@ y `tests/e2e/menus3d.spec.ts`.
 - [ ] `addPillButton`: con `newLook()`, si solo lleva icono, rodaja; si lleva letras, tablilla del mismo color. El orden y el encoger de los textos no cambian.
 - [ ] `addPanel`, `addRibbonTitle`, `addCloseBadge` y `addTile`: su textura nueva. Con esto **todas** las ventanas cambian de marco de una vez.
 - [ ] `addHudButton`: rodaja de papel y, dentro, `tienda_fachada` y `tablero_mapa` de la lámina del parque (`park3d()`); sin ella, el dibujo de hoy.
-- [ ] Cruz verde con huella: mirar primero si `interior-clinica` ya la ha hecho. Si no, aquí, pintada por código y solo con la vista nueva; la de siempre, cuando lo confirme David.
+- [ ] Cruz verde con huella: ya está puesta en todo menos en el iconito `CLINIC_ICON` del botón, que espera a David. **No se toca, ni su prueba:** la rodaja lleva dentro el icono que haya.
 - [ ] Contador: pastilla detrás, dentro del mismo contenedor; `set()` la ajusta. Si la de «sin leer» ya está, solo cambia su textura.
 - [ ] `toastPlace(size, screen, keeper, counter)`: arriba en el centro; si pisa el contador, a su derecha; si pisa a la cuidadora, abajo. Unitaria en 568×320, 800×360, 844×390 y 1280×800,
   con aviso corto y de dos líneas. Con `place: 'right'` (la tienda), como hoy.
@@ -79,6 +82,7 @@ y `tests/e2e/menus3d.spec.ts`.
 - [ ] Mesa de madera detrás; tocarla sigue cerrando. Marco de madera por fuera del zoo, sin quitarle sitio.
 - [ ] `keeperIcon` devuelve la cabeza: recorte de `quieta0` (el 56 % de arriba), en un círculo de papel con aro amarillo. A caballo, la cara del caballo al lado. El centro del círculo es su sitio.
 - [ ] Lo cerrado: gris y candado en un círculo oscuro, dentro de su icono.
+- [ ] Al comprar, el mapa se abre y parpadean los recintos (elegido por David; «sin leer», mejora 6). Eso se construye en la 2.14.0: aquí solo se deja sitio a un aro que no sea amarillo.
 - [ ] De juego: con `vista=b&mapa=grande` se abre, la cabeza está donde la cuidadora y tocar pandas la lleva. Repetir `mapa.spec.ts` y las del mapa de `parque3d.spec.ts`.
 - [ ] Commit `feat(mapa): mesa de madera y la cabeza de la cuidadora`.
 
