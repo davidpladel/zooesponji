@@ -1,7 +1,7 @@
 # Luna en 3D
 
-**Estado (2026-12-26): aprobada por David («Luna perfecta»).** Su forma, color, brillo y tamaño (18 px) ya no se cambian. Los guiones de los
-movimientos y de los dos retratos están escritos; faltan sus dibujos, con el turno de Blender, y ponerla en el juego. Viene del [paquete D](2026-12-26-todo-nuevo-design.md). Cómo es ella no se describe aquí.
+**Estado (2026-12-26): aprobada por David («Luna perfecta»).** Su forma, color, brillo y tamaño (18 px) ya no se cambian. Sus movimientos y los dos
+retratos están dibujados; falta que David la vea moverse y ponerla en el juego. Viene del [paquete D](2026-12-26-todo-nuevo-design.md). Cómo es ella no se describe aquí.
 
 ## Lo primero: cuatro imágenes
 
@@ -31,13 +31,14 @@ Salen del modelo aprobado: comprobado que, sin postura, las piezas quedan exacta
 
 Todas miran a la izquierda, como las demás especies. Son las del paquete D más las cinco de pie, que son norma en todas. El peluche lo hace la tienda.
 
-Comprobado sin Blender: bocetos de cada movimiento y el guion con un Blender de mentira. **Sin comprobar:** cómo quedan dibujados y en marcha.
+Dibujados el 2026-12-26: dos hojas de 154 KB en total (unos 9 MB en memoria). Ningún dibujo toca el borde. Corregido al mirarlos: de espaldas no se veía el
+rabo, negro sobre negro; ahora lo menea más hacia los lados. Para verlos: `luna-gestos.png` y `luna-gestos.gif`, en `art-work/luna-3d/` del repo privado.
 
 ## Lo que falta
 
-1. Con el turno de Blender: muestra de cada movimiento, las hojas, la tira y los dos retratos.
+1. Que David la vea moverse.
 2. Ponerla en el juego con sus pruebas (hoy usa la hoja 2D de mascotas: `createPet` y `petPortrait` en `Actors.ts`).
-3. Que David la vea moverse.
+3. Su retrato en la lámina del libro (`menus-3d/retratos.py`), que hoy solo recoge animales con hoja de comida.
 
 ## Estadísticas
 
