@@ -22,7 +22,7 @@ Las reglas de `core/park.ts` no cambian: cuántos hay, velocidades, moneda y dos
 **Estadísticas:** ninguna nueva; `squirrel-tapped` y `peacock-tapped` siguen igual.
 **Pruebas:** unitarias de árboles, alto de la copa y orden de los dibujos; de juego, dar grano (normal, antes de dos minutos y yéndose a mitad), tocar una ardilla, verla subir, hoja que tarda y pantalla baja apaisada. `parque.spec.ts` y
 `revision-213.spec.ts` miran los dibujos de hoy, con la vista de siempre, y siguen igual: cuando se encienda la vista nueva habrá que cambiarlas, explicándolo antes.
-Las nuevas, en `pavos-ardillas-3d.spec.ts`: **escritas y sin lanzar**; hasta que salgan los dibujos de Blender, solo puede pasar la de «sin sus hojas».
+Las nuevas, en `pavos-ardillas-3d.spec.ts`: **escritas y sin lanzar**.
 
 ## 2. Ovejas que suben a la loma y a los fardos
 
@@ -48,7 +48,7 @@ un salto del cuello de 9 px. Los ocho caben en los huecos que ya sobran en su ho
 Medido en los dibujos de hoy: el morro queda a 63 px del suelo, y a 72 con el cuello estirado del todo. Las puntas de los ramos se ven a unos 58 px en la acacia de tamaño 1 y algo más abajo en las otras dos; las hojas siguen hacia
 arriba. Con el cuello a medio estirar, el morro cae dentro del ramo en las tres.
 
-- [ ] Para `jirafas_juego.py`, dentro de `if SHEET == "paseo":` (de medio lado, como al beber):
+- [x] Para `jirafas_juego.py`, dentro de `if SHEET == "paseo":` (de medio lado, como al beber):
 
 ```python
 ALTO = dict(view=62, yaw=0, estira=.5, nod=-14, lid=None)
@@ -63,14 +63,14 @@ F["alto3"] = de(ALTO, boca="poco", happy=(1, 1), tilt=-5, orejas=6)
 - [x] Se ponen a 22 px del ramo, por fuera, mirando al tronco y un poco por delante, para que la cabeza se pinte sobre las hojas. Una jirafa por árbol. Solo valen los sitios en suelo libre.
 - [x] Copia de cómo beben (`drink` en `Pens.ts`): unas ganas propias cada 45 s, ir, comer unos 6 s y volver a pasear. Beber manda. Se corta si la llaman, está malita o empieza el tutorial.
 - [x] Al agarrar, tres hojitas que caen, si no se ha pedido «reducir movimiento».
-- [ ] Al importar los dibujos: mirar que el morro cae en la rama (`reach: 22`, a ojo) y que las hojitas salen de su boca.
-- [ ] Pruebas (unitarias en verde; la de juego, escrita en `trepar.spec.ts` y sin lanzar: se salta hasta que haya dibujos): llega y come con el morro dentro del ramo en los tres árboles; se corta al llamarla; dos jirafas no van al mismo árbol; no pisa el agua ni la valla; con el mapa de hoy, nada.
+- [ ] Al importar los dibujos: mirar que el morro cae en la rama (`reach: 22`; medido en los dibujos, el morro queda a 23 px del centro y a 58 del suelo) y que las hojitas salen de su boca.
+- [ ] Pruebas (unitarias en verde; la de juego, escrita en `trepar.spec.ts` y sin lanzar): llega y come con el morro dentro del ramo en los tres árboles; se corta al llamarla; dos jirafas no van al mismo árbol; no pisa el agua ni la valla; con el mapa de hoy, nada.
 
 **Estadísticas de 2 y 3:** ninguna; el niño no toca nada nuevo.
 
 ## Orden y dudas
 
-1. Con Blender: muestra de pavo y ardillas, mirarla, todos los dibujos, y los ocho de las jirafas.
-2. Con el juego: **código hecho el 2026-12-26.** Falta importar los dibujos, mirarlo en pantalla y lanzar las pruebas de juego.
+1. **Dibujos sacados el 2026-12-26** (repo privado, `a3d4542`): el pavo abre la cola con los ojos abiertos (David). Eran: muestra de pavo y ardillas, mirarla, todos los dibujos, y los ocho de las jirafas.
+2. Con el juego: **código hecho el 2026-12-26.** Los dibujos están importados. Falta mirarlo en pantalla y lanzar las pruebas de juego.
 
 - Sin dudas abiertas. Los ocho dibujos de las jirafas, en este turno de Blender, después de pavos y ardillas.
