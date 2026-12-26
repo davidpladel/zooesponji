@@ -129,11 +129,10 @@ pfill(CLINIC_DOOR_X, CLINIC.y + 5, CLINIC_DOOR_X + 1, CY - 3, PATH);
 objects.push({ id: nextId++, name: 'clinica', type: 'clinica', x: (CLINIC.x + OX) * T, y: (CLINIC.y + OY) * T, width: 5 * T, height: 4 * T, rotation: 0, visible: true });
 objects.push({ id: nextId++, name: 'puerta-clinica', type: 'puertaClinica', x: (CLINIC_DOOR_X + OX) * T, y: (CLINIC.y + 4 + OY) * T, width: 2 * T, height: T, rotation: 0, visible: true });
 
-// Acuario (2.13.0): edificio grande de 10x8 en el césped de abajo a la izquierda, entre la avenida del polo y el
-// atajo de abajo, que estaba vacío. La puerta (2) va abajo, donde el dibujo tiene la puerta de cristal (a 3 casillas de
-// su borde izquierdo: la fachada no está en el centro del dibujo, que también enseña el lado derecho), y su camino propio baja recto hasta el atajo de abajo a la izquierda. Antes de comprarlo se ve igual, con candado.
-const AQUARIUM = { x: 16, y: 78, w: 10, h: 8 };
-const AQUARIUM_DOOR_X = AQUARIUM.x + 3;
+// Acuario: el edificio más grande del zoo (cúpula con su estanque alrededor, David 2026-12-26), en el césped entre la avenida
+// del polo y el atajo de abajo. 14x12 casillas; la puerta (2), en el centro de abajo, y su camino baja recto hasta el atajo.
+const AQUARIUM = { x: 13, y: 74, w: 14, h: 12 };
+const AQUARIUM_DOOR_X = AQUARIUM.x + 6;
 fill(AQUARIUM.x, AQUARIUM.y, AQUARIUM.x + AQUARIUM.w - 1, AQUARIUM.y + AQUARIUM.h - 1, BUILDING);
 fill(AQUARIUM_DOOR_X, AQUARIUM.y + AQUARIUM.h, AQUARIUM_DOOR_X + 1, AQUARIUM.y + AQUARIUM.h, GATE);
 objects.push({ id: nextId++, name: 'acuario', type: 'acuario', x: AQUARIUM.x * T, y: AQUARIUM.y * T, width: AQUARIUM.w * T, height: AQUARIUM.h * T, rotation: 0, visible: true });
