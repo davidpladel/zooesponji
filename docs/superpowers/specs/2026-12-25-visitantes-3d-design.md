@@ -44,7 +44,8 @@ cuidadora, o que el móvil vaya a tirones.
 - **`cuidador-alto`, sin gorra:** se tiene que ver su pelo, liso y peinado hacia delante. **`cuidador-bajo`,** de un castaño más claro.
 - **`volantes`, con las gafas rosas.**
 - Repasar brazos y piernas de todos, y el león de peluche de `sofi`, que parecía hecho de trozos sueltos.
-- **`iker` no monta a caballo.**
+- **`iker` no monta a caballo, y `wen`, el abuelo del bastón, tampoco** (2026-12-26).
+- **`grupo-nina`, con dos coletas altas** en vez de trencitas, goma amarilla, frente despejada y cejas más marcadas (2026-12-26).
 - **Más visitantes, chicos y chicas de distintas culturas.** El número y quiénes son es propuesta: seis más.
 - **Una familia brasileña que va siempre junta:** dos adultos y un niño. Con ella son **26 en total**.
 
@@ -55,7 +56,7 @@ Veintiséis visitantes, para que **no se repita ninguno**. Los dos cuidadores va
 
 | Archivo | Quién | Por lo que se le reconoce de lejos | Gesto propio | Alto (px) |
 |---|---|---|---|---|
-| `grupo-nina` | **Grupo de cuatro que va junto** (David): niña, la mayor de los dos niños, pelo castaño largo con raya en medio, recogido atrás | **Trencitas a los lados**, **gafas moradas**, sonrisa suave; **vestido berenjena** de terciopelo con manga abullonada, camiseta blanca de manga larga debajo, medias claras y botas negras de cordones | Se coloca las gafas | 30 |
+| `grupo-nina` | **Grupo de cuatro que va junto** (David): niña, la mayor de los dos niños, pelo castaño oscuro con raya en medio | **Dos coletas altas** con goma amarilla, **gafas moradas**, sonrisa; **vestido berenjena** de terciopelo con manga abullonada, camiseta blanca de manga larga debajo, medias claras y botas negras de cordones | Se coloca las gafas | 30 |
 | `amara` | Niña de piel muy oscura | **Dos moños redondos** con lazos, audífono y vestido naranja | Gira y le vuela el vestido | 27 |
 | `volantes` | Niña que pasea **suelta** (David), sonrisa grande; pelo castaño largo y liso, **suelto**, con mechones finos en la frente | **Gafas rosas rectangulares**, bien grandes; camiseta blanca de manga corta **con volantes**. Propuesta: falda de vuelo amarilla y zapatillas rojas | Se pone de puntillas, con la mano de visera, para ver mejor | 28 |
 | `iker` | Niño de piel tostada, rizos negros | **Silla de ruedas** con ruedas amarillas; jersey turquesa | Levanta los brazos, contento | 26 |
@@ -87,10 +88,10 @@ Veintiséis visitantes, para que **no se repita ninguno**. Los dos cuidadores va
 - Catorce mujeres y niñas y doce hombres y niños. Trece van sueltos y trece en cinco grupos (cuatro, la familia de tres, dos adultos, dos mujeres y dos abuelos).
 - El plumífero de `mayores-ella`, oliva oscuro y apagado, para que no se confunda con el verde de la cuidadora.
 - **Las dos de rizos no se confunden:** `duo-mujer` lleva la melena negra, más larga, y el collar; `duo2-rizos`, el pelo castaño por los hombros y la franja en V, ancha para que se vea en pequeño.
-- **Las dos niñas con gafas no se confunden:** `volantes` las lleva rosas, con el pelo suelto y ropa clara (blanco y amarillo); `grupo-nina`, moradas, con trencitas y vestido berenjena. De espaldas se ven la melena suelta y la falda amarilla.
+- **Las dos niñas con gafas no se confunden:** `volantes` las lleva rosas, con el pelo suelto y ropa clara (blanco y amarillo); `grupo-nina`, moradas, con dos coletas altas y vestido berenjena. De espaldas se ven la melena suelta y la falda amarilla.
 - Los cuatro del grupo llevan gafas (tres) y blanco (los cuatro, en parte): se les distingue por el alto, el pelo y el color de abajo. Se mira en la lámina a tamaño de juego.
 - Cada rasgo se tiene que ver con el muñeco a su tamaño de juego: el que no se vea, se agranda o se cambia.
-- **De espaldas también se les distingue:** moños, gorra, pañuelo, trencitas, melena cobriza, silla.
+- **De espaldas también se les distingue:** moños, gorra, pañuelo, coletas, melena cobriza, silla.
 - La cuidadora mide 36; los niños, unas tres cuartas partes. El moño, el gorro y los moñitos no cuentan en el alto.
 
 ## El cuerpo común
@@ -300,10 +301,10 @@ Cuando esté la monta (`2026-12-25-monta-3d-design.md`), el visitante es una hoj
 
 - Se aceptan sus puntos de cadera, rodillas, tobillos y manos, y la escala `px por unidad / 6,667`. El cuerpo común ofrece la función que lo coloca con esos puntos, sin escena ni cámara.
 - Son **5 dibujos sentado, uno por vista** (`pie-abajo0`, `pie-lado0`…), en su propia hoja de 144 px (unos 0,3 MB), cargada solo para montar: no entra en las cuentas de abajo. El vaivén lo pone el juego.
-- Son **25 personas y no 8** (ni los cuidadores ni `iker` montan), así que la hoja se llama por la persona (`monta-amara`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
-- **`iker` no monta** (David): va en silla de ruedas. En el código, su ficha lleva `monta: false` y nunca coge un caballo, vaya solo o se pare al lado de uno libre. No tiene hoja `monta-`, y tampoco sale con el dibujo de siempre a caballo.
+- Son **24 personas y no 8** (ni los cuidadores, ni `iker`, ni `wen` montan), así que la hoja se llama por la persona (`monta-amara`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
+- **`iker` y `wen` no montan** (David): uno va en silla de ruedas y el otro con bastón. En el código, su ficha lleva `monta: false` y nunca cogen un caballo, vayan solos o se paren al lado de uno libre. No tienen hoja `monta-`, y tampoco salen con el dibujo de siempre a caballo.
 - Todos se modelan a **7,5 px por unidad, como la cuidadora**, y cada figura ya con su tamaño: la escala sobre el caballo es 1,125 para todos, niños incluidos.
-- Montados llevan las dos manos en las riendas. Bastón, bolsito y peluche no se ven; gorro, gorra, trencitas y moños se quedan. La melena de `duo-mujer` y su collar se quedan. Los vestidos (`laila`,
+- Montados llevan las dos manos en las riendas. Bolsito y peluche no se ven; gorro, gorra, coletas y moños se quedan. La melena de `duo-mujer` y su collar se quedan. Los vestidos (`laila`,
   `amara`, `grupo-nina`, `duo-mujer`) se abren a los lados de la silla, con pantalón o mallas debajo.
 
 **El acuario** sigue con los de siempre hasta que se rehaga por dentro, igual que la cuidadora. La spec de interiores los deja fuera a propósito; cuando le toque,
@@ -378,7 +379,7 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | La silla | No se sienta en el banco ni se agacha | Unitaria |
 | Acaricia una oveja | Corazones como hoy y 3 dentro como mucho | Las de hoy: `ovejas3d`, `zoo-grande` |
 | `iker` anda, se para y cambia de lado | **Las ruedas giran hacia delante** (David) mientras avanza, al ritmo del camino, y se quedan quietas al pararse; mirando a la derecha también van hacia delante | Unitaria; en la lámina de pasos |
-| `iker` se para junto a un caballo libre | No sube nunca; el caballo queda libre para otro | Unitaria |
+| `iker` o `wen` se paran junto a un caballo libre | No suben nunca; el caballo queda libre para otro | Unitaria |
 | Monta a caballo y se baja | No aparecen dos a la vez: el muñeco se esconde mientras se ve la hoja montada | Unitaria; `caballos`, en la tanda final |
 | Tutorial en marcha | Ni gestos ni bancos | Unitaria |
 | La hoja se suelta y vuelve | De siempre, y otra vez en 3D; sin huecos | Unitaria de `SheetUse`, que ya está |
