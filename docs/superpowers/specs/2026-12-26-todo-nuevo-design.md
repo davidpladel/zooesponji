@@ -106,14 +106,15 @@ Las reglas del juego no cambian: hacen lo mismo que hoy, con otro dibujo.
 
 | Animal | Alto en el parque | Posturas | Dibujos |
 |---|---|---|---|
-| **Pavo real** | 20 px sin la cola | Andar en cinco vistas (6 pasos cada una), quieto con respiración (2), picar grano (4) y **abrir la cola de frente (6)**, que se queda abierta y tiembla (2) | 44 |
-| **Ardilla gris** | 9 px | Correr a saltitos en tres vistas (6 cada una), sentada comiendo (3), **subir por el tronco** de espaldas (4) | 25 |
-| **Ardilla roja** | 9 px | Las mismas, con otro color y pinceles en las orejas | 25 |
+| **Pavo real** | 20 px sin la cola | Andar en cinco vistas (6 pasos cada una), de pie en las cinco (5), quieto con respiración (2) y parpadeo (1), picar grano de lado (4) y **abrir la cola de frente (6)**, que se queda abierta y tiembla (2) | 50 |
+| **Ardilla gris** | 9 px hasta las orejas, 12 con la cola | Correr a saltitos en tres vistas (6 cada una), de pie de lado (1), sentada comiendo (3), **subir por el tronco** de espaldas (4) | 26 |
+| **Ardilla roja** | Lo mismo | Las mismas, con otro color y pinceles en las orejas | 26 |
 
 - **Pavo:** cuerpo azul redondo, cuello corto, coronita de tres bolitas. Cola cerrada larga, pero recogida: que no parezca un vestido. Abierta, abanico de una sola pieza
   con 11 «ojos» grandes; ancho, 46 px. Ampliado y a 20 px, los ojos siguen siendo puntos redondos.
 - **Ardillas:** la cola es lo que se ve: tan grande como el cuerpo y en forma de interrogación. Cabeza grande y manos juntas al comer.
-- Hojas de 160 px por dibujo para el pavo y de 96 para las ardillas; unos 6 MB en total, sueltos cuando no están a la vista.
+- Corregido el 2026-12-26 mirando `ParkLife.ts`; guiones listos y cómo se pondrán: [plan de recintos](../plans/2026-12-26-recintos-turno-del-juego.md). Hoy ninguna ardilla se para: la de comer espera decisión.
+- Hojas de 160 px por dibujo para el pavo y de 96 para las ardillas; unos 8 MB en total, sueltos cuando no están a la vista.
 - La subida al tronco se mira con los árboles nuevos: la ardilla desaparece **detrás** de la copa.
 - El maíz que se echa: cuatro granos del paquete A, sueltos.
 
