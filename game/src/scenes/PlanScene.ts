@@ -41,6 +41,8 @@ const FENCE = 0x7b5039;
 const FRAME = 0x5b3a2e;
 const TREE = 0x3f7f3a;
 const TREE_PROPS = new Set(['tree', 'cherry-tree', 'pine', 'palm', 'bush']);
+/** Lo cerrado, con los dibujos del parque nuevo: apagado. */
+const LOCKED_TINT = 0x9aa3a8;
 /** El latido alrededor de la cuidadora. */
 const RING = 0xffd23c;
 
@@ -158,7 +160,8 @@ export class PlanScene extends Phaser.Scene {
       const c = centers[i]!;
       const icon = placeIcon(this, p.place, p.locked);
       if ('texture' in icon) {
-        const img = this.add.image(c.x, c.y, icon.texture);
+        const img = this.add.image(c.x, c.y, icon.texture, icon.frame);
+        if (icon.frame && p.locked) img.setTint(LOCKED_TINT).setAlpha(0.8);
         const k = (size * 0.9) / Math.max(img.width, img.height);
         // A escala entera si cabe (píxeles nítidos).
         img.setScale(k >= 1 ? Math.floor(k) : k);

@@ -62,6 +62,8 @@ export interface ArtManifest {
   dibujos3d: Record<string, Sheet3d>;
   /** El exterior del parque dibujado en Blender; `null` = el de siempre. */
   parque3d: Park3dArt | null;
+  /** El del zoo grande (`zoo-grande.tmj`). */
+  parque3dGrande: Park3dArt | null;
 }
 
 type Loose = Record<string, unknown>;
@@ -222,6 +224,7 @@ export function parseManifest(value: unknown): ArtManifest | null {
   return {
     dibujos3d,
     parque3d: parsePark3d(value.parque3d),
+    parque3dGrande: parsePark3d(value.parque3dGrande),
     props,
     interior,
     acuario,

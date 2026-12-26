@@ -139,26 +139,28 @@ for (const who of existsSync(artWork) ? readdirSync(artWork).filter((d) => d.end
   }
 }
 
-// El exterior del parque (suelo en trozos, láminas de piezas y dónde va cada una): lo deja listo `art-work/parque-3d/parque.py`.
-let parque3d: unknown = null;
-const parkDir = join(artWork, 'parque-3d', 'juego');
-if (existsSync(join(parkDir, 'parque.json'))) {
-  const { mapa, ...park } = JSON.parse(readFileSync(join(parkDir, 'parque.json'), 'utf8')) as {
+// El exterior del parque (suelo en trozos, láminas de piezas y dónde va cada una), uno por mapa: los dejan listos `parque.py` y `parque_grande.py`, en `art-work/parque-3d`.
+function park(folder: string, prefix: string, map: string): unknown {
+  const parkDir = join(artWork, 'parque-3d', folder);
+  if (!existsSync(join(parkDir, 'parque.json'))) return null;
+  const { mapa, ...art } = JSON.parse(readFileSync(join(parkDir, 'parque.json'), 'utf8')) as {
     mapa: string;
     suelo: { trozos: { file: string }[]; lejos: { file: string } };
     laminas: { file: string }[];
     plano?: { file: string };
     vivo?: { agua: Record<string, { file: string }> };
   };
-  for (const image of [...park.suelo.trozos, park.suelo.lejos, ...park.laminas, ...(park.plano ? [park.plano] : []), ...Object.values(park.vivo?.agua ?? {})]) {
-    const file = `parque3d-${image.file}`;
+  for (const image of [...art.suelo.trozos, art.suelo.lejos, ...art.laminas, ...(art.plano ? [art.plano] : []), ...Object.values(art.vivo?.agua ?? {})]) {
+    const file = `${prefix}-${image.file}`;
     writeFileSync(join(outDir, file), readFileSync(join(parkDir, image.file)));
     image.file = file;
   }
-  parque3d = park;
-  const zoo = readFileSync(join(root, 'public/assets/maps/zoo.tmj'), 'utf8').replaceAll('\r\n', '\n');
-  if (createHash('sha1').update(zoo).digest('hex') !== mapa) console.warn('AVISO: el mapa ha cambiado y el parque en 3D es del de antes. Volver a lanzar parque.py.');
+  const zoo = readFileSync(join(root, `public/assets/maps/${map}.tmj`), 'utf8').replaceAll('\r\n', '\n');
+  if (createHash('sha1').update(zoo).digest('hex') !== mapa) console.warn(`AVISO: el mapa ${map} ha cambiado y su parque en 3D es del de antes. Volver a lanzar su programa.`);
+  return art;
 }
+const parque3d = park('juego', 'parque3d', 'zoo');
+const parque3dGrande = park('juego-grande', 'parque3d-grande', 'zoo-grande');
 
 const manifest = {
   version: 1,
@@ -179,6 +181,7 @@ const manifest = {
   parque,
   dibujos3d,
   parque3d,
+  parque3dGrande,
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Arte importado en ${outDir}`);

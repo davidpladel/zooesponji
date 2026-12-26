@@ -138,7 +138,7 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **En pantalla:** `world/Animal3d.ts`. Las hojas se cargan al hacer falta (`hold3d`) y se sueltan cuando no las usa nadie; mientras llegan, o si falta un solo
   dibujo, ese animal sale con el de siempre. A mitad de un gesto no echa a andar; si la cuidadora va a verlo, lo deja.
 - **El exterior del parque en 3D** (`world/Park3d.ts`, `world/ParkAlive.ts`): solo con la vista tumbada y con el arte importado; si falta algo, sale el parque de siempre. El suelo va en
-  trozos que se cargan al acercarse y las piezas, en una lámina. Dónde va cada cosa sale de `parque.json`, que hace `parque.py` (repo privado) leyendo `zoo.tmj`: **si cambia el mapa, hay que volver a
+  trozos que se cargan al acercarse y las piezas, en una lámina. Dónde va cada cosa sale de `parque.json`, que hace `parque.py` (repo privado) leyendo `zoo.tmj`; el del zoo grande, `parque_grande.py`: **si cambia el mapa, hay que volver a
   lanzarlo** (`art:import` avisa). Lo que se mueve no se toca, y se queda quieto con «reducir movimiento». Pruebas: `park3d.test.ts` y `parque3d.spec.ts`.
 - **De pie o tumbado:** todo lo que se añada al parque lleva `standUp(objeto, pie)` o `layFlat(objeto)` (`world/standing.ts`), para la vista tumbada (`core/vista.ts`; en
   desarrollo, `?vista=b`). Los edificios se tocan por toda su fachada. Prueba: `vista.spec.ts`.

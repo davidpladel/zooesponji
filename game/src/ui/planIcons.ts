@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import { ART_KEYS, animalKey, aquariumKey, idleFrame, lookOr } from '../art/art';
+import { ART_KEYS, animalKey, aquariumKey, idleFrame, key3d, lookOr, park3d, park3dKey } from '../art/art';
 import { TEXTURES } from '../config';
 import { MEDALLION, medallionAnimal, type Pixels } from '../core/medallion';
 import type { PlanPlace } from '../core/zooPlan';
@@ -106,8 +106,23 @@ function boardIconTexture(scene: Phaser.Scene): string {
   return key;
 }
 
-/** Textura del icono de un sitio, o el emoji que lo representa si no hay dibujo cargado. */
-export function placeIcon(scene: Phaser.Scene, place: PlanPlace, locked: boolean): { texture: string } | { emoji: string } {
+/** La pieza del parque nuevo de ese sitio: la cara redonda del cartel de su jaula o la fachada. Null con el parque de siempre. */
+function parkIcon(scene: Phaser.Scene, place: PlanPlace): { texture: string; frame: string } | null {
+  const name = place === 'tienda' || place === 'clinica' ? `${place}_fachada` : place === 'tablon' || place === 'camino' ? 'tablon' : isBuildingPen(place) ? 'acuario_fachada' : `jaula_${place}`;
+  const piece = park3d()?.piezas[name];
+  const key = park3dKey(`lamina-${piece?.l}`);
+  if (!piece || !scene.textures.exists(key)) return null;
+  const texture = scene.textures.get(key);
+  const frame = `plano-${name}`;
+  // Del cartel, solo la cara: el poste va debajo.
+  if (!texture.has(frame)) texture.add(frame, 0, piece.x, piece.y, piece.w, name.startsWith('jaula_') ? Math.min(piece.w, piece.h) : piece.h);
+  return { texture: key, frame };
+}
+
+/** Textura del icono de un sitio, o el emoji que lo representa si no hay dibujo cargado. `frame`: del parque nuevo, un recorte de su lámina, en color aunque esté cerrado. */
+export function placeIcon(scene: Phaser.Scene, place: PlanPlace, locked: boolean): { texture: string; frame?: string } | { emoji: string } {
+  const drawn = parkIcon(scene, place);
+  if (drawn) return drawn;
   const suffix = locked ? 'gris' : 'color';
   if (place === 'tienda' || place === 'clinica') {
     const base = place === 'tienda' ? shopIconTexture(scene) : clinicIconTexture(scene);
@@ -131,7 +146,9 @@ export function placeIcon(scene: Phaser.Scene, place: PlanPlace, locked: boolean
 export function keeperIcon(scene: Phaser.Scene, horseLook: string | null): { keeper: string; keeperFrame?: number; horse?: string; horseFrame?: number } {
   const art = scene.textures.exists(ART_KEYS.keeper);
   const keeper = art ? { keeper: ART_KEYS.keeper, keeperFrame: idleFrame('down') } : { keeper: TEXTURES.keeper };
-  if (!horseLook) return keeper;
+  const dressed = key3d('cuidadora-parque');
+  // A caballo sigue la de siempre, como en el zoo.
+  if (!horseLook) return park3d() && scene.textures.exists(dressed) ? { keeper: dressed, keeperFrame: 0 } : keeper;
   const horse = animalKey(lookOr(horseLook, 'caballo'));
   return scene.textures.exists(horse) ? { ...keeper, horse, horseFrame: idleFrame('right') } : keeper;
 }

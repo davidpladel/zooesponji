@@ -9,8 +9,8 @@ import { getCommunity } from '../systems/community';
 import { besideStanding } from '../core/vista';
 import { parkPiece } from './Park3d';
 import { ratioOf, standUp } from './standing';
+import { placeLabel } from '../ui/theme';
 
-const LABEL_STYLE = { fontFamily: 'sans-serif', fontSize: '9px', color: '#ffffff', stroke: '#000000', strokeThickness: 2 };
 /** Alrededor del tablón, un toque cuenta como tocarlo (px de mundo). */
 const HIT = 14;
 
@@ -34,7 +34,7 @@ export class Board {
     const base = (info.standTile.y + 1) * TILE_SIZE;
     this.center = { x, y: base - 10 };
     const art = this.paint(scene);
-    const label = scene.add.text(0, -30, t('board.label'), LABEL_STYLE).setOrigin(0.5).setResolution(4);
+    const label = scene.add.text(0, -30, t('board.label'), placeLabel()).setOrigin(0.5).setResolution(4);
     this.star = scene.add.text(14, -30, '⭐', { fontSize: '10px' }).setOrigin(0.5).setResolution(4);
     this.group = standUp(scene.add.container(x, base, [art, label, this.star])).setDepth(depthForY(base));
     this.starTween = scene.tweens.add({ targets: this.star, scale: 1.4, alpha: 0.5, duration: 600, yoyo: true, repeat: -1 });

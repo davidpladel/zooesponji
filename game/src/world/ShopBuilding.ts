@@ -9,6 +9,7 @@ import { SHOP_UNLOCK_COINS } from '../data/shop';
 import { t } from '../data/strings';
 import { parkPiece } from './Park3d';
 import { facadeOf, standUp } from './standing';
+import { placeLabel } from '../ui/theme';
 
 export type ShopDoorEvent = 'open' | 'locked' | null;
 
@@ -36,13 +37,7 @@ export class ShopBuilding {
       standUp(scene.add.text(cx, cy, '🏪', { fontSize: '26px' }), base).setOrigin(0.5).setResolution(4).setDepth(5);
     }
     standUp(
-      scene.add.text(cx, front3d ? base - front3d.displayHeight : info.y - 6, t('shop.label'), {
-        fontFamily: 'sans-serif',
-        fontSize: '9px',
-        color: '#ffffff',
-        stroke: '#000000',
-        strokeThickness: 2,
-      }),
+      scene.add.text(cx, front3d ? base - front3d.displayHeight : info.y - 6, t('shop.label'), placeLabel()),
       base,
     )
       .setOrigin(0.5)

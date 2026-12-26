@@ -342,7 +342,22 @@ dibujos nuevos: sale el de siempre.
 
 **Plano aprobado por David:** de 117×75 a **184×111 casillas** (David vio 175×109; las jaulas miden lo mismo). Las casillas de más son para que tienda y clínica no tapen a las cabras y para el arroyo de la derecha. Sustituye a «solo crece la de los pingüinos» y a la charca de elefantes de 96×80. Cada jaula sigue en su zona y con las mismas vecinas.
 **Puesto en el juego, apagado:** `?vista=b&mapa=grande`, solo en desarrollo; el de hoy no cambia. Va al lado y no en su lugar porque lleva piezas que solo existen en Blender: sin el parque en 3D saldrían huecos.
-Por ahora se ve con el suelo de siempre. **Falta** el parque dibujado para este mapa (exterior), y al cambiar uno por otro, `share: .5, atMost: 5` en los pingüinos (`looks3d.ts`).
+Al cambiar uno por otro, `share: .5, atMost: 5` en los pingüinos (`looks3d.ts`).
+
+**Su parque dibujado, puesto (2026-12-26); falta que David lo vea.** `parque_grande.py` (repo privado) lo saca entero del mapa y de las curvas de caminos y río:
+
+- **Un parque por mapa:** el manifiesto lleva `parque3d` y `parque3dGrande`, y `park3d()` da el del mapa que se juega. Si falta el suyo, sale el de siempre; nunca el del otro encima.
+- **Suelo:** caminos y río en curva, plaza, puente y las doce jaulas con su suelo y su agua. 32 trozos de 368×444 px del mapa; en un móvil, seis cargados como mucho.
+- **Agua:** el río corre siguiendo la curva, a los dos lados del puente; caen la cascada grande y las de panteras y pingüinos.
+- **Rincones en los claros:** casas del árbol, tobogán, campamento, merienda, molino, cerezos y flechas en casi todos los cruces. Delante de la cascada grande, ni árboles ni farolas.
+- **Todo mira a su camino:** se comprueba al montarlo, y si algo no mira, no sale el parque. Los bancos van de frente o de espaldas, nunca de lado, y papeleras y puestos siempre de frente.
+- **Mapa del botón:** con el parque nuevo, las caras de los carteles, las fachadas y la cuidadora nuevas (también con el mapa de hoy). A caballo sigue la de siempre.
+- **Letra:** tienda, clínica y tablón llevan ya la de los carteles de las jaulas, también en el juego de siempre.
+- **Memoria (calculada, sin medir en un móvil):** piezas 24,6 MB, cada trozo 1,8 MB, agua de las dos rocas 3,7 MB.
+- **Sin sitio:** 30 de las 97 farolas del mapa, las flechas de tres cruces y dos fuentes trompita.
+- **Pendiente:** pedir el suelo unos 220 px antes de que se vea, por los caballos, midiendo la memoria; y las piezas que hay que rehacer en Blender (barca sin pato, ballena, mirador, tablero, piedras de la cascada).
+
+**Estadísticas:** ningún evento nuevo; el mapa del botón conserva los suyos.
 
 | Jaula | Animales | Suelo por dentro, en casillas | Agua, en casillas |
 |---|---|---|---|

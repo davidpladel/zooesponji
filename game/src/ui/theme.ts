@@ -42,6 +42,9 @@ export const PILL: Record<PillColor, { top: string; bottom: string; lip: string;
 };
 
 /** Letra de la interfaz: gordita, con contorno. */
+/** Los nombres que flotan en el parque (jaulas, tienda, clínica, tablón): todos con la misma letra. */
+export const placeLabel = (): Phaser.Types.GameObjects.Text.TextStyle => ({ ...textStyle(7, '#ffffff', '#4e342e'), strokeThickness: 2 });
+
 export function textStyle(size: number, color = '#ffffff', stroke: string = UI.outline): Phaser.Types.GameObjects.Text.TextStyle {
   return {
     fontFamily: FONT_STACK,

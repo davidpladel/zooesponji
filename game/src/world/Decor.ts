@@ -86,7 +86,7 @@ export const Decor = {
       // Cartel de recinto: medallón con el dibujo del animal sobre un poste (2026-11-07): un niño de 5 años no lee.
       // Con el recinto cerrado también sale el animal: así sabe qué hay ahí.
       const pen = signPen(p, enclosures);
-      if (replaced.has(p.prop) && !inPen(p)) {
+      if (replaced.has(p.prop) && (park?.quitaDentro || !inPen(p))) {
         if (pen) signs.push({ penId: pen, x: p.x, y: p.y });
         continue;
       }

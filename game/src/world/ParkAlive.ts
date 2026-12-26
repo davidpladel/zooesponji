@@ -21,7 +21,7 @@ const wantsStill = (): boolean => typeof window.matchMedia === 'function' && win
 
 /** Lo que se mueve en el parque: río, cascada, patos, mariposas y hojas. Solo trabaja lo que se ve. */
 export class ParkAlive {
-  private readonly rivers: { strip: Phaser.GameObjects.TileSprite; area: Rect; speed: number }[] = [];
+  private readonly rivers: { strip: Phaser.GameObjects.TileSprite; area: Rect; speed: number; from: number }[] = [];
   private readonly falls: { water: Phaser.GameObjects.Image; spot: ParkLiveArt['cascadas'][number]; area: Rect; frames: number; fps: number }[] = [];
   private readonly ducks: { image: Phaser.GameObjects.Image; path: ParkLiveArt['patos'][number]; area: Rect }[] = [];
   private readonly butterflies: { image: Phaser.GameObjects.Image; home: ParkLiveArt['mariposas'][number]; area: Rect }[] = [];
@@ -38,17 +38,21 @@ export class ParkAlive {
     private readonly add: AddPiece,
   ) {
     const box = (x: number, y: number, rx: number, up: number, down = 12): Rect => ({ x: x - rx, y: y - up, width: rx * 2, height: up + down });
-    for (const r of live.rios)
+    for (const r of live.rios) {
+      const [cos, sin] = [Math.abs(Math.cos(r.giro ?? 0)), Math.abs(Math.sin(r.giro ?? 0))];
+      const [rx, ry] = [(r.ancho * cos + r.alto * sin) / 2, (r.ancho * sin + r.alto * cos) / 2];
       FLOW.forEach((speed, i) => {
         const strip = layFlat(scene.add.tileSprite(r.x, r.y, r.ancho, r.alto, park3dKey(`rio-${i + 1}`)))
           .setTileScale(1 / live.porPx, r.alto / live.agua[`rio-${i + 1}`]!.height)
+          .setRotation(r.giro ?? 0)
           .setDepth(FLAT_DEPTH - 1);
-        this.rivers.push({ strip, area: box(r.x, r.y, r.ancho / 2, r.alto / 2, r.alto / 2), speed });
+        this.rivers.push({ strip, area: box(r.x, r.y, rx, ry, ry), speed, from: r.desde ?? 0 });
       });
+    }
     this.ripples = layFlat(scene.add.graphics()).setDepth(FLAT_DEPTH - 0.5);
     for (const spot of live.cascadas) {
       const { width, height, px = width / 2, py = height, frames = 1, fps = 1 } = live.agua[spot.agua]!;
-      const water = standUp(scene.add.image(spot.x, spot.y, park3dKey(spot.agua), 0)).setOrigin(px / width, py / height).setScale(1 / live.porPx).setDepth(depthForY(spot.y));
+      const water = standUp(scene.add.image(spot.x, spot.y, park3dKey(spot.agua), 0)).setOrigin(px / width, py / height).setScale((spot.e ?? 1) / live.porPx).setDepth(depthForY(spot.y));
       this.falls.push({ water, spot, frames, fps, area: box(spot.x, spot.y, width / live.porPx / 2 + 40, 150, 60) });
     }
     if (this.still) return;
@@ -69,7 +73,7 @@ export class ParkAlive {
     const sees = (area: Rect): boolean => rectsOverlap(area, view);
     for (const r of this.rivers) {
       r.strip.setVisible(sees(r.area));
-      if (r.strip.visible && !this.still) r.strip.tilePositionX = (-(time / 1000) * r.speed) / r.strip.tileScaleX;
+      if (r.strip.visible && !this.still) r.strip.tilePositionX = (r.from - (time / 1000) * r.speed) / r.strip.tileScaleX;
     }
     if (this.drawn) this.ripples.clear();
     this.drawn = false;

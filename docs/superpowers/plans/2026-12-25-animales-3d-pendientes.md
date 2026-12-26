@@ -11,7 +11,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] (2026-12-25, falta que David lo vea) **Mali:** que pele el plátano también cuando se lo dan para comer (ahora solo cuando pasea).
 - [ ] **Jaulas más grandes** (David, 2026-12-25, tras ver las doce láminas; sustituye a «solo crece la de los pingüinos»): sobre todo las de más de dos animales, «quedan muy muy pequeñas».
       David da permiso para agrandar el zoo entero lo que haga falta. La de las jirafas, cebras y gacelas, mucho más grande. El agua donde nadan los animales, más grande todavía.
-- [ ] **Plano del zoo grande, aprobado por David** (2026-12-25): 175×109 casillas, cada jaula en su zona. Medidas en la spec del parque, «El zoo grande»; mapa puesto en el juego, apagado (`?vista=b&mapa=grande`); falta el parque dibujado para él.
+- [ ] **Plano del zoo grande, aprobado por David** (2026-12-25): 175×109 casillas, cada jaula en su zona. Medidas en la spec del parque, «El zoo grande»; mapa puesto en el juego, apagado (`?vista=b&mapa=grande`), con su parque dibujado (2026-12-26). Falta que David lo vea.
       Al trazarlo con caminos y río en curva, paseo hasta la cascada, y tienda y clínica sin tapar a las cabras, queda en 184×111 casillas.
 - [ ] **La cuidadora corre cuando va lejos** (David), con su movimiento de correr. Lejos es tocar cerca de los bordes de lo que se ve, o elegir en el mapa un sitio fuera de la pantalla.
       A caballo, mucho más rápido y trotando. Spec `2026-12-25-correr-y-trotar-design.md` y su plan, escritos; láminas, cuando le toque Blender.
@@ -26,7 +26,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       Los objetos del parque sí pueden taparla; los avisos y mensajes del juego, no. Revisarlos todos.
       Visto en el código: precios y nombres de tienda, clínica, acuario y jaulas van en la capa de arriba del todo (10000), también en la vista de siempre, la de Play.
 - [ ] **Viento más espectacular** (David, jugando): se ve bien en algunos árboles; añadir banderines u otras cosas que se muevan.
-      Hechos: banderines, estandartes que ondean, molinillos, y árboles y flores que se doblan más. Falta que David lo vea y volver a colocarlos en el zoo grande.
+      Hechos: banderines, estandartes que ondean, molinillos, y árboles y flores que se doblan más. Puestos también en el zoo grande. Falta que David lo vea.
 - [ ] **Pato en la barca de la entrada** (David, 2026-12-25): a su hijo no le gusta. Quitarlo de la barca; los patos, nadando.
 - [ ] **Repaso del parque del 2026-12-25** (lo pidió David; visto en las capturas del exterior):
       - [ ] Ballena tumbada en la hierba junto al acuario: parece varada. En un estanque, despierta y con chorro.
@@ -39,11 +39,18 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       - [x] Nidos de los pingüinos: parecen botones. Leones: una cueva o roca alta para tumbarse. Hecho para el zoo grande; falta que David lo vea.
             Que el león suba a la roca es código: con la spec de trepar y jugar.
       - [ ] Silla de montar de la valla del establo: sigue en píxeles. Cartel del establo: gallina puesta en el del zoo grande, y sitio de la silla libre.
-      - [ ] Postes con flechas y dibujos en cada cruce del zoo grande, y que no queden claros vacíos (casa del árbol, campamento, tobogán).
+      - [x] Postes con flechas y dibujos en los cruces del zoo grande, y claros con sus rincones (casa del árbol, campamento, tobogán, molino). Tres cruces se quedan sin poste: no cabe. Falta que David lo vea.
       - [ ] Botones de tienda y mapa: siguen en píxeles.
       - [ ] **Cruz de la clínica: verde con una huella blanca** (decidido por David, 2026-12-25), en la fachada y en todo el juego (`game/src/ui/redCross.ts`).
 - [ ] **Acuario por fuera, con forma de cúpula** (David, 2026-12-25): a una niña le pareció feo; hoy es una caja larga con tejado a rayas. Gran cúpula de cristal con el agua y los peces dentro, en el estilo del juego.
       Primero, dos propuestas para que David elija. Los edificios reales son solo referencia: ni copiarlos ni poner sus marcas.
+      Más grande que las tiendas y con mucho más volumen, con efecto WOW (David, 2026-12-26): el edificio más grande del zoo, aunque haya que darle más sitio en el mapa.
+- [ ] **Cambios de David a las jaulas grandes** (2026-12-26). Leones y patos, aprobados.
+      - [ ] Sabana: menos simétrica, y acacias más altas que las jirafas para que coman de ellas.
+      - [ ] Elefantes: la charca a la izquierda en una jaula y a la derecha en la otra, con formas distintas.
+      - [ ] Cerdos y ovejas: más cosas.
+      - [ ] Caballos: la silla de montar cerca de la entrada, en 3D.
+- [x] **Ojos de los elefantes:** A, confirmado por David tras verlos junto a los A2 (2026-12-26).
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
       Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Abiertas también dentro del juego con el mapa grande (`mapa-grande.spec.ts`).
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
@@ -86,7 +93,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] **Parque nuevo, exterior:** caminos curvos, estanque con puente, arco de entrada, árboles, farolas, papeleras, fachadas, carteles y mapa. Vivo: agua, viento,
       flores y bichitos. Cada jaula, en su sitio de hoy. En el juego desde el 2026-12-25, apagado (`?vista=b`); «El exterior en el juego» en la spec del parque.
   - [ ] Que David lo vea, y medirlo en su móvil.
-  - [ ] Volver a colocarlo todo cuando entre el mapa del zoo grande: el código vale, los sitios no.
+  - [x] Volver a colocarlo todo cuando entre el mapa del zoo grande: el código vale, los sitios no.
   - [ ] Encenderlo para todos (`GROUND_RATIO` en `core/vista.ts`), con los interiores ya puestos.
 - [ ] **Parque nuevo, recintos:** todas las jaulas con el mismo estilo. En el establo, que los caballos no tapen a las gallinas en la puerta.
   - [x] Dibujadas y montadas las doce por dentro (2026-12-25), fuera del juego. Falta que David las vea.

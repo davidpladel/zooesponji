@@ -5,6 +5,7 @@ import type { ClinicInfo } from '../core/tiledmap';
 import { CLINIC_COST } from '../data/shop';
 import { t } from '../data/strings';
 import type { Rect } from '../core/interaction';
+import { placeLabel } from '../ui/theme';
 import { addPillButton } from '../ui/widgets';
 import { parkPiece } from './Park3d';
 import { facadeOf, standUp } from './standing';
@@ -42,7 +43,7 @@ export class ClinicBuilding {
     else this.paint(scene, info);
     // Con la fachada nueva, más baja, el nombre va pegado a su tejado: arriba flotaría dentro de la jaula de las cabras.
     const nameY = front ? y + h - front.displayHeight : y - 6;
-    standUp(scene.add.text(x + w / 2, nameY, t('shop.clinic.name'), { fontFamily: 'sans-serif', fontSize: '9px', color: '#ffffff', stroke: '#000000', strokeThickness: 2 }), y + h)
+    standUp(scene.add.text(x + w / 2, nameY, t('shop.clinic.name'), placeLabel()), y + h)
       .setOrigin(0.5)
       .setResolution(4)
       .setDepth(10000);

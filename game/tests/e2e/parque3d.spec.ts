@@ -17,12 +17,12 @@ interface World extends Phaser.Scene {
 }
 interface Lab { __GAME__: Phaser.Game }
 
-async function enter(page: Page, vista: 'a' | 'b'): Promise<string[]> {
+async function enter(page: Page, vista: 'a' | 'b', mapa: 'hoy' | 'grande' = 'hoy'): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`/?sin-tutorial&vista=${vista}`);
+  await page.goto(`/?sin-tutorial&vista=${vista}${mapa === 'grande' ? '&mapa=grande' : ''}`);
   const manifest = await page.request.get('/art/manifest.json');
-  test.skip(!manifest.ok() || !(await manifest.json()).parque3d, 'Solo con el parque en 3D importado');
+  test.skip(!manifest.ok() || !(await manifest.json())[mapa === 'grande' ? 'parque3dGrande' : 'parque3d'], 'Solo con el parque en 3D importado');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = (await page.locator('canvas').boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
@@ -234,6 +234,92 @@ for (const calm of [false, true]) {
     if (calm) await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors = await enter(page, 'b');
     expect(await cloths(page)).toEqual({ flags: true, mills: true, waved: !calm, turned: !calm, stayed: true });
+    expect(errors).toEqual([]);
+  });
+}
+
+/** Lleva a la cuidadora a un sitio del zoo grande y espera a que esté pintado. */
+const standAt = async (page: Page, x: number, y: number) => {
+  await page.evaluate((to) => ((window as unknown as Lab).__GAME__.scene.getScene('World') as World).keeper.moveTo(to[0]!, to[1]!), [x, y]);
+  await expect.poll(async () => { await page.waitForTimeout(400); return painted(page); }).not.toEqual([]);
+};
+test('zoo grande: sale con su parque, y no con el de hoy', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const asked: string[] = [];
+  page.on('request', (r) => { const f = /parque3d-[^?]+/.exec(r.url()); if (f) asked.push(f[0]); });
+  const errors = await enter(page, 'b', 'grande');
+  await expect.poll(async () => (await report(page))?.chunks.length).toBeGreaterThan(0);
+  expect(asked.filter((f) => !f.startsWith('parque3d-grande-'))).toEqual([]);
+  // Leones: su puerta se abre al llegar por el camino.
+  await standAt(page, 896, 896);
+  await expect.poll(async () => (await report(page))!.openGates).toEqual(['leon']);
+  expect(errors).toEqual([]);
+});
+
+test('zoo grande: el río corre a los dos lados del puente y la cascada cae', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const errors = await enter(page, 'b', 'grande');
+  const flow = () =>
+    page.evaluate(() => {
+      const world = (window as unknown as Lab).__GAME__.scene.getScene('World');
+      return (world.children.list as Phaser.GameObjects.TileSprite[]).filter((o) => o.type === 'TileSprite' && o.visible).map((o) => ({ x: o.x, at: o.tilePositionX, left: Math.cos(o.rotation) < 0 }));
+    });
+  await standAt(page, 1160, 1640);
+  const before = await flow();
+  await page.waitForTimeout(500);
+  const after = await flow();
+  expect(before.some((r) => r.x < 1130) && before.some((r) => r.x > 1190)).toBe(true);
+  expect(before.every((r) => r.left)).toBe(true);
+  expect(after.every((r, i) => r.at < before[i]!.at)).toBe(true);
+  // Nada de agua que corre por encima de las tablas.
+  expect(before.filter((r) => r.x > 1134 && r.x < 1186)).toEqual([]);
+  await standAt(page, 2496, 392);
+  expect((await report(page))!.alive!.falls).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('zoo grande: recorriéndolo entero, en un móvil, nunca hay más de seis trozos de suelo ni queda nada sin decir si va de pie', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const errors = await enter(page, 'b', 'grande');
+  const worst = await page.evaluate(async () => {
+    const lab = window as unknown as Lab;
+    const world = lab.__GAME__.scene.getScene('World') as World;
+    world.cameras.main.stopFollow();
+    const at = { x: 200, y: 100 };
+    world.events.on('postupdate', () => world.cameras.main.centerOn(at.x, at.y));
+    const seen = { chunks: 0, pieces: 0, undeclared: [] as string[] };
+    for (at.y = 100; at.y < 1776; at.y += 260)
+      for (at.x = 200; at.x < 2944; at.x += 260) {
+        await new Promise((r) => setTimeout(r, 200));
+        const now = world.park!.report();
+        seen.chunks = Math.max(seen.chunks, now.chunks.length);
+        seen.pieces = Math.max(seen.pieces, now.pieces);
+        seen.undeclared.push(...world.undeclared());
+      }
+    await new Promise((r) => setTimeout(r, 3000));
+    return { ...seen, atRest: lab.__GAME__.textures.getTextureKeys().filter((k) => /^parque3d-\d+$/.test(k)).length };
+  });
+  expect(worst.chunks).toBeGreaterThan(0);
+  expect(worst.chunks).toBeLessThanOrEqual(6);
+  expect(worst.atRest).toBeLessThanOrEqual(6);
+  expect([...new Set(worst.undeclared)]).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+for (const mapa of ['hoy', 'grande'] as const) {
+  test(`el mapa del botón (${mapa}) lleva las caras y los edificios nuevos, y a la cuidadora nueva`, async ({ page }) => {
+    const errors = await enter(page, 'b', mapa);
+    await page.evaluate(() => (window as unknown as { __ZOO__: { openPlan?(): void } } & Lab).__GAME__.scene.getScene<Phaser.Scene & { openPlan(): void }>('World').openPlan());
+    await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Plan'));
+    const drawn = await page.evaluate(() =>
+      ((window as unknown as Lab).__GAME__.scene.getScene('Plan').children.list as Phaser.GameObjects.Image[]).filter((o) => o.type === 'Image').map((o) => `${o.texture.key} ${o.frame.name}`),
+    );
+    const icons = drawn.filter((d) => /^parque3d-lamina-\d+ plano-/.test(d)).map((d) => d.split('plano-')[1]);
+    expect(icons).toEqual(expect.arrayContaining(['jaula_leon', 'jaula_sabana', 'jaula_establo', 'tienda_fachada', 'clinica_fachada', 'acuario_fachada']));
+    // Ningún icono de los de siempre.
+    expect(drawn.filter((d) => d.startsWith('plano-'))).toEqual([]);
+    expect(drawn.some((d) => d.startsWith('3d-cuidadora-parque'))).toBe(true);
+    await page.screenshot({ path: test.info().outputPath('mapa.png') });
     expect(errors).toEqual([]);
   });
 }

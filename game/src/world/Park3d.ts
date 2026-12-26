@@ -8,7 +8,7 @@ import { smoothOnce } from '../core/leon3d';
 import { SheetUse } from '../core/sheetUse';
 import { PENS, isPenId, type PenId } from '../data/pens';
 import { hasKey, t } from '../data/strings';
-import { textStyle } from '../ui/theme';
+import { placeLabel } from '../ui/theme';
 import { openImage } from './openImage';
 import { ParkAlive } from './ParkAlive';
 import { layFlat, standUp } from './standing';
@@ -245,7 +245,7 @@ export class Park3d {
   }
 
   private label(spot: ParkSpot, text: string, y: number): Phaser.GameObjects.Text {
-    return standUp(this.scene.add.text(spot.x, y, text, { ...textStyle(7, '#ffffff', '#4e342e'), strokeThickness: 2 }), spot.y)
+    return standUp(this.scene.add.text(spot.x, y, text, placeLabel()), spot.y)
       .setOrigin(0.5, 1)
       .setResolution(4)
       .setDepth(depthForY(spot.y) + 1);

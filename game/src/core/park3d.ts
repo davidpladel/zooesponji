@@ -3,7 +3,7 @@ import type { ImageInfo } from '../art/manifest';
 
 /**
  * El exterior del parque dibujado en Blender: el suelo del mapa entero, en trozos, y las piezas de pie (vallas, carteles, árboles,
- * bancos…) con su sitio. Todo sale del repo privado (`parque.py`), a partir de `zoo.tmj`. Es solo dibujo: por dónde se anda, qué
+ * bancos…) con su sitio. Todo sale del repo privado (`parque.py` y, el del zoo grande, `parque_grande.py`), a partir de su mapa. Es solo dibujo: por dónde se anda, qué
  * bloquea y qué se toca lo sigue diciendo el mapa.
  */
 export interface ParkGround {
@@ -75,9 +75,10 @@ export interface ParkLiveArt {
   porPx: number;
   /** Grados que se dobla cada planta con el viento. */
   dobla: Record<string, number>;
-  /** Tramos de río (`x`, `y`: su centro), que corren hacia la derecha. */
-  rios: { x: number; y: number; ancho: number; alto: number }[];
-  cascadas: { agua: string; x: number; y: number; ancho: number }[];
+  /** Tramos de río (`x`, `y`: su centro), que corren hacia la derecha o hacia donde diga `giro` (radianes). `desde`: a cuánto del nacimiento empieza, para que el dibujo siga de un tramo al otro. */
+  rios: { x: number; y: number; ancho: number; alto: number; giro?: number; desde?: number }[];
+  /** `e`: tamaño, si no es el suyo. */
+  cascadas: { agua: string; x: number; y: number; ancho: number; e?: number }[];
   /** Los que nadan dando vueltas; `vuelta`, en ms. */
   patos: { p: string[]; x: number; y: number; rx: number; ry: number; vuelta: number; fase: number }[];
   mariposas: { p: string[]; x: number; y: number; z: number }[];
@@ -102,6 +103,8 @@ export interface Park3dArt {
   puestos: ParkSpot[];
   /** Adornos de siempre (fuera de las jaulas) que ya no se pintan: tienen pieza nueva. */
   quita: string[];
+  /** Tampoco se pintan los de dentro de las jaulas: el parque trae los suyos. */
+  quitaDentro?: boolean;
   /** El zoo entero dibujado, para el mapa del botón; sin él, el de colores planos. */
   plano?: ImageInfo;
   /** Sin esto, el parque sale igual pero quieto. */

@@ -41,6 +41,10 @@ describe('parque en 3D: o entero, o el de siempre', () => {
     expect(parseManifest(manifest)?.parque3d).toBeNull();
     expect(parseManifest({ ...manifest, parque3d: { suelo: 1 } })?.parque3d).toBeNull();
     expect(parseManifest({ ...manifest, parque3d: park() })?.parque3d?.quita).toEqual(['tree']);
+    // El del zoo grande va aparte: que falte uno no quita el otro.
+    expect(parseManifest({ ...manifest, parque3d: park() })?.parque3dGrande).toBeNull();
+    const big = parseManifest({ ...manifest, parque3dGrande: { ...park(), quita: ['lamp'] } });
+    expect([big?.parque3d, big?.parque3dGrande?.quita]).toEqual([null, ['lamp']]);
   });
 });
 
@@ -60,6 +64,10 @@ describe('lo que se mueve', () => {
     fuentes: [{ x: 792, y: 696, d: 716, ancho: 1, chorros: [[[0, 48], [18, 3]]] }],
   });
   it('entero, se usa', () => expect(parsePark3d({ ...park(), vivo: vivo() })?.vivo?.flota).toEqual(['barquita']));
+  it('los tramos de un río con curvas y una cascada más pequeña también valen', () => {
+    const curvo = { ...vivo(), rios: [{ x: 5, y: 5, ancho: 60, alto: 60, giro: 3.1, desde: 120 }], cascadas: [{ ...vivo().cascadas[0]!, e: 0.9 }] };
+    expect(parsePark3d({ ...park(), vivo: curvo })?.vivo?.rios[0]?.giro).toBe(3.1);
+  });
   it.each([
     ['falta una tira del río', { ...vivo(), agua: { 'rio-1': image('r1.webp') } }],
     ['una cascada sin sus dibujos', { ...vivo(), cascadas: [{ agua: 'otra', x: 1, y: 1, ancho: 1 }] }],

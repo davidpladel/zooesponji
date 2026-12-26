@@ -65,12 +65,12 @@ export const key3d = (sheetName: string): string => `3d-${sheetName}`;
 /** Texturas del parque en 3D: las láminas de piezas, el suelo en pequeño y sus trozos. */
 export const park3dKey = (name: string | number): string => `parque3d-${name}`;
 
-/** El parque en 3D, si está importado y se ve con la vista tumbada: sus dibujos están hechos para ella. Null, el de siempre. */
+/** El parque en 3D del mapa que se juega, si está importado y se ve con la vista tumbada: sus dibujos están hechos para ella. Null, el de siempre. */
 export function park3d(m: ArtManifest | null = current): Park3dArt | null {
   const { search } = window.location;
-  // El dibujado es el del mapa de hoy: encima del zoo grande no vale.
-  if (zooMapFile(search, import.meta.env.DEV) !== 'zoo') return null;
-  return groundRatio(search, import.meta.env.DEV) < 1 ? (m?.parque3d ?? null) : null;
+  if (groundRatio(search, import.meta.env.DEV) >= 1) return null;
+  // Cada mapa con el suyo: el de uno encima del otro no vale.
+  return (zooMapFile(search, import.meta.env.DEV) === 'zoo' ? m?.parque3d : m?.parque3dGrande) ?? null;
 }
 
 /** Encola en el loader todas las imágenes del manifiesto. */
