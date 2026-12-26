@@ -38,6 +38,7 @@ import { dressKeeper } from '../world/Cuidadora3d';
 import { frame3d } from '../world/Leon3d';
 import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
+import { clearSigns, signAlphas } from '../world/placeSigns';
 import { Mount } from '../world/Mount';
 import { saddleStandImage } from '../ui/saddle';
 import { trackOwnTouches } from '../ui/ownTouch';
@@ -305,6 +306,7 @@ export class WorldScene extends Phaser.Scene {
     this.lookAround();
     this.watchPeacock();
     this.updatePet(delta);
+    clearSigns(this, [this.keeper.object, ...(this.pet ? [this.pet.object] : []), ...this.pens.bodies()]);
     const pos = this.keeperPosition();
     this.watchPens(pos, delta);
     if (this.reachResident(pos)) return;
@@ -650,6 +652,11 @@ export class WorldScene extends Phaser.Scene {
 
   keeperPosition(): Vec {
     return { x: this.keeper.x, y: this.keeper.y };
+  }
+
+  /** Prueba: cuánto se ve de cada cartel del mapa. */
+  signAlphas(): number[] {
+    return signAlphas(this);
   }
 
   /** Prueba: lo que hay en el parque sin decir si va de pie o tumbado (tiene que salir vacío). */

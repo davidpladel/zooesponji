@@ -22,29 +22,38 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       llegaba con el parque en pausa no se pintaba nunca; y un trozo que fallaba no se volvía a pedir. **La imagen exacta que se vio no se ha conseguido repetir:** volver a mirarlo en la próxima copia.
 - [x] **Fuentes de elefante de los caminos, sin agua en movimiento** (David, jugando, 2026-12-25): que echen agua y se mueva.
       Hecho: chorro por la trompa, gotas y ondas. Falta que David lo vea.
-- [ ] **Carteles del juego y la cuidadora** (David, jugando): los de comprar o abrir (la clínica, por ejemplo) le tapan la cabeza al pasar.
+- [x] **Carteles del juego y la cuidadora** (David, jugando): los de comprar o abrir (la clínica, por ejemplo) le tapan la cabeza al pasar.
       Los objetos del parque sí pueden taparla; los avisos y mensajes del juego, no. Revisarlos todos.
       Visto en el código: precios y nombres de tienda, clínica, acuario y jaulas van en la capa de arriba del todo (10000), también en la vista de siempre, la de Play.
+      Hecho el 2026-12-26 con una sola regla para todos (`world/placeSigns.ts`): si tapan a la cuidadora, a Luna o a un animal, se transparentan mientras está detrás. Cambia también lo de siempre. Falta que David lo vea.
 - [ ] **Viento más espectacular** (David, jugando): se ve bien en algunos árboles; añadir banderines u otras cosas que se muevan.
       Hechos: banderines, estandartes que ondean, molinillos, y árboles y flores que se doblan más. Puestos también en el zoo grande. Falta que David lo vea.
-- [ ] **Pato en la barca de la entrada** (David, 2026-12-25): a su hijo no le gusta. Quitarlo de la barca; los patos, nadando.
+- [x] **Pato en la barca de la entrada** (David, 2026-12-25): a su hijo no le gusta. Quitarlo de la barca; los patos, nadando.
+      Hecho en el zoo grande: barca vacía en el río y patos nadando.
 - [ ] **Repaso del parque del 2026-12-25** (lo pidió David; visto en las capturas del exterior):
-      - [ ] Ballena tumbada en la hierba junto al acuario: parece varada. En un estanque, despierta y con chorro.
-      - [ ] Mirador de la cascada: el tejado verde se pierde en la hierba y lo tapan una farola y un arbusto.
-      - [ ] Puentecito de troncos sin agua debajo: al arroyo, o fuera.
-      - [ ] Piedras de la cascada grande: parecen flotar en el agua. Pegarlas a la roca.
-      - [ ] Bancos y papeleras de lado: no se entiende qué son.
-      - [ ] Tablero del mapa: cuatro manchas de color. Que se reconozca el zoo.
-      - [ ] Muchos patos y elefantes de adorno: variar con otros animales.
+      - [x] Ballena tumbada en la hierba junto al acuario: ahora en el estanque del acuario, despierta y con chorro. Falta que David la vea.
+      - [x] Mirador de la cascada: tejado de teja roja, dibujado. En el zoo grande no está puesto: delante de la cascada no va nada alto.
+      - [x] Puentecito de troncos sin agua debajo: fuera del zoo grande.
+      - [x] Piedras de la cascada grande: dos repisas pegadas a la roca y una piedra que asoma de la espuma, con el agua abriéndose. Falta que David las vea.
+      - [x] Bancos y papeleras de lado: en el zoo grande, solo de frente o de espaldas.
+      - [x] Tablero del mapa: lleva el mismo mapa que sale con el botón, en pequeño. Falta que David lo vea.
+      - [x] Muchos patos y elefantes de adorno: en el zoo grande, macetas de león y panda y bancos de león, y menos fuentes de elefante. La de la plaza, igual.
       - [x] Nidos de los pingüinos: parecen botones. Leones: una cueva o roca alta para tumbarse. Hecho para el zoo grande; falta que David lo vea.
             El león ya sube a su roca (`trepar.spec.ts`); arriba se sienta: tumbado no hay dibujo.
       - [ ] Silla de montar de la valla del establo: sigue en píxeles. Cartel del establo: gallina puesta en el del zoo grande, y sitio de la silla libre.
       - [x] Postes con flechas y dibujos en los cruces del zoo grande, y claros con sus rincones (casa del árbol, campamento, tobogán, molino). Tres cruces se quedan sin poste: no cabe. Falta que David lo vea.
       - [ ] Botones de tienda y mapa: siguen en píxeles.
-      - [ ] **Cruz de la clínica: verde con una huella blanca** (decidido por David, 2026-12-25), en la fachada y en todo el juego (`game/src/ui/redCross.ts`).
+      - [ ] **Cruz de la clínica: verde con una huella blanca** (decidido por David, 2026-12-25), en la fachada y en todo el juego (`game/src/ui/clinicCross.ts`).
+            Hecho el 2026-12-26 en la fachada, la comida, la tienda, el tutorial, el edificio de siempre y el letrero de dentro. **Queda rojo el iconito a píxeles del botón de la clínica**, porque una
+            prueba lo exige y David tiene que saberlo antes. Cuando diga que sí, las dos cosas juntas: en `core/guideArt.ts`, un color nuevo en la paleta (`#2e9650`), `CLINIC_ICON` con ese color en
+            vez de `l` y una huella blanca; y en `tests/unit/guia.test.ts`, «roja por dentro» pasa a «verde por dentro», mirando el color nuevo en vez de `l`.
 - [ ] **Acuario por fuera, con forma de cúpula** (David, 2026-12-25): a una niña le pareció feo; hoy es una caja larga con tejado a rayas. Gran cúpula de cristal con el agua y los peces dentro, en el estilo del juego.
       Primero, dos propuestas para que David elija. Los edificios reales son solo referencia: ni copiarlos ni poner sus marcas.
       Más grande que las tiendas y con mucho más volumen, con efecto WOW (David, 2026-12-26): el edificio más grande del zoo, aunque haya que darle más sitio en el mapa.
+      Hechas las dos (2026-12-26): cúpula con un tiburón ballena dentro, puesta en el zoo grande, y un pulpo gigante que abraza el cristal. **Elige David**; rutas en la spec del parque, «Para que David lo revise».
+      - [ ] Retoques, con el próximo turno de Blender: la ballena y el delfín, dentro del foso y medio hundidos; la cola del tiburón ballena, dentro del cristal.
+- [x] **Una segunda cúpula en el zoo grande:** era un banderín azul que al ondear se dibujaba como el acuario. Arreglado el 2026-12-26, con su prueba (`parque3d.spec.ts`).
+- [ ] **Franja azul oscura a la derecha del puente de la entrada:** cambiada por una sombra suave en `suelo_grande.py` (repo privado). Falta volver a montar el parque para que se vea en el juego.
 - [ ] **Cambios de David a las jaulas grandes** (2026-12-26). Leones y patos, aprobados.
       - [ ] Sabana: menos simétrica, y acacias más altas que las jirafas para que coman de ellas.
       - [ ] Elefantes: la charca a la izquierda en una jaula y a la derecha en la otra, con formas distintas.

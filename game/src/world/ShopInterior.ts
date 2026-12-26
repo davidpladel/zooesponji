@@ -4,6 +4,7 @@ import { FALLBACK_SPOTS, interiorLayout, toScreen, type InteriorLayout } from '.
 import type { Point } from '../core/pathfinding';
 import { readInteriorSpots, wallRows, type InteriorDeco, type InteriorSpots, type TiledMap } from '../core/tiledmap';
 import { t } from '../data/strings';
+import { addClinicCross } from '../ui/clinicCross';
 import { textStyle } from '../ui/theme';
 
 const MAP_W = 320;
@@ -54,6 +55,8 @@ function textureFor(piece: string): string | null {
 export interface InteriorOptions {
   /** Texto del cartel de madera de la pared (por defecto, el de la tienda). */
   sign?: string;
+  /** La cruz de la clínica al lado del nombre. */
+  cross?: boolean;
   /** `aquarium`: sala oscura y azul, sin banderines ni cartel (2.13.0). */
   room?: 'shop' | 'aquarium';
   /** Sitios ya leídos del mapa (el acuario no tiene tendero ni peanas). */
@@ -282,7 +285,10 @@ export class ShopInterior {
     const text = this.scene.add
       .text(0, 0, this.options.sign ?? `🏪 ${t('shop.title')}`, textStyle(Math.round(Math.max(18, 8.5 * s)), '#fff8e1', '#4e342e'))
       .setOrigin(0.5);
-    const w = text.width + 12 * s;
+    const mark = this.options.cross ? text.height * 0.8 : 0;
+    const gap = mark ? 3 * s : 0;
+    text.setX((mark + gap) / 2);
+    const w = text.width + mark + gap + 12 * s;
     const h = text.height + 4 * s;
     const g = this.scene.add.graphics();
     g.lineStyle(Math.max(1, s / 2), 0x4e342e);
@@ -291,7 +297,7 @@ export class ShopInterior {
     g.fillStyle(0x3e2723, 0.35).fillRoundedRect(-w / 2 + s, -h / 2 + 1.5 * s, w, h, 3 * s);
     g.fillStyle(0xa0673f).fillRoundedRect(-w / 2, -h / 2, w, h, 3 * s);
     g.lineStyle(Math.max(2, s * 0.75), 0xffd54f).strokeRoundedRect(-w / 2 + s, -h / 2 + s, w - 2 * s, h - 2 * s, 2.5 * s);
-    const sign = this.scene.add.container(c.x, Math.max(h / 2 + 4, c.y), [g, text]).setDepth(1000);
+    const sign = this.scene.add.container(c.x, Math.max(h / 2 + 4, c.y), [g, text, ...(mark ? [addClinicCross(this.scene, -(text.width + gap) / 2, 0, mark)] : [])]).setDepth(1000);
     this.scene.tweens.add({ targets: sign, angle: { from: -1.2, to: 1.2 }, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
   }
 

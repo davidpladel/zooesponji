@@ -420,3 +420,16 @@ David: «los niños no deben perder sus avances, monedas, animales, jaulas abier
 - **Si un árbol o un tejado tapa a la cuidadora,** ¿se vuelve medio transparente? Propuesta: primero recolocar, y transparente solo si aún pasa.
 - **El mapa del botón, ¿también más tumbado?** Se vería un tercio más ancho y parecido al parque. Propuesta: sí, al rehacer su dibujo.
 - **¿Qué móvil manda?** Hace falta saber en cuál lo va a probar, y si hay a mano uno viejo o barato.
+
+## Para que David lo revise (noche del 2026-12-26)
+
+Rutas dentro del repo privado, en `art-work/parque-3d/`.
+
+- **Acuario por fuera, a elegir.** A, cúpula con un tiburón ballena de colores dentro: `laminas/propuestas/acuario-cupula.png`; es la puesta en el zoo grande (`laminas/acuario-en-el-juego.png`). B, un pulpo
+  gigante que abraza el cristal: `laminas/propuestas/acuario-pulpo.png`. Las dos llevan al lado la tienda y la cuidadora a su tamaño, y ocupan lo mismo: para cambiar una por otra basta `ACUARIO` en
+  `mapa-nuevo/parque_grande.py`. Elegida la A por ser la cúpula que pidió, con el animal gigante y el agua a la vista.
+- **Parcela del acuario en el zoo grande:** de 10×8 a 14×12 casillas, creciendo por el césped de detrás y los lados. La puerta no se ha movido.
+- **Cruz de la clínica:** verde con huella en todo menos el iconito a píxeles de su botón, por la prueba que lo exige rojo (lista de pendientes).
+- **Carteles, precios y candados:** se quedan por encima, pero se transparentan (al 45 %) mientras tapan a la cuidadora, a Luna o a un animal. Vale también para la vista de siempre. No lleva estadísticas: no es nada
+  que el niño toque.
+- **El tablero de los caminos** lleva el mapa del zoo en pequeño. Que al tocarlo se abra el mapa sigue apuntado.

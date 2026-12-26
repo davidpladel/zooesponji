@@ -144,6 +144,8 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
   lanzarlo** (`art:import` avisa). Lo que se mueve no se toca, y se queda quieto con «reducir movimiento». Pruebas: `park3d.test.ts` y `parque3d.spec.ts`.
 - **De pie o tumbado:** todo lo que se añada al parque lleva `standUp(objeto, pie)` o `layFlat(objeto)` (`world/standing.ts`), para la vista tumbada (`core/vista.ts`; en
   desarrollo, `?vista=b`). Los edificios se tocan por toda su fachada. Prueba: `vista.spec.ts`.
+- **Nombres, precios y candados del mapa** (`world/placeSigns.ts`): por encima de todo, pero si tapan a la cuidadora, a Luna o a un animal se transparentan mientras está detrás. Un cartel nuevo pasa por
+  `placeSign`. Pruebas: `signs.test.ts` y `carteles.spec.ts`. La cruz de la clínica, siempre con `addClinicCross` (`ui/clinicCross.ts`): verde y con huella, nunca roja.
 - **Memoria:** cada hoja abierta ocupa de 3 a 15 MB. Las reglas, en `core/`:
   - `sheetUse.ts` apunta quién usa cada hoja y la suelta 1,5 s después de que la deje el último. Antes, quien la lleve puesta se la quita (`undressFrom`) y se ve el dibujo de siempre.
   - `nearSheets.ts` decide las de paseo: siempre las de los recintos a menos de 120 px de la pantalla y, hasta 90 MB en total, las de los recién comprados y las más próximas. `Pens` lo repasa cada 200 ms.

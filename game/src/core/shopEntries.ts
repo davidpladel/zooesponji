@@ -25,7 +25,7 @@ export type ShopEntry =
       max?: number;
     })
   | (EntryBase & { kind: 'pet' })
-  /** La clínica: en la peana, una cruz roja en vez de un animal. */
+  /** La clínica: en la peana, una cruz verde en vez de un animal. */
   | (EntryBase & { kind: 'clinic' });
 
 /** Lo que puede ir en una peana: un recinto (su artículo), Luna o la clínica. */

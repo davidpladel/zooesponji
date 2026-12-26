@@ -26,6 +26,7 @@ import { perchedUp3d, setPerched3d } from './perched';
 import { isBusy3d, isDrinking3d, isTutorial, isWallowing3d, setAfloat3d, setCalled3d, setDirty3d, setFresh3d, setPetted3d, setShore3d, setSliding3d, setSick3d, setWallow3d, stock3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
 import { Mount } from './Mount';
+import { placeSign } from './placeSigns';
 import { layFlat, ratioOf, standUp } from './standing';
 import { visitorMountedPiece } from '../core/riding';
 
@@ -1233,12 +1234,17 @@ export class Pens {
     this.burst(entry);
   }
 
+  /** Los animales que se ven en los recintos abiertos (los carteles no los tapan). */
+  bodies(): Phaser.GameObjects.Image[] {
+    return this.pens.filter((p) => p.shown).flatMap((p) => p.animals.map((w) => w.walker.object as Phaser.GameObjects.Image));
+  }
+
   /** Píldora gris con candado (y moneda y precio). Se pinta a tamaño de pantalla y se escala 1/zoom: nítida. */
   private buildLock(x: number, y: number, price: number | undefined): Phaser.GameObjects.Container {
     const z = this.zoom;
     const w = (price === undefined ? LOCK_W_BARE : LOCK_W) * z;
     const pill = addPillButton(this.scene, x, y, w, LOCK_H * z, { color: 'gray', icon: 'lock', coin: price === undefined ? undefined : String(price) });
-    return standUp(pill).setScale(1 / z).setDepth(UI_DEPTH);
+    return placeSign(standUp(pill).setScale(1 / z));
   }
 
   /** El zoom de la cámara ha cambiado: se rehacen los candados para que sigan nítidos. */

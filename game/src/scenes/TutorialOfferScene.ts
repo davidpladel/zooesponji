@@ -5,7 +5,7 @@ import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import type { LessonId } from '../core/tutorial';
-import { addRedCross } from '../ui/redCross';
+import { addClinicCross } from '../ui/clinicCross';
 import { rideOfferTexture, saddleImage } from '../ui/saddle';
 import { addEmoji, addUiText } from '../ui/text';
 import { textStyle } from '../ui/theme';
@@ -104,7 +104,7 @@ export class TutorialOfferScene extends Phaser.Scene {
         saddle.setScale(Math.max(1, Math.round((panelH * 0.14) / saddle.height)));
       }
     } else if (this.lesson === 'clinica') {
-      addRedCross(this, ax, ay, panelH * 0.2 * size);
+      addClinicCross(this, ax, ay, panelH * 0.2 * size);
     } else {
       addEmoji(this, ax, ay, this.lesson === 'limpieza' ? '🐷' : '🐐', panelH * 0.26 * size);
       if (this.lesson === 'limpieza') {

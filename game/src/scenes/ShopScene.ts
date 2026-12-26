@@ -6,7 +6,7 @@ import { tileCenter, type Vec } from '../core/movement';
 import { isWalkable, type WalkGrid } from '../core/pathfinding';
 import { bookPageAfterPurchase, bookStartPage, newlyUnlockedPages, showBookNotice, unreadPageIds } from '../core/book';
 import { shopEntries, shopStock, type ShopEntry, type StockId } from '../core/shopEntries';
-import { addRedCross } from '../ui/redCross';
+import { addClinicCross } from '../ui/clinicCross';
 import { shopkeeperLine } from '../core/shopLine';
 import type { PenId } from '../data/pens';
 import { ENTRY_TARGET, approachPoint, hintTarget, onDoorMat, openInteriorGrid, pickShopSpot, productInReach, shopWalkGrid } from '../core/shopWalk';
@@ -598,11 +598,11 @@ export class ShopScene extends Phaser.Scene {
     this.products.set(entry.id, { entry, base, hit, animal, parts });
   }
 
-  /** Lo que se ve encima de la peana, apoyado en ella: el animal, Luna o la cruz roja de la clínica. */
+  /** Lo que se ve encima de la peana, apoyado en ella: el animal, Luna o la cruz de la clínica. */
   private productPicture(entry: ShopEntry, pos: Vec, s: number): Product['animal'] {
     if (entry.kind === 'clinic') {
       const size = 20 * s;
-      return addRedCross(this, pos.x, pos.y - size / 2 - 2 * s, size);
+      return addClinicCross(this, pos.x, pos.y - size / 2 - 2 * s, size);
     }
     const picture = entry.kind === 'pet' ? petPortrait(this, entry.look, pos.x, pos.y, 28 * s) : animalPortrait(this, entry.species, pos.x, pos.y, 28 * s, entry.look);
     return picture.setOrigin(0.5, 1);

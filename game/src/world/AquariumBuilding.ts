@@ -7,6 +7,7 @@ import { AQUARIUM_PEN, PENS } from '../data/pens';
 import type { Rect } from '../core/interaction';
 import { addPillButton } from '../ui/widgets';
 import { parkPiece } from './Park3d';
+import { placeSign } from './placeSigns';
 import { facadeOf, standUp } from './standing';
 
 const OUTLINE = 0x414040;
@@ -65,9 +66,8 @@ export class AquariumBuilding {
     }
     const cost = PENS[AQUARIUM_PEN].cost ?? 0;
     // El candado, delante de la puerta.
-    this.lock = standUp(addPillButton(scene, (info.door.x + info.doorWidth / 2) * 16, y + h + 6, 48 * zoom, 15 * zoom, { color: 'gray', icon: 'lock', coin: String(cost) }))
+    this.lock = placeSign(standUp(addPillButton(scene, (info.door.x + info.doorWidth / 2) * 16, y + h + 6, 48 * zoom, 15 * zoom, { color: 'gray', icon: 'lock', coin: String(cost) })))
       .setScale(1 / zoom)
-      .setDepth(10000)
       .setVisible(state.counts[AQUARIUM_PEN] === 0);
   }
 

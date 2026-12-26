@@ -7,7 +7,9 @@ import { t } from '../data/strings';
 import type { Rect } from '../core/interaction';
 import { placeLabel } from '../ui/theme';
 import { addPillButton } from '../ui/widgets';
+import { CLINIC_GREEN } from '../ui/clinicCross';
 import { parkPiece } from './Park3d';
+import { placeSign } from './placeSigns';
 import { facadeOf, standUp } from './standing';
 
 const OUTLINE = 0x4e342e;
@@ -17,11 +19,10 @@ const ROOF = 0xd84343;
 const ROOF_DARK = 0xa83232;
 const DOOR = 0x6d8fb3;
 const GLASS = 0xbbdefb;
-const CROSS = 0xe53935;
 
 /**
  * La clínica en el mapa, junto a la plaza. No hay dibujo en los packs: se pinta a píxeles con el estilo del
- * resto (contorno oscuro, colores planos). Paredes claras, tejado rojo, cruz roja encima de la puerta.
+ * resto (contorno oscuro, colores planos). Paredes claras, tejado rojo, cruz verde con una huella encima de la puerta.
  * Mientras no se compra, lleva el candado con su precio, como los recintos.
  */
 export class ClinicBuilding {
@@ -43,14 +44,10 @@ export class ClinicBuilding {
     else this.paint(scene, info);
     // Con la fachada nueva, más baja, el nombre va pegado a su tejado: arriba flotaría dentro de la jaula de las cabras.
     const nameY = front ? y + h - front.displayHeight : y - 6;
-    standUp(scene.add.text(x + w / 2, nameY, t('shop.clinic.name'), placeLabel()), y + h)
-      .setOrigin(0.5)
-      .setResolution(4)
-      .setDepth(10000);
+    placeSign(standUp(scene.add.text(x + w / 2, nameY, t('shop.clinic.name'), placeLabel()), y + h).setOrigin(0.5).setResolution(4));
     // Candado con precio delante de la puerta, a tamaño de pantalla (como el de los recintos).
-    this.lock = standUp(addPillButton(scene, x + w / 2, y + h + 6, 44 * zoom, 15 * zoom, { color: 'gray', icon: 'lock', coin: String(CLINIC_COST) }))
+    this.lock = placeSign(standUp(addPillButton(scene, x + w / 2, y + h + 6, 44 * zoom, 15 * zoom, { color: 'gray', icon: 'lock', coin: String(CLINIC_COST) })))
       .setScale(1 / zoom)
-      .setDepth(10000)
       .setVisible(!state.clinic);
   }
 
@@ -86,11 +83,12 @@ export class ClinicBuilding {
       g.fillStyle(GLASS).fillRect(wx, y + roofH + 5, 12, 10);
       g.fillStyle(OUTLINE).fillRect(wx + 5, y + roofH + 5, 2, 10);
     }
-    // La cruz roja en una placa blanca del tejado, encima de la puerta: se reconoce de lejos.
+    // La cruz verde en una placa blanca del tejado, encima de la puerta: se reconoce de lejos.
     const cx = doorX + 9;
     const cy = y + Math.round(roofH / 2) + 1;
     g.fillStyle(OUTLINE).fillRect(cx - 8, cy - 8, 16, 16);
     g.fillStyle(0xffffff).fillRect(cx - 7, cy - 7, 14, 14);
-    g.fillStyle(CROSS).fillRect(cx - 2, cy - 5, 4, 10).fillRect(cx - 5, cy - 2, 10, 4);
+    g.fillStyle(CLINIC_GREEN).fillRect(cx - 3, cy - 6, 6, 12).fillRect(cx - 6, cy - 3, 12, 6);
+    g.fillStyle(0xffffff).fillRect(cx - 1, cy, 2, 2).fillRect(cx - 3, cy - 1, 1, 1).fillRect(cx - 1, cy - 3, 1, 1).fillRect(cx + 1, cy - 3, 1, 1).fillRect(cx + 3, cy - 1, 1, 1);
   }
 }

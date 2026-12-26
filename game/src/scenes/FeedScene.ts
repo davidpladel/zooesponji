@@ -20,7 +20,7 @@ import { addHand } from '../ui/hand';
 import type { TutorialScene } from './TutorialScene';
 import { sceneryTexture } from '../ui/paint';
 import { textStyle } from '../ui/theme';
-import { addRedCrossButton } from '../ui/redCross';
+import { addClinicCrossButton } from '../ui/clinicCross';
 import { saddleImage } from '../ui/saddle';
 import { canRide, isHorse, saddleHintDue } from '../core/riding';
 import { addUiText, fitText, type UiText } from '../ui/text';
@@ -412,7 +412,7 @@ export class FeedScene extends Phaser.Scene {
     const size = Phaser.Math.Clamp(height * 0.14, 56, 110);
     // Botón redondo, separado del animal: su zona táctil no puede pisar al animal ni la zona donde se suelta la
     // comida (el niño suelta comida junto al animal y no debe pulsarlo sin querer). A la altura de su cabeza.
-    const { button: cross, ring, radius } = addRedCrossButton(this, 0, 0, size);
+    const { button: cross, ring, radius } = addClinicCrossButton(this, 0, 0, size);
     const reach = this.animal.x + this.animal.displayWidth * 0.5 + DROP_MARGIN + CROSS_GAP + radius;
     cross.setPosition(Math.min(width - radius - 8, reach), this.animal.y - this.animal.displayHeight * 0.1);
     cross.setDepth(REACTION_DEPTH).setScale(0);

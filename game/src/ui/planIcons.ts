@@ -127,7 +127,7 @@ export function placeIcon(scene: Phaser.Scene, place: PlanPlace, locked: boolean
   if (place === 'tienda' || place === 'clinica') {
     const base = place === 'tienda' ? shopIconTexture(scene) : clinicIconTexture(scene);
     const src = framePixels(scene, base);
-    return src ? { texture: outlined(scene, `plano-${place}-${suffix}`, src, locked) } : { emoji: place === 'tienda' ? '🏪' : '🏥' };
+    return src ? { texture: outlined(scene, `plano-${place}-${suffix}`, src, locked) } : { emoji: place === 'tienda' ? '🏪' : '🐾' };
   }
   if (place === 'tablon' || place === 'camino') return { texture: boardIconTexture(scene) };
   if (isBuildingPen(place)) {

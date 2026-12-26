@@ -8,6 +8,7 @@ import { isShopDoor, type ShopInfo } from '../core/tiledmap';
 import { SHOP_UNLOCK_COINS } from '../data/shop';
 import { t } from '../data/strings';
 import { parkPiece } from './Park3d';
+import { placeSign } from './placeSigns';
 import { facadeOf, standUp } from './standing';
 import { placeLabel } from '../ui/theme';
 
@@ -36,14 +37,13 @@ export class ShopBuilding {
     } else {
       standUp(scene.add.text(cx, cy, '🏪', { fontSize: '26px' }), base).setOrigin(0.5).setResolution(4).setDepth(5);
     }
-    standUp(
+    placeSign(standUp(
       scene.add.text(cx, front3d ? base - front3d.displayHeight : info.y - 6, t('shop.label'), placeLabel()),
       base,
     )
       .setOrigin(0.5)
-      .setResolution(4)
-      .setDepth(10000);
-    this.lock = standUp(
+      .setResolution(4));
+    this.lock = placeSign(standUp(
       scene.add.text(cx, cy + 16, `🔒 ${SHOP_UNLOCK_COINS}🪙`, {
         fontFamily: 'sans-serif',
         fontSize: '10px',
@@ -54,8 +54,7 @@ export class ShopBuilding {
       base,
     )
       .setOrigin(0.5)
-      .setResolution(4)
-      .setDepth(10000)
+      .setResolution(4))
       .setVisible(!state.shopUnlocked);
   }
 

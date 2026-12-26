@@ -106,7 +106,7 @@ export class ClinicScene extends Phaser.Scene {
     this.backdrop = this.add.rectangle(0, 0, width, height, 0x1b120c).setOrigin(0).setDepth(-2000).setInteractive();
     const cached = this.cache.tilemap.get(MAPS.clinic) as { data?: TiledMap } | undefined;
     const map = cached?.data ?? null;
-    this.interior = new ShopInterior(this, map, { sign: `🏥 ${t('shop.clinic.name')}` });
+    this.interior = new ShopInterior(this, map, { sign: t('shop.clinic.name'), cross: true });
     this.baseGrid = map ? buildWalkGrid(map) : openInteriorGrid();
     const vets = getArt()?.vets ?? [];
     const second = mapPoint(map, 'veterinaria') ?? { x: this.interior.spots.shopkeeper.x + 28, y: this.interior.spots.shopkeeper.y };
