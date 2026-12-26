@@ -36,6 +36,8 @@ export class ParkAlive {
     scene: Phaser.Scene,
     live: ParkLiveArt,
     private readonly add: AddPiece,
+    /** La lámina donde está cada dibujo: los de un mismo animalito pueden caer en dos. */
+    private readonly pageOf: (name: string) => string,
   ) {
     const box = (x: number, y: number, rx: number, up: number, down = 12): Rect => ({ x: x - rx, y: y - up, width: rx * 2, height: up + down });
     for (const r of live.rios) {
@@ -156,7 +158,7 @@ export class ParkAlive {
 
   private pose(image: Phaser.GameObjects.Image, frames: readonly string[], step: number, flip: boolean): void {
     const name = frames[step % frames.length]!;
-    if (image.frame.name !== name) image.setFrame(name);
+    if (image.frame.name !== name) image.setTexture(this.pageOf(name), name);
     image.setFlipX(flip);
   }
 }

@@ -112,7 +112,7 @@ export class Park3d {
     cutPieces(scene, park);
     layFlat(scene.add.image(0, 0, park3dKey('lejos'))).setOrigin(0).setDisplaySize(width, height).setDepth(0);
     for (const spot of park.puestos) this.place(spot);
-    if (park.vivo) this.alive = new ParkAlive(scene, park.vivo, (name, x, y) => this.cut(name, x, y));
+    if (park.vivo) this.alive = new ParkAlive(scene, park.vivo, (name, x, y) => this.cut(name, x, y), (name) => park3dKey(`lamina-${park.piezas[name]!.l}`));
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.gone = true;
       this.chunks.drop(this);
@@ -200,7 +200,8 @@ export class Park3d {
     const name = p[Math.floor(time / ms + image.x * 0.37) % p.length]!;
     if (image.frame.name === name) return;
     const cut = this.park.piezas[name]!;
-    image.setFrame(name).setOrigin(cut.px / cut.w, cut.py / cut.h);
+    // Con su lámina: los dibujos de una misma tela pueden caer en dos, y en la que no es sale la primera pieza que haya.
+    image.setTexture(park3dKey(`lamina-${cut.l}`), name).setOrigin(cut.px / cut.w, cut.py / cut.h);
   }
 
   private cut(name: string, x: number, y: number, flip = false, size = 1): Phaser.GameObjects.Image {

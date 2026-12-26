@@ -256,6 +256,25 @@ test('zoo grande: sale con su parque, y no con el de hoy', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// Fallo del 2026-12-26: los dibujos del banderín azul caen en dos láminas; al ondear se buscaban en la primera y salía un segundo acuario.
+test('zoo grande: al ondear, un banderín no se convierte en otra pieza', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const errors = await enter(page, 'b', 'grande');
+  await standAt(page, 320, 1400);
+  const seen = await page.evaluate(async () => {
+    const world = (window as unknown as Lab).__GAME__.scene.getScene('World');
+    const flags = (world.children.list as Phaser.GameObjects.Image[]).filter((o) => o.type === 'Image' && Math.abs(o.x - 40) < 1 && Math.abs(o.y - 1302) < 1);
+    const names = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      for (const o of flags) names.add(String(o.frame.name));
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    return { flags: flags.length, names: [...names].sort() };
+  });
+  expect(seen).toEqual({ flags: 1, names: [0, 1, 2, 3, 4, 5, 6, 7].map((n) => `banderin_azul${n}`) });
+  expect(errors).toEqual([]);
+});
+
 test('zoo grande: el río corre a los dos lados del puente y la cascada cae', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   const errors = await enter(page, 'b', 'grande');
