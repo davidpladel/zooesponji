@@ -115,7 +115,7 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
   los demás, nunca a la vez que Bills.
 - **Los que nadan:** `swims` en `SPECIES_3D` (patos y pingüinos). El agua de su recinto deja de ser obstáculo solo para ellos y solo si ya
   tienen sus dibujos. Reglas en `core/swim.ts` (`stepSwimmer`, `landing`); dibujos `nada-<vista>` y `flota`, ya cortados por la línea del agua.
-- **Los que trepan** (cabras, leones y pandas, solo en el zoo grande): reglas en `core/perch.ts` (`Climber`, `pickClimb`) y medidas de cada pieza en `data/perches.ts`,
+- **Los que trepan** (cabras, leones, pandas y ovejas, solo en el zoo grande): reglas en `core/perch.ts` (`Climber`, `pickClimb`) y medidas de cada pieza en `data/perches.ts`,
   copiadas de `repisas.json` del repo privado. Subido, `roam.pos` es donde va a bajar: así los demás le guardan el sitio. La altura va aparte (`world/perched.ts`).
   El columpio y la pelota de los pandas: reglas en `core/toys.ts`, dibujo en `world/PandaToys.ts`.
   Si la cuidadora va a ver a uno que nada, sale a la orilla y ella lo espera (`meetingPoint` e `isComing` en `Pens.ts`).

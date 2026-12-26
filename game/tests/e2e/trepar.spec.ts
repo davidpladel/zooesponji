@@ -79,6 +79,22 @@ test('un panda sube por la rampa a la tarima de arriba', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+for (const [piece, up] of [['loma_ovejas', 18], ['fardos', 20]] as const)
+  test(`una oveja sube a lo alto de ${piece}, las demás siguen a lo suyo; se la llama y baja`, async ({ page }) => {
+    test.setTimeout(300_000);
+    const errors = await enter(page, { x: 124, y: 66 });
+    const id = await waitUp(page, 'ovejas', piece, up);
+    await page.screenshot({ path: test.info().outputPath(`${piece}.png`) });
+    const below = await page.evaluate(() => {
+      const world = (window as unknown as Lab).__GAME__.scene.getScene('World') as World;
+      return world.pens.pens.find((p) => p.id === 'ovejas')!.animals.filter((w) => !w.climber).length;
+    });
+    expect(below).toBeGreaterThan(0);
+    await page.evaluate((who) => ((window as unknown as Lab).__GAME__.scene.getScene('World') as unknown as { feedResident(id: string): boolean }).feedResident(who), id);
+    await expect.poll(() => heightOf(page, id), { timeout: 10_000 }).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
 test('un panda se columpia: el asiento y él van a la vez; se le llama y baja enseguida', async ({ page }) => {
   test.setTimeout(300_000);
   const errors = await enter(page, { x: 97, y: 87 });

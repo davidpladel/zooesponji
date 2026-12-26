@@ -1,13 +1,13 @@
 # Recintos: lo que haré en mi turno del juego
 
-Fecha: 2026-12-26 · Estado: **preparado, sin empezar.** Cumple el «Paquete C» de [2.14.0 con todo nuevo](../specs/2026-12-26-todo-nuevo-design.md) y lo que quedó de
+Fecha: 2026-12-26 · Estado: **en marcha.** Las casillas marcadas están programadas, con tipos y unitarias en verde; sus pruebas de juego, escritas y sin lanzar. Cumple el «Paquete C» de [2.14.0 con todo nuevo](../specs/2026-12-26-todo-nuevo-design.md) y lo que quedó de
 [trepar y jugar](../specs/2026-12-25-trepar-y-jugar-design.md). Los guiones de dibujo y sus bocetos, en el repo privado (`art-work/pavo-3d/` y `art-work/ardilla-3d/`).
 
 ## 1. Pavos y ardillas (`world/ParkLife.ts`)
 
 Las reglas de `core/park.ts` no cambian: cuántos hay, velocidades, moneda y dos minutos entre granos.
 
-- [ ] **Lo primero, los árboles.** En el zoo grande, `parkTrees` solo conoce seis: los cerezos del mapa (`cherry-tree`). Los otros 201 (`arbol`, `arbol_alto` y cinco cerezos más) son piezas del parque y no salen en el
+- [x] **Lo primero, los árboles.** (`parkTrees3d` en `core/park.ts`.) En el zoo grande, `parkTrees` solo conoce seis: los cerezos del mapa (`cherry-tree`). Los otros 201 (`arbol`, `arbol_alto` y cinco cerezos más) son piezas del parque y no salen en el
       mapa. Sin tocarlo, solo habría ardillas junto a los cerezos. Con la vista nueva se sacan de `puestos` (`arbol`, `arbol_alto`, `cerezo`), quitando los de dentro de recintos, edificios y agua como hoy.
       Prueba: en cualquier trozo de camino con árboles a la vista sale una ardilla.
 - [ ] **Vestirlos con su hoja** (`dress` de `Leon3d.ts`, como la cuidadora). Alto: pavo 20; ardillas 12, con la cola (9 hasta las orejas).
@@ -27,17 +27,17 @@ Las reglas de `core/park.ts` no cambian: cuántos hay, velocidades, moneda y dos
 
 **Dibujos nuevos: ninguno.** Para saltar vale `brinca` (4) y arriba valen `quieto`, `parpadeo`, `guino`, `bosteza` y `rumia`.
 
-- [ ] En `data/perches.ts`, dos piezas de `oveja` (repisas ya medidas en `repisas.json`):
+- [x] En `data/perches.ts`, dos piezas de `ovejas` (repisas ya medidas en `repisas.json`):
 
 | Pieza | Repisas (lado, fondo, alto) | Entrada, desde el pie | Camino | A la vez |
 |---|---|---|---|---|
 | `loma_ovejas` | (-13, 5, 21) y (24, 2, 10) | (50, 22), delante de los escalones de piedra | 24 → -13, saltando | 2 |
 | `fardos` | (-20, -3, 8), (0, 0, 17) y (18, 1, 25) | (-42, 4), por el fardo bajo | los tres, saltando | 1 |
 
-- [ ] La entrada de la loma cae a unos 28 px de la pelota de lana. `perch.test.ts` ya vigila que esté en suelo libre; si se tocan al verlo, se mueve la entrada, no la pelota.
-- [ ] En `looks3d.ts`, a `oveja`: `perches: { gestures: ['guina', 'bosteza', 'rumia'], leap: range('brinca', 4) }`. Nada de sacudirse, pastar ni balar arriba.
-- [ ] **Van en rebaño** (`herd: 0.8`): comprobar que las demás no se quedan clavadas al pie de la loma por seguir a la que sube, y que un visitante no acaricia a una que está arriba.
-- [ ] Pruebas: una sube y baja sola; la llaman y baja; malita no sube; siempre queda alguna en el suelo; con el mapa de hoy, nada cambia.
+- [x] La entrada de la loma cae a unos 28 px de la pelota de lana. `perch.test.ts` ya vigila que esté en suelo libre; si se tocan al verlo, se mueve la entrada, no la pelota.
+- [x] En `looks3d.ts`, a `oveja`: `perches: { gestures: ['guina', 'bosteza', 'rumia'], leap: range('brinca', 4) }`. Nada de sacudirse, pastar ni balar arriba.
+- [x] **Van en rebaño** (`herd: 0.8`): las demás no siguen a la que está arriba, ni un visitante la acaricia.
+- [ ] Pruebas (escritas en `trepar.spec.ts`; falta lanzarlas): una sube y baja sola; la llaman y baja; malita no sube; siempre queda alguna en el suelo; con el mapa de hoy, nada cambia.
 
 ## 3. Jirafas que comen de lo alto
 

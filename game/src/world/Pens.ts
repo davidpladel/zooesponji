@@ -910,7 +910,8 @@ export class Pens {
   private inHerd(pen: Pen, w: Wanderer, all: Wanderer[], next: Roamer): Roamer {
     const share = w.species && species3d(w.species)?.herd;
     if (!share || w.roam.target !== null || next.target === null || !frame3d(w.walker.object)) return next;
-    const others = all.filter((o) => o !== w && !o.lent);
+    // La que está subida a algo no cuenta: si no, las demás se quedarían al pie esperándola.
+    const others = all.filter((o) => o !== w && !o.lent && !o.climber);
     if (Math.random() < share) {
       const target = herdTarget(w.roam.pos, others.map((o) => o.roam), pen.space, Math.random);
       return target ? { ...next, target } : next;
@@ -1259,7 +1260,7 @@ export class Pens {
     const standing = people.standing.filter((p) => rectContains(pen.rect, p));
 
     for (const w of art ? pen.animals : []) {
-      if (w.residentId === this.held || w.lent) continue;
+      if (w.residentId === this.held || w.lent || w.climber) continue;
       const pos = w.roam.pos;
       const passer = nearestWithin(people.walking, pos, FLEE_RADIUS);
       // undefined: pasea a su aire. null: se queda donde está.
@@ -1286,11 +1287,12 @@ export class Pens {
     }
   }
 
+  /** La más cercana a la que se puede acariciar: subida a algo no se llega a ella. */
   private closest(pen: Pen, point: Vec): Wanderer | null {
     let best: Wanderer | null = null;
     let bestDistance = Number.POSITIVE_INFINITY;
     for (const w of pen.animals) {
-      if (w.lent) continue;
+      if (w.lent || w.climber) continue;
       const d = Math.hypot(w.walker.x - point.x, w.walker.y - point.y);
       if (d < bestDistance) {
         best = w;

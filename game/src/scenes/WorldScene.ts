@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { getArt } from '../art/art';
+import { getArt, park3d } from '../art/art';
 import type { Rect } from '../core/bubbleLayout';
 import { NewPens } from '../core/newPens';
 import { WORLD_RES, cosaTexture } from '../ui/cosas';
@@ -64,7 +64,7 @@ import { Crowd3d } from '../world/Crowd3d';
 import { StaffCrew } from '../world/StaffCrew';
 import { VisitorCrowd } from '../world/VisitorCrowd';
 import { ParkLife } from '../world/ParkLife';
-import { blockedAreas, parkGrid, parkTrees } from '../core/park';
+import { blockedAreas, parkGrid, parkTrees, parkTrees3d } from '../core/park';
 import type { AdOfferSceneData } from './AdOfferScene';
 import type { CleanSceneData } from './CleanScene';
 import type { FeedSceneData } from './FeedScene';
@@ -222,7 +222,9 @@ export class WorldScene extends Phaser.Scene {
     const boardInfo = readBoard(mapData);
     this.board = boardInfo ? new Board(this, boardInfo) : null;
     const parkBlocked = blockedAreas(mapData);
-    this.parkLife = new ParkLife(this, this.pathGrid, parkGrid(mapData.width, mapData.height, TILE_SIZE, parkBlocked), parkTrees(readProps(mapData), parkBlocked));
+    const spots = this.park && park3d()?.puestos;
+    const trees = spots ? parkTrees3d(spots, parkBlocked) : parkTrees(readProps(mapData), parkBlocked);
+    this.parkLife = new ParkLife(this, this.pathGrid, parkGrid(mapData.width, mapData.height, TILE_SIZE, parkBlocked), trees);
     this.peacockTarget = null;
     this.trail = new PawTrail(this, TILE_SIZE);
 

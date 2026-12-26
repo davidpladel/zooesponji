@@ -59,7 +59,7 @@ describe('las piezas a las que se suben', () => {
   });
 
   it('caben menos de los que viven allí: siempre queda alguien abajo', () => {
-    for (const c of goats.climbs) expect(c.atMost).toBeLessThan(PENS.cabra.residents.length);
+    for (const id of ['cabra', 'ovejas'] as const) for (const c of penOf(big, id).climbs) expect(c.atMost, c.piece).toBeLessThan(PENS[id].residents.length);
   });
 });
 
@@ -218,6 +218,18 @@ describe('lo que se ve', () => {
     life.perched = false;
     for (let t = 0; t < 600_000; t += 40) seen.add(life.update(40, false, 'left', false).name.replace(/\d+$/, ''));
     expect(seen.has('topetazo')).toBe(true);
+  });
+
+  it('la oveja salta con su brinco y arriba ni pasta, ni bala, ni se sacude', () => {
+    const life = new PenLife(SPECIES_3D.oveja!, 'oveja-bolita', seeded(8));
+    life.leap = 0.5;
+    expect(life.update(16, true, 'left', false).name).toBe('brinca2');
+    life.leap = null;
+    life.perched = true;
+    const seen = new Set<string>();
+    for (let t = 0; t < 600_000; t += 40) seen.add(life.update(40, false, 'left', false).name.replace(/\d+$/, ''));
+    expect([...seen].sort()).toEqual(['bosteza', 'guino', 'parpadeo', 'pie-lado', 'quieto', 'rumia'].filter((n) => seen.has(n)));
+    for (const yes of ['quieto', 'rumia', 'bosteza', 'guino']) expect(seen.has(yes), yes).toBe(true);
   });
 
   it('el dedo acierta donde se la ve, no en el suelo de debajo', () => {

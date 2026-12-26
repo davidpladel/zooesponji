@@ -258,6 +258,7 @@ const oveja: Species3d = {
     'oveja-rizos': [...times(2, [['propio0', 700], ['propio1', 180], ['propio2', 500], ['propio3', 200]]), ['propio4', 1300]],
   },
   cuddle: [...times(3, loop('gusto', [0, 1, 2, 1], 210)), ['gusto0', 400]],
+  perches: { gestures: ['guina', 'bosteza', 'rumia'], leap: range('brinca', 4) },
   herd: 0.8,
   reactions: {
     ...STOOP,

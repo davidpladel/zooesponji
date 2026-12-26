@@ -2,6 +2,7 @@ import type { Rect } from './interaction';
 import type { Vec } from './movement';
 import { createGrid, findPath, type Point, type WalkGrid } from './pathfinding';
 import { readAquarium, readBoard, readClinic, readEnclosures, readShop, readWater, type PropInfo, type TiledMap } from './tiledmap';
+import type { ParkSpot } from './park3d';
 import type { Rng } from './wander';
 
 /**
@@ -27,6 +28,13 @@ export const PEACOCK_GRAIN_MS = 120_000;
 export const PEACOCK_COINS = 1;
 /** Los árboles a los que suben las ardillas (los del parque, no los de los recintos). */
 export const TREE_PROPS: readonly string[] = ['tree', 'cherry-tree'];
+
+/** Un árbol al que sube una ardilla: su base y, en los del parque en 3D, a cuántos px del suelo le empieza la copa. */
+export interface Tree extends Vec {
+  crown?: number;
+}
+/** Los árboles del parque en 3D a los que suben, con el alto (px, a tamaño 1) al que empieza su copa: medido en los dibujos. */
+export const CROWN_AT: Readonly<Record<string, number>> = { arbol: 20, cerezo: 18, arbol_alto: 23 };
 
 /** Distancia (en casillas) de una carrera de ardilla: ni un salto ni medio zoo. */
 const RUN_MIN_TILES = 3;
@@ -58,6 +66,15 @@ export function parkTrees(props: readonly PropInfo[], blocked: readonly Rect[]):
     .filter((base) => !blocked.some((r) => inside(r, base)));
 }
 
+/** Lo mismo con el parque en 3D: allí casi todos los árboles son piezas del dibujo y el mapa no los trae (solo los cerezos). */
+export function parkTrees3d(spots: readonly ParkSpot[], blocked: readonly Rect[]): Tree[] {
+  return spots.flatMap((s) => {
+    const crown = CROWN_AT[s.p];
+    const base = { x: s.x, y: s.y - 1 };
+    return crown === undefined || blocked.some((r) => inside(r, base)) ? [] : [{ ...base, crown: crown * (s.e ?? 1) }];
+  });
+}
+
 /** Rejilla de la ardilla: todas las casillas menos las que tocan algo de `blocked`. */
 export function parkGrid(width: number, height: number, tile: number, blocked: readonly Rect[]): WalkGrid {
   return createGrid(width, height, (x, y) => !blocked.some((r) => overlaps(r, { x: x * tile, y: y * tile, width: tile, height: tile })));
@@ -69,7 +86,7 @@ const toTile = (p: Vec, tile: number): Point => ({ x: Math.floor(p.x / tile), y:
  * Una carrera: de un árbol a la vista (`view`, en px del mundo) a otro a 3–12 casillas, por la rejilla del parque.
  * `tile` en px. Null si no hay árbol a la vista o ningún otro al que llegar.
  */
-export function squirrelRun(grid: WalkGrid, trees: readonly Vec[], view: Rect, rng: Rng, tile = 16): { from: Vec; to: Vec; path: Point[] } | null {
+export function squirrelRun<T extends Vec>(grid: WalkGrid, trees: readonly T[], view: Rect, rng: Rng, tile = 16): { from: T; to: T; path: Point[] } | null {
   const visible = trees.filter((t) => inside(view, t));
   if (visible.length === 0) return null;
   const start = Math.floor(rng() * visible.length);
@@ -92,8 +109,8 @@ export function squirrelRun(grid: WalkGrid, trees: readonly Vec[], view: Rect, r
   return null;
 }
 
-export function nearestTree(trees: readonly Vec[], from: Vec): Vec | null {
-  let best: Vec | null = null;
+export function nearestTree<T extends Vec>(trees: readonly T[], from: Vec): T | null {
+  let best: T | null = null;
   let bestD = Infinity;
   for (const t of trees) {
     const d = Math.hypot(t.x - from.x, t.y - from.y);

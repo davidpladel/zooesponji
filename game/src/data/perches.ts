@@ -38,9 +38,19 @@ const columpio: PerchPiece = {
   atMost: 1,
 };
 
+/** Por los escalones de piedra: primero el peldaño de abajo y luego lo alto. */
+const loma: PerchPiece = { ledges: [[-13, 5, 21], [24, 2, 10]], ways: [{ from: { x: 50, y: 22 }, steps: [[1, 'salta'], [0, 'salta']] }], atMost: 2 };
+/** De fardo en fardo, del bajo al alto. */
+const fardos: PerchPiece = {
+  ledges: [[-20, -3, 8], [0, 0, 17], [18, 1, 25]],
+  ways: [{ from: { x: -42, y: 4 }, steps: [[0, 'salta'], [1, 'salta'], [2, 'salta']] }],
+  atMost: 1,
+};
+
 /** Por jaula: el tamaño de cada pieza es el del mapa (`recintos_grandes.py`). */
 export const PERCHES: Partial<Record<PenId, Readonly<Record<string, { size: number; piece: PerchPiece }>>>> = {
   cabra: { montana_cabras: { size: 1, piece: montana }, cueva_honda: { size: 1, piece: cueva }, tronco_puente: { size: 0.9, piece: trunk('salta') } },
   panda: { plataforma_panda: { size: 1, piece: tarimas }, columpio_panda: { size: 1, piece: columpio }, tronco_puente: { size: 0.75, piece: trunk('salta') } },
+  ovejas: { loma_ovejas: { size: 1, piece: loma }, fardos: { size: 1, piece: fardos } },
   leon: { roca_leones: { size: 1.05, piece: roca } },
 };

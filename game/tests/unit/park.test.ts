@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
@@ -12,9 +12,11 @@ import {
   nextSquirrelMs,
   parkGrid,
   parkTrees,
+  parkTrees3d,
   peacockTap,
   squirrelRun,
 } from '../../src/core/park';
+import type { ParkSpot } from '../../src/core/park3d';
 import { readProps, type PropInfo, type TiledMap } from '../../src/core/tiledmap';
 
 const url = new URL('../../public/assets/maps/zoo.tmj', import.meta.url);
@@ -96,5 +98,28 @@ describe('carreras de ardilla con el mapa del zoo', () => {
 
   it('sin árboles a la vista, no sale', () => {
     expect(squirrelRun(grid, trees, { x: -500, y: -500, width: 10, height: 10 }, Math.random, TILE)).toBeNull();
+  });
+});
+
+describe('árboles del parque en 3D', () => {
+  const spot = (p: string, x: number, y: number, e?: number) => ({ p, x, y, ...(e !== undefined && { e }) });
+
+  it('salen de las piezas del dibujo, con el alto de su copa; ni los de dentro de una jaula ni lo que no es árbol', () => {
+    const trees = parkTrees3d([spot('arbol', 20, 20), spot('arbol_alto', 60, 20, 0.5), spot('cerezo', 90, 20), spot('arbol', 120, 120), spot('banco', 30, 30)], [{ x: 100, y: 100, width: 50, height: 50 }]);
+    expect(trees).toEqual([{ x: 20, y: 19, crown: 20 }, { x: 60, y: 19, crown: 11.5 }, { x: 90, y: 19, crown: 18 }]);
+  });
+
+  // GitHub no tiene los dibujos.
+  const manifest = new URL('../../public/art/manifest.json', import.meta.url);
+  const spots = existsSync(manifest) ? (JSON.parse(readFileSync(manifest, 'utf8')) as { parque3dGrande?: { puestos: ParkSpot[] } }).parque3dGrande?.puestos : undefined;
+  it.skipIf(!spots)('zoo grande: desde cualquier árbol a la vista casi siempre sale una ardilla, no solo junto a los cerezos', () => {
+    const big = JSON.parse(readFileSync(fileURLToPath(new URL('../../public/assets/maps/zoo-grande.tmj', import.meta.url)), 'utf8')) as TiledMap;
+    const blocked = blockedAreas(big);
+    const trees = parkTrees3d(spots!, blocked);
+    const grid = parkGrid(big.width, big.height, TILE, blocked);
+    expect(trees.length).toBeGreaterThan(100);
+    // Lo que se ve en un móvil apaisado, con ese árbol en el centro.
+    const runs = trees.filter((t) => squirrelRun(grid, trees, { x: t.x - 160, y: t.y - 100, width: 320, height: 200 }, seq(0.1, 0.5), TILE) !== null);
+    expect(runs.length / trees.length).toBeGreaterThan(0.95);
   });
 });
