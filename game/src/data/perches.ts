@@ -31,9 +31,16 @@ const tarimas: PerchPiece = {
 /** La roca de los leones: la peña de al lado y la losa de arriba. */
 const roca: PerchPiece = { ledges: [[4, 0, 36], [-31, 2, 21]], ways: [{ from: { x: -46, y: 10 }, steps: [[1, 'salta'], [0, 'salta']] }], atMost: 2 };
 
+/** El asiento del columpio: sube de un salto y se sienta. Lo que se mece lo pone `world/PandaToys.ts`. */
+const columpio: PerchPiece = {
+  ledges: [[0, 0, 12]],
+  ways: [{ from: { x: -38, y: 6 }, steps: [[0, 'salta']] }, { from: { x: 38, y: 6 }, steps: [[0, 'salta']] }],
+  atMost: 1,
+};
+
 /** Por jaula: el tamaño de cada pieza es el del mapa (`recintos_grandes.py`). */
 export const PERCHES: Partial<Record<PenId, Readonly<Record<string, { size: number; piece: PerchPiece }>>>> = {
   cabra: { montana_cabras: { size: 1, piece: montana }, cueva_honda: { size: 1, piece: cueva }, tronco_puente: { size: 0.9, piece: trunk('salta') } },
-  panda: { plataforma_panda: { size: 1, piece: tarimas }, tronco_puente: { size: 0.75, piece: trunk('salta') } },
+  panda: { plataforma_panda: { size: 1, piece: tarimas }, columpio_panda: { size: 1, piece: columpio }, tronco_puente: { size: 0.75, piece: trunk('salta') } },
   leon: { roca_leones: { size: 1.05, piece: roca } },
 };

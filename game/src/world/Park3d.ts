@@ -60,16 +60,23 @@ function cutPieces(scene: Phaser.Scene, park: Park3dArt): void {
   }
 }
 
-/** Una pieza del parque de pie en (x, y); null si el parque nuevo no está puesto o no trae esa pieza. */
-export function parkPiece(scene: Phaser.Scene, name: string, x: number, y: number): Phaser.GameObjects.Image | null {
+/** Una pieza del parque en (x, y), de pie o, con `flat`, tumbada en el suelo; null si el parque nuevo no está puesto o no trae esa pieza. */
+export function parkPiece(scene: Phaser.Scene, name: string, x: number, y: number, flat = false): Phaser.GameObjects.Image | null {
   const park = park3d();
   const p = park?.piezas[name];
   if (!park || !p) return null;
   cutPieces(scene, park);
-  return standUp(scene.add.image(x, y, park3dKey(`lamina-${p.l}`), name))
+  const image = scene.add.image(x, y, park3dKey(`lamina-${p.l}`), name);
+  return (flat ? layFlat(image) : standUp(image))
     .setOrigin(p.px / p.w, p.py / p.h)
     .setScale(1 / park.porPx)
     .setDepth(depthForY(y));
+}
+
+/** Cambia una pieza ya puesta por otra: puede estar en otra lámina. */
+export function dressPiece(image: Phaser.GameObjects.Image, name: string): void {
+  const p = park3d()?.piezas[name];
+  if (p && image.frame.name !== name) image.setTexture(park3dKey(`lamina-${p.l}`), name).setOrigin(p.px / p.w, p.py / p.h);
 }
 
 interface Gate {

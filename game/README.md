@@ -117,6 +117,7 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
   tienen sus dibujos. Reglas en `core/swim.ts` (`stepSwimmer`, `landing`); dibujos `nada-<vista>` y `flota`, ya cortados por la línea del agua.
 - **Los que trepan** (cabras, leones y pandas, solo en el zoo grande): reglas en `core/perch.ts` (`Climber`, `pickClimb`) y medidas de cada pieza en `data/perches.ts`,
   copiadas de `repisas.json` del repo privado. Subido, `roam.pos` es donde va a bajar: así los demás le guardan el sitio. La altura va aparte (`world/perched.ts`).
+  El columpio y la pelota de los pandas: reglas en `core/toys.ts`, dibujo en `world/PandaToys.ts`.
   Si la cuidadora va a ver a uno que nada, sale a la orilla y ella lo espera (`meetingPoint` e `isComing` en `Pens.ts`).
   `atMost`: cuántos caben a la vez en una charca pequeña; los demás la rodean. Una catarata (`*waterfall*`) no cuenta como charca.
 - **Los que resbalan de barriga:** `slides` en la especie (pingüinos; solo los que nadan): cuántas veces, desde qué distancia y a qué velocidad. Es andar con otros dibujos (`desliza-<vista>0-1`), no un gesto.

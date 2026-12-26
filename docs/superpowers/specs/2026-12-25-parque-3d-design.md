@@ -403,6 +403,11 @@ David: «los niños no deben perder sus avances, monedas, animales, jaulas abier
 
 **Retoques hechos:** el río de las panteras se mete en una roca; tobogán de los pingüinos mayor y hasta el agua, nidos como madrigueras y nieve variada; roca alta con cueva para los leones; gallina en el cartel del establo.
 
+**Cambios de David, puestos en el juego (2026-12-26):** sabana sin simetría, con acacias más altas que las jirafas; elefantes con el agua a la izquierda (africanos) y a la derecha (asiáticos); barrizal,
+pelota, tronco hueco, rascador y manzanas para los cerdos; loma, fardos, ovillo y salto para las ovejas; y la silla de montar en 3D junto a la entrada del establo. La silla la pone el juego, que la enseña y la
+esconde (`buildFenceSaddle`): por eso no está en el mapa. Los charcos para revolcarse también cambian: van en el barrizal de los cerdos y en un hoyo de tierra en cada jaula de elefantes, con agua o con barro
+(`addPuddle`; dibujo `charco`, de `mapa-nuevo/charco.py`). Pruebas: `trepar.spec.ts`. Láminas dentro del juego: `laminas/propuestas/en-el-juego-*.png` y `jugar-panda-*.png`.
+
 ### Qué arrastra en el juego
 
 - Suelo, río, plantas, tableros, farolas y vallas del exterior: van por coordenadas del mapa y hay que recolocarlos.
@@ -432,4 +437,7 @@ Rutas dentro del repo privado, en `art-work/parque-3d/`.
 - **Cruz de la clínica:** verde con huella en todo menos el iconito a píxeles de su botón, por la prueba que lo exige rojo (lista de pendientes).
 - **Carteles, precios y candados:** se quedan por encima, pero se transparentan (al 45 %) mientras tapan a la cuidadora, a Luna o a un animal. Vale también para la vista de siempre. No lleva estadísticas: no es nada
   que el niño toque.
+- **Seis jaulas cambiadas:** `laminas/propuestas/jaula-grande-{sabana,elefantes-africanos,elefantes-asiaticos,cerdos,ovejas,establo}.png`.
+- **Las mismas dentro del juego:** `laminas/propuestas/en-el-juego-*.png`.
+- **Cabras, leones y pandas que trepan y juegan:** `laminas/propuestas/trepar-*.png` y `jugar-panda-*.png`.
 - **El tablero de los caminos** lleva el mapa del zoo en pequeño. Que al tocarlo se abra el mapa sigue apuntado.

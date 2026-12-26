@@ -8,6 +8,8 @@ import { behindTarget, BODY_RADIUS, fleeTarget, followTarget, herdTarget, isBehi
 import { isAfloat, isAshore, landing, padInFront, poolOf, slidesTo, stepSwimmer, type Pool } from '../core/swim';
 import { depthForY, FLAT_DEPTH } from '../core/depth';
 import { Climber, climbsIn, pickClimb, type Climb, type Way } from '../core/perch';
+import type { Push } from '../core/toys';
+import { tileCenter } from '../core/movement';
 import { gateAtDoorstep, nearestWithin, rectContains, rectsDistance, rectsOverlap, tappedBody, type Rect } from '../core/interaction';
 import { MIN_GAP } from '../core/obstacles';
 import type { Vec } from '../core/movement';
@@ -22,6 +24,8 @@ import { t } from '../data/strings';
 import { addPillButton } from '../ui/widgets';
 import { createAnimal, createCompanion, type Walker } from './Actors';
 import { frame3d } from './Leon3d';
+import { PandaToys, SWING_PIECE } from './PandaToys';
+import { parkPiece } from './Park3d';
 import { perchedUp3d, setPerched3d } from './perched';
 import { isBusy3d, isDrinking3d, isTutorial, isWallowing3d, setAfloat3d, setCalled3d, setDirty3d, setFresh3d, setPetted3d, setShore3d, setSliding3d, setSick3d, setWallow3d, stock3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
@@ -71,6 +75,8 @@ interface Wanderer {
   whim: number;
   climbTo: { climb: Climb; way: Way; goal: number } | null;
   climber: Climber | null;
+  /** Los pandas: cómo va a empujar la pelota (null: espera a que pare para ir detrás) y cuántas veces más después. */
+  push: { go: Push | null; left: number } | null;
 }
 
 /** Ms de más que descansa un animal en 3D cada vez que se para. */
@@ -95,6 +101,8 @@ function nextItch(species: AnimalId | null, look: string | null): number {
   return wallows ? (wallows.every * (1 + Math.random())) / (wallows.eager[look ?? ''] ?? 1) : 0;
 }
 
+/** De las veces que a un panda le apetece jugar, en cuántas va a por la pelota y no a subirse a algo. */
+const BALL_SHARE = 0.35;
 /** Ms entre que baja de un sitio y le apetece subirse a otro. */
 const nextWhim = (): number => 12_000 + Math.random() * 25_000;
 
@@ -106,6 +114,8 @@ interface Pen {
   pool: Pool | null;
   /** Las piezas a las que se suben sus animales. */
   climbs: Climb[];
+  /** La pelota y el columpio de los pandas. */
+  toys: PandaToys | null;
   gate: Point;
   home: Vec;
   /** Animales del recinto (el primero existe siempre; si está cerrado, se ve en fantasma). */
@@ -136,6 +146,8 @@ interface Puddle {
   gfx: Phaser.GameObjects.Graphics | null;
   /** Con arte: la charca animada del pack (agua o barro). */
   sprite: Phaser.GameObjects.Sprite | null;
+  /** En el zoo grande: el charco, y el barro que lo cambia (en el barrizal no hace falta: ya es barro). */
+  pool?: { water: Phaser.GameObjects.Image; mud: Phaser.GameObjects.Image | null };
 }
 
 /** Cada cuánto (ms) se mira quién pisa el barro, y la probabilidad de ensuciarse en cada vistazo. */
@@ -145,6 +157,9 @@ const SOIL_CHANCE = 0.3;
 const PUDDLE_DEPTH = 1.5;
 /** Medio ancho del agua de la charca del pack, en proporción al dibujo (la orilla no se pisa). */
 const PUDDLE_WATER = 0.38;
+/** Las piezas del zoo grande en las que va el charco, y a qué tamaño se pone el barro dentro (null: la pieza ya es barro). */
+const HOLES: Readonly<Record<string, number | null>> = { bano_tierra: 0.44, barrizal: null };
+const HOLE_WATER = 0.8;
 const WATER = { fill: 0x64b5f6, shine: 0xbbdefb, edge: 0x3e6f9e };
 const MUD = { fill: 0x795548, shine: 0x9c7a6b, edge: 0x4e342e };
 
@@ -228,6 +243,7 @@ const wanderer = (walker: Walker, residentId: string | null, species: AnimalId |
   whim: nextWhim(),
   climbTo: null,
   climber: null,
+  push: null,
 });
 
 /** A qué altura salen los corazones (px sobre los pies), y qué parte de su alto en 3D cuenta como la cabeza. */
@@ -310,8 +326,8 @@ export class Pens {
       const companion = companionWalker ? wanderer(companionWalker, def.companion?.id ?? null, null, radiusOf(lead), null, 500 + Math.random() * 1500) : null;
       for (const w of [...animals, ...(companion ? [companion] : [])]) w.walker.object.setAlpha(unlocked ? 1 : LOCKED_ALPHA);
 
-      if (isMudPen(id)) this.addPuddle(id, space);
-      this.pens.push({ id, rect, space, pool: poolOf(rect, props, TILE_SIZE, waters), climbs: climbsIn(rect, props, PERCHES[id] ?? {}), gate: gate.tile, home, animals, companion, lock, lockAt: { x: home.x, y: home.y + 14 }, lockPrice: price, petting: def.visitors === true, keeperInside: false, followLeft: 0, wallowRest: 0, shown: unlocked });
+      if (isMudPen(id)) this.addPuddle(id, space, props);
+      this.pens.push({ id, rect, space, pool: poolOf(rect, props, TILE_SIZE, waters), climbs: climbsIn(rect, props, PERCHES[id] ?? {}), toys: id === 'panda' ? PandaToys.build(scene, rect, props) : null, gate: gate.tile, home, animals, companion, lock, lockAt: { x: home.x, y: home.y + 14 }, lockPrice: price, petting: def.visitors === true, keeperInside: false, followLeft: 0, wallowRest: 0, shown: unlocked });
     }
   }
 
@@ -325,14 +341,18 @@ export class Pens {
     for (const pen of this.pens) {
       // Los visitantes se suben a los caballos también fuera de la cámara (es barato: un vistazo por visitante).
       if (art && pen.petting && pen.shown) this.startRides(pen, people);
-      if (!rectsOverlap(view, pen.rect, TILE_SIZE * 2)) continue;
+      if (!rectsOverlap(view, pen.rect, TILE_SIZE * 2)) {
+        pen.toys?.unseen();
+        continue;
+      }
       if (pen.petting && pen.shown) this.pet(pen, time, delta, people, art);
       const all = this.members(pen);
+      pen.toys?.step(delta, all.some((w) => w.climber?.climb.piece === SWING_PIECE && w.climber.resting));
       pen.wallowRest = Math.max(0, pen.wallowRest - delta);
       for (const w of all) {
         if (w.lent) continue;
         if (w.residentId !== null && w.residentId === this.held) {
-          if (!this.climbing(w, all, delta) && !this.leaveWater(pen, w, all, delta, CALLED_SPEED)) w.walker.stop();
+          if (!this.climbing(pen, w, all, delta) && !this.leaveWater(pen, w, all, delta, CALLED_SPEED)) w.walker.stop();
           continue;
         }
         if (art) this.roam(pen, w, all, delta);
@@ -432,8 +452,19 @@ export class Pens {
   }
 
   /** Charco del recinto, en el hueco libre más céntrico. */
-  private addPuddle(penId: MudPenId, space: PenSpace): void {
+  private addPuddle(penId: MudPenId, space: PenSpace, props: readonly PropInfo[]): void {
     const water = getArt()?.props[puddleArt(penId, false)];
+    const hole = props.find((p) => p.prop in HOLES && rectContains(space.inner, p));
+    const pool = hole && parkPiece(this.scene, 'charco', hole.x, hole.y, true);
+    if (hole && pool) {
+      const flat = (image: Phaser.GameObjects.Image, size: number): Phaser.GameObjects.Image => image.setScale(image.scaleX * size).setDepth(FLAT_DEPTH + 0.5);
+      const size = HOLES[hole.prop]!;
+      const mud = size === null ? null : parkPiece(this.scene, 'barrizal', hole.x, hole.y, true);
+      const puddle: Puddle = { penId, x: hole.x, y: hole.y, rx: 18, ry: 13, gfx: null, sprite: null, pool: { water: flat(pool, HOLE_WATER), mud: mud && flat(mud, size!) } };
+      this.puddles.push(puddle);
+      this.drawPuddle(puddle);
+      return;
+    }
     if (water && this.scene.textures.exists(propKey(puddleArt(penId, false)))) {
       // La charca del pack ocupa su dibujo entero (orilla incluida); se pisa el agua de dentro.
       const at = puddleSpot(space, water.width / 2, water.height / 2);
@@ -455,6 +486,11 @@ export class Pens {
 
   private drawPuddle(puddle: Puddle): void {
     const muddy = this.care.muddy.includes(puddle.penId);
+    if (puddle.pool) {
+      puddle.pool.water.setVisible(!muddy);
+      puddle.pool.mud?.setVisible(muddy);
+      return;
+    }
     if (puddle.sprite) {
       const name = puddleArt(puddle.penId, muddy);
       if (puddle.sprite.texture.key === propKey(name) && puddle.sprite.anims.isPlaying) return;
@@ -844,7 +880,7 @@ export class Pens {
   }
 
   /** Está subido a algo: un paso más. False si está en el suelo. Mientras, para los demás está donde va a bajar, y ese sitio se lo guardan. */
-  private climbing(w: Wanderer, all: readonly Wanderer[], delta: number): boolean {
+  private climbing(pen: Pen, w: Wanderer, all: readonly Wanderer[], delta: number): boolean {
     const { climber } = w;
     if (!climber) return false;
     const object = w.walker.object;
@@ -853,9 +889,16 @@ export class Pens {
     const pose = climber.step(delta, others, isBusy3d(object));
     const { x, y } = climber.landing;
     w.roam = { ...w.roam, pos: { x, y }, target: null, rest: 1000 };
-    w.walker.moveTo(pose?.x ?? x, pose?.y ?? y);
-    if (!pose?.moving) w.walker.stop();
-    setPerched3d(object, pose?.up ?? null, pose?.leap ?? null);
+    const sway = climber.resting && climber.climb.piece === SWING_PIECE ? pen.toys?.carry(pose?.up ?? 0) : null;
+    if (pose && sway) {
+      // Lo lleva el asiento: ni anda ni mira hacia donde se mueve; va sentado, de frente.
+      w.walker.face('down');
+      object.setPosition(pose.x + sway.x, pose.y);
+    } else {
+      w.walker.moveTo(pose?.x ?? x, pose?.y ?? y);
+      if (!pose?.moving) w.walker.stop();
+    }
+    setPerched3d(object, pose ? pose.up + (sway?.y ?? 0) : null, pose?.leap ?? null);
     if (pose) object.setDepth(depthForY(Math.max(pose.y, climber.climb.ledges[0]!.y)) + 0.6 - pose.back / 1000);
     else {
       w.climber = null;
@@ -867,11 +910,18 @@ export class Pens {
   /** De vez en cuando va a subirse a algo de su jaula. Solo con sus dibujos en 3D, sano, y nunca en el tutorial. */
   private climb(pen: Pen, w: Wanderer, all: readonly Wanderer[], delta: number): boolean {
     if (pen.climbs.length === 0) return false;
-    if (this.climbing(w, all, delta)) return true;
+    if (this.climbing(pen, w, all, delta)) return true;
     const object = w.walker.object;
     const may = pen.shown && frame3d(object) !== null && !w.shore && !(w.residentId !== null && isSick(this.care, w.residentId)) && !isTutorial(this.scene);
-    if (w.climbTo && !may) w.climbTo = null;
+    if (!may) {
+      w.climbTo = null;
+      w.push = null;
+    }
     if (!may || w.roam.target !== null) return false;
+    if (w.push && pen.toys) {
+      this.pushBall(pen, w, w.push, pen.toys);
+      return false;
+    }
     const up = all.flatMap((o) => o.climber ?? []);
     if (w.climbTo) {
       const { climb, way, goal } = w.climbTo;
@@ -881,10 +931,11 @@ export class Pens {
       const there = w.roam.pos.x === way.from.x && w.roam.pos.y === way.from.y;
       if (!there || up.filter((c) => c.climb === climb).length >= climb.atMost) return false;
       w.climber = new Climber(climb, way, goal, Math.random);
-      return this.climbing(w, all, delta);
+      return this.climbing(pen, w, all, delta);
     }
     w.whim -= delta;
     if (w.whim > 0 || isBusy3d(object)) return false;
+    if (Math.random() < BALL_SHARE && !all.some((o) => o.push) && this.goPush(pen, w, 1 + Math.floor(Math.random() * 2))) return false;
     // Siempre se queda alguien en el suelo, si hay más de uno.
     const aloft = all.filter((o) => o.climber || o.climbTo).length;
     const going = all.flatMap((o) => (o.climbTo ? [o.climbTo.climb] : []));
@@ -897,6 +948,38 @@ export class Pens {
     w.climbTo = pick;
     w.roam = { ...w.roam, target: { ...pick.way.from }, rest: 0 };
     return false;
+  }
+
+  /** Va a ponerse junto a la pelota para empujarla, si hay por dónde. */
+  private goPush(pen: Pen, w: Wanderer, left: number): boolean {
+    const gate = tileCenter(pen.gate, TILE_SIZE);
+    const doorway = { x: gate.x - TILE_SIZE * 2, y: gate.y - TILE_SIZE * 2.5, width: TILE_SIZE * 5, height: TILE_SIZE * 5 };
+    const push = pen.toys?.plan(w.roam.pos, pen.space, [doorway], w.radius);
+    if (!push) return false;
+    w.push = { go: push, left };
+    w.roam = { ...w.roam, target: { ...push.stand }, rest: 0 };
+    return true;
+  }
+
+  /** Ha llegado junto a la pelota: la empuja y, si le quedan ganas, va detrás a darle otra vez. */
+  private pushBall(pen: Pen, w: Wanderer, { go, left }: NonNullable<Wanderer['push']>, toys: PandaToys): void {
+    if (toys.ball.rolling) {
+      w.roam = { ...w.roam, rest: Math.max(w.roam.rest, 200) };
+      return;
+    }
+    w.push = null;
+    w.whim = nextWhim();
+    if (!go) {
+      this.goPush(pen, w, left - 1);
+      return;
+    }
+    const { stand, dir } = go;
+    // Le han cortado el paso antes de llegar.
+    if (w.roam.pos.x !== stand.x || w.roam.pos.y !== stand.y) return;
+    toys.ball.push(dir);
+    // Acompaña el empujón: así mira hacia donde va la pelota.
+    w.roam = { ...w.roam, target: { x: stand.x + dir.x * 7, y: stand.y + dir.y * 7 }, rest: 0 };
+    if (left > 0) w.push = { go: null, left };
   }
 
   private roam(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): void {
@@ -1073,6 +1156,7 @@ export class Pens {
     // Subido a algo: ya sabe por dónde baja, y la cuidadora va allí.
     w.climber?.leave(true);
     w.climbTo = null;
+    w.push = null;
   }
 
   release(): void {

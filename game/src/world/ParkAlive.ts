@@ -17,7 +17,7 @@ const LEAF_EVERY_MS = 8000;
 type AddPiece = (name: string, x: number, y: number) => Phaser.GameObjects.Image;
 
 /** Quien pide menos movimiento en su móvil ve el parque quieto. */
-const wantsStill = (): boolean => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const wantsStill = (): boolean => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Lo que se mueve en el parque: río, cascada, patos, mariposas y hojas. Solo trabaja lo que se ve. */
 export class ParkAlive {

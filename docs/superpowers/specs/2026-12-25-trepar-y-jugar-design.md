@@ -75,7 +75,8 @@ Ningún evento nuevo: el niño no toca nada distinto y no se compra nada. Dar de
 **Hecho, en el zoo grande (apagado):** montaña, cueva y tronco de las cabras; tarimas y tronco de los pandas; y la roca de los leones, que se añadió
 porque David la pidió («cueva o roca alta a la que subirse a tumbarse»). Láminas en el repo privado: `laminas/propuestas/trepar-{cabras,leon,panda}.png`.
 
-**Falta:** el columpio y la pelota (sus piezas, en Blender).
+**Columpio y pelota de los pandas, hechos:** reglas en `core/toys.ts` y dibujo en `world/PandaToys.ts`. El asiento se mece con el panda encima y se para solo.
+La pelota tiene ocho giros; el panda la empuja una vez y va detrás una o dos más. Nunca acaba en el agua, en la puerta ni detrás de una pieza.
 
 **Cambios sobre lo escrito arriba:**
 - Las ganas de subir van con su propio reloj (de 12 a 37 segundos desde que baja), no «una vez de cada tres».
@@ -84,4 +85,5 @@ porque David la pidió («cueva o roca alta a la que subirse a tumbarse»). Lám
 - El león se sienta en la losa y la cabra descansa de pie en la cueva: tumbados no hay dibujo. Serían hojas nuevas.
 
 **Pruebas:** `perch.test.ts` (una por caso y una hora simulada por jaula) y `trepar.spec.ts` (cabra que baja a comer, león y panda).
+Del columpio y la pelota: `toys.test.ts` (600 empujones en la jaula de verdad) y, en `trepar.spec.ts`, columpiarse y bajar al llamarlo, empujar la pelota y «reducir movimiento».
 Sin prueba de juego propia: curar o bañar a quien está arriba (usa la misma llamada que darle de comer).

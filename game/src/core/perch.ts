@@ -119,6 +119,10 @@ export class Climber {
   holds(): number[] {
     return [this.at, this.going].flatMap((i) => (i === null ? [] : (this.way.steps[i]?.ledge ?? [])));
   }
+  /** Está posado, sin ir a ningún sitio. */
+  get resting(): boolean {
+    return this.going === null && this.at >= 0;
+  }
   /** La repisa en la que piensa descansar. */
   aims(): number | null {
     return this.leaving ? null : this.way.steps[this.goal]!.ledge;

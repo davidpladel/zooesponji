@@ -47,7 +47,7 @@ import { ShopBuilding } from '../world/ShopBuilding';
 import { ClinicBuilding } from '../world/ClinicBuilding';
 import { AquariumBuilding } from '../world/AquariumBuilding';
 import { Decor, getWalkPieces } from '../world/Decor';
-import { Park3d } from '../world/Park3d';
+import { Park3d, parkPiece } from '../world/Park3d';
 import { TerrainArt } from '../world/TerrainArt';
 import { PawTrail } from '../world/PawTrail';
 import { VisitorCrowd } from '../world/VisitorCrowd';
@@ -1363,8 +1363,9 @@ export class WorldScene extends Phaser.Scene {
     if (!spots) return null;
     const at = tileCenter(spots.saddle, TILE_SIZE);
     // El tronco apoya las patas en el borde de abajo de su casilla.
-    const image = standUp(saddleStandImage(this, at.x, at.y + TILE_SIZE / 2)).setOrigin(0.5, 1);
-    return image.setDepth(depthForY(at.y + TILE_SIZE / 2)).setVisible(this.saddleReady());
+    const foot = at.y + TILE_SIZE / 2;
+    const image = parkPiece(this, 'silla_caballete', at.x, foot) ?? standUp(saddleStandImage(this, at.x, foot)).setOrigin(0.5, 1);
+    return image.setDepth(depthForY(foot)).setVisible(this.saddleReady());
   }
 
   /** Con el establo y algún caballo sano. Malitos todos, no hay silla, como en la pantalla de su comida. */

@@ -40,7 +40,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       - [x] Muchos patos y elefantes de adorno: en el zoo grande, macetas de león y panda y bancos de león, y menos fuentes de elefante. La de la plaza, igual.
       - [x] Nidos de los pingüinos: parecen botones. Leones: una cueva o roca alta para tumbarse. Hecho para el zoo grande; falta que David lo vea.
             El león ya sube a su roca (`trepar.spec.ts`); arriba se sienta: tumbado no hay dibujo.
-      - [ ] Silla de montar de la valla del establo: sigue en píxeles. Cartel del establo: gallina puesta en el del zoo grande, y sitio de la silla libre.
+      - [x] Silla de montar del establo: en 3D en el zoo grande (la de píxeles, en el mapa de hoy). Cartel del establo: gallina puesta en el del zoo grande.
       - [x] Postes con flechas y dibujos en los cruces del zoo grande, y claros con sus rincones (casa del árbol, campamento, tobogán, molino). Tres cruces se quedan sin poste: no cabe. Falta que David lo vea.
       - [ ] Botones de tienda y mapa: siguen en píxeles.
       - [ ] **Cruz de la clínica: verde con una huella blanca** (decidido por David, 2026-12-25), en la fachada y en todo el juego (`game/src/ui/clinicCross.ts`).
@@ -53,21 +53,24 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       Hechas las dos (2026-12-26): cúpula con un tiburón ballena dentro, puesta en el zoo grande, y un pulpo gigante que abraza el cristal. **Elige David**; rutas en la spec del parque, «Para que David lo revise».
       - [ ] Retoques, con el próximo turno de Blender: la ballena y el delfín, dentro del foso y medio hundidos; la cola del tiburón ballena, dentro del cristal.
 - [x] **Una segunda cúpula en el zoo grande:** era un banderín azul que al ondear se dibujaba como el acuario. Arreglado el 2026-12-26, con su prueba (`parque3d.spec.ts`).
-- [ ] **Franja azul oscura a la derecha del puente de la entrada:** cambiada por una sombra suave en `suelo_grande.py` (repo privado). Falta volver a montar el parque para que se vea en el juego.
+- [x] **Franja azul oscura a la derecha del puente de la entrada:** cambiada por una sombra suave en `suelo_grande.py` (repo privado), con el parque vuelto a montar.
 - [ ] **Cambios de David a las jaulas grandes** (2026-12-26). Leones y patos, aprobados.
-      - [ ] Sabana: menos simétrica, y acacias más altas que las jirafas para que coman de ellas.
-      - [ ] Elefantes: la charca a la izquierda en una jaula y a la derecha en la otra, con formas distintas.
-      - [ ] Cerdos y ovejas: más cosas.
-      - [ ] Caballos: la silla de montar cerca de la entrada, en 3D.
+      Hechas y puestas en el zoo grande (2026-12-26). **Falta que David las vea:** `laminas/propuestas/jaula-grande-*.png`.
+      - [x] Sabana: menos simétrica, y acacias más altas que las jirafas para que coman de ellas.
+      - [ ] Jirafas: el gesto de comer de lo alto (coger hojas con la lengua y masticar con la cabeza arriba). Dónde cuelgan las ramas, en `repisas.json` → `ramas`.
+      - [x] Elefantes: la charca a la izquierda en una jaula y a la derecha en la otra, con formas distintas.
+      - [x] Cerdos y ovejas: más cosas.
+      - [ ] Ovejas que suben a la loma y a los fardos: las repisas están medidas; falta el código, y ver cómo se acarician estando arriba.
+      - [x] Caballos: la silla de montar cerca de la entrada, en 3D.
 - [x] **Ojos de los elefantes:** A, confirmado por David tras verlos junto a los A2 (2026-12-26).
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
       Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Abiertas también dentro del juego con el mapa grande (`mapa-grande.spec.ts`).
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
 - [ ] **Ojos de los elefantes** (David): elige los A, pequeños y dulces. Falta rehacer las hojas de los cuatro y el cartel.
 - [ ] **Cabras** (David): relieve de montaña para que suban, mirando cómo es en los zoos, y una cueva que parezca una cueva.
-      Dibujadas y montadas en su jaula. Ya suben (zoo grande, apagado): spec `2026-12-25-trepar-y-jugar-design.md`. Faltan el columpio y la pelota.
+      Dibujadas y montadas en su jaula. Ya suben (zoo grande, apagado): spec `2026-12-25-trepar-y-jugar-design.md`.
 - [ ] **Pandas** (David): bambú y cosas para jugar y subirse, mirando cómo son sus jaulas en los zoos.
-      Dibujadas y montadas en su jaula. Falta el código para que jueguen, con los gestos que ya hay; columpio y pelota que se muevan, en Blender. Misma spec.
+      Dibujadas y montadas en su jaula. Ya suben a las tarimas, cruzan el tronco, se columpian y empujan la pelota. Misma spec.
 - [ ] **Cascadas de panteras y pingüinos** (David): quedan feas; mejor agua. La de las panteras acaba en un río, no en un charquito; la de los pingüinos empieza raro por arriba.
       Agua rehecha y dos bocetos en movimiento (2026-12-25); riscos dibujados y agua con espuma. Hechos también el final del río, que se mete en una roca, y el tobogán, mayor y hasta el agua. Falta que David los vea.
       La puerta y el cartel, donde están. Dibujado y simulado con los cinco el 2026-12-25; falta ponerlo en el juego.

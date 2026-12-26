@@ -72,6 +72,7 @@ describe('la pelota de bambú', () => {
     const ball = new Ball({ x: inPen('pelota_bambu')[0]!.x, y: inPen('pelota_bambu')[0]!.y });
     let pushes = 0;
     let stuck = 0;
+    const wrong: string[] = [];
     for (let i = 0; i < 600; i++) {
       const from = { x: ball.pos.x + (rng() < 0.5 ? -50 : 50), y: ball.pos.y + rng() * 40 - 20 };
       const push = planPush(ball.pos, from, space, gate, 8, rng);
@@ -85,10 +86,12 @@ describe('la pelota de bambú', () => {
       while (ball.rolling) {
         ball.step(50);
         const { x, y } = ball.pos;
-        for (const o of [...space.obstacles, ...gate]) expect(x > o.x - BALL_RADIUS + 0.01 && x < o.x + o.width + BALL_RADIUS - 0.01 && y > o.y - BALL_RADIUS + 0.01 && y < o.y + o.height + BALL_RADIUS - 0.01, `${x},${y}`).toBe(false);
-        expect(x > space.inner.x && x < space.inner.x + space.inner.width && y > space.inner.y && y < space.inner.y + space.inner.height).toBe(true);
+        const hit = [...space.obstacles, ...gate].some((o) => x > o.x - BALL_RADIUS + 0.01 && x < o.x + o.width + BALL_RADIUS - 0.01 && y > o.y - BALL_RADIUS + 0.01 && y < o.y + o.height + BALL_RADIUS - 0.01);
+        const inside = x > space.inner.x && x < space.inner.x + space.inner.width && y > space.inner.y && y < space.inner.y + space.inner.height;
+        if (hit || !inside) wrong.push(`${x},${y}`);
       }
     }
+    expect(wrong).toEqual([]);
     expect(pushes).toBeGreaterThan(200);
     expect(stuck).toBeLessThan(pushes);
   });
