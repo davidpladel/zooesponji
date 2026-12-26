@@ -64,7 +64,7 @@ import { Crowd3d } from '../world/Crowd3d';
 import { StaffCrew } from '../world/StaffCrew';
 import { VisitorCrowd } from '../world/VisitorCrowd';
 import { ParkLife } from '../world/ParkLife';
-import { blockedAreas, parkGrid, parkTrees, parkTrees3d } from '../core/park';
+import { blockedAreas, feedingTile, parkGrid, parkTrees, parkTrees3d } from '../core/park';
 import type { AdOfferSceneData } from './AdOfferScene';
 import type { CleanSceneData } from './CleanScene';
 import type { FeedSceneData } from './FeedScene';
@@ -78,6 +78,8 @@ const TAP_REACH = 14;
 const ROOM_NEAR = 14;
 /** Distancia (px) a la que la cuidadora ya puede dar de comer a un animal. */
 const FEED_REACH = 18;
+/** Al pavo se le echa el grano desde un lado: a cuánto se queda de él, como mucho. */
+const PEACOCK_FEED_REACH = 44;
 /** Parque (2.13.0): a qué distancia (px del mundo) se toca una ardilla (corre mucho) o un pavo. */
 const SQUIRREL_REACH = 16;
 const PEACOCK_REACH = 14;
@@ -165,6 +167,8 @@ export class WorldScene extends Phaser.Scene {
   /** Ardillas y pavos reales (2.13.0); el pavo al que va la cuidadora a echar grano. */
   private parkLife!: ParkLife;
   private peacockTarget: number | null = null;
+  /** Va a ponerse a su lado, no hasta donde está. */
+  private peacockAside = false;
   /** Luna, si se ha comprado: sigue el rastro de la cuidadora. */
   private pet: Luna | null = null;
   private petTrail: Vec[] = [];
@@ -1013,7 +1017,9 @@ export class WorldScene extends Phaser.Scene {
     const at = this.parkLife.holdPeacock(i);
     if (!at) return;
     this.peacockTarget = i;
-    if (!this.goTo(at)) this.stopWalking();
+    const aside = feedingTile(this.grid, worldToTile(at, TILE_SIZE), worldToTile(this.keeper, TILE_SIZE));
+    this.peacockAside = aside !== null;
+    if (!(aside ? this.goToTile(aside.x, aside.y) : this.goTo(at))) this.stopWalking();
   }
 
   /** Va hacia un pavo: al llegar, le echa el grano; si no hay camino o se para lejos, el pavo sigue a lo suyo. */
@@ -1022,7 +1028,8 @@ export class WorldScene extends Phaser.Scene {
     if (i === null) return;
     const at = this.parkLife.peacockPos(i);
     const pos = this.keeperPosition();
-    if (at && Math.hypot(at.x - pos.x, at.y + 6 - pos.y) <= FEED_REACH) {
+    const far = at ? Math.hypot(at.x - pos.x, at.y + 6 - pos.y) : Infinity;
+    if (this.peacockAside ? this.route.length === 0 && far <= PEACOCK_FEED_REACH : far <= FEED_REACH) {
       this.peacockTarget = null;
       this.stopWalking();
       this.keeper.stop();

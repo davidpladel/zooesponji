@@ -1,6 +1,6 @@
 import type { Rect } from './interaction';
 import type { Vec } from './movement';
-import { createGrid, findPath, type Point, type WalkGrid } from './pathfinding';
+import { createGrid, findPath, isWalkable, type Point, type WalkGrid } from './pathfinding';
 import { readAquarium, readBoard, readClinic, readEnclosures, readShop, readWater, type PropInfo, type TiledMap } from './tiledmap';
 import type { ParkSpot } from './park3d';
 import type { Rng } from './wander';
@@ -120,6 +120,13 @@ export function nearestTree<T extends Vec>(trees: readonly T[], from: Vec): T | 
     }
   }
   return best;
+}
+
+/** Dónde se pone la cuidadora para echarle grano a un pavo: a dos casillas, a su lado (delante le taparía la cola abierta), mejor por donde viene. Null si a ningún lado se puede. */
+export function feedingTile(grid: WalkGrid, peacock: Point, keeper: Point): Point | null {
+  const near = keeper.x < peacock.x ? -1 : 1;
+  const side = [near, -near].find((s) => isWalkable(grid, peacock.x + s, peacock.y) && isWalkable(grid, peacock.x + 2 * s, peacock.y));
+  return side === undefined ? null : { x: peacock.x + 2 * side, y: peacock.y };
 }
 
 /** Al tocar un pavo: grano (y moneda) si hace 2 minutos o más del último, o nunca; si no, solo la cola. */

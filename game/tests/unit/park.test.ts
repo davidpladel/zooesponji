@@ -8,6 +8,7 @@ import {
   SQUIRREL_MAX_MS,
   SQUIRREL_MIN_MS,
   blockedAreas,
+  feedingTile,
   nearestTree,
   nextSquirrelMs,
   parkGrid,
@@ -16,6 +17,7 @@ import {
   peacockTap,
   squirrelRun,
 } from '../../src/core/park';
+import { createGrid } from '../../src/core/pathfinding';
 import type { ParkSpot } from '../../src/core/park3d';
 import { readProps, type PropInfo, type TiledMap } from '../../src/core/tiledmap';
 
@@ -51,6 +53,21 @@ describe('pavos: grano o solo cola', () => {
   it('la primera vez, grano', () => expect(peacockTap(null, 0)).toBe('grano'));
   it('antes de 2 minutos, solo la cola', () => expect(peacockTap(0, PEACOCK_GRAIN_MS - 1)).toBe('cola'));
   it('a los 2 minutos, otra vez grano', () => expect(peacockTap(0, PEACOCK_GRAIN_MS)).toBe('grano'));
+});
+
+describe('dónde se pone la cuidadora para darle grano', () => {
+  const open = createGrid(12, 12, () => true);
+  it('a su lado, a dos casillas, por donde ella viene: delante le taparía la cola abierta', () => {
+    expect(feedingTile(open, { x: 6, y: 6 }, { x: 2, y: 10 })).toEqual({ x: 4, y: 6 });
+    expect(feedingTile(open, { x: 6, y: 6 }, { x: 9, y: 10 })).toEqual({ x: 8, y: 6 });
+    // Justo debajo: a uno de los dos lados, nunca se queda delante.
+    expect(feedingTile(open, { x: 6, y: 6 }, { x: 6, y: 9 })!.y).toBe(6);
+  });
+  it('si por ese lado no se puede pisar, al otro; si por ninguno, null', () => {
+    const wall = createGrid(12, 12, (x) => x !== 5);
+    expect(feedingTile(wall, { x: 6, y: 6 }, { x: 2, y: 10 })).toEqual({ x: 8, y: 6 });
+    expect(feedingTile(createGrid(12, 12, (x) => x === 6), { x: 6, y: 6 }, { x: 6, y: 9 })).toBeNull();
+  });
 });
 
 describe('árboles', () => {

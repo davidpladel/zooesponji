@@ -63,7 +63,7 @@ F["alto3"] = de(ALTO, boca="poco", happy=(1, 1), tilt=-5, orejas=6)
 - [x] Se ponen a 22 px del ramo, por fuera, mirando al tronco y un poco por delante, para que la cabeza se pinte sobre las hojas. Una jirafa por árbol. Solo valen los sitios en suelo libre.
 - [x] Copia de cómo beben (`drink` en `Pens.ts`): unas ganas propias cada 45 s, ir, comer unos 6 s y volver a pasear. Beber manda. Se corta si la llaman, está malita o empieza el tutorial.
 - [x] Al agarrar, tres hojitas que caen, si no se ha pedido «reducir movimiento».
-- [ ] Al importar los dibujos: mirar que el morro cae en la rama (`reach: 22`; medido en los dibujos, el morro queda a 23 px del centro y a 58 del suelo) y que las hojitas salen de su boca.
+- [x] Al importar los dibujos: mirar que el morro cae en la rama (`reach: 22`; medido en los dibujos, el morro queda a 23 px del centro y a 58 del suelo) y que las hojitas salen de su boca.
 - [ ] Pruebas (unitarias en verde; la de juego, escrita en `trepar.spec.ts` y sin lanzar): llega y come con el morro dentro del ramo en los tres árboles; se corta al llamarla; dos jirafas no van al mismo árbol; no pisa el agua ni la valla; con el mapa de hoy, nada.
 
 **Estadísticas de 2 y 3:** ninguna; el niño no toca nada nuevo.
@@ -71,6 +71,7 @@ F["alto3"] = de(ALTO, boca="poco", happy=(1, 1), tilt=-5, orejas=6)
 ## Orden y dudas
 
 1. **Dibujos sacados el 2026-12-26** (repo privado, `a3d4542`): el pavo abre la cola con los ojos abiertos (David). Eran: muestra de pavo y ardillas, mirarla, todos los dibujos, y los ocho de las jirafas.
-2. Con el juego: **código hecho el 2026-12-26.** Los dibujos están importados. Falta mirarlo en pantalla y lanzar las pruebas de juego.
+2. Con el juego: **código hecho el 2026-12-26.** Los dibujos están importados. **Visto en el juego el 2026-12-26** con la vista nueva, sin errores: pavo que pica y abre la cola, ardilla que come, corre y se mete en la copa de `arbol`, `arbol_alto` y `cerezo`, ovejas en la loma y en los fardos, y jirafa comiendo de la rama.
+   Corregido al mirarlo: la cuidadora se ponía delante del pavo y le tapaba la cola; ahora le echa el grano desde un lado (`feedingTile`). Falta el visto bueno de David y lanzar las pruebas de juego.
 
 - Sin dudas abiertas. Los ocho dibujos de las jirafas, en este turno de Blender, después de pavos y ardillas.

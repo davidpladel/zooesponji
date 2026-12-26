@@ -30,7 +30,7 @@ const frameOf = (page: Page, i: number): Promise<string | null> =>
 const nearTree = (page: Page): Promise<void> =>
   page.evaluate(() => {
     const world = (window as unknown as Lab).__GAME__.scene.getScene('World') as World;
-    const tree = world.parkLife.trees.filter((t) => (t as { crown?: number }).crown === 20)[10]!;
+    const tree = world.parkLife.trees.filter((t) => (t as { crown?: number }).crown! > 16)[40]!;
     world.keeper.moveTo(tree.x, tree.y + 24);
   });
 const spawn = (page: Page): Promise<void> => expect.poll(() => page.evaluate(() => window.__ZOO__!.spawnSquirrel()), { timeout: 30_000 }).toBe(true);
@@ -49,6 +49,12 @@ for (const size of [{ width: 1280, height: 720 }, { width: 568, height: 320 }])
     await expect.poll(() => frameOf(page, 0), { timeout: 30_000, intervals: [50] }).toMatch(/^pica/);
     await expect.poll(() => frameOf(page, 0), { timeout: 10_000, intervals: [50] }).toMatch(/^tiembla/);
     await page.screenshot({ path: test.info().outputPath('cola.png') });
+    // La cuidadora, a su lado: delante le taparía la cola.
+    const aside = await page.evaluate(() => {
+      const world = (window as unknown as Lab).__GAME__.scene.getScene('World') as World & { keeper: { x: number } };
+      return Math.abs(world.keeper.x - world.parkLife.peacocks[0]!.walker.object.x);
+    });
+    expect(aside).toBeGreaterThan(24);
     expect(await page.evaluate(() => window.__ZOO__!.coins())).toBe(before + 1);
     expect(errors).toEqual([]);
   });
