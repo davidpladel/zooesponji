@@ -26,18 +26,22 @@ Mirado en el código el 2026-12-26: dibujos que se cargan, dibujos a píxeles he
 | Parque | Pavos, ardillas gris y roja, maíz que se les echa | Paquete C | `parque-recintos` |
 | Parque | 🪙 que sube, ❤️ y caritas de las jaulas, 🤒, ✨, 🌽 | Paquete B | `menus-3d` |
 | Parque | 🏪 🔒 🐾 y candados de la tienda y de lo cerrado | Paquete B | `menus-3d` |
-| Tienda | Sala, muebles, tendero, 👋, peanas, 📕 y ✨ | Spec de interiores | `interior-tienda` |
+| Parque | Aro blanco a píxeles que marca adónde va la cuidadora; huellas a píxeles hasta la tienda | Paquete B | `menus-3d` |
+| Comer y botón de bajarse | La silla de montar a píxeles | Paquete B (la del caballete del establo) | `menus-3d` |
+| Tienda | Sala, muebles, tendero, 👋, peanas, 📕, ✨, 💗, 🪙 y, en la puerta, 🐾 ⬇ | Spec de interiores | `interior-tienda` |
 | Clínica | Sala, camillas, dos veterinarios, 🤒 | Spec de interiores | `interior-clinica` |
-| Acuario | Sala, visitantes a contraluz y sus caritas | Spec de interiores | `interior-acuario` |
+| Acuario | Sala, visitantes a contraluz y sus caritas 😮 🤩 😄 👏; 💙 y 🪙 de la pecera | Spec de interiores | `interior-acuario` |
 | Acuario | Delfines, pecera, algas y juguetes | Paquete E | `interior-acuario` |
 | Comer | 13 comidas; caritas y corazones; la gallina, el conejo y el león que salen de amigos | Paquetes A y B | `menus-3d` |
 | Limpiar | 🥜 🪥 🧼 🚿, la toalla y lo que sueltan al frotar | Paquetes A y B | `menus-3d` |
 | Curar | 💊 🩹 🧴 🌡️, 🤒 😊, corazones | Paquetes A y B | `menus-3d` |
 | Tutorial y ayudas | Mano que señala, huellas, globito, flecha ⬅ | Paquete B | `menus-3d` |
 | Botones | Cruz roja a píxeles de la clínica (`CLINIC_ICON`) | La verde con huella. **Ya se puede:** David lo aprueba con lo de arriba, con su prueba de `guia.test.ts` | `menus-3d` |
-| Libro | Luna, delfines, león con su amigo y ❔ 🐕 👩‍🌾 🏞️ | Retratos nuevos | `menus-3d`, tras D y E |
-| Tablón y avisos | ⭐ 💡 🙋 🗳️ 📡 🏆 🐴 🐐 🐷 | Paquete B, y retratos | `menus-3d` |
-| Girar el móvil, error y carga | 🦁, 🐼🩹 y logo | Retratos nuevos; el logo, comprobar que no desentona | `menus-3d` |
+| Botones y avisos | La tiendita a píxeles (`SHOP_ICON`: aviso, borde y mapa) y el globito que la lleva | Fachada del parque y paquete B | `menus-3d` |
+| Todo | La moneda «1» pintada por código: contador, precios y premios | Paquete B | `menus-3d` |
+| Libro | Luna, delfines, león con su amigo, ❔ 🐕 👩‍🌾 🏞️, ⭐ ✨ y la comida de cada animal | Retratos nuevos, paquetes A y B | `menus-3d`, tras D y E |
+| Tablón y avisos | ⭐ 💡 🙋 🗳️ 📡 🖼️ 🏆 👆 🐴 🐐 🐷 | Paquete B, y retratos | `menus-3d` |
+| Girar el móvil, error y carga | 🦁 ↻, 🐼🩹 🔄, ✖ de los textos legales, y logo | Retratos nuevos; el logo, comprobar que no desentona | `menus-3d` |
 | Todo | Dibujos de reserva mientras carga una hoja | Regla 3 | Quien ponga cada pieza |
 | Mapa de siempre | Vallas, árboles, fuente, edificios y suelos | No se cargan con el zoo grande encendido: menos memoria y menos descarga | `parque-exterior` |
 
@@ -99,6 +103,13 @@ Una lámina de 8×6 casillas de 128 px (1024×768; unos 3 MB). Todo de frente. C
 | Tienda | Bolsa con huella, libro secreto cerrado, saludo del tendero | El saludo es una mano, distinta de la que señala |
 
 Lo del tablón que son letras no entra aquí: rehacerlo sin leer es otro bloque.
+
+**Como han quedado los guiones de A y B** (2026-12-26; sin sacar todavía, a la espera de Blender): 24 casillas en A y 43 de 48 en B. Sobre la lista de arriba:
+
+- La **gallina** no se modela: es la del juego, ya dibujada. La **silla** es la del caballete.
+- Se añaden a B: `sorprendida` (acuario), `granos` (el maíz que se echa), `silla`, `cuadro` (la idea cuyo dibujo no ha llegado) y `destino` (adónde va la cuidadora).
+- Lo plano se pinta sin Blender y va en la misma hoja: polvo, burbuja, brillo, huellas, bocadillo y destino.
+- La cruz verde de la clínica sigue por código. Qué pieza va en cada pantalla y con qué prueba: [plan de los menús, parte 6](../plans/2026-12-26-menus-y-libro.md).
 
 ## Paquete C · Pavos y ardillas
 

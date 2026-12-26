@@ -120,17 +120,69 @@ mejora 6, y bloque 6 de su plan.
 - [x] De juego: apagar la música la deja tachada y apagada; ▶ y ✕ hacen lo de siempre; ajustes a 568×320 en alemán y árabe. Repetir `lecciones.spec.ts` y `languages.spec.ts`.
 - [x] Commit `feat(menus): ajustes y avisos que se entienden sin leer`.
 
-### Parte 6: comer, limpiar y curar (**Blender**)
+### Parte 6: paquetes A y B de «todo nuevo» (**Blender**, y después **el juego**)
 
-**Piezas:** 13 comidas (calcetín, carne, conejo, gallina, huevo, lechuga, maíz, manzana, pan, pescado, piedra, plátano y zanahoria) · 5 de limpiar (cacahuete, cepillo, jabón, ducha
-y toalla) · 4 de curar (pastilla, tirita, jarabe y termómetro) · la mano que señala · la silla de montar. Y la cuidadora en grande, saludando, para la portada y su página del libro: la del parque mide
-146 px y, ampliada, se ve borrosa.
+Manda la [spec de todo nuevo](../specs/2026-12-26-todo-nuevo-design.md). Aquí, los guiones, dónde va cada pieza y con qué prueba se comprueba.
 
-- [ ] Una lámina con todas antes de sacar nada, al lado de un animal. El conejo y la gallina son comida del león y la pantera: que parezcan **de juguete**, no los animales del zoo.
-- [ ] Hoja `cosas` (128 px por pieza, unos 3 MB), script y `.blend` en el privado. Entrada en el manifiesto, opcional pieza a pieza.
-- [ ] `FeedScene`, `CleanScene` y `CureScene`: la pieza nueva si está; fondo de su jaula con `groundTexture`; la frase, en la tablilla.
-- [ ] De juego: dar zanahoria a la cabra y piedra al león; un baño entero; una cura. Repetir `cuidados.spec.ts` y `cruz-enfermo.spec.ts`.
-- [ ] Commit `feat(cuidados): comidas, jabón y medicinas en 3D`.
+**Preparado el 2026-12-26, sin abrir Blender** (repo privado, `art-work/menus-3d/piezas/`): `paquete_a.py` (24 casillas) y `paquete_b.py` (43 de 48), con el nombre de cada casilla;
+`sacar.py`, que las dibuja; `planas.py`, lo plano, que no pasa por Blender; y `lamina.py`, la muestra y la hoja del juego. Se han ejecutado con un Blender de mentira para cazar fallos y ver las
+formas: a tamaño de juego se reconocen. **Falta verlas con la luz y la piel de verdad.**
+
+- La **gallina** es la que ya está dibujada (`gallina-comida/feliz0`) y la **silla**, la del caballete del establo, sin él.
+- La **cruz de la clínica** no es una pieza: es `addClinicCross` (verde con huella), que ya va por código y se ve también en GitHub.
+
+#### Con Blender
+
+- [ ] `sacar.py -- a 8 <carpeta>/a/dibujos` y lo mismo con `b`; `python planas.py <carpeta>/b/dibujos`; `python lamina.py a|b <carpeta>/…/dibujos muestra`. Mirar las dos muestras. Lo que no se reconozca, se cambia de forma antes de seguir.
+- [ ] Las mismas a 64 pasadas y con `guarda` (deja los `.blend` en `modelo/`), en otra carpeta: si no, se salta las ya hechas. Después, `lamina.py a|b … juego`: `juego/cosas-a.webp` (1152×768) y `cosas-b.webp` (1024×768), con su `.json`.
+- [ ] Commit en el privado y soltar Blender.
+
+#### En el juego
+
+**Cómo entra.** `import-art.ts` copia las dos hojas y las apunta en el manifiesto (`cosas`), como los retratos. Un solo sitio las pinta, `ui/cosas.ts` (nuevo): `cosa(scene, nombre, x, y, tamaño)` y
+`cosaTexture(scene, nombre)` para lo que se reutiliza. La hoja B se carga con el parque y se queda; la A, al abrir comer, limpiar, curar o el libro, y se suelta después (`SheetUse`). La mano lleva en el `.json` dónde
+acaba el dedo (`punta`). Si la hoja no ha llegado, se espera o no se enseña nada; el emoji queda solo cuando no hay dibujos importados (GitHub).
+
+| Pantalla (fichero) | Lo de hoy | Pieza | Prueba |
+|---|---|---|---|
+| Comer (`FeedScene`) | Las 13 comidas del pack | Las de su nombre, paquete A | `cosas3d`: la bandeja de cada especie usa la hoja nueva; repetir `cuidados`, `guia` |
+| Comer | Conejo y gallina que se hacen amigos | `conejo`, `gallina` | `cosas3d`: conejo al león, sale la pieza y se va sola |
+| Comer | 🤒 del malito · ❤️ 💕 💖 · 🪙 | `malita` · `corazon`, `corazon_rosa` · `moneda0`–`5` girando | `cosas3d`: tras comer, ningún texto con emoji en la escena |
+| Comer | 😋 🤢 🤩 al final de la frase | Se quitan de la frase y sale al lado `relamida`, `asco` u `ojos_estrella` | `cosas3d`: las tres reacciones, y en árabe la carita al otro lado |
+| Comer, y botón de bajarse (`ui/saddle.ts`) | Silla a píxeles | `silla` | Repetir `tutorial-montar` y `caballos` |
+| Limpiar (`CleanScene`, `ui/towel.ts`) | 🥜 🪥 🧼 🚿 y toalla a píxeles | `cacahuete`, `cepillo`, `jabon`, `ducha`, `toalla`; al arrastrarla, `toalla_abierta` | `cosas3d`: el baño entero, con la pieza de cada paso; repetir `cuidados` |
+| Limpiar | 😋 💨 🫧 💧 ✨ al frotar | `miguita`, `polvo`, `burbuja`, `gota`, `brillo` | La misma: lo que suelta cada paso |
+| Curar (`CureScene`) | 💊 🩹 🧴 🌡️ | `pastilla`, `vendaje`, `jarabe`, `termometro` | `cosas3d`: una cura entera; repetir `cuidados`, `cruz-enfermo` |
+| Curar | 🤒 → 😊 · corazones · 🪙 | `malita` → `contenta` · `corazon`… · `moneda` | La misma |
+| Parque (`Pens`) | 😄 😊 🤩 al montar · 😋 🤢 🤩 · 🤒 · ❤️ 💕 💖 · ✨ | `encantada`, `contenta`, `ojos_estrella` · `relamida`, `asco`, `ojos_estrella` · `malita` · corazones · `brillo` | `cosas3d`: malito en su jaula, acariciar y comer; ninguna carita en texto |
+| Parque (`ParkLife`) | 🪙 que sube · 🌽 que se echa | `moneda` · `granos` | `cosas3d`: las dos; `parque.spec` |
+| Parque (`WorldScene`) | Aro blanco a píxeles donde va la cuidadora (`TEXTURES.marker`) | `destino`, tumbado en el suelo | `cosas3d`: al tocar el camino; repetir `smoke` |
+| Parque (`Board`, `PawTrail`) | ⭐ del tablón · huellas a píxeles hasta la tienda | `estrella` · `huella_clara` | Repetir `board`, `guia` |
+| Botones de arriba (`HudScene`, `ui/pixelArt.ts`) | Cruz roja (`CLINIC_ICON`) y tiendita a píxeles del aviso y del borde | Cruz verde con huella (`addClinicCross`) · la fachada de la tienda (`parkCut`), en `bocadillo` | `guia.test.ts`: la de «roja por dentro» pasa a exigir verde y huella (**David lo aprueba**). `menus3d`: el botón lleva la cruz verde |
+| Tutorial (`TutorialScene`, `ui/hand.ts`) | Mano a píxeles, huella en su globito, ⬅️ | `mano` y, al tocar, `mano_aprieta` · `huella_color` en `bocadillo` · `flecha` girada | `cosas3d`: la punta del dedo cae en el sitio (±4 px); repetir `tutorial`, `guia` |
+| Aprender (`TutorialOfferScene`) | 🐴 🐐 🐷 👆 y el dibujo de la silla, si falta el retrato | Retratos, `silla`, `mano` | Repetir `menus3d` («aprender»), `lecciones`, `tutorial-montar` |
+| Mapa (`ui/planIcons.ts`, `PlanScene`) | Tiendita, cruz roja y delfín a píxeles, 🏪 🐾 🐬 | Fachadas del parque, cruz verde, `candado` en lo cerrado | Repetir `mapa`, `mapa-compra` |
+| Todo (`coinTexture`, en `ui/paint.ts`) | La moneda «1» pintada por código | `moneda0`: contador, precios, premios y anuncio | `cosas3d`: contador, tienda y premio, la misma moneda |
+| Libro (`BookScene`) | Comida del pack, ✨ y ⭐, ❔ 🐕 👩‍🌾 🏞️ y el león con su amigo | Paquete A, `brillo`, `estrella`, `pregunta`, `cuadro` y retratos. Luna y delfines, tras D y E | `cosas3d`: página de la cabra y una sin comprar; repetir `menus3d` («libro») |
+| Tablón (`BoardScene`) | 🙋 ⭐ 💡 en las pestañas · 📡 · 🗳️ · 🖼️ · ✓ de tu voto | `mano`, `estrella`, `bombilla` · `antena` · `urna` · `cuadro` · el sello de `ui/wood.ts` | `cosas3d`: sin conexión y sin votación; repetir `board` |
+| Aviso de votar (`PollNoticeScene`) | 🙋 🏆 | `urna`, `copa` | Repetir `board` |
+| Tienda (`ShopScene`, `ShopHint`, `ShopBuilding`) | 📕 ✨ 💗 🪙 🐾 🏪 🔒 | `libro_secreto`, `brillo`, `corazon_rosa`, `moneda`, `huella_clara`, `bolsa`, `candado` | Repetir `shop`. **Lo pone `interior-tienda`** si ya ha empezado: se avisa antes |
+| Tendero (`Shopkeeper`) | 👋 | `saludo` | Igual: `interior-tienda` |
+| Clínica (`ClinicScene`) | 🤒 sobre el retrato | `malita` | Igual: `interior-clinica` |
+| Acuario (`AquariumScene`, `TankScene`) | 😮 🤩 😄 👏 · 💙 · 🪙 · 🐟 | `sorprendida`, `ojos_estrella`, `encantada`, `contenta` · `corazon_azul` · `moneda` · `pescado` | Igual: `interior-acuario`; repetir `acuario` |
+| Puerta de las salas (`ShopInterior`) | 🐾 y ⬇ | `huella_color`, `flecha` girada | Igual: `interior-tienda` |
+| Girar el móvil (`RotateScene`) | 🦁 y ↻ | Retrato del león y dos `flecha` | `polish` («en vertical»): sin emoji |
+| Error y legales (`errors.ts`, `legal.ts`) | 🐼🩹 🔄 ✖ | Dibujo SVG dentro del código: tiene que salir aunque no cargue nada | `polish` («¡Ups!»): sigue el botón `#error-retry`; el dibujo no es texto |
+
+- [ ] Antes de cambiar nada, `cosas3d.spec.ts` con lo de la tabla: falla. Una prueba por fila donde pone `cosas3d`; sin dibujos importados (GitHub) se saltan, como las demás del 3D.
+- [ ] Unitarias: nombres de las dos hojas (todas las comidas de `FOOD_IDS`, pasos de limpiar y medicinas tienen casilla); la mano lleva su `punta`; `guia.test.ts`, la cruz verde.
+- [ ] `ui/cosas.ts`, el importador y el manifiesto. Commit `feat(menus): hoja de cosas en 3D`.
+- [ ] Comer, limpiar y curar. Commit `feat(cuidados): comidas, jabón y medicinas en 3D`.
+- [ ] Parque, tutorial, botones y mapa. Commit `feat(parque): caritas, moneda, mano y señales nuevas`.
+- [ ] Libro, tablón, avisos, girar y error. Commit `feat(menus): sin emojis que hagan de dibujo`.
+- [ ] Solo las pruebas de juego de lo tocado: `cosas3d menus3d cuidados cruz-enfermo guia tutorial lecciones tutorial-montar board mapa mapa-compra polish`, de una en una.
+
+**Estadísticas:** ninguna nueva; no hay nada más que tocar, solo cambia el dibujo.
 
 ### Parte 7: tablón
 
