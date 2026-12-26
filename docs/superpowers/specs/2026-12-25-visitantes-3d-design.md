@@ -362,6 +362,7 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Cuidadores: ovejas, establo, caballo libre y banco | No entran, no montan, no se sientan, no cuentan para el tope de 3 | Unitaria |
 | La silla | No se sienta en el banco ni se agacha | Unitaria |
 | Acaricia una oveja | Corazones como hoy y 3 dentro como mucho | Las de hoy: `ovejas3d`, `zoo-grande` |
+| `iker` anda, se para y cambia de lado | **Las ruedas giran hacia delante** (David) mientras avanza, al ritmo del camino, y se quedan quietas al pararse; mirando a la derecha también van hacia delante | Unitaria; en la lámina de pasos |
 | `iker` se para junto a un caballo libre | No sube nunca; el caballo queda libre para otro | Unitaria |
 | Monta a caballo y se baja | No aparecen dos a la vez: el muñeco se esconde mientras se ve la hoja montada | Unitaria; `caballos`, en la tanda final |
 | Tutorial en marcha | Ni gestos ni bancos | Unitaria |
