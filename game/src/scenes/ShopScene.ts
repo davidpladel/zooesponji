@@ -1,11 +1,12 @@
 import * as Phaser from 'phaser';
 import { getArt, idleFrame } from '../art/art';
+import { shopSights } from '../core/shopSights';
 import { pedestalFor } from '../core/interiorLayout';
 import { inJoystickZone } from '../core/joystick';
 import { tileCenter, type Vec } from '../core/movement';
 import { isWalkable, type WalkGrid } from '../core/pathfinding';
 import { bookPageAfterPurchase, bookStartPage, newlyUnlockedPages, showBookNotice, unreadPageIds } from '../core/book';
-import { shopEntries, shopStock, type ShopEntry, type StockId } from '../core/shopEntries';
+import { onPedestal, shopEntries, shopStock, type ShopEntry, type StockId } from '../core/shopEntries';
 import { addClinicCross } from '../ui/clinicCross';
 import { shopkeeperLine } from '../core/shopLine';
 import type { PenId } from '../data/pens';
@@ -23,9 +24,15 @@ import { getSession } from '../systems/session';
 import { animalPortrait, petPortrait } from '../world/Actors';
 import { ShopHint } from '../world/ShopHint';
 import { ShopInterior } from '../world/ShopInterior';
+import { awaitRoom } from '../world/roomArt';
+import { ShopWalls } from '../world/ShopWalls';
 import { ShopKeeperWalker } from '../world/ShopKeeperWalker';
 import { ShopPet } from '../world/ShopPet';
 import { Shopkeeper } from '../world/Shopkeeper';
+import { look3d } from '../data/looks3d';
+import { hasPortraits, holdPortraits, smallPortrait } from '../ui/bookArt';
+import { cosa, spinCoin, type Cosa } from '../ui/cosas';
+import { newLook } from '../ui/look';
 import { textStyle } from '../ui/theme';
 import { addUiText } from '../ui/text';
 import { boughtPens } from '../core/newPens';
@@ -46,6 +53,12 @@ const BOOK_REACH = 28;
 /** Dónde se para la cuidadora para mirar la estantería. */
 const BOOK_APPROACH = (shelf: Vec): Vec => ({ x: shelf.x, y: shelf.y + 12 });
 
+/** Con el aspecto nuevo: la sala lisa, si no llegan los dibujos, y lo que mide el tendero (px de la sala). */
+const PLAIN = { wall: 0xf8ebcd, skirting: 0xe2b981, floor: 0xd9a96c } as const;
+const SHOPKEEPER_SKIN = { prefix: 'tendero-', height: 46 } as const;
+/** Lado del cuadro del retrato de un animal en su peana (px de la sala). */
+const PORTRAIT = 42;
+
 type WasdKeys = Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
 
 /** Al girar el móvil la escena se vuelve a montar: la cuidadora sigue donde estaba y no se repite la entrada. */
@@ -64,7 +77,7 @@ interface Product {
   /** Zona táctil (pantalla). */
   hit: Vec;
   /** El animal de la peana (o la cruz de la clínica). */
-  animal: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text | Phaser.GameObjects.Container;
+  animal: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Container;
   parts: Phaser.GameObjects.GameObject[];
 }
 
@@ -96,7 +109,9 @@ export class ShopScene extends Phaser.Scene {
   private closeBadge: Phaser.GameObjects.Container | null = null;
   /** Se ha pedido abrir el panel del anuncio y la tienda aún no ha quedado en pausa. */
   private adRequested = false;
-  private book: Phaser.GameObjects.Text | null = null;
+  private book: Cosa | null = null;
+  /** Pósters y peluches de la tienda en 3D. */
+  private walls: ShopWalls | null = null;
   private bookOut = false;
   /** El libro está a la vista, parpadeando (desde la 3.ª visita hasta que se abra). */
   private notice = false;
@@ -129,6 +144,15 @@ export class ShopScene extends Phaser.Scene {
     this.bookOut = false;
     this.notice = false;
     this.pet = null;
+    this.walls = null;
+  }
+
+  /** Hasta que no estén sus dibujos no se abre la puerta: se sigue viendo el parque. */
+  preload(): void {
+    if (!newLook()) return;
+    const had = hasPortraits(this);
+    const portraits = holdPortraits(this);
+    awaitRoom(this, 'tienda', had ? [] : [portraits]);
   }
 
   create(): void {
@@ -137,9 +161,10 @@ export class ShopScene extends Phaser.Scene {
     this.backdrop = this.add.rectangle(0, 0, width, height, 0x1b120c).setOrigin(0).setDepth(-2000).setInteractive();
     const cached = this.cache.tilemap.get(MAPS.shop) as { data?: TiledMap } | undefined;
     const map = cached?.data ?? null;
-    this.interior = new ShopInterior(this, map);
+    this.interior = new ShopInterior(this, map, { sala: { name: 'tienda', plain: PLAIN, open: shopSights(getSession().state).open, loose: ['luz_peana'] } });
+    if (this.interior.room?.art) this.walls = new ShopWalls(this, this.interior.room, getSession().state, (image) => this.underBuyBubble(image));
     this.baseGrid = map ? buildWalkGrid(map) : openInteriorGrid();
-    this.shopkeeper = new Shopkeeper(this, this.interior);
+    this.shopkeeper = new Shopkeeper(this, this.interior, { skin: SHOPKEEPER_SKIN });
     this.hint = new ShopHint(this, this.interior.layout.scale);
 
     this.renderProducts();
@@ -261,9 +286,10 @@ export class ShopScene extends Phaser.Scene {
     if (!spot) return;
     const s = this.interior.layout.scale;
     const shelf = this.interior.screen({ x: spot.x, y: spot.y - 16 });
-    this.book = this.add
-      .text(shelf.x, shelf.y, '📕', { fontSize: `${Math.round(Math.max(22, 11 * s))}px`, padding: { x: 6, y: 6 } })
-      .setOrigin(0.5)
+    const size = Math.round(Math.max(22, 11 * s));
+    this.book = cosa(this, 'libro_secreto', shelf.x, shelf.y, size, { res: 1 });
+    if (this.book instanceof Phaser.GameObjects.Text) this.book.setPadding(6, 6);
+    this.book
       .setDepth(2000)
       .setVisible(false)
       .setInteractive({ useHandCursor: true });
@@ -286,9 +312,21 @@ export class ShopScene extends Phaser.Scene {
   private startNotice(at: Vec): void {
     if (!this.book) return;
     this.notice = true;
+    this.showGap(true);
     this.book.setVisible(true).setPosition(at.x, at.y).setAlpha(1).setScale(1);
     this.tweens.add({ targets: this.book, alpha: 0.35, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.tweens.add({ targets: this.book, scale: 1.15, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+  }
+
+  /** Con el libro fuera, en su estantería se ve el hueco. */
+  private showGap(out: boolean): void {
+    this.interior.room?.swap('estanteria_libro', out ? 'estanteria_hueco' : 'estanteria_libro');
+  }
+
+  /** Para pruebas: lo que se ve en la tienda en 3D, o null con la de siempre o la lisa. */
+  roomSeen(): (ReturnType<ShopWalls['seen']> & { bookGap: boolean; moving: boolean; pieces: string[] }) | null {
+    const { room } = this.interior;
+    return room && this.walls ? { ...this.walls.seen(), bookGap: room.shows('estanteria_libro') === 'estanteria_hueco', moving: room.moving, pieces: room.pieces() } : null;
   }
 
   /** Lo mismo que `startNotice`, en el sitio del libro encima de la estantería. */
@@ -308,7 +346,7 @@ export class ShopScene extends Phaser.Scene {
     if (Math.random() > (unread ? 0.8 : 0.35)) return;
     const s = this.interior.layout.scale;
     const at = this.interior.screen({ x: spot.x + Phaser.Math.Between(-12, 12), y: spot.y - Phaser.Math.Between(10, 28) });
-    const star = this.add.text(at.x, at.y, '✨', { fontSize: `${Math.round(5 * s)}px` }).setOrigin(0.5).setDepth(1950).setScale(0).setAlpha(0.9);
+    const star = cosa(this, 'brillo', at.x, at.y, Math.round(5 * s), { res: 1 }).setDepth(1950).setScale(0).setAlpha(0.9);
     this.tweens.add({ targets: star, scale: 1, angle: 90, duration: 350, yoyo: true, ease: 'Sine.InOut', onComplete: () => star.destroy() });
   }
 
@@ -324,11 +362,15 @@ export class ShopScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.book);
     if (near) {
       sfx.play('tap');
+      this.showGap(true);
       this.book.setVisible(true).setPosition(home.x, home.y).setScale(0.3).setAngle(0);
       this.tweens.add({ targets: this.book, y: home.y - 14 * s, scale: 1.2, angle: -10, duration: 320, ease: 'Back.Out' });
       this.tweens.add({ targets: this.book, y: home.y - 17 * s, duration: 500, yoyo: true, repeat: -1, delay: 320, ease: 'Sine.InOut' });
     } else {
-      this.tweens.add({ targets: this.book, y: home.y, scale: 0.3, duration: 200, onComplete: () => this.book?.setVisible(false) });
+      this.tweens.add({ targets: this.book, y: home.y, scale: 0.3, duration: 200, onComplete: () => {
+        this.book?.setVisible(false);
+        this.showGap(false);
+      } });
     }
   }
 
@@ -610,6 +652,9 @@ export class ShopScene extends Phaser.Scene {
       const size = 20 * s;
       return addClinicCross(this, pos.x, pos.y - size / 2 - 2 * s, size);
     }
+    const resident = newLook() ? onPedestal(entry) : null;
+    const drawn = resident && smallPortrait(this, look3d({ resident }), pos.x, pos.y, PORTRAIT * s, entry.status !== 'buy');
+    if (drawn) return drawn;
     const picture = entry.kind === 'pet' ? petPortrait(this, entry.look, pos.x, pos.y, 28 * s) : animalPortrait(this, entry.species, pos.x, pos.y, 28 * s, entry.look);
     return picture.setOrigin(0.5, 1);
   }
@@ -639,6 +684,9 @@ export class ShopScene extends Phaser.Scene {
     const animal = product.animal;
     if (animal instanceof Phaser.GameObjects.Sprite && getArt()) {
       animal.setFrame(idleFrame(this.keeper.screen.x < animal.x ? 'left' : 'right'));
+    } else if (animal instanceof Phaser.GameObjects.Image) {
+      // Los retratos miran un poco a la izquierda.
+      animal.setFlipX(this.keeper.screen.x > animal.x);
     }
     this.tweens.add({ targets: animal, y: animal.y - 7 * s, duration: 150, yoyo: true, ease: 'Quad.Out' });
     this.floatHeart(product);
@@ -669,6 +717,7 @@ export class ShopScene extends Phaser.Scene {
     // La caja a tamaño final, contando el vaivén: el globo del tendero se aparta de ella.
     this.buyRect = { x: product.hit.x, y: y - s, w, h: h + 2 * s };
     this.shopkeeper.setAvoid(this.buyRect);
+    this.interior.room?.rest(true);
   }
 
   private hideBuyBubble(): void {
@@ -678,6 +727,16 @@ export class ShopScene extends Phaser.Scene {
     this.buyBubble = null;
     this.buyRect = null;
     this.shopkeeper.setAvoid(null);
+    this.interior.room?.rest(false);
+    // Un instante después: puede ser que solo cambie de peana.
+    this.time.delayedCall(60, () => this.walls?.uncovered());
+  }
+
+  private underBuyBubble(image: Phaser.GameObjects.Image): boolean {
+    const r = this.buyRect;
+    if (!r) return false;
+    const b = image.getBounds();
+    return b.right > r.x - r.w / 2 && b.left < r.x + r.w / 2 && b.bottom > r.y - r.h / 2 && b.top < r.y + r.h / 2;
   }
 
   private async onBuy(entry: ShopEntry): Promise<void> {
@@ -703,6 +762,7 @@ export class ShopScene extends Phaser.Scene {
       }
       // Luna recién comprada sale de su peana y se pone a curiosear.
       if (entry.kind === 'pet') this.spawnPet(this.keeper.feet);
+      this.walls?.bought(result.state);
       this.shopkeeper.hop();
       this.shopkeeper.say(t('shop.thanks'), 1980);
       // Página nueva: aviso y el libro se abrirá por ella (o por la primera hoja, si nunca se ha abierto).
@@ -752,11 +812,8 @@ export class ShopScene extends Phaser.Scene {
     const product = chosen ?? products[Phaser.Math.Between(0, products.length - 1)];
     if (!product) return;
     const s = this.interior.layout.scale;
-    const heart = this.add
-      .text(product.animal.x + Phaser.Math.Between(-6, 6) * s, product.animal.y - product.animal.displayHeight, '💗', {
-        fontSize: `${Math.round(6 * s)}px`,
-      })
-      .setOrigin(0.5)
+    const x = product.animal.x + Phaser.Math.Between(-6, 6) * s;
+    const heart = cosa(this, 'corazon_rosa', x, product.animal.y - product.animal.displayHeight, Math.round(6 * s), { res: 1, emoji: '💗' })
       .setDepth(1400)
       .setScale(0.4);
     this.tweens.add({
@@ -774,10 +831,9 @@ export class ShopScene extends Phaser.Scene {
   private coinShower(at: Vec): void {
     const s = this.interior.layout.scale;
     for (let i = 0; i < 10; i++) {
-      const icon = this.add
-        .text(at.x, at.y, i % 3 === 0 ? '✨' : '🪙', { fontSize: `${Math.round(7 * s)}px` })
-        .setOrigin(0.5)
-        .setDepth(4100); // por encima de todo, también de la X
+      const size = Math.round(7 * s);
+      const icon = cosa(this, i % 3 === 0 ? 'brillo' : 'moneda0', at.x, at.y, size, { res: 1 }).setDepth(4100); // por encima de todo, también de la X
+      if (i % 3 !== 0) spinCoin(icon, size);
       const angle = -Math.PI / 2 + Phaser.Math.FloatBetween(-1.1, 1.1);
       const dist = Phaser.Math.Between(18, 34) * s;
       this.tweens.add({

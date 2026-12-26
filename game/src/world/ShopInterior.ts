@@ -5,7 +5,10 @@ import type { Point } from '../core/pathfinding';
 import { readInteriorSpots, wallRows, type InteriorDeco, type InteriorSpots, type TiledMap } from '../core/tiledmap';
 import { t } from '../data/strings';
 import { addClinicCross } from '../ui/clinicCross';
+import { cosa } from '../ui/cosas';
 import { textStyle } from '../ui/theme';
+import { Room3d, type RoomLook } from './Room3d';
+import { roomLook, type RoomName } from './roomArt';
 
 const MAP_W = 320;
 const MAP_H = 192;
@@ -61,6 +64,8 @@ export interface InteriorOptions {
   room?: 'shop' | 'aquarium';
   /** Sitios ya leídos del mapa (el acuario no tiene tendero ni peanas). */
   spots?: InteriorSpots;
+  /** Con el aspecto nuevo, la sala en 3D que va en vez de los muebles de siempre (`awaitRoom` en el `preload` de la escena). */
+  sala?: RoomLook & { name: RoomName };
 }
 
 /** El interior de la tienda (o de la clínica): suelo, pared, muebles y ambiente (luz de ventanas, velas, polvo). */
@@ -69,6 +74,8 @@ export class ShopInterior {
   readonly layout: InteriorLayout;
   /** La estantería donde se esconde el libro (base en px de interior), si la hay. */
   readonly bookShelf: Point | null;
+  /** La sala en 3D; null: los muebles de siempre. */
+  readonly room: Room3d | null = null;
   private readonly withArt: boolean;
 
   constructor(
@@ -83,6 +90,10 @@ export class ShopInterior {
     this.withArt = Boolean(getArt() && Object.keys(getArt()!.interior).length > 0);
     const shelf = this.spots.decos.find((d) => d.piece === 'shelf-b');
     this.bookShelf = shelf ? { x: shelf.x, y: shelf.y - shelf.z } : null;
+    if (options.sala && roomLook()) {
+      this.room = new Room3d(scene, options.sala.name, this.layout, options.sala);
+      return;
+    }
     this.drawRoom(map ? wallRows(map) : 4);
     for (const deco of this.spots.decos) this.addDeco(deco);
     this.addAmbience();
@@ -306,6 +317,13 @@ export class ShopInterior {
     const s = this.s;
     const c = this.screen(p);
     const depth = p.y - 1;
+    const drawn = this.room?.add('peana', p.x, p.y + 10, depth);
+    if (drawn) {
+      const under = this.scene.add.ellipse(c.x, c.y + 7 * s, 30 * s, 8 * s, 0x46281a, 0.22).setDepth(depth - 0.2);
+      const glow = this.room!.art!.plano.luces.find((l) => l.imagen === 'luz_peana');
+      const light = glow && this.room!.light({ ...glow, x: p.x, y: p.y + 2, orden: p.y - 0.5, fase: p.x / 200 });
+      return [under, drawn, ...(light ? [light] : [])];
+    }
     const shadow = this.scene.add.ellipse(c.x, c.y + 6 * s, 30 * s, 8 * s, 0x000000, 0.25).setDepth(depth - 0.2);
     const body = this.scene.add.rectangle(c.x, c.y + 3 * s, 26 * s, 7 * s, 0x8d6e63).setDepth(depth - 0.1);
     const top = this.scene.add
@@ -319,18 +337,20 @@ export class ShopInterior {
   doorMat(onTap: () => void): void {
     const s = this.s;
     const c = this.screen(this.spots.door);
-    this.scene.add.rectangle(c.x, c.y + 4 * s, 34 * s, 4 * s, 0x3e2723).setDepth(-450);
     const mat = this.scene.add
       .rectangle(c.x, c.y - 2 * s, 30 * s, 10 * s, 0x558b2f)
-      .setStrokeStyle(Math.max(1, s / 2), 0x33691e)
       .setDepth(-450)
       .setInteractive({ useHandCursor: true });
     mat.on('pointerup', onTap);
-    this.scene.add.text(c.x, c.y - 2 * s, '🐾', { fontSize: `${Math.round(7 * s)}px` }).setOrigin(0.5).setDepth(-449);
-    const arrow = this.scene.add
-      .text(c.x, c.y - 12 * s, '⬇', { fontFamily: 'sans-serif', fontSize: `${Math.round(8 * s)}px`, color: '#ffffff', stroke: '#33691e', strokeThickness: 3 })
-      .setOrigin(0.5)
-      .setDepth(1000);
+    // El felpudo dibujado ya lleva su huella; encima, solo la zona de tocar.
+    if (this.room?.art?.plano.sitios.some((spot) => spot.pieza.startsWith('felpudo'))) mat.setAlpha(0.001);
+    else {
+      mat.setStrokeStyle(Math.max(1, s / 2), 0x33691e);
+      this.scene.add.rectangle(c.x, c.y + 4 * s, 34 * s, 4 * s, 0x3e2723).setDepth(-451);
+      cosa(this.scene, 'huella_color', c.x, c.y - 2 * s, Math.round(7 * s), { res: 1 }).setDepth(-449);
+    }
+    // La flecha está dibujada hacia arriba.
+    const arrow = cosa(this.scene, 'flecha', c.x, c.y - 12 * s, Math.round(10 * s), { res: 1 }).setAngle(180).setDepth(1000);
     this.scene.tweens.add({ targets: arrow, y: arrow.y + 3 * s, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
   }
 }

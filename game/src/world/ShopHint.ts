@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import type { Point } from '../core/pathfinding';
+import { cosa } from '../ui/cosas';
 
 /** Pista para los más peques: un rastro de huellas que va apareciendo de la cuidadora hasta el objetivo. */
 export class ShopHint {
@@ -31,9 +32,7 @@ export class ShopHint {
       const y = from.y + (to.y - from.y) * f + side.y * sign;
       // Halo claro detrás de cada huella para que se vea bien sobre la madera y la alfombra.
       const halo = this.scene.add.circle(x, y, 5.5 * s, 0xfff8e1, 0.75).setDepth(1449);
-      const print = this.scene.add
-        .text(x, y, '🐾', { fontSize: `${Math.round(8 * s)}px` })
-        .setOrigin(0.5)
+      const print = cosa(this.scene, 'huella_color', x, y, Math.round(8 * s), { res: 1 })
         .setAngle((angle * 180) / Math.PI + 90)
         .setDepth(1450);
       const pair = this.scene.add.container(0, 0, [halo, print]).setDepth(1450).setAlpha(0);

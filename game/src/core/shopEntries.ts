@@ -1,5 +1,5 @@
 import { ANIMALS, type AnimalId } from '../data/animals';
-import { PEN_IDS, PENS, nextResident, penCapacity, type PenId } from '../data/pens';
+import { PEN_IDS, PENS, nextResident, penCapacity, type PenId, type ResidentDef } from '../data/pens';
 import { CLINIC_COST, CLINIC_ITEM_ID, LUNA_COST, LUNA_ITEM_ID, extraItemId, shopItemForPen } from '../data/shop';
 import { isPenOpen, penCount, type GameState } from './economy';
 
@@ -47,6 +47,13 @@ function stockEntry(state: GameState, id: StockId): ShopEntry | null {
 
 /** Artículos que se enseñan a la vez: uno por peana. */
 export const SHOP_SLOTS = 5;
+
+/** El animal que se ve en la peana de un recinto: el que llegaría o, si ya no cabe más, el último. */
+export const onPedestal = (entry: ShopEntry): ResidentDef | null => {
+  if (entry.kind !== 'pen' && entry.kind !== 'extra') return null;
+  const { residents } = PENS[entry.penId];
+  return entry.kind === 'pen' ? residents[0]! : (nextResident(entry.penId, entry.count ?? 0) ?? residents[residents.length - 1]!);
+};
 
 /** El artículo de un recinto: el recinto mientras está cerrado y, abierto, su "otro animal". Null si no vende nada. */
 function entryFor(state: GameState, penId: PenId): ShopEntry | null {

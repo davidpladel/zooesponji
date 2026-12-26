@@ -10,12 +10,17 @@ import { t } from '../data/strings';
 import { parkPiece } from './Park3d';
 import { placeSign } from './placeSigns';
 import { facadeOf, standUp } from './standing';
+import { WORLD_RES, cosa } from '../ui/cosas';
 import { placeLabel } from '../ui/theme';
+import { addPillButton } from '../ui/widgets';
+
+/** Alto de la píldora del candado (px de mapa). */
+const LOCK_H = 14;
 
 export type ShopDoorEvent = 'open' | 'locked' | null;
 
 export class ShopBuilding {
-  private readonly lock: Phaser.GameObjects.Text;
+  private readonly lock: Phaser.GameObjects.Container;
   private atDoor = false;
 
   /** Lo que se ve del edificio, desde su base hacia arriba: tocarlo lleva a su puerta. */
@@ -35,7 +40,7 @@ export class ShopBuilding {
       const front = front3d ?? standUp(scene.add.image(cx, base, decorKey('shop'))).setOrigin(0.5, 1).setDepth(depthForY(base));
       this.facade = facadeOf(info, front);
     } else {
-      standUp(scene.add.text(cx, cy, '🏪', { fontSize: '26px' }), base).setOrigin(0.5).setResolution(4).setDepth(5);
+      standUp(cosa(scene, 'bolsa', cx, cy, 26, { res: WORLD_RES, emoji: '🏪' }), base).setDepth(5);
     }
     placeSign(standUp(
       scene.add.text(cx, front3d ? base - front3d.displayHeight : info.y - 6, t('shop.label'), placeLabel()),
@@ -43,18 +48,9 @@ export class ShopBuilding {
     )
       .setOrigin(0.5)
       .setResolution(4));
-    this.lock = placeSign(standUp(
-      scene.add.text(cx, cy + 16, `🔒 ${SHOP_UNLOCK_COINS}🪙`, {
-        fontFamily: 'sans-serif',
-        fontSize: '10px',
-        color: '#ffffff',
-        backgroundColor: '#000000aa',
-        padding: { x: 4, y: 2 },
-      }),
-      base,
-    )
-      .setOrigin(0.5)
-      .setResolution(4))
+    // El mismo candado con precio que los recintos (solo en partidas de antes de que la tienda viniera abierta).
+    const cost = String(SHOP_UNLOCK_COINS);
+    this.lock = placeSign(standUp(addPillButton(scene, cx, cy + 16, LOCK_H * (2.6 + 0.36 * cost.length) * WORLD_RES, LOCK_H * WORLD_RES, { color: 'gray', icon: 'lock', coin: cost }).setScale(1 / WORLD_RES), base))
       .setVisible(!state.shopUnlocked);
   }
 
@@ -74,7 +70,7 @@ export class ShopBuilding {
     if (!state.shopUnlocked || !this.lock.visible) return;
     this.scene.tweens.add({
       targets: this.lock,
-      scale: 1.8,
+      scale: this.lock.scale * 1.8,
       alpha: 0,
       duration: 400,
       onComplete: () => this.lock.setVisible(false),

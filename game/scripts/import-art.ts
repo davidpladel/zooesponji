@@ -181,6 +181,34 @@ function things(): unknown[] {
   });
 }
 
+// Las salas por dentro (`art-work/interiores-3d/juntar_sala.py`): lámina, fondo y plano. La que aún no tenga dibujos no entra.
+function rooms(): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const name of ['tienda', 'clinica', 'acuario']) {
+    const dir = join(artWork, 'interiores-3d', name);
+    const from = (suffix: string): string => join(dir, 'juego', `${name}${suffix}`);
+    if (![from('.json'), from('.webp'), from('-fondo.webp'), join(dir, 'sala.json')].every((path) => existsSync(path))) continue;
+    const atlas = JSON.parse(readFileSync(from('.json'), 'utf8')) as {
+      frames: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+      meta: { size: { w: number; h: number } };
+    };
+    const copy = (suffix: string): string => {
+      const file = `sala-${name}${suffix}`;
+      writeFileSync(join(outDir, file), readFileSync(from(suffix)));
+      return file;
+    };
+    out[name] = {
+      file: copy('.webp'),
+      width: atlas.meta.size.w,
+      height: atlas.meta.size.h,
+      recortes: Object.fromEntries(Object.entries(atlas.frames).map(([key, { frame: f }]) => [key, [f.x, f.y, f.w, f.h]])),
+      fondo: { file: copy('-fondo.webp'), width: 960, height: 576 },
+      plano: JSON.parse(readFileSync(join(dir, 'sala.json'), 'utf8')) as unknown,
+    };
+  }
+  return out;
+}
+
 // El fondo de la portada (`art-work/menus-3d/portada_fondo.py`). Se pide antes que el manifiesto: va con nombre fijo.
 const cover = join(artWork, 'menus-3d', 'piezas', 'portada-fondo.webp');
 if (existsSync(cover)) writeFileSync(join(outDir, 'portada.webp'), readFileSync(cover));
@@ -207,6 +235,7 @@ const manifest = {
   parque3dGrande,
   retratos: portraits(),
   cosas: things(),
+  salas: rooms(),
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Arte importado en ${outDir}`);

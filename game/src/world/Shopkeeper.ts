@@ -1,8 +1,10 @@
 import * as Phaser from 'phaser';
 import { ART_KEYS, getArt, idleFrame } from '../art/art';
+import { ATTENDANT_FRAMES, AttendantLife } from '../core/attendant';
 import type { Facing } from '../core/facing';
 import type { Point } from '../core/pathfinding';
 import type { ShopInterior } from './ShopInterior';
+import { cosa } from '../ui/cosas';
 import { HUD_COIN } from '../ui/widgets';
 import { wrapStyle } from '../ui/wrap';
 import { placeClear, type Rect } from '../core/bubbleLayout';
@@ -16,9 +18,24 @@ const BUBBLE_DEPTH = 3200;
 /** Cuánto se aparta la cuidadora (px de pantalla por unidad de escala) antes de que el tendero gire la cabeza. */
 const LOOK_MARGIN = 10;
 
+/** Dibujos en 3D de quien atiende, en la lámina de su sala: `<prefix>quieto0`… (`core/attendant.ts`). */
+export interface AttendantSkin {
+  prefix: string;
+  /** Lo que mide de pie (px de la sala). */
+  height: number;
+}
+/** En su cuadro de 144x192, de pie mide 140 y pisa a 184 (`tendero.py`). */
+const SKIN_TALL = 140;
+const SKIN_GROUND = 184 / 192;
+
 /** El tendero tras el mostrador: respira, mira a la cuidadora, saluda y habla con bocadillos. */
 export class Shopkeeper {
-  private readonly sprite: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
+  private readonly sprite: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | Phaser.GameObjects.Text;
+  /** Con dibujos en 3D: qué hace. */
+  private readonly life: AttendantLife | null = null;
+  /** Alto en pantalla, sin el aire de su cuadro. */
+  private readonly height: number;
+  private lastX: number | null = null;
   private readonly feet: Point;
   private facing: Facing = 'down';
   private bubble: Phaser.GameObjects.Container | null = null;
@@ -32,18 +49,46 @@ export class Shopkeeper {
     private readonly scene: Phaser.Scene,
     private readonly interior: ShopInterior,
     /** Otro sitio u otro dibujo (los veterinarios de la clínica): pies en px de interior, hoja de sprites y emoji sin arte. */
-    look: { at?: Point; texture?: string; emoji?: string } = {},
+    look: { at?: Point; texture?: string; emoji?: string; skin?: AttendantSkin } = {},
   ) {
     const s = interior.layout.scale;
     const at = look.at ?? interior.spots.shopkeeper;
     this.feet = interior.screen(at);
+    const { room } = interior;
+    if (look.skin && room) {
+      const { prefix, height } = look.skin;
+      const drawn = ATTENDANT_FRAMES.every((name) => room.has(prefix + name));
+      this.height = height * s;
+      // Con la sala lisa (no llegaron los dibujos) no se ve, pero sigue hablando.
+      this.sprite = scene.add
+        .image(this.feet.x, this.feet.y, drawn ? room.sheet : '__DEFAULT', drawn ? `${prefix}quieto0` : undefined)
+        .setOrigin(0.5, SKIN_GROUND)
+        .setScale((height * s) / SKIN_TALL)
+        .setDepth(at.y)
+        .setVisible(drawn);
+      if (drawn) this.life = this.live(prefix, room.has(`${prefix}pie-bajando0`));
+      return;
+    }
     // Algo más grande que el mobiliario: es el personaje que atiende y tiene que verse bien tras el mostrador.
     this.sprite = getArt()
       ? scene.add.sprite(this.feet.x, this.feet.y, look.texture ?? ART_KEYS.shopkeeper, idleFrame('down')).setOrigin(0.5, 1).setScale(Math.round(s * 1.6))
       : scene.add.text(this.feet.x, this.feet.y, look.emoji ?? '🧑‍🌾', { fontSize: `${Math.round(34 * s)}px` }).setOrigin(0.5, 1);
     this.sprite.setDepth(at.y);
+    this.height = this.sprite.displayHeight;
     // Respira: sube y baja un pelín.
     scene.tweens.add({ targets: this.sprite, scaleY: this.sprite.scaleY * 1.04, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+  }
+
+  private live(prefix: string, turns: boolean): AttendantLife {
+    const life = new AttendantLife(turns);
+    const image = this.sprite as Phaser.GameObjects.Image;
+    const tick = (_time: number, delta: number): void => {
+      const { name, flip } = life.update(delta);
+      image.setFrame(prefix + name, false, false).setFlipX(flip);
+    };
+    this.scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
+    this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scene.events.off(Phaser.Scenes.Events.UPDATE, tick));
+    return life;
   }
 
   /** Texto del bocadillo que se ve ahora (null si no habla). */
@@ -53,9 +98,15 @@ export class Shopkeeper {
 
   /** Gira la cabeza hacia una x de pantalla (izquierda, de frente o derecha). */
   lookAt(x: number): void {
-    if (!(this.sprite instanceof Phaser.GameObjects.Sprite)) return;
     const dx = x - this.feet.x;
     const margin = LOOK_MARGIN * this.interior.layout.scale;
+    if (this.life) {
+      // La sigue con la mirada mientras anda; parada, vuelve a mirar al frente.
+      if (this.lastX !== null && Math.abs(x - this.lastX) > 0.5) this.life.lookAt(dx > margin * 4 ? 'right' : dx < -margin ? 'left' : null);
+      this.lastX = x;
+      return;
+    }
+    if (!(this.sprite instanceof Phaser.GameObjects.Sprite)) return;
     const facing: Facing = dx > margin * 4 ? 'right' : dx < -margin ? 'left' : 'down';
     if (facing === this.facing) return;
     this.facing = facing;
@@ -68,11 +119,14 @@ export class Shopkeeper {
     this.scene.tweens.add({ targets: this.sprite, y: y - 6 * s, duration: 140, yoyo: true, repeat: 1, ease: 'Quad.Out', onComplete: () => this.sprite.setY(y) });
   }
 
-  /** Saluda con la mano: una manita que se balancea junto a su cabeza. */
+  /** Saluda con la mano: la suya o, si no tiene ese dibujo, una manita que se balancea junto a su cabeza. */
   wave(): void {
+    if (this.life) {
+      this.life.wave();
+      return;
+    }
     const s = this.interior.layout.scale;
-    const hand = this.scene.add
-      .text(this.feet.x + 9 * s, this.feet.y - this.sprite.displayHeight * 0.8, '👋', { fontSize: `${Math.round(9 * s)}px` })
+    const hand = cosa(this.scene, 'saludo', this.feet.x + 9 * s, this.feet.y - this.height * 0.8, Math.round(9 * s), { res: 1 })
       .setOrigin(0.5, 1)
       .setDepth(1900)
       .setScale(0);
@@ -103,7 +157,7 @@ export class Shopkeeper {
     // A la derecha de la tendera, a la altura de su cabeza, y siempre por debajo del contador de monedas (arriba a
     // la izquierda) para no taparlo.
     const x = Math.min(this.scene.scale.width - w / 2 - 8, this.feet.x + 10 * s + w / 2);
-    const y = Math.max(h / 2 + COIN_CLEAR_Y, this.feet.y - this.sprite.displayHeight - 2 * s - h / 2);
+    const y = Math.max(h / 2 + COIN_CLEAR_Y, this.feet.y - this.height - 2 * s - h / 2);
     this.home = { x, y, w, h };
     // Por encima del bocadillo de comprar (3100) y apartado de él si se cruzan: lo que dice no queda tapado.
     const at = this.clearSpot();

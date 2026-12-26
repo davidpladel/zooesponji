@@ -1,6 +1,7 @@
 import { ANIMAL_IDS, WALKING_ANIMAL_IDS, type AnimalId } from '../data/animals';
 import { FOOD_IDS, type FoodId } from '../data/foods';
 import { parsePark3d, type Park3dArt } from '../core/park3d';
+import { parsePlan, type RoomPlan } from '../core/roomPlan';
 
 export interface SheetInfo {
   file: string;
@@ -66,6 +67,8 @@ export interface ArtManifest {
   parque3dGrande: Park3dArt | null;
   /** Un dibujo quieto de cada animal en 3D, todos en una lámina: el libro y los avisos. */
   retratos: Portraits | null;
+  /** Interiores en 3D (`tienda`, `clinica`, `acuario`): cada uno se carga al entrar y se suelta al salir. */
+  salas: Record<string, RoomArt>;
   /** Comidas, medicinas, caritas, monedas y señales en 3D (`core/cosas.ts`); vacío = emojis y dibujos de siempre. */
   cosas: CosaSheet[];
 }
@@ -231,6 +234,7 @@ export function parseManifest(value: unknown): ArtManifest | null {
     parque3dGrande: parsePark3d(value.parque3dGrande),
     retratos: parsePortraits(value.retratos),
     cosas: parseCosas(value.cosas),
+    salas: parseRooms(value.salas),
     props,
     interior,
     acuario,
@@ -286,6 +290,29 @@ function parseCosas(value: unknown): CosaSheet[] {
     if (!isPositive(lado) || !Array.isArray(nombres) || nombres.some((n) => typeof n !== 'string') || !isObject(punta)) return [];
     if (Object.values(punta).some((p) => !Array.isArray(p) || p.length !== 2 || !p.every(isShare))) return [];
     out.push({ ...image, lado, nombres: nombres as string[], punta: punta as CosaSheet['punta'] });
+  }
+  return out;
+}
+
+export interface RoomArt extends ImageInfo {
+  /** Dónde está cada dibujo en la lámina: x, y, ancho y alto. */
+  recortes: Record<string, [number, number, number, number]>;
+  fondo: ImageInfo;
+  plano: RoomPlan;
+}
+
+/** Las salas; la que esté mal hecha no entra, y sale lisa. */
+function parseRooms(value: unknown): Record<string, RoomArt> {
+  const out: Record<string, RoomArt> = {};
+  if (!isObject(value)) return out;
+  for (const [name, raw] of Object.entries(value)) {
+    const image = asImage(raw);
+    if (!image || !isObject(raw)) continue;
+    const fondo = asImage(raw.fondo);
+    const { recortes } = raw;
+    if (!fondo || !isObject(recortes) || Object.values(recortes).some((r) => !Array.isArray(r) || r.length !== 4 || r.some((n) => typeof n !== 'number'))) continue;
+    const plano = parsePlan(raw.plano, new Set(Object.keys(recortes)));
+    if (plano) out[name] = { ...image, recortes: recortes as RoomArt['recortes'], fondo, plano };
   }
   return out;
 }

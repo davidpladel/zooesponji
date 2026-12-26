@@ -209,7 +209,9 @@ export function addCoinCounter(scene: Phaser.Scene, x: number, y: number, size =
   const fitPlate = (): void => {
     if (!plate) return;
     const h = size + 4;
-    const w = Math.ceil((size * 1.22 + 2 + text.width + size * 0.36) / 8) * 8;
+    // Con cinco cifras o más, el número se encoge: la pastilla no crece y no tapa lo de al lado (los pósters de la tienda).
+    text.setScale(Math.min(1, 4 / text.text.length));
+    const w = Math.ceil((size * 1.22 + 2 + text.displayWidth + size * 0.36) / 8) * 8;
     plate.setTexture(counterTexture(scene, w, h));
     plate.setOrigin(0, h / 2 / plate.height);
   };

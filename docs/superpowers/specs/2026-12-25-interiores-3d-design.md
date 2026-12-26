@@ -269,10 +269,27 @@ Cada sala, en su sesión. De cada pieza se guardan el script y el `.blend` en el
 
 ## Estado de la tienda (2026-12-26)
 
-Preparada sin Blender en el repo privado, `art-work/interiores-3d/tienda/` (su `LEEME.md` tiene la lista cerrada, qué se ve en cada momento, las pruebas y los pasos). Láminas 2 y 3, en
-borrador. Falta: pasar los guiones por Blender y montarla en el juego. Valen las seis recomendaciones de abajo.
+**Dibujos aprobados por David y código escrito.** Se ve con `?vista=b` (con el arte importado). Los dibujos, el plano y las láminas están en el repo privado,
+`art-work/interiores-3d/tienda/` (su `LEEME.md` tiene la lista cerrada y qué se ve en cada momento). Valen las seis recomendaciones de abajo.
 
-**Cambia sobre lo escrito arriba:** los pósters miden 15×19 y la fila va del x 82 al 285, para que en 568×320 no los tapen el contador ni la ✖. Se quitan también las plantas y las flores.
+**Falta:** pasar las pruebas de juego (`tienda3d`, `shop` y las que usan la tienda; están escritas, sin lanzar), que David la vea en su móvil y, de otras sesiones, Luna en 3D (en la
+peana y andando) y los delfines en la peana.
+
+**Cambia sobre lo escrito arriba:**
+
+- Los pósters miden 15×19 y la fila va del x 84 al 283, para que en 568×320 no los tapen el contador ni la ✖. Con cinco cifras o más, el número del contador se encoge y la pastilla no crece.
+- Se quitan también las plantas y las flores.
+- **Luces** (las pidió David): sol por las ventanas, halo en la lámpara, bombillas y reflejo en las peanas. Van y vuelven en 3,6–7 s.
+- **Con el bocadillo de comprar abierto**, luces y móvil se quedan quietos. Con «reducir movimiento», siempre.
+- **El libro secreto** se encuentra igual que antes: misma estantería, distancia, tiempos, sonido y aviso. Al salir, en la estantería se ve su hueco.
+- **El póster nuevo** se desenrolla en 0,6 s tras las monedas. Si el bocadillo de comprar tapa su sitio, espera a que se quite. Si se sale antes, al volver ya está puesto.
+- **El tendero** saluda con su propia mano (la manita suelta solo sale si faltan sus dibujos), sigue a la cuidadora con la mirada cuando anda y no se mueve del mostrador, como hoy. Los dibujos
+  de andar están hechos, sin usar.
+- **Sin bandas negras:** la pared y la tarima siguen hasta el borde de la pantalla.
+- **La puerta:** los dibujos se van cargando al acercarse la cuidadora. Si al pisarla aún no están, se espera (5 s como mucho, con tres intentos) viendo el parque. Si fallan, sala lisa con los
+  colores nuevos, y se puede comprar y encontrar el libro.
+
+**Estadísticas:** ninguna nueva. Pósters, peluches y luces ni se tocan ni le pasan al niño; comprar, mirar y abrir el libro siguen con sus eventos de siempre.
 
 ## Dudas para David
 

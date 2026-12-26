@@ -118,10 +118,12 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] Foto del zoo entero para el histórico del mapa, al acabar el parque.
 - [ ] **Luna, la perrita, en 3D:** lo más parecida posible a la perra de verdad. Primero, imágenes quietas para que David diga si se parece.
 - [ ] **Interiores:** tienda, clínica y acuario, cada uno en su sesión. Decoración nueva, toda con Blender (David, 2026-12-25). Spec: `2026-12-25-interiores-3d-design.md`.
-  - Spec escrita (2026-12-25): [interiores](../specs/2026-12-25-interiores-3d-design.md). **Falta que David la apruebe** y conteste sus seis dudas.
+  - Spec escrita (2026-12-25): [interiores](../specs/2026-12-25-interiores-3d-design.md). Valen sus seis recomendaciones.
+  - [x] **Tienda** (2026-12-26): dibujos aprobados por David y código montado, con `?vista=b`. Falta lanzar sus pruebas de juego y que David la vea en el móvil.
+    Quedan a píxeles dentro: Luna (en la peana y andando). El delfín no tiene retrato para su peana.
   - [x] Mirar cómo son las tiendas de verdad: recuerdos, estanterías y cartelería.
   - [ ] **Cruz de la clínica por dentro:** verde con huella, decidido (ver el repaso del parque).
-  - [ ] Pósters de los animales que ya se tienen: la tienda va creciendo con el zoo.
+  - [x] Pósters de los animales que ya se tienen: la tienda va creciendo con el zoo.
   - [ ] Animaciones pequeñas dentro.
   - [ ] Muy visual: muchos niños no leen. Texto, solo de adorno y nunca necesario.
 - [ ] **Delfines y acuario:** hablarlo con David antes de empezar.

@@ -307,6 +307,8 @@ export interface ZooTestApi {
   shopBookOut(): boolean;
   /** El libro está a la vista parpadeando (3.ª visita sin haberlo abierto). */
   shopBookNotice(): boolean;
+  /** Lo que se ve en la tienda en 3D; null con la de siempre o la lisa. */
+  shopRoom(): ReturnType<ShopScene['roomSeen']>;
   bookPage(): string | null;
   bookText(): string | null;
   bookNext(): void;
@@ -634,6 +636,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     shopBookPos: () => activeScene<ShopScene>('Shop')?.bookScreenPos() ?? null,
     shopBookOut: () => activeScene<ShopScene>('Shop')?.bookIsOut() ?? false,
     shopBookNotice: () => activeScene<ShopScene>('Shop')?.bookNotice() ?? false,
+    shopRoom: () => activeScene<ShopScene>('Shop')?.roomSeen() ?? null,
     bookPage: () => activeScene<BookScene>('Book')?.pageId() ?? null,
     bookText: () => activeScene<BookScene>('Book')?.pageText() ?? null,
     bookNext: () => activeScene<BookScene>('Book')?.next(),

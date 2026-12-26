@@ -42,6 +42,8 @@ import type { TutorialScene } from './TutorialScene';
 import { computeZoom } from '../systems/viewport';
 import { createKeeper, createPet, type Walker } from '../world/Actors';
 import { canRun3d, dressKeeper, greet3d, setGait3d } from '../world/Cuidadora3d';
+import { approachRoom, type RoomName } from '../world/roomArt';
+import { keepPortraits } from '../ui/bookArt';
 import { frame3d } from '../world/Leon3d';
 import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
@@ -71,6 +73,8 @@ import type { HudScene } from './HudScene';
 const TAP_MAX_DISTANCE = 12;
 /** Radio (px) alrededor de un animal en el que un toque cuenta como tocarlo. */
 const TAP_REACH = 14;
+/** A cuántas casillas de una puerta empiezan a cargarse los dibujos de su sala: unos dos segundos andando. */
+const ROOM_NEAR = 14;
 /** Distancia (px) a la que la cuidadora ya puede dar de comer a un animal. */
 const FEED_REACH = 18;
 /** Parque (2.13.0): a qué distancia (px del mundo) se toca una ardilla (corre mucho) o un pavo. */
@@ -348,6 +352,7 @@ export class WorldScene extends Phaser.Scene {
 
     const tile = worldToTile(this.keeper, TILE_SIZE);
     this.trail.stepOn(tile);
+    this.prepareRooms(tile);
     if (this.pens.lockedDoorstep(tile, state)) bus.emit('toast', { text: t('toast.needShop'), icon: 'shop' });
     const doorEvent = this.shop?.onKeeperTile(tile, state) ?? null;
     if (doorEvent === 'open') this.openShop();
@@ -1087,6 +1092,15 @@ export class WorldScene extends Phaser.Scene {
     this.scene.pause();
     const data: FeedSceneData = { residentId };
     this.scene.launch('Feed', data);
+  }
+
+  /** Cerca de una puerta, los dibujos de su sala se van cargando. */
+  private prepareRooms(tile: Point): void {
+    const doors: [RoomName, Point | null][] = [['tienda', this.shop?.info.door ?? null]];
+    const far = (door: Point | null): number => (door ? Math.hypot(door.x - tile.x, door.y - tile.y) : Infinity);
+    const [name, door] = doors.sort((a, b) => far(a[1]) - far(b[1]))[0]!;
+    const near = far(door) <= ROOM_NEAR ? name : null;
+    if (approachRoom(this, near)) keepPortraits(this, near === 'tienda');
   }
 
   private openShop(): void {

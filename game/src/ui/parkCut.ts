@@ -31,7 +31,14 @@ export function fitted(scene: Phaser.Scene, cut: { texture: string; frame?: stri
   const ctx = canvas.getContext();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(f.source.image as CanvasImageSource, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, w, h);
+  const image = f.source.image as CanvasImageSource;
+  if (typeof ImageBitmap === 'function' && image instanceof ImageBitmap) {
+    // Las que abre `openImage` vienen ya del revés, como las quiere la gráfica.
+    ctx.translate(0, h);
+    ctx.scale(1, -1);
+    ctx.drawImage(image, f.cutX, image.height - f.cutY - f.cutHeight, f.cutWidth, f.cutHeight, 0, 0, w, h);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  } else ctx.drawImage(image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, w, h);
   if (gray) {
     // A mano y no con `ctx.filter`, que no está en todos los WebView.
     const image = ctx.getImageData(0, 0, w, h);

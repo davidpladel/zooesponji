@@ -9,6 +9,8 @@ import { ratioOf } from './standing';
 
 /** Lado (px del mundo) del dibujo: de pie mide unos 36, para que el león (26) le llegue algo por encima de la cintura. */
 const SIZE = 54;
+/** Lo que mide de pie, con escala 1 (px del mundo). */
+export const KEEPER_STANDS = 35;
 /** Altura del suelo dentro del dibujo (0 arriba, 1 abajo), y cuánto baja respecto al punto de la cuidadora. */
 const GROUND = 0.83;
 const FEET = 4;
@@ -23,6 +25,9 @@ export const setGait3d = (base: Phaser.GameObjects.GameObject, gait: 'corre' | '
 export const greet3d = (base: Phaser.GameObjects.GameObject): void => void base.setData(GREET, true);
 /** ¿Tiene ya los dibujos de correr? Sin ellos no corre: anda, como siempre. */
 export const canRun3d = (base: Phaser.GameObjects.GameObject): boolean => base.getData(RUNS) === true && base.scene.textures.exists(key3d(RUN_SHEET));
+
+/** ¿Están sus dibujos? Se cargan al arrancar y se quedan. */
+export const canDressKeeper = (scene: Phaser.Scene): boolean => scene.textures.exists(key3d('cuidadora-parque'));
 
 /** La cuidadora en 3D por el parque. Montada a caballo está escondida: ahí va su dibujo de jinete, o el de siempre. */
 export function dressKeeper(scene: Phaser.Scene, base: Phaser.GameObjects.GameObject): void {

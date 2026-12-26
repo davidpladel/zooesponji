@@ -3,6 +3,7 @@ import { artUrl, getArt, key3d } from '../art/art';
 import type { Ground } from '../core/bookGround';
 import { SheetUse } from '../core/sheetUse';
 import { isBuildingPen, type PenId } from '../data/pens';
+import { closeTexture, openImage } from '../world/openImage';
 import { ensure, fill, roundedPath, smooth, vertical } from './paint';
 import { fitted, parkCut } from './parkCut';
 import { WOOD } from './theme';
@@ -16,11 +17,9 @@ async function load(textures: Phaser.Textures.TextureManager): Promise<boolean> 
   if (textures.exists(PORTRAITS)) return true;
   const info = getArt()?.retratos;
   if (!info) return false;
-  const image = new Image();
-  image.src = artUrl(info.file);
-  await image.decode();
+  const image = await openImage(artUrl(info.file));
   if (!textures.exists(PORTRAITS)) {
-    const texture = textures.addImage(PORTRAITS, image);
+    const texture = textures.addImage(PORTRAITS, image as HTMLImageElement);
     const cols = Math.floor(info.width / info.lado);
     info.nombres.forEach((name, i) => texture?.add(name, 0, (i % cols) * info.lado, Math.floor(i / cols) * info.lado, info.lado, info.lado));
     texture?.setFilter(Phaser.Textures.FilterMode.LINEAR);
@@ -28,14 +27,32 @@ async function load(textures: Phaser.Textures.TextureManager): Promise<boolean> 
   return textures.exists(PORTRAITS);
 }
 
+function portraitsOf(scene: Phaser.Scene): SheetUse {
+  const { textures } = scene;
+  if (loader?.textures !== textures) loader = { textures, use: new SheetUse(() => load(textures), () => closeTexture(textures, PORTRAITS)) };
+  return loader.use;
+}
+
+export const hasPortraits = (scene: Phaser.Scene): boolean => scene.textures.exists(PORTRAITS);
+
+/** Tenerlos a mano mientras haga falta (cerca de la puerta de la tienda), sin cerrar la escena. */
+export function keepPortraits(scene: Phaser.Scene, on: boolean): void {
+  const use = portraitsOf(scene);
+  if (!on) {
+    use.drop(scene);
+    return;
+  }
+  void use.hold(scene, [PORTRAITS]);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => use.drop(scene));
+}
+
 /**
  * La escena usa la lámina de retratos (unos 15 MB) hasta que se cierra; un rato después de que la deje la última, se suelta. `ready`: al
  * llegar, si la escena sigue abierta y no estaba ya.
  */
-export function holdPortraits(scene: Phaser.Scene, ready: () => void): void {
+export function holdPortraits(scene: Phaser.Scene, ready: () => void = () => {}): Promise<boolean> {
   const { textures } = scene;
-  if (loader?.textures !== textures) loader = { textures, use: new SheetUse(() => load(textures), () => textures.exists(PORTRAITS) && textures.remove(PORTRAITS)) };
-  const { use } = loader;
+  const use = portraitsOf(scene);
   const user = {};
   const had = textures.exists(PORTRAITS);
   let open = true;
@@ -43,8 +60,9 @@ export function holdPortraits(scene: Phaser.Scene, ready: () => void): void {
     open = false;
     use.drop(user);
   });
-  void use.hold(user, [PORTRAITS]).then((ok) => {
+  return use.hold(user, [PORTRAITS]).then((ok) => {
     if (ok && open && !had) ready();
+    return ok;
   });
 }
 
@@ -53,6 +71,13 @@ export function portraitImage(scene: Phaser.Scene, look: string | null, x: numbe
   const info = getArt()?.retratos;
   if (!look || !info || !scene.textures.exists(PORTRAITS) || !scene.textures.get(PORTRAITS).has(look)) return null;
   return scene.add.image(x, footY, PORTRAITS, look).setOrigin(0.5, info.pie / info.lado).setDisplaySize(size, size);
+}
+
+/** El mismo retrato, encogido de una vez para un sitio pequeño (las peanas de la tienda); con `gray`, sin color. */
+export function smallPortrait(scene: Phaser.Scene, look: string, x: number, footY: number, size: number, gray = false): Phaser.GameObjects.Image | null {
+  const info = getArt()?.retratos;
+  if (!info || !scene.textures.exists(PORTRAITS) || !scene.textures.get(PORTRAITS).has(look)) return null;
+  return scene.add.image(x, footY, fitted(scene, { texture: PORTRAITS, frame: look }, size, gray)).setOrigin(0.5, info.pie / info.lado);
 }
 
 /** Medallón de un recinto: la cara del cartel de su jaula (el acuario, su fachada). Null sin el parque nuevo. */
