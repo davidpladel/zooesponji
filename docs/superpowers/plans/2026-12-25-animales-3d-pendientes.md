@@ -42,7 +42,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
             El león ya sube a su roca (`trepar.spec.ts`); arriba se sienta: tumbado no hay dibujo.
       - [x] Silla de montar del establo: en 3D en el zoo grande (la de píxeles, en el mapa de hoy). Cartel del establo: gallina puesta en el del zoo grande.
       - [x] Postes con flechas y dibujos en los cruces del zoo grande, y claros con sus rincones (casa del árbol, campamento, tobogán, molino). Tres cruces se quedan sin poste: no cabe. Falta que David lo vea.
-      - [ ] Botones de tienda y mapa: siguen en píxeles.
+      - [x] Botones de tienda y mapa: con el dibujo del parque nuevo, en rodajas de madera ([menús y libro](../specs/2026-12-26-menus-y-libro-design.md)). Falta que David los vea.
       - [ ] **Cruz de la clínica: verde con una huella blanca** (decidido por David, 2026-12-25), en la fachada y en todo el juego (`game/src/ui/clinicCross.ts`).
             Hecho el 2026-12-26 en la fachada, la comida, la tienda, el tutorial, el edificio de siempre y el letrero de dentro. **Queda rojo el iconito a píxeles del botón de la clínica**, porque una
             prueba lo exige y David tiene que saberlo antes. Cuando diga que sí, las dos cosas juntas: en `core/guideArt.ts`, un color nuevo en la paleta (`#2e9650`), `CLINIC_ICON` con ese color en
@@ -100,7 +100,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] **Parque nuevo, tres láminas para David antes de construir:** entrada con arco y puente, plaza y una jaula con su rincón. Hechas el 2026-12-25 con la vista A (repo privado, `art-work/parque-3d/laminas/estilo-*.png`); falta que David las vea.
 - [ ] **Tableros con el mapa** (idea de David, 2026-12-25): repartidos por caminos alejados entre sí, para el niño que no ve el icono de arriba. Al tocarlos sale
       **el mismo mapa que con el botón**, sin añadirle nada. Con sus estadísticas.
-- [ ] **El mapa, con el diseño nuevo del parque**, y en él la cuidadora nueva en pequeño (la cabeza o algo de cuerpo) en vez de la muñequita de ahora, para saber
+- [x] (Hecho el 2026-12-26, falta que David lo vea: es la cabeza.) **El mapa, con el diseño nuevo del parque**, y en él la cuidadora nueva en pequeño (la cabeza o algo de cuerpo) en vez de la muñequita de ahora, para saber
       dónde está el niño.
 - [x] **Parque nuevo, exterior:** caminos curvos, estanque con puente, arco de entrada, árboles, farolas, papeleras, fachadas, carteles y mapa. Vivo: agua, viento,
       flores y bichitos. Cada jaula, en su sitio de hoy. En el juego desde el 2026-12-25, apagado (`?vista=b`); «El exterior en el juego» en la spec del parque.

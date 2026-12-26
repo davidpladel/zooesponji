@@ -312,6 +312,11 @@ encargo de cada jugador: `scripts/ia/instrucciones.md`.
 
 Las piezas de los menús (píldoras, paneles, carteles, chapa de cerrar, monedas) están en `src/ui/`. Se pintan con Canvas 2D en texturas porque el juego usa `pixelArt: true`. Todo botón pasa por `makePressable` (`src/ui/press.ts`), que le da el efecto al pulsar, y todo texto de la interfaz se crea con `addUiText` (`src/ui/text.ts`) para que no tiemble al cambiar de tamaño. Los bocetos de referencia están en `docs/superpowers/mockups/`.
 
+- **Los menús nuevos (madera y papel, `?vista=b`):** `newLook()` (`ui/look.ts`) dice si tocan, y se mira dentro de las piezas de `ui/`, no en cada pantalla. Las piezas están
+  en `ui/wood.ts` (sus texturas empiezan por `madera-`) y los colores en `WOOD` (`ui/theme.ts`). Un botón con solo un icono sale en rodaja. `ui/bookArt.ts` da los
+  retratos de los animales (`holdPortraits` los carga y los suelta) y los medallones de los recintos; `ui/parkCut.ts` recorta un dibujo del parque. La lámina de
+  retratos y el fondo de la portada salen de `retratos.py` y `portada_fondo.py` (repo privado, `art-work/menus-3d/`): se repiten si cambia un animal o la entrada.
+  Spec: [menús y libro](../docs/superpowers/specs/2026-12-26-menus-y-libro-design.md).
 - **Sin palabras cuando se pueda:** iconos, números y el dibujo del juego (la moneda de `coinImage`, la comida de
   la bandeja, la tiendita o la cruz de `core/guideArt.ts`) en lugar de texto. Así cabe en los 18 idiomas sin
   traducir y lo entienden los niños que no leen (botón de la tienda y de la clínica, monedas del libro).

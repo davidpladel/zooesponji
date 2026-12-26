@@ -141,6 +141,6 @@ y toalla) · 4 de curar (pastilla, tirita, jarabe y termómetro) · la mano que 
 ### Cierre
 
 - [ ] `textos-caben.spec.ts`: añadir la vista nueva. Se lanza con la tanda final, no aquí.
-- [ ] Capturas del juego de cada pantalla en `art-work/menus-3d/en-el-juego/` y su lámina, para David.
-- [ ] «Cómo quedó» en la spec, `game/README.md` › Interfaz, README raíz, casillas de aquí y de la [lista del 3D](2026-12-25-animales-3d-pendientes.md) («Botones de tienda y mapa», «El mapa»).
+- [x] Capturas del juego de cada pantalla en `art-work/menus-3d/en-el-juego/` y su lámina, para David.
+- [x] «Cómo quedó» en la spec, `game/README.md` › Interfaz, README raíz, casillas de aquí y de la [lista del 3D](2026-12-25-animales-3d-pendientes.md) («Botones de tienda y mapa», «El mapa»).
 - [ ] Al juntar con la 2.14.0: `picture()` de `BookScene`, `addCoinCounter` y `PlanScene` chocan. Vale lo de aquí para el dibujo y lo de allí para lo que hace.

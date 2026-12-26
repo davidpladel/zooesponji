@@ -1,6 +1,6 @@
 # Menús, mapa y libro con el aspecto del parque nuevo
 
-Fecha: 2026-12-26 · Estado: **escrita; se construye apagada (`?vista=b`) y David la revisa** · Plan: [2026-12-26-menus-y-libro.md](../plans/2026-12-26-menus-y-libro.md)
+Fecha: 2026-12-26 · Estado: **hecha y apagada (`?vista=b`), menos la parte 6 (comidas, jabón y medicinas, que piden Blender); falta que David la vea** · Plan: [2026-12-26-menus-y-libro.md](../plans/2026-12-26-menus-y-libro.md)
 
 David: «mejorar ya que estamos los menús, el libro?, y puede que más cosas». El parque y los animales ya son de madera, papel y
 muñecos redondos; los botones siguen en píxeles y las ventanas, con el marco naranja de antes.
@@ -178,6 +178,21 @@ Se sigue con lo recomendado y cambiarlo después es fácil.
 3. **Lecciones de limpieza y clínica:** sin frase (recomendado), o con ella.
 4. **Los nombres en Ajustes:** se quedan (recomendado).
 5. **Ideas que no se construyen:** tocar al animal del libro para que salte y suene; una pegatina al completar un recinto. Llevarían estadísticas y su propia spec.
+
+## Cómo quedó (2026-12-26)
+
+Hechas las partes 0 a 5, la 3 bis y la 7. Con la vista de siempre no cambia nada. Capturas del juego: `art-work/menus-3d/en-el-juego/` del repo privado.
+
+- **Portada:** el arco del zoo grande, ▶ sin letras y cuatro animales que saltan (en pantallas cuadradas, dos: los otros no caben). El fondo son 126 KB, se
+  pide lo primero de todo y se suelta al entrar. Sin el dibujo importado, la portada de siempre.
+- **Mapa tras comprar:** un recinto deja de ser nuevo cuando la cuidadora pasa 2 segundos a su lado, con mapa o sin él. En el mapa de hoy la tienda está pegada
+  a las cabras: comprada otra cabra, deja de parpadear si se queda en la puerta de la tienda.
+- **Avisos de aprender:** la cabra malita y el cerdo con barro van en la lámina de retratos, en huecos que sobraban: no gastan más memoria. El de montar enseña el
+  caballo y la silla en su caballete.
+- **¿Salir?:** ▶ y la puerta sin letras; la pregunta se queda.
+- **Tablón:** pestañas en rodaja y, en el muro, ✓ verde (hecha) y estrella (elegida) en vez de la palabra.
+
+**Falta:** la parte 6 (22 piezas, la mano, la silla sola y la cuidadora en grande). La mano y la cruz de la clínica siguen en píxeles, y el 🙋 de votar es un emoji.
 
 ## Fuera
 
