@@ -1,7 +1,7 @@
 # Unir la 2.14.0 con la rama del 3D
 
-Mirado el 2026-12-26 por la mañana sin unir nada (`git merge-tree`), entre `feat/release-2.14.0` (`93c8ce8`) y
-`claude/3d-animals-game-fd2eec` (`d4a9be1`), que sigue cambiando: **repetirlo antes de unir**. Solo cuenta lo guardado en esa rama, no lo
+Mirado el 2026-12-26 sin unir nada (`git merge-tree`), entre `feat/release-2.14.0` (`f6402d9`) y
+`claude/3d-animals-game-fd2eec` (`b6a950b`), que sigue cambiando: **repetirlo antes de unir**. Solo cuenta lo guardado en esa rama, no lo
 que esté a medias en su carpeta. Se une cuando lo pida David.
 
 **David (2026-12-26): la 2.14.0 sale con los gráficos nuevos y no puede verse nada del diseño antiguo.**
@@ -10,12 +10,16 @@ que esté a medias en su carpeta. Se une cuando lo pida David.
 git merge-tree --write-tree --name-only --messages feat/release-2.14.0 claude/3d-animals-game-fd2eec
 ```
 
-## Chocan tres ficheros de `game/src`
+**Ensayado:** con los tres ficheros de código resueltos como dice la tabla, en una copia temporal fuera del repo, `tsc` no da ningún
+error. No se han pasado pruebas sobre esa copia: van en la tanda final.
+
+## Chocan cuatro ficheros: tres de `game/src` y el README
 
 | Fichero | Qué choca | Cómo queda |
 |---|---|---|
 | `world/Pens.ts` | Las importaciones de arriba | Se quedan todas, con una sola línea de `riding`: `import { isRideable, visitorMountedPiece } from '../core/riding';` más las de `placeSigns` y `standing`. El filtro de `startRides` se junta solo |
 | `scenes/ClinicScene.ts` | Dos líneas que el 3D añade tras el retrato de la cama | Se quedan las dos del 3D (`animal = portrait;` y `dressCareAnimal(…)`). Lo de Sasha (`found.companion`) está en la línea de encima en las dos |
+| `README.md` (raíz, estado) | El párrafo «Siguiente versión, 2.14.0» cambió en las dos | El apartado «sale con todo nuevo» y sus cinco pasos, del 3D; debajo, el párrafo de la 2.14.0 **de aquí**, que dice qué arreglos están hechos |
 | `systems/analyticsEvents.ts` | Los avisos del mapa: aquí llevan su propia cuenta (`planAt`) y el 3D añade los de comprar | Los de aquí para `plan-opened`, `plan-go` y `plan-closed`; los dos del 3D para `plan-bought` y `plan-bought-go`; **y además lo de abajo** |
 
 **Ojo con el mapa que se abre al comprar.** Avisa con `plan-bought` y nunca con `plan-opened`. Si solo se juntan las líneas, si la app
@@ -35,7 +39,7 @@ Con su prueba, que falla primero: comprar, 7 segundos con el mapa, `goingBackgro
 | Fichero | Qué comprobar |
 |---|---|
 | `CureScene.ts`, `CleanScene.ts` | Se conservan las dos cosas: el progreso (`resizeData`, `again`, `mountedTimes`) y el dibujo 3D (`skin`). Al cambiar el tamaño, el animal 3D vuelve en el paso en que estaba, con el barro que quedaba |
-| `WorldScene.ts` | La condición de la lección de montar en `tickCare` sigue delante de `this.care.update` |
+| `WorldScene.ts` | La condición de la lección de montar en `tickCare` sigue delante de `this.care.update`. El 3D ha cambiado mucho este fichero (correr y monta) |
 | `care.ts`, `lessons.ts`, sus pruebas y `sasha-malita.spec.ts` | Sasha malita está hecha en las dos ramas; `sasha-malita.spec.ts` es idéntica. Que no quede nada repetido |
 | `README.md`, `game/README.md`, `2026-12-23-version-2-14.md` | Leer lo juntado: son textos largos y puede quedar una frase vieja |
 
@@ -70,7 +74,7 @@ El fondo del contador también está hecho en el 3D, así que la mejora 7 sobra 
 |---|---|
 | **Animales mientras cargan sus hojas** | Mientras llega la hoja 3D, o si falta, se ve **el dibujo de siempre** (`Animal3d.ts`). En un móvil lento puede verse el antiguo un momento: habría que esconderlo o enseñar otra cosa |
 | Visitantes, y los que van montados | Spec escrita; dibujos por hacer |
-| Cuidadora a caballo y caballo montado | Spec escrita; siguen con el dibujo de siempre |
+| Cuidadora a caballo y caballo montado | Programada en el 3D (`7412baf`, `8142241`): dice que el de siempre no se ve nunca al montar. Sin comprobar aquí |
 | Interiores de tienda, clínica y acuario, con los tenderos y los veterinarios | Spec escrita; dibujos por hacer. `ShopScene`, `ClinicScene` y `AquariumScene` no miran el aspecto nuevo |
 | 13 comidas, 5 herramientas de limpiar y 4 medicinas | 22 piezas de Blender por hacer (parte 6 de los menús) |
 | Mano del tutorial | En píxeles |
