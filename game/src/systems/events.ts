@@ -107,6 +107,8 @@ export interface GameEvents {
   'ride-ended': { reason: RideEnd; minutes: number };
   /** Parque (2.13.0): se toca una ardilla; se toca un pavo real (grano y moneda, o solo la cola). */
   'squirrel-tapped': Record<string, never>;
+  /** Se toca a Luna en el parque (2.14.0): se pone contenta. */
+  'luna-tapped': Record<string, never>;
   'peacock-tapped': { kind: 'grano' | 'cola'; coins: number };
   /** Mapa del zoo (2.13.0): se abre, se toca un sitio (la cuidadora va) o se cierra sin elegir (segundos abierto). */
   'plan-opened': Record<string, never>;

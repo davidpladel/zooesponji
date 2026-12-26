@@ -1,6 +1,6 @@
 import { dolphinLookKey } from './tankArt';
 import * as Phaser from 'phaser';
-import { ART_KEYS, animalKey, animalSheet, companionKey, getArt, idleFrame, lookOr, petKey, visitorKey, walkAnimKey } from '../art/art';
+import { ART_KEYS, animalKey, animalSheet, companionKey, getArt, idleFrame, lookOr, visitorKey, walkAnimKey } from '../art/art';
 import { dressPenAnimal, sickWatch } from './Animal3d';
 import { dressPenLion } from './Leon3d';
 import { ratioOf, standUp } from './standing';
@@ -171,27 +171,4 @@ export function createCompanion(scene: Phaser.Scene, id: AnimalId, x: number, y:
   const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75);
   if (id === 'leon') dressPenLion(scene, sprite, 'leona', sickWatch(scene, sprite, 'leon', 'leona'));
   return new SpriteWalker(sprite, key);
-}
-
-/** Emoji de una mascota cuando no hay arte (modo provisional). */
-const PET_EMOJI = '🐕';
-
-/** Mascota de la cuidadora (Luna): anda como los animales; sin arte, un emoji. */
-export function createPet(scene: Phaser.Scene, id: string, x: number, y: number, depthOf: (y: number) => number = depthForY): Walker {
-  if (getArt()?.pets[id]) {
-    const key = petKey(id);
-    const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75);
-    return new SpriteWalker(sprite, key, depthOf);
-  }
-  return new PlainWalker(scene.add.text(x, y, PET_EMOJI, { fontSize: '12px' }).setOrigin(0.5, 0.75).setResolution(4), depthOf);
-}
-
-/** Retrato de la mascota para la tienda: pose quieta de perfil, a escala entera. */
-export function petPortrait(scene: Phaser.Scene, id: string, x: number, y: number, targetHeight: number): Phaser.GameObjects.Sprite | Phaser.GameObjects.Text {
-  const sheet = getArt()?.pets[id];
-  if (sheet) {
-    const scale = Math.max(1, Math.floor(targetHeight / sheet.frameHeight));
-    return scene.add.sprite(x, y, petKey(id), idleFrame('right')).setScale(scale);
-  }
-  return scene.add.text(x, y, PET_EMOJI, { fontSize: `${Math.round(targetHeight * 0.7)}px` }).setOrigin(0.5);
 }

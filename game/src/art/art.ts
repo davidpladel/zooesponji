@@ -30,7 +30,6 @@ export const interiorKey = (piece: string): string => `art-interior-${piece}`;
 export const propAnimKey = (name: string): string => `art-prop-${name}-anim`;
 export const foodKey = (id: FoodId): string => `art-food-${id}`;
 export const companionKey = (id: AnimalId): string => `art-companion-${id}`;
-export const petKey = (id: string): string => `art-pet-${id}`;
 
 export const FACING_ROWS: Record<Facing, number> = { down: 0, left: 1, right: 2, up: 3 };
 export const walkAnimKey = (textureKey: string, facing: Facing): string => `${textureKey}-walk-${facing}`;
@@ -109,7 +108,6 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
     park.laminas.forEach((page, i) => scene.load.image(park3dKey(`lamina-${i}`), artUrl(page.file)));
   }
   if (groundRatio(window.location.search, import.meta.env.DEV) < 1) m.cosas.forEach((s, i) => sheet(cosasKey(i), { file: s.file, frameWidth: s.lado, frameHeight: s.lado }));
-  for (const [id, s] of Object.entries(m.pets)) sheet(petKey(id), s);
   m.vets.forEach((v, i) => sheet(vetKey(i), v));
   for (const [piece, img] of Object.entries(m.interior)) scene.load.image(interiorKey(piece), artUrl(img.file));
   // Acuario (2.13.0): los delfines en hojas de 4x4 fotogramas de 48x32 (las `-grande`, de 96x64); los juguetes, de 16x16.
@@ -157,7 +155,6 @@ export function registerArtAnims(scene: Phaser.Scene, m: ArtManifest): void {
   m.visitors.forEach((_v, i) => createWalkAnims(scene, visitorKey(i)));
   for (const look of Object.keys(m.animals)) createWalkAnims(scene, animalKey(look));
   for (const id of ANIMAL_IDS) if (m.companions[id]) createWalkAnims(scene, companionKey(id));
-  for (const id of Object.keys(m.pets)) createWalkAnims(scene, petKey(id));
   for (const piece of Object.keys(m.parque ?? {})) if (piece !== 'icono-mapa') createWalkAnims(scene, parkKey(piece));
   for (const [name, p] of Object.entries(m.props)) {
     if (!p.frames || p.frames < 2 || scene.anims.exists(propAnimKey(name))) continue;

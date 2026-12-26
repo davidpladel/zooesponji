@@ -150,6 +150,7 @@ export class GameTracker implements AnalyticsHooks {
     on('ride-started', ({ residentId, via }) => this.send('caballos', 'monta', `${residentName(residentId)}/${via}`));
     on('ride-ended', ({ reason, minutes }) => this.send('caballos', 'desmonta', reason, minutes));
     on('squirrel-tapped', () => this.send('parque', 'ardilla-toca'));
+    on('luna-tapped', () => this.send('parque', 'luna-toca'));
     on('peacock-tapped', ({ kind, coins }) => this.send('parque', 'pavo-toca', kind, coins));
     on('plan-opened', () => {
       this.planAt = this.time();

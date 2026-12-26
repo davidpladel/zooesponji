@@ -247,6 +247,11 @@ export class ClinicScene extends Phaser.Scene {
     return this.pet?.feet ?? null;
   }
 
+  /** Para pruebas: el dibujo que se ve de Luna. */
+  luna3d(): string | null {
+    return this.pet?.frame ?? null;
+  }
+
   /** Abre la cura de un animal de la clínica (al tocar su camilla; las pruebas, directamente). */
   openCure(residentId: string): void {
     this.keeper.stopRoute();

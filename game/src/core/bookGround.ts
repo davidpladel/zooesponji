@@ -16,9 +16,10 @@ export function penOfPage(page: BookPage): PenId | null {
   return page.role || !page.unlock || 'pet' in page.unlock ? null : page.unlock.penId;
 }
 
-/** Nombre de su dibujo en la lámina de retratos. Null: no lo tiene (delfines, Luna, la cuidadora). */
+/** Nombre de su dibujo en la lámina de retratos. Null: no lo tiene (delfines, la cuidadora). */
 export function portraitOf(page: BookPage): string | null {
   const pic = page.picture;
+  if (pic.kind === 'pet') return pic.petId;
   if ((pic.kind !== 'animal' && pic.kind !== 'companion') || isTankSpecies(pic.animalId)) return null;
   const found = findResident(page.id);
   return found ? look3d(found) : pic.animalId;

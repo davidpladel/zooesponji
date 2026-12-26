@@ -41,4 +41,4 @@
 ## 6. Después
 
 - [ ] Visitantes montados, cuando su sesión tenga los modelos.
-- [ ] Luna en 3D, con carrera.
+- [x] Luna en 3D, con carrera (2026-12-26).

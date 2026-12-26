@@ -204,6 +204,11 @@ out.push('## Ardillas y pavos reales', '', 'Desde la 2.13.0. Salen en todas las 
   ['Monedas de los pavos', coinsOf('grano')],
 ]), '');
 
+// Luna (2.14.0, spec 2026-12-26-luna-3d).
+out.push('## Luna', '', 'Desde la 2.14.0. Solo puede tocarla quien la ha comprado (`tiene`: `luna`).', '', table(['Dato', 'Valor'], [
+  ['Toca a Luna en el parque', n('luna-toca')],
+]), '');
+
 out.push('## Mapa del zoo', '', 'Desde la 2.13.0. El botón del mapa sale desde el principio. «Va a» cuenta los toques en un sitio del mapa (la cuidadora va andando).', '', table(['Dato', 'Valor'], [
   ['Abre el mapa', n('plano-abre')],
   ['Lo cierra sin elegir sitio', n('plano-cierra')],

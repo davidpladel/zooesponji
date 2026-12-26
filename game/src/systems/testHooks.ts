@@ -124,6 +124,8 @@ export interface ZooTestApi {
   penLion3d(residentId: string): string | null;
   feedLion3d(): string | null;
   keeper3d(): string | null;
+  /** Dibujo 3D que lleva Luna donde esté (parque, tienda o clínica); null si no se ve. */
+  luna3d(): string | null;
   /** Cura a un animal al momento, sin ir a la clínica. */
   cureResident(residentId: string): Promise<void>;
   /** El dibujo 3D del animal de una camilla de la clínica, y del que se está curando (null = el de siempre). */
@@ -438,7 +440,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     'update-offered', 'update-accepted', 'update-later', 'update-forced', 'update-failed',
     'tutorial-offered', 'tutorial-answered', 'tutorial-started', 'tutorial-step', 'tutorial-ended', 'tutorial-prepared',
     'plan-opened', 'plan-go', 'plan-closed', 'plan-bought', 'plan-bought-go',
-    'saddle-hint', 'ride-started', 'ride-ended', 'squirrel-tapped', 'peacock-tapped',
+    'saddle-hint', 'ride-started', 'ride-ended', 'squirrel-tapped', 'luna-tapped', 'peacock-tapped',
     'aquarium-locked', 'aquarium-opened', 'aquarium-closed', 'tank-opened', 'tank-closed', 'dolphin-ate', 'dolphin-played', 'tank-water-tapped',
   ];
   const busLog: string[] = [];
@@ -502,6 +504,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       game.scene.start('Feed', { residentId });
     },
     penLion3d: (residentId) => game.scene.getScene<WorldScene>('World').penLion3d(residentId),
+    luna3d: () => (activeScene<ShopScene>('Shop') ?? activeScene<ClinicScene>('Clinic') ?? activeScene<WorldScene>('World'))?.luna3d() ?? null,
     keeper3d: () => activeScene<WorldScene>('World')?.keeper3d() ?? null,
     feedLion3d: () => activeScene<FeedScene>('Feed')?.lion3d() ?? null,
     feedTargets: () => activeScene<FeedScene>('Feed')?.targetsOnScreen() ?? null,

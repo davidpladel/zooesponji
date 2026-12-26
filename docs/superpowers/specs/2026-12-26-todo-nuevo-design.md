@@ -131,7 +131,8 @@ Las reglas del juego no cambian: hacen lo mismo que hoy, con otro dibujo.
 
 ## Paquete D · Luna
 
-**Aprobada por David el 2026-12-26** («Luna perfecta») con sus cuatro imágenes quietas: no se cambia su forma, su color ni su tamaño. Lo que falta:
+**Aprobada por David el 2026-12-26** («Luna perfecta») con sus cuatro imágenes quietas: no se cambia su forma, su color ni su tamaño.
+**Hecha y puesta en el juego el 2026-12-26** ([spec](2026-12-26-luna-3d-design.md)); falta pasar su prueba de juego. Lo que lleva:
 
 | Postura | Dibujos |
 |---|---|

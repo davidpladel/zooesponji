@@ -40,7 +40,8 @@ import { LESSON_SKIP_WAIT_MS, LESSON_START_MS, pendingLessonOffers } from '../co
 import type { TutorialOfferSceneData } from './TutorialOfferScene';
 import type { TutorialScene } from './TutorialScene';
 import { computeZoom } from '../systems/viewport';
-import { createKeeper, createPet, type Walker } from '../world/Actors';
+import { createKeeper, type Walker } from '../world/Actors';
+import { Luna } from '../world/Luna3d';
 import { canRun3d, dressKeeper, greet3d, setGait3d } from '../world/Cuidadora3d';
 import { approachRoom, type RoomName } from '../world/roomArt';
 import { keepPortraits } from '../ui/bookArt';
@@ -165,7 +166,7 @@ export class WorldScene extends Phaser.Scene {
   private parkLife!: ParkLife;
   private peacockTarget: number | null = null;
   /** Luna, si se ha comprado: sigue el rastro de la cuidadora. */
-  private pet: Walker | null = null;
+  private pet: Luna | null = null;
   private petTrail: Vec[] = [];
   /** Rato (ms) que Luna lleva sin avanzar: solo se sienta pasado PET_REST_MS (si no, se cortan los pasos). */
   private petIdle = 0;
@@ -951,6 +952,13 @@ export class WorldScene extends Phaser.Scene {
       this.feedResident(hit.residentId);
       return;
     }
+    // A Luna se le hace una fiesta; la cuidadora sigue a lo suyo.
+    const onLuna = this.pet && besideStanding(world, this.pet.y, ratio);
+    if (this.pet && onLuna && this.pet.touches(onLuna)) {
+      this.pet.cheer();
+      bus.emit('luna-tapped', {});
+      return;
+    }
     const squirrel = this.parkLife.squirrelAt(world, SQUIRREL_REACH);
     if (squirrel) {
       this.cancelFeedTarget();
@@ -1452,7 +1460,8 @@ export class WorldScene extends Phaser.Scene {
   /** Luna aparece junto a la cuidadora en cuanto se ha comprado. */
   private syncPet(): void {
     if (this.pet || !getSession().state.luna) return;
-    this.pet = createPet(this, 'luna', this.keeper.x + 12, this.keeper.y);
+    this.pet = new Luna(this, this.keeper.x + 12, this.keeper.y);
+    this.pet.cheer();
     this.petTrail = [];
   }
 
@@ -1461,7 +1470,10 @@ export class WorldScene extends Phaser.Scene {
     if (!this.pet) return;
     const keeper = this.keeperPosition();
     const tile = worldToTile(keeper, TILE_SIZE);
-    this.petTrail = recordTrail(this.petTrail, keeper, isWalkable(this.pathGrid, tile.x, tile.y));
+    const outside = isWalkable(this.pathGrid, tile.x, tile.y);
+    this.pet.waiting = !outside;
+    this.pet.lead = this.keeperSpeed();
+    this.petTrail = recordTrail(this.petTrail, keeper, outside);
     const step = followTrail({ x: this.pet.x, y: this.pet.y }, this.petTrail, delta, this.petSpeed, ratioOf(this));
     this.petSpeed = petPace(this.petSpeed, this.keeperSpeed(), step.moving, PET_SPEED);
     this.petTrail = step.trail;
@@ -1497,6 +1509,11 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     return above;
+  }
+
+  /** Para pruebas: el dibujo que se ve de Luna. */
+  luna3d(): string | null {
+    return this.pet && frame3d(this.pet.object);
   }
 
   /** Para pruebas: dónde está Luna en el mapa. */

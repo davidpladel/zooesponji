@@ -1,6 +1,6 @@
 import { bigDolphinKey, dolphinLookKey } from '../world/tankArt';
 import * as Phaser from 'phaser';
-import { ART_KEYS, animalKey, companionKey, foodKey, getArt, idleFrame, lookOr, petKey, propKey } from '../art/art';
+import { ART_KEYS, animalKey, companionKey, foodKey, getArt, idleFrame, lookOr, propKey } from '../art/art';
 import { bookStartPage, chapterProgress, isBookComplete, isContentPage, isPageUnlocked, pageCoins, pageDots, pagePosition, type PageCoins } from '../core/book';
 import type { Vec } from '../core/movement';
 import { ANIMALS, isTankSpecies } from '../data/animals';
@@ -113,7 +113,7 @@ export class BookScene extends Phaser.Scene {
     });
     this.showPage();
     // Los retratos llegan enseguida: mientras, el dibujo de siempre. Al llegar se repinta la página, sin contarla otra vez.
-    if (newLook()) holdPortraits(this, () => this.paintPage());
+    holdPortraits(this, () => this.paintPage());
   }
 
   close(): void {
@@ -481,6 +481,7 @@ export class BookScene extends Phaser.Scene {
     // Cada página enseña a su animal, no a uno cualquiera de la especie (los delfines, sin hoja de andar: su emoji).
     const look = pic.kind === 'animal' ? lookOr(findResident(page.id)?.resident.look ?? pic.animalId, pic.animalId) : '';
     const tankKey = pic.kind === 'animal' && isTankSpecies(pic.animalId) ? dolphinLookKey(this, findResident(page.id)?.resident.look ?? pic.animalId) : null;
+    const luna = pic.kind === 'pet' ? portraitImage(this, portraitOf(page), x, y, Math.min(maxH, maxW)) : null;
     if (tankKey) {
       // El dibujo con más detalle si cabe entero; si no, el normal.
       const big = bigDolphinKey(this, findResident(page.id)?.resident.look ?? 'delfin');
@@ -490,8 +491,9 @@ export class BookScene extends Phaser.Scene {
       obj = this.add.sprite(x, y, animalKey(look), idleFrame('right'));
     } else if (art && pic.kind === 'companion' && art.companions[pic.animalId]) {
       obj = this.add.sprite(x, y, companionKey(pic.animalId), idleFrame('left'));
-    } else if (art && pic.kind === 'pet' && art.pets[pic.petId]) {
-      obj = this.add.sprite(x, y, petKey(pic.petId), idleFrame('right'));
+    } else if (luna) {
+      obj = luna.setOrigin(0.5).setData('entera', true);
+      if (!unlocked) luna.setTint(0x4e342e).setTintMode(Phaser.TintModes.FILL);
     } else if (art && pic.kind === 'keeper') {
       obj = this.add.sprite(x, y, ART_KEYS.keeper, idleFrame('down'));
     } else if (pic.kind === 'logo' && this.textures.exists('logo')) {
@@ -501,9 +503,9 @@ export class BookScene extends Phaser.Scene {
     } else {
       const side = Math.min(maxH, maxW) * 0.8;
       // Sin dibujo de esa página: la incógnita si falta y, si es un sitio, un cuadro.
-      const instead = !unlocked ? 'pregunta' : pic.kind === 'gate' ? 'cuadro' : null;
+      const instead = !unlocked ? 'pregunta' : pic.kind === 'gate' || pic.kind === 'pet' ? 'cuadro' : null;
       const drawn = instead && cosaTexture(this, instead, side);
-      const emoji = pic.kind === 'animal' || pic.kind === 'companion' ? ANIMALS[pic.animalId].emoji : pic.kind === 'pet' ? '🐕' : pic.kind === 'keeper' ? '👩‍🌾' : pic.kind === 'logo' ? '🦁' : '🏞️';
+      const emoji = pic.kind === 'animal' || pic.kind === 'companion' ? ANIMALS[pic.animalId].emoji : pic.kind === 'pet' ? '' : pic.kind === 'keeper' ? '👩‍🌾' : pic.kind === 'logo' ? '🦁' : '🏞️';
       obj = drawn ? this.add.image(x, y, drawn).setData('entera', true) : this.add.text(x, y, emoji, { fontSize: `${Math.round(side)}px` }).setOrigin(0.5);
     }
     if (!(obj instanceof Phaser.GameObjects.Text) && !obj.getData('entera')) {

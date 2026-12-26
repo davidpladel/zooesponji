@@ -78,7 +78,7 @@ El fondo del contador también está hecho en el 3D, así que la mejora 7 sobra 
 | Interiores de tienda, clínica y acuario, con los tenderos y los veterinarios | Spec escrita; dibujos por hacer. `ShopScene`, `ClinicScene` y `AquariumScene` no miran el aspecto nuevo |
 | 13 comidas, 5 herramientas de limpiar y 4 medicinas | 22 piezas de Blender por hacer (parte 6 de los menús) |
 | Mano del tutorial | En píxeles |
-| Luna, en el parque y en el libro | La de siempre hasta que David diga que la nueva se parece |
+| Luna, en el parque y en el libro | Hecha en la rama 3D el 2026-12-26: la antigua ya no sale |
 | Delfines, en la pecera y en el libro | Sin empezar: David quiere hablarlo antes |
 | Ardillas y pavos reales | Los de siempre: David no ha dicho si pasan a 3D |
 | Emojis sueltos: 🤒 en la cama y en el recinto, 🪙 y corazones al cobrar, 🙋 y 🏆 de votar, 🦁 de girar el móvil | No son del diseño antiguo del zoo, pero desentonan: que decida David |

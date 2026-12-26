@@ -116,11 +116,12 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
   - [ ] Cartel de la sabana con jirafa, cebra y gacela (propuesta; falta el sí de David).
   - [ ] Ponerlas en el juego, después de la vista B («Los recintos por dentro» en `2026-12-25-parque-3d-design.md`).
 - [ ] Foto del zoo entero para el histórico del mapa, al acabar el parque.
-- [ ] **Luna, la perrita, en 3D:** lo más parecida posible a la perra de verdad. Primero, imágenes quietas para que David diga si se parece.
+- [x] **Luna, la perrita, en 3D** (2026-12-26): aprobada por David y puesta en el juego ([spec](../specs/2026-12-26-luna-3d-design.md)).
+  - [ ] Pasar `luna3d` y `luna` en la tanda final de pruebas de juego, y que David la vea en el móvil.
 - [ ] **Interiores:** tienda, clínica y acuario, cada uno en su sesión. Decoración nueva, toda con Blender (David, 2026-12-25). Spec: `2026-12-25-interiores-3d-design.md`.
   - Spec escrita (2026-12-25): [interiores](../specs/2026-12-25-interiores-3d-design.md). Valen sus seis recomendaciones.
   - [x] **Tienda** (2026-12-26): dibujos aprobados por David y código montado, con `?vista=b`. Falta lanzar sus pruebas de juego y que David la vea en el móvil.
-    Quedan a píxeles dentro: Luna (en la peana y andando). El delfín no tiene retrato para su peana.
+    Luna, también en 3D desde el 2026-12-26. El delfín no tiene retrato para su peana.
   - [ ] **Clínica** (2026-12-26): código montado con `?vista=b`, dibujos buenos puestos y sus tres pruebas de juego pasadas (con los de muestra). Falta que David la vea.
   - [x] Mirar cómo son las tiendas de verdad: recuerdos, estanterías y cartelería.
   - [x] **Cruz de la clínica por dentro:** verde con huella, en el farolillo de la pared (2026-12-26).

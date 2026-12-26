@@ -21,7 +21,7 @@ import { getCommunity } from '../systems/community';
 import { bus } from '../systems/events';
 import { joystickState } from '../systems/joystickState';
 import { getSession } from '../systems/session';
-import { animalPortrait, petPortrait } from '../world/Actors';
+import { animalPortrait } from '../world/Actors';
 import { ShopHint } from '../world/ShopHint';
 import { ShopInterior } from '../world/ShopInterior';
 import { awaitRoom } from '../world/roomArt';
@@ -466,6 +466,11 @@ export class ShopScene extends Phaser.Scene {
     return this.pet?.feet ?? null;
   }
 
+  /** Para pruebas: el dibujo que se ve de Luna. */
+  luna3d(): string | null {
+    return this.pet?.frame ?? null;
+  }
+
   cardScreenPos(itemId: string): Vec | null {
     return this.products.get(itemId)?.hit ?? null;
   }
@@ -652,10 +657,14 @@ export class ShopScene extends Phaser.Scene {
       const size = 20 * s;
       return addClinicCross(this, pos.x, pos.y - size / 2 - 2 * s, size);
     }
+    if (entry.kind === 'pet') {
+      // Sin su retrato, la peana se queda sin dibujo: el antiguo ya no existe.
+      return smallPortrait(this, 'luna-tienda', pos.x, pos.y, PORTRAIT * s, entry.status !== 'buy') ?? this.add.image(pos.x, pos.y, '__DEFAULT').setVisible(false);
+    }
     const resident = newLook() ? onPedestal(entry) : null;
     const drawn = resident && smallPortrait(this, look3d({ resident }), pos.x, pos.y, PORTRAIT * s, entry.status !== 'buy');
     if (drawn) return drawn;
-    const picture = entry.kind === 'pet' ? petPortrait(this, entry.look, pos.x, pos.y, 28 * s) : animalPortrait(this, entry.species, pos.x, pos.y, 28 * s, entry.look);
+    const picture = animalPortrait(this, entry.species, pos.x, pos.y, 28 * s, entry.look);
     return picture.setOrigin(0.5, 1);
   }
 

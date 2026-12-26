@@ -861,6 +861,13 @@ describe('parque (2.13.0)', () => {
     expect(t.sent).toContain('parque | ardilla-toca');
   });
 
+  it('se toca a Luna', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('luna-tapped', {});
+    expect(t.sent).toContain('parque | luna-toca');
+  });
+
   it('se toca un pavo real: con grano y moneda, o solo la cola', async () => {
     const t = setup();
     await t.tracker.start();

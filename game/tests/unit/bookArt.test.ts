@@ -22,7 +22,7 @@ describe('los retratos del libro', () => {
     expect(portraitOf(page('sasha'))).toBe('leona');
     expect(portraitOf(page('sombra'))).toBe('pantera-sombra');
     expect(portraitOf(page('pompon'))).toBe('panda-pompon');
-    expect(portraitOf(page('luna'))).toBeNull();
+    expect(portraitOf(page('luna'))).toBe('luna');
     expect(portraitOf(page('mary'))).toBeNull();
   });
   it('están todos en la lámina importada', () => {
@@ -31,6 +31,8 @@ describe('los retratos del libro', () => {
     const sheet = parseManifest(JSON.parse(readFileSync(file, 'utf8')))?.retratos;
     if (!sheet) return;
     for (const p of animals) if (portraitOf(p)) expect(sheet.nombres).toContain(portraitOf(p));
+    // Luna, el del libro y el de su peana en la tienda.
+    expect(sheet.nombres).toEqual(expect.arrayContaining(['luna', 'luna-tienda']));
   });
   it('cada recinto tiene su suelo', () => {
     for (const pen of Object.keys(PENS) as PenId[]) expect(PEN_GROUND[pen]).toBeTruthy();
