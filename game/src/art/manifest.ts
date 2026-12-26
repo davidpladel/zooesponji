@@ -2,6 +2,7 @@ import { ANIMAL_IDS, WALKING_ANIMAL_IDS, type AnimalId } from '../data/animals';
 import { FOOD_IDS, type FoodId } from '../data/foods';
 import { parsePark3d, type Park3dArt } from '../core/park3d';
 import { parsePlan, type RoomPlan } from '../core/roomPlan';
+import { parseTank, type TankArt } from '../core/tankPlan';
 
 export interface SheetInfo {
   file: string;
@@ -69,6 +70,8 @@ export interface ArtManifest {
   retratos: Portraits | null;
   /** Interiores en 3D (`tienda`, `clinica`, `acuario`): cada uno se carga al entrar y se suelta al salir. */
   salas: Record<string, RoomArt>;
+  /** La pecera en 3D, sus juguetes y los delfines; `null` = los de siempre. */
+  pecera: TankArt | null;
   /** Comidas, medicinas, caritas, monedas y señales en 3D (`core/cosas.ts`); vacío = emojis y dibujos de siempre. */
   cosas: CosaSheet[];
 }
@@ -235,6 +238,7 @@ export function parseManifest(value: unknown): ArtManifest | null {
     retratos: parsePortraits(value.retratos),
     cosas: parseCosas(value.cosas),
     salas: parseRooms(value.salas),
+    pecera: parseTank(value.pecera),
     props,
     interior,
     acuario,

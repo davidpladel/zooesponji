@@ -60,13 +60,13 @@ export type TankEvent =
 const SWIM = 60;
 const RUSH = 200;
 /** Cuánto duran (ms) el salto, el bocado y el empujón. */
-const JUMP_MS = 1100;
+export const JUMP_MS = 1100;
 /** Lo que avanza al saltar, la profundidad (bajo la superficie) desde la que salta y lo deprisa que sube a ella. */
 const JUMP_X = 70;
 const JUMP_DEPTH = 30;
 const RISE = 130;
-const EAT_MS = 700;
-const PUSH_MS = 1300;
+export const EAT_MS = 700;
+export const PUSH_MS = 1300;
 /** A esta distancia (px) el delfín alcanza el juguete. */
 const REACH = 16;
 /** Probabilidad de saltar solo, por segundo, de cada delfín que nada (con el azar por debajo). */

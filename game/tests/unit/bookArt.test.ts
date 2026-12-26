@@ -12,9 +12,9 @@ const page = (id: string) => BOOK_PAGES.find((p) => p.id === id)!;
 describe('los retratos del libro', () => {
   const animals = BOOK_PAGES.filter((p) => !p.role && (p.picture.kind === 'animal' || p.picture.kind === 'companion'));
 
-  it('cada animal tiene el suyo, menos los delfines', () => {
+  it('cada animal tiene el suyo, también los delfines', () => {
     for (const p of animals) {
-      if (penOfPage(p) === 'acuario') expect(portraitOf(p), p.id).toBeNull();
+      if (penOfPage(p) === 'acuario') expect(portraitOf(p), p.id).toMatch(/^delfin(-(ola|perla|salpicon))?$/);
       else expect(HEIGHT_3D[portraitOf(p)!], p.id).toBeGreaterThan(0);
     }
   });

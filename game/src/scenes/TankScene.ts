@@ -2,13 +2,18 @@ import * as Phaser from 'phaser';
 import { aquariumKey, foodKey, getArt } from '../art/art';
 import type { Vec } from '../core/movement';
 import { eatSound } from '../core/sounds';
-import { TOYS, callDolphin, createTank, dolphinToCall, dropToy, stepTank, toysBackToTray, type TankEvent, type TankState, type Toy } from '../core/tank';
+import { DOLPHIN_W_PER_H, TOYS, callDolphin, createTank, dolphinToCall, dropToy, stepTank, toysBackToTray, type TankEvent, type TankState, type Toy } from '../core/tank';
 import { FOODS } from '../data/foods';
-import { AQUARIUM_PEN, residentsIn } from '../data/pens';
+import { AQUARIUM_PEN, findResident, residentsIn } from '../data/pens';
+import { placeTank } from '../core/tankPlan';
 import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
-import { HUD_COIN, addCloseBadge, addTile, restartOnResize } from '../ui/widgets';
+import { CosaPool, cosa, cosaTexture } from '../ui/cosas';
+import { newLook } from '../ui/look';
+import { HUD_COIN, addCloseBadge, addTile, flyCoins, restartOnResize } from '../ui/widgets';
+import { awaitDrawings } from '../world/roomArt';
+import { Dolphin3d, holdTank, tank3d, tankImage, toyImage } from '../world/tank3d';
 import { DOLPHIN_ROWS, addTankBackground, bigDolphinKey, dolphinTextureKey, tankDolphinHeight, toyTexture } from '../world/tankArt';
 
 export interface TankSceneData {
@@ -22,7 +27,12 @@ const TAP_MAX_DISTANCE = 12;
 
 const TOY_EMOJI: Record<Toy, string> = { pescado: FOODS.pescado.emoji, pelota: '🏐', aro: '⭕' };
 
-type Sprite = Phaser.GameObjects.Image | Phaser.GameObjects.Text;
+type Sprite = Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Container;
+
+/** Lo que se ve mientras no llega un dibujo: el agua, el aire y la bandeja, lisos. */
+const PLAIN = { water: 0x2c9ccb, air: 0xbfe6f5, tray: 0x12405f, edge: 0x1f6a96 };
+/** El aro del agua, algo más grande que en la bandeja: el delfín pasa por dentro. */
+const HOOP_IN_WATER = 1.25;
 
 /**
  * La pecera de los delfines vista desde el cristal (2.13.0): apaisada, con el agua ocupando toda la pantalla y
@@ -31,6 +41,11 @@ type Sprite = Phaser.GameObjects.Image | Phaser.GameObjects.Text;
 export class TankScene extends Phaser.Scene {
   private state!: TankState;
   private dolphins = new Map<string, Sprite>();
+  /** Los delfines en 3D (los demás, en `dolphins`). */
+  private solid = new Map<string, Dolphin3d>();
+  /** La mitad de delante del aro que flota: tapa al delfín que pasa. */
+  private hoopFront: Phaser.GameObjects.Image | null = null;
+  private coins: CosaPool | null = null;
   private trayToys = new Map<Toy, Sprite>();
   private homes = new Map<Toy, Vec>();
   private waterToys = new Map<Toy, Sprite>();
@@ -49,6 +64,9 @@ export class TankScene extends Phaser.Scene {
   init(data?: TankSceneData): void {
     this.openedAt = data?.openedAt ?? 0;
     this.dolphins = new Map();
+    this.solid = new Map();
+    this.hoopFront = null;
+    this.coins = null;
     this.trayToys = new Map();
     this.homes = new Map();
     this.waterToys = new Map();
@@ -57,11 +75,20 @@ export class TankScene extends Phaser.Scene {
     this.closing = false;
   }
 
+  /** Los dibujos grandes, solo de los delfines que se tienen. Mientras llegan se sigue viendo la sala. */
+  preload(): void {
+    if (tank3d()) awaitDrawings(this, holdTank(this, this.residents().map((d) => d.look)));
+  }
+
+  private residents(): { id: string; look: string }[] {
+    return residentsIn(AQUARIUM_PEN, getSession().state.counts[AQUARIUM_PEN]).map(({ id, look }) => ({ id, look }));
+  }
+
   create(): void {
     const { width, height } = this.scale;
     const trayH = Math.round(Phaser.Math.Clamp(height * 0.24, 76, 150));
     const tankH = height - trayH;
-    const ids = residentsIn(AQUARIUM_PEN, getSession().state.counts[AQUARIUM_PEN]).map((r) => r.id);
+    const ids = this.residents().map((d) => d.id);
     // Con el alto con que se dibujan, para que nunca se tapen (revisión de David).
     this.state = createTank(ids, width, tankH, Math.random, this.dolphinSize());
     this.drawWater(width, tankH);
@@ -98,7 +125,7 @@ export class TankScene extends Phaser.Scene {
     const result = stepTank(this.state, delta, Math.random);
     this.state = result.state;
     for (const e of result.events) this.onEvent(e);
-    this.render();
+    this.render(delta);
   }
 
   close(): void {
@@ -135,8 +162,15 @@ export class TankScene extends Phaser.Scene {
     }
   }
 
-  private render(): void {
+  private render(delta: number): void {
+    const tall = this.dolphinSize();
     for (const d of this.state.dolphins) {
+      const solid = this.solid.get(d.id);
+      if (solid) {
+        const toy = this.state.toys.find((t) => t.toy === d.target);
+        solid.update(d, delta, toy && Math.hypot(toy.x - d.x, toy.y - d.y) / tall);
+        continue;
+      }
       const sprite = this.dolphins.get(d.id);
       if (!sprite) continue;
       sprite.setPosition(d.x, d.y);
@@ -156,15 +190,19 @@ export class TankScene extends Phaser.Scene {
     for (const t of this.state.toys) {
       let sprite = this.waterToys.get(t.toy);
       if (!sprite) {
-        sprite = this.toySprite(t.toy, 0, 0).setDepth(20);
+        sprite = this.waterToy(t.toy);
         this.waterToys.set(t.toy, sprite);
       }
       sprite.setPosition(t.x, t.y);
+      if (t.toy === 'aro') this.hoopFront?.setPosition(t.x, t.y);
     }
     for (const [toy, sprite] of this.waterToys) {
       if (inWater.has(toy)) continue;
       sprite.destroy();
       this.waterToys.delete(toy);
+      if (toy !== 'aro') continue;
+      this.hoopFront?.destroy();
+      this.hoopFront = null;
     }
     // Vuelve a la bandeja (también el que se usó antes de llegar a pintarse en el agua).
     for (const toy of toysBackToTray(this.outOfTray, this.state)) {
@@ -210,8 +248,39 @@ export class TankScene extends Phaser.Scene {
 
   // --- Dibujo ---
 
+  /** El agua en 3D, por capas: el aire de la cúpula, el fondo, las algas que se mecen, los corales de las esquinas y la línea del agua. */
+  private drawWater3d(width: number, tankH: number, surface: number): boolean {
+    const art = tank3d();
+    if (!art) return false;
+    this.add.rectangle(0, 0, width, surface, PLAIN.air).setOrigin(0).setDepth(-12);
+    this.add.rectangle(0, surface, width, tankH - surface, PLAIN.water).setOrigin(0).setDepth(-12);
+    for (const p of placeTank(art, width, tankH, surface)) {
+      const key = tankImage(this, art.capas[p.layer].file, Math.max(p.w, p.h));
+      if (!key) continue;
+      const image = this.add.image(p.x, p.y, key).setOrigin(0.5, 1).setDisplaySize(p.w, p.h);
+      const weed = p.layer.startsWith('alga');
+      image.setDepth(weed ? -6 : p.layer.startsWith('coral') ? -5 : p.layer === 'aire' ? -10 : -11);
+      if (!weed) continue;
+      this.tweens.add({ targets: image, angle: { from: -3.5, to: 3.5 }, duration: 2200 + p.h * 3, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      this.waterLife.push(image);
+    }
+    // El aire y el fondo se salen por arriba de su parte: el aire tapa lo que sube el fondo.
+    const line = art.capas.superficie;
+    const h = Math.max(10, Math.round(tankH * 0.05));
+    const key = tankImage(this, line.file, (line.width * h) / line.height);
+    if (key) {
+      const wave = this.add.tileSprite(0, surface - h * 0.45, width, this.textures.get(key).getSourceImage().height, key).setOrigin(0).setDepth(-4);
+      this.tweens.add({ targets: wave, tilePositionX: this.textures.get(key).getSourceImage().width, duration: 14_000, repeat: -1 });
+      this.waterLife.push(wave);
+    }
+    this.drawLight(width, tankH, surface);
+    this.drawBubbles(width, tankH, surface);
+    return true;
+  }
+
   private drawWater(width: number, tankH: number): void {
     const surface = this.state.surfaceY;
+    if (this.drawWater3d(width, tankH, surface)) return;
     // El dibujo final de la pecera (si lo hay) cubre todo el agua; si no, se pinta aquí.
     const img = addTankBackground(this);
     if (img) {
@@ -245,21 +314,13 @@ export class TankScene extends Phaser.Scene {
    */
   private drawWaterLife(width: number, tankH: number, surface: number): void {
     const life = (o: Phaser.GameObjects.GameObject): void => void this.waterLife.push(o);
-    for (let i = 0; i < 4; i++) {
-      const ray = this.add.rectangle(width * (0.15 + i * 0.23), surface, width * 0.05, tankH - surface, 0xffffff, 0.08).setOrigin(0.5, 0).setAngle(10).setDepth(-8);
-      this.tweens.add({ targets: ray, x: ray.x + width * 0.04, alpha: 0.02, duration: 3000 + i * 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-      life(ray);
-    }
+    this.drawLight(width, tankH, surface);
     for (let i = 0; i < 7; i++) {
       const glint = this.add.rectangle(width * (0.08 + i * 0.13), surface + 2, 10, 2, 0xffffff, 0.7).setDepth(-7);
       this.tweens.add({ targets: glint, alpha: 0.1, x: glint.x + 6, duration: 900 + (i % 3) * 300, delay: i * 170, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       life(glint);
     }
-    for (let i = 0; i < 10; i++) {
-      const b = this.add.circle(width * (0.05 + i * 0.1), tankH, 2 + (i % 2), 0xe3f6ff, 0.6).setStrokeStyle(1, 0xffffff, 0.8).setDepth(-4);
-      this.tweens.add({ targets: b, y: surface + 4, duration: 3500 + (i % 4) * 700, delay: i * 400, repeat: -1 });
-      life(b);
-    }
+    this.drawBubbles(width, tankH, surface);
     // En el fondo vivo ya se mecen las algas del dibujo.
     if (this.textures.exists(aquariumKey('pecera-viva'))) return;
     for (const [x, h] of [[width * 0.05, 60], [width * 0.1, 42], [width * 0.92, 70], [width * 0.96, 48]] as const) {
@@ -269,14 +330,39 @@ export class TankScene extends Phaser.Scene {
     }
   }
 
+  private drawLight(width: number, tankH: number, surface: number): void {
+    for (let i = 0; i < 4; i++) {
+      const ray = this.add.rectangle(width * (0.15 + i * 0.23), surface, width * 0.05, tankH - surface, 0xffffff, 0.08).setOrigin(0.5, 0).setAngle(10).setDepth(-8);
+      this.tweens.add({ targets: ray, x: ray.x + width * 0.04, alpha: 0.02, duration: 3000 + i * 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      this.waterLife.push(ray);
+    }
+  }
+
+  private drawBubbles(width: number, tankH: number, surface: number): void {
+    for (let i = 0; i < 10; i++) {
+      const at = width * (0.05 + i * 0.1);
+      const key = tank3d() && cosaTexture(this, 'burbuja', 8 + (i % 3) * 3);
+      const b = (key ? this.add.image(at, tankH, key) : this.add.circle(at, tankH, 2 + (i % 2), 0xe3f6ff, 0.6).setStrokeStyle(1, 0xffffff, 0.8)).setDepth(-4);
+      this.tweens.add({ targets: b, y: surface + 4, duration: 3500 + (i % 4) * 700, delay: i * 400, repeat: -1 });
+      this.waterLife.push(b);
+    }
+  }
+
   /** Alto (px) con que se dibuja un delfín, el mismo para todos: su hoja ampliada a un número entero, o el emoji. */
   private dolphinSize(): number {
-    if (!getArt()) return Phaser.Math.Clamp(this.scale.height * 0.16, 44, 110);
+    if (!getArt() || tank3d()) return Phaser.Math.Clamp(this.scale.height * 0.16, 44, 110);
     return tankDolphinHeight(this.scale.height, bigDolphinKey(this, 'delfin') !== null);
   }
 
   private addDolphin(id: string): Sprite {
     const size = this.dolphinSize();
+    const d = this.state.dolphins.find((one) => one.id === id)!;
+    const look = findResident(id)?.resident.look;
+    const solid = look ? Dolphin3d.add(this, look, size * DOLPHIN_W_PER_H, false, d, this.solid.size) : null;
+    if (solid) {
+      this.solid.set(id, solid);
+      return solid.image.setDepth(10);
+    }
     const key = dolphinTextureKey(this, id);
     if (key) {
       const img = this.add.image(0, 0, key, 0).setDepth(10);
@@ -286,8 +372,36 @@ export class TankScene extends Phaser.Scene {
     return this.add.text(0, 0, '🐬', { fontSize: `${Math.round(size)}px` }).setOrigin(0.5).setDepth(10);
   }
 
+  /** El juguete ya en el agua. El aro, en dos mitades: el delfín pasa entre ellas. */
+  private waterToy(toy: Toy): Sprite {
+    const size = this.toySize() * HOOP_IN_WATER;
+    const [back, front] = toy === 'aro' ? [toyImage(this, 'aro_detras', size), toyImage(this, 'aro_delante', size)] : [null, null];
+    if (!back || !front) return this.toySprite(toy, 0, 0).setDepth(20);
+    this.hoopFront = this.add.image(0, 0, front).setDepth(11);
+    return this.add.image(0, 0, back).setDepth(9);
+  }
+
+  private toySize(): number {
+    return Phaser.Math.Clamp(this.scale.height * 0.14, 44, 96);
+  }
+
+  private toy3d(toy: Toy, x: number, y: number, size: number): Sprite | null {
+    if (toy === 'pescado') {
+      return cosaTexture(this, toy, size) ? cosa(this, toy, x, y, size) : null;
+    }
+    if (toy === 'pelota') {
+      const ball = toyImage(this, 'pelota', size);
+      return ball ? this.add.image(x, y, ball) : null;
+    }
+    const [back, front] = [toyImage(this, 'aro_detras', size), toyImage(this, 'aro_delante', size)];
+    if (!back || !front) return null;
+    return this.add.container(x, y, [this.add.image(0, 0, back), this.add.image(0, 0, front)]).setSize(size, size);
+  }
+
   private toySprite(toy: Toy, x: number, y: number): Sprite {
-    const size = Phaser.Math.Clamp(this.scale.height * 0.14, 44, 96);
+    const size = this.toySize();
+    const solid = tank3d() && this.toy3d(toy, x, y, size);
+    if (solid) return solid;
     const tex = toyTexture(this, toy);
     if (tex) {
       const img = this.add.image(x, y, tex.key, tex.frame);
@@ -303,8 +417,9 @@ export class TankScene extends Phaser.Scene {
 
   private drawTray(width: number, height: number, trayH: number): void {
     const g = this.add.graphics().setDepth(0);
-    g.fillStyle(0x0b1424).fillRect(0, height - trayH, width, trayH);
-    g.fillStyle(0x2b3a52).fillRect(0, height - trayH, width, 4);
+    const wood = newLook();
+    g.fillStyle(wood ? PLAIN.tray : 0x0b1424).fillRect(0, height - trayH, width, trayH);
+    g.fillStyle(wood ? PLAIN.edge : 0x2b3a52).fillRect(0, height - trayH, width, 4);
     const tile = Math.round(trayH * 0.78);
     const y = height - trayH / 2;
     const gap = Math.min(width * 0.22, tile * 1.5);
@@ -329,11 +444,15 @@ export class TankScene extends Phaser.Scene {
   }
 
   private hearts(at: Vec): void {
-    const heart = this.add.text(at.x, at.y - 30, '💙', { fontSize: '28px' }).setOrigin(0.5).setDepth(26);
+    const heart = (newLook() ? cosa(this, 'corazon_azul', at.x, at.y - 30, 30) : this.add.text(at.x, at.y - 30, '💙', { fontSize: '28px' }).setOrigin(0.5)).setDepth(26);
     this.tweens.add({ targets: heart, y: at.y - 80, alpha: 0, duration: 900, onComplete: () => heart.destroy() });
   }
 
   private flyCoins(from: Vec, count: number): void {
+    if (newLook()) {
+      flyCoins(this, (this.coins ??= new CosaPool(this, 40)), Math.min(count, 12), from);
+      return;
+    }
     for (let i = 0; i < Math.min(count, 12); i++) {
       const coin = this.add.text(from.x, from.y, '🪙', { fontSize: '30px' }).setOrigin(0.5).setDepth(40);
       this.tweens.add({
@@ -354,6 +473,11 @@ export class TankScene extends Phaser.Scene {
 
   // --- Pruebas ---
 
+  /** El dibujo que lleva puesto un delfín en 3D; null, si no va en 3D. */
+  dolphinFrame(id: string): string | null {
+    return this.solid.get(id)?.frame ?? null;
+  }
+
   /** Animaciones del agua en marcha. */
   waterAnimations(): number {
     return this.waterLife.filter((o) => o.active && this.tweens.isTweening(o)).length;
@@ -366,7 +490,7 @@ export class TankScene extends Phaser.Scene {
   dolphinArt(): { key: string; height: number; scale: number }[] {
     return this.state.dolphins.flatMap((d) => {
       const s = this.dolphins.get(d.id);
-      return s ? [{ key: s.texture.key, height: s.displayHeight, scale: Math.abs(s.scaleX) }] : [];
+      return s && !(s instanceof Phaser.GameObjects.Container) ? [{ key: s.texture.key, height: s.displayHeight, scale: Math.abs(s.scaleX) }] : [];
     });
   }
 

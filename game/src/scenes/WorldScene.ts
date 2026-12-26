@@ -1106,8 +1106,8 @@ export class WorldScene extends Phaser.Scene {
 
   /** Cerca de una puerta, los dibujos de su sala se van cargando. */
   private prepareRooms(tile: Point): void {
-    // La clínica, solo si ya se puede entrar.
-    const doors: [RoomName, Point | null][] = [['tienda', this.shop?.info.door ?? null], ['clinica', getSession().state.clinic ? this.clinicDoorTile() : null]];
+    // La clínica y el acuario, solo si ya se puede entrar.
+    const doors: [RoomName, Point | null][] = [['tienda', this.shop?.info.door ?? null], ['clinica', getSession().state.clinic ? this.clinicDoorTile() : null], ['acuario', getSession().state.counts[AQUARIUM_PEN] > 0 ? this.aquariumDoorTile() : null]];
     const far = (door: Point | null): number => (door ? Math.hypot(door.x - tile.x, door.y - tile.y) : Infinity);
     const [name, door] = doors.sort((a, b) => far(a[1]) - far(b[1]))[0]!;
     const near = far(door) <= ROOM_NEAR ? name : null;

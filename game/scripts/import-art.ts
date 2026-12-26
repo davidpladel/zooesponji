@@ -209,6 +209,32 @@ function rooms(): Record<string, unknown> {
   return out;
 }
 
+// La pecera, sus juguetes y los delfines (`art-work/interiores-3d/acuario/juntar.py`).
+function tank(): unknown {
+  const dir = join(artWork, 'interiores-3d', 'acuario', 'juego');
+  if (!existsSync(join(dir, 'pecera.json'))) return undefined;
+  type Sheet = { file: string; frameWidth: number; frameHeight: number; frames: string[] };
+  const info = JSON.parse(readFileSync(join(dir, 'pecera.json'), 'utf8')) as {
+    delfines: Record<string, Sheet & { mini: Sheet; morro: unknown }>;
+    pecera: Record<string, [string, number, number]>;
+    juguetes: { file: string; orden: string[]; lado: number };
+    montaje: { corales: unknown; algas: unknown };
+  };
+  const copy = (from: string): string => {
+    const file = `pecera3d-${from.replace(/^pecera-/, '')}`;
+    writeFileSync(join(outDir, file), readFileSync(join(dir, from)));
+    return file;
+  };
+  const { lado, orden, file } = info.juguetes;
+  return {
+    delfines: Object.fromEntries(Object.entries(info.delfines).map(([look, s]) => [look, { ...s, file: copy(s.file), mini: { ...s.mini, file: copy(s.mini.file) } }])),
+    capas: Object.fromEntries(Object.entries(info.pecera).map(([layer, [from, width, height]]) => [layer, { file: copy(from), width, height }])),
+    juguetes: { file: copy(file), width: lado * orden.length, height: lado, lado, orden },
+    cristal: { file: copy('cristal.webp'), width: 768, height: 324 },
+    ...info.montaje,
+  };
+}
+
 // El fondo de la portada (`art-work/menus-3d/portada_fondo.py`). Se pide antes que el manifiesto: va con nombre fijo.
 const cover = join(artWork, 'menus-3d', 'piezas', 'portada-fondo.webp');
 if (existsSync(cover)) writeFileSync(join(outDir, 'portada.webp'), readFileSync(cover));
@@ -236,6 +262,7 @@ const manifest = {
   retratos: portraits(),
   cosas: things(),
   salas: rooms(),
+  pecera: tank(),
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Arte importado en ${outDir}`);

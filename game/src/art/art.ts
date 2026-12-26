@@ -111,7 +111,9 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
   m.vets.forEach((v, i) => sheet(vetKey(i), v));
   for (const [piece, img] of Object.entries(m.interior)) scene.load.image(interiorKey(piece), artUrl(img.file));
   // Acuario (2.13.0): los delfines en hojas de 4x4 fotogramas de 48x32 (las `-grande`, de 96x64); los juguetes, de 16x16.
-  for (const [piece, img] of Object.entries(m.acuario ?? {})) {
+  // Con los nuevos (`world/tank3d.ts`) no se cargan: 8 MB menos.
+  const oldTank = groundRatio(window.location.search, import.meta.env.DEV) < 1 && m.pecera ? {} : (m.acuario ?? {});
+  for (const [piece, img] of Object.entries(oldTank)) {
     if (piece.startsWith('delfin')) scene.load.spritesheet(aquariumKey(piece), artUrl(img.file), { frameWidth: img.width / 4, frameHeight: img.height / 4 });
     else if (piece === 'pecera-viva') scene.load.spritesheet(aquariumKey(piece), artUrl(img.file), { frameWidth: img.width, frameHeight: img.height / 8 });
     else if (piece === 'juguetes') scene.load.spritesheet(aquariumKey(piece), artUrl(img.file), { frameWidth: img.height, frameHeight: img.height });

@@ -91,7 +91,12 @@ export function awaitRoom(scene: Phaser.Scene, name: RoomName, also: readonly Pr
   const had = scene.textures.exists(roomKey(name)) && also.length === 0;
   const all = Promise.all([use.hold(user, [name]), ...also]);
   // Al girar el móvil ya están: la escena se rehace sin esperar.
-  if (!had) scene.load.addFile(door(scene.load, Promise.race([all, new Promise((resolve) => setTimeout(resolve, DOOR_MS))])));
+  if (!had) awaitDrawings(scene, all);
+}
+
+/** La escena no se crea hasta que acabe `all`, bien o mal, o hasta que se cumpla la espera de la puerta. */
+export function awaitDrawings(scene: Phaser.Scene, all: Promise<unknown>): void {
+  scene.load.addFile(door(scene.load, Promise.race([all, new Promise((resolve) => setTimeout(resolve, DOOR_MS))])));
 }
 
 /** ¿Va esta sala con el aspecto nuevo? Sin arte importado, no: salen los muebles de prueba. */
