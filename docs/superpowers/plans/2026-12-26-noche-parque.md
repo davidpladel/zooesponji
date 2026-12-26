@@ -1,5 +1,8 @@
 # Noche del 2026-12-26: orden y normas
 
+> **Desde la mañana del 2026-12-26 manda [2.14.0 con todo nuevo](../specs/2026-12-26-todo-nuevo-design.md):** el orden de turnos, qué queda antiguo y cada pieza definida. De aquí siguen
+> valiendo los identificadores y lo que no se hace.
+
 David, al irse a dormir: «haz como hicimos el otro día deja todo planteado, avanza en lo que puedas y que sigan los diseños toda la noche […] analiza
 que más queda, y ponlo en cola para hacerlo». Pide también interiores, menús y libro, y lo que estaba pendiente. Le gustaría sacar la versión el sábado:
 **bien hecho antes que rápido**, y lo que no llegue se dice.
