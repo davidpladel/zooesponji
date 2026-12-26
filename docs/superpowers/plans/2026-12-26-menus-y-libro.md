@@ -104,11 +104,11 @@ mejora 6, y bloque 6 de su plan.
 
 **Ficheros:** repo privado: `portada_fondo.py` (hecho). Aquí: `src/ui/titleBackdrop.ts`, `src/scenes/TitleScene.ts`, `src/scenes/PreloadScene.ts`, `scripts/import-art.ts`.
 
-- [ ] Volver a sacar el fondo si el parque ha cambiado. A la derecha del puente se ve una franja azul oscura: avisar a `parque-exterior` y repetirlo cuando esté.
-- [ ] El fondo se pide al principio de la carga, antes que lo demás. El arco tiene que verse entero en 4:3, 16:9 y 20:9: el recorte se ancla en él.
-- [ ] ▶ grande en rodaja verde. `playLabel()` y `playPos()` siguen: los usan las pruebas. Animales, de la lámina de retratos, si está.
-- [ ] El fondo se suelta al entrar en el zoo.
-- [ ] De juego: se ve el arco entero en 568×320 y 1280×800, y ▶ entra. Repetir `smoke.spec.ts`. Commit `feat(portada): la entrada del zoo nuevo`.
+- [x] Volver a sacar el fondo si el parque ha cambiado. A la derecha del puente se ve una franja azul oscura: avisar a `parque-exterior` y repetirlo cuando esté.
+- [x] El fondo se pide al principio de la carga, antes que lo demás. El arco tiene que verse entero en 4:3, 16:9 y 20:9: el recorte se ancla en él.
+- [x] ▶ grande en rodaja verde. `playLabel()` y `playPos()` siguen: los usan las pruebas. Animales, de la lámina de retratos, si está.
+- [x] El fondo se suelta al entrar en el zoo.
+- [x] De juego: se ve el arco entero en 568×320 y 1280×800, y ▶ entra. Repetir `smoke.spec.ts`. Commit `feat(portada): la entrada del zoo nuevo`.
 
 ### Parte 5: ajustes y avisos
 

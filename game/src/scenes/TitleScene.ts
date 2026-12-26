@@ -3,9 +3,18 @@ import { t } from '../data/strings';
 import { sfx } from '../systems/audio';
 import { getUpdateNotice } from '../systems/updateNoticeInstall';
 import { textStyle } from '../ui/theme';
-import { addTitleBackdrop, titleLayout } from '../ui/titleBackdrop';
+import { holdPortraits, portraitImage } from '../ui/bookArt';
+import { TITLE_BG_3D, addTitleBackdrop, newCover, titleLayout } from '../ui/titleBackdrop';
 import { markText } from '../ui/textBox';
 import { addHeartLine, addPillButton, restartOnResize } from '../ui/widgets';
+
+/** Quién saluda en la portada nueva: su sitio desde el centro (en altos de pantalla), dónde pisa y su tamaño. */
+const GREETERS = [
+  { look: 'leon', x: -0.62, foot: 0.6, size: 0.36 },
+  { look: 'cabra', x: -0.36, foot: 0.62, size: 0.26 },
+  { look: 'pinguino', x: 0.38, foot: 0.62, size: 0.26 },
+  { look: 'panda', x: 0.64, foot: 0.6, size: 0.36 },
+];
 
 export class TitleScene extends Phaser.Scene {
   private started = false;
@@ -26,10 +35,20 @@ export class TitleScene extends Phaser.Scene {
   create(): void {
     const { width, height } = this.scale;
     const layout = addTitleBackdrop(this);
+    const cover = newCover(this);
+    if (cover) {
+      holdPortraits(this, () => this.greet());
+      this.greet();
+    }
 
     // El botón va dentro de un contenedor que late; así el latido no pelea con el efecto al pulsar.
     const pulse = this.add.container(width / 2, layout.buttonY).setScale(0.8);
-    pulse.add(addPillButton(this, 0, 0, layout.buttonW, layout.buttonH, { color: 'yellow', icon: 'play', label: t('title.play'), onTap: () => this.play() }));
+    const big = height * 0.27;
+    pulse.add(
+      cover
+        ? addPillButton(this, 0, 0, big, big, { color: 'green', icon: 'play', onTap: () => this.play() })
+        : addPillButton(this, 0, 0, layout.buttonW, layout.buttonH, { color: 'yellow', icon: 'play', label: t('title.play'), onTap: () => this.play() }),
+    );
     this.tweens.add({
       targets: pulse,
       scale: 1,
@@ -56,13 +75,27 @@ export class TitleScene extends Phaser.Scene {
   /** Para las pruebas: dónde está el botón de jugar. */
   playPos(): { x: number; y: number } {
     const { width, height } = this.scale;
-    return { x: width / 2, y: titleLayout(width, height).buttonY };
+    return { x: width / 2, y: titleLayout(width, height, newCover(this)).buttonY };
+  }
+
+  /** Cuatro animales junto al arco, dando saltitos cada uno a su ritmo. Los que no caben a los lados, no salen. */
+  private greet(): void {
+    const { width, height } = this.scale;
+    GREETERS.forEach(({ look, x, foot, size }, i) => {
+      const at = width / 2 + x * height;
+      const px = size * height;
+      if (at - px / 2 < 0 || at + px / 2 > width) return;
+      const animal = portraitImage(this, look, at, foot * height, px);
+      if (animal) this.tweens.add({ targets: animal, y: animal.y - px * 0.05, duration: 420 + i * 45, delay: i * 160, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    });
   }
 
   private play(): void {
     if (this.started) return;
     this.started = true;
     sfx.unlock();
+    // El fondo de la portada no hace falta en el parque.
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.textures.exists(TITLE_BG_3D) && this.textures.remove(TITLE_BG_3D));
     this.scene.start('World');
     this.scene.launch('Hud');
   }

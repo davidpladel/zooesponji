@@ -171,6 +171,10 @@ function portraits(): unknown {
   return info;
 }
 
+// El fondo de la portada (`art-work/menus-3d/portada_fondo.py`). Se pide antes que el manifiesto: va con nombre fijo.
+const cover = join(artWork, 'menus-3d', 'piezas', 'portada-fondo.webp');
+if (existsSync(cover)) writeFileSync(join(outDir, 'portada.webp'), readFileSync(cover));
+
 const manifest = {
   version: 1,
   terrain: { file: save(terrain, 'terrain.png'), columns: config.terrain.columns },
