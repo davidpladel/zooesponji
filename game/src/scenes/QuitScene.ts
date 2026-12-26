@@ -4,7 +4,7 @@ import { t } from '../data/strings';
 import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { newLook } from '../ui/look';
-import { addPanel, addPillButton, addRibbonTitle, addVeil, restartOnResize } from '../ui/widgets';
+import { addPanel, addPillButton, addRibbonTitle, addVeil, restartOnResize, type PillOptions } from '../ui/widgets';
 
 export interface QuitSceneData {
   /** Guarda y cierra la app. */
@@ -44,8 +44,9 @@ export class QuitScene extends Phaser.Scene {
     const gap = panelW * (bare ? 0.12 : 0.04);
     const left = width / 2 - (stayW + gap + leaveW) / 2;
     const y = panelY + panelH * 0.08;
+    const leaveFace: Pick<PillOptions, 'icon' | 'label'> = bare ? { icon: 'door' } : { label: t('quit.leave') };
     this.stay = addPillButton(this, left + stayW / 2, y, stayW, stayH, { color: 'green', icon: 'play', ...(bare ? {} : { label: t('quit.stay') }), onTap: () => this.close() });
-    this.yes = addPillButton(this, left + stayW + gap + leaveW / 2, y, leaveW, leaveH, { color: 'red', ...(bare ? { icon: 'door' as const } : { label: t('quit.leave') }), onTap: () => {
+    this.yes = addPillButton(this, left + stayW + gap + leaveW / 2, y, leaveW, leaveH, { color: 'red', ...leaveFace, onTap: () => {
         bus.emit('quit-answered', { leave: true });
         this.onConfirm();
       },
