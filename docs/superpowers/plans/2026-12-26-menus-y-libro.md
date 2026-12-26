@@ -126,16 +126,16 @@ Manda la [spec de todo nuevo](../specs/2026-12-26-todo-nuevo-design.md). Aquí, 
 
 **Preparado el 2026-12-26, sin abrir Blender** (repo privado, `art-work/menus-3d/piezas/`): `paquete_a.py` (24 casillas) y `paquete_b.py` (43 de 48), con el nombre de cada casilla;
 `sacar.py`, que las dibuja; `planas.py`, lo plano, que no pasa por Blender; y `lamina.py`, la muestra y la hoja del juego. Se han ejecutado con un Blender de mentira para cazar fallos y ver las
-formas: a tamaño de juego se reconocen. **Falta verlas con la luz y la piel de verdad.**
+formas: a tamaño de juego se reconocen. **Sacadas el mismo día:** `juego/cosas-a.webp` y `cosas-b.webp`, 0,3 MB entre las dos. Falta verlas en el juego.
 
 - La **gallina** es la que ya está dibujada (`gallina-comida/feliz0`) y la **silla**, la del caballete del establo, sin él.
 - La **cruz de la clínica** no es una pieza: es `addClinicCross` (verde con huella), que ya va por código y se ve también en GitHub.
 
 #### Con Blender
 
-- [ ] `sacar.py -- a 8 <carpeta>/a/dibujos` y lo mismo con `b`; `python planas.py <carpeta>/b/dibujos`; `python lamina.py a|b <carpeta>/…/dibujos muestra`. Mirar las dos muestras. Lo que no se reconozca, se cambia de forma antes de seguir.
-- [ ] Las mismas a 64 pasadas y con `guarda` (deja los `.blend` en `modelo/`), en otra carpeta: si no, se salta las ya hechas. Después, `lamina.py a|b … juego`: `juego/cosas-a.webp` (1152×768) y `cosas-b.webp` (1024×768), con su `.json`.
-- [ ] Commit en el privado y soltar Blender.
+- [x] `sacar.py -- a 8 <carpeta>/a/dibujos` y lo mismo con `b`; `python planas.py <carpeta>/b/dibujos`; `python lamina.py a|b <carpeta>/…/dibujos muestra`. Mirar las dos muestras. Lo que no se reconozca, se cambia de forma antes de seguir.
+- [x] Las mismas a 64 pasadas y con `guarda` (deja los `.blend` en `modelo/`), en otra carpeta: si no, se salta las ya hechas. Después, `lamina.py a|b … juego`: `juego/cosas-a.webp` (1152×768) y `cosas-b.webp` (1024×768), con su `.json`.
+- [x] Commit en el privado y soltar Blender.
 
 #### En el juego
 
