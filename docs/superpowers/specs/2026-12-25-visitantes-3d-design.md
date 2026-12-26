@@ -45,11 +45,12 @@ cuidadora, o que el móvil vaya a tirones.
 - **`volantes`, con las gafas rosas.**
 - Repasar brazos y piernas de todos, y el león de peluche de `sofi`, que parecía hecho de trozos sueltos.
 - **`iker` no monta a caballo.**
-- **Más visitantes, chicos y chicas de distintas culturas.** El número y quiénes son es propuesta: seis más, **23 en total**.
+- **Más visitantes, chicos y chicas de distintas culturas.** El número y quiénes son es propuesta: seis más.
+- **Una familia brasileña que va siempre junta:** dos adultos y un niño. Con ella son **26 en total**.
 
 ## El reparto (propuesta)
 
-Veintitrés visitantes, para que **no se repita ninguno**. Los dos cuidadores van aparte, en su apartado. Son muñecos, no retratos. Ropa de calle de hoy, nunca disfraces de un país. Los nombres son solo para los archivos: no salen en el juego.
+Veintiséis visitantes, para que **no se repita ninguno**. Los dos cuidadores van aparte, en su apartado. Son muñecos, no retratos. Ropa de calle de hoy, nunca disfraces de un país. Los nombres son solo para los archivos: no salen en el juego.
 **Ningún visitante lleva camisa verde con pantalón beige**: es el uniforme del zoo y solo lo llevan la cuidadora y los dos cuidadores.
 
 | Archivo | Quién | Por lo que se le reconoce de lejos | Gesto propio | Alto (px) |
@@ -72,15 +73,18 @@ Veintitrés visitantes, para que **no se repita ninguno**. Los dos cuidadores va
 | `duo2-rizos` | **Dos mujeres que van juntas** (David): la más baja, sonrisa grande | Pelo castaño oscuro **rizado por los hombros**; jersey negro con una **franja en V** lila, naranja y verde en el pecho; pantalón negro | Baila moviendo los hombros | 35 |
 | `duo2-lunares` | La más alta, sonrisa grande | Pelo castaño liso por los hombros con las **puntas más claras**; **blusa crema de lunares negros** con pajarita negra y falda negra | Aplaude y se ríe | 38 |
 
+| `trio-mujer` | **Familia brasileña que va junta** (David): la madre, piel morena, rizos castaños largos | **Vestido verde vivo** con ribetes amarillos | Baila | 35 |
+| `trio-hombre` | El padre, piel oscura, pelo muy corto y barba | **Camiseta amarilla con ribete verde** y pantalón corto azul, sin escudo ni letras | Saluda con los dos brazos | 39 |
+| `trio-nino` | El hijo, rizos cortos | Camiseta azul con franja amarilla y **un balón** bajo el brazo | Da toques al balón | 22 |
 | `priya` | Chica india | **Trenza larga** sobre el hombro; túnica fucsia con ribete amarillo | Baila | 33 |
 | `nayra` | Niña andina | **Dos trenzas** con gomas rosas; jersey de rayas y falda azul | Aplaude | 30 |
 | `ingrid` | Chica nórdica | **Melena rubia**; sudadera azul con capucha | Saluda con las dos manos | 35 |
 | `hiro` | Chico japonés | **Pelo negro liso con flequillo**; sudadera verde lima con capucha | Aplaude | 36 |
 | `omar` | Niño marroquí | Pelo corto rizado; camiseta de **rayas turquesa** y pantalón corto naranja | Saluda con las dos manos | 27 |
-| `mateo` | Chico caribeño | Camiseta amarilla y **mochila roja** | Baila | 38 |
+| `mateo` | Chico caribeño | Camiseta morada y **mochila roja** | Baila | 38 |
 
 - **En la ropa, ni letras ni marcas.**
-- Trece mujeres y niñas y diez hombres y niños. Trece van sueltos y diez en cuatro grupos (cuatro, dos adultos, dos mujeres y dos abuelos).
+- Catorce mujeres y niñas y doce hombres y niños. Trece van sueltos y trece en cinco grupos (cuatro, la familia de tres, dos adultos, dos mujeres y dos abuelos).
 - El plumífero de `mayores-ella`, oliva oscuro y apagado, para que no se confunda con el verde de la cuidadora.
 - **Las dos de rizos no se confunden:** `duo-mujer` lleva la melena negra, más larga, y el collar; `duo2-rizos`, el pelo castaño por los hombros y la franja en V, ancha para que se vea en pequeño.
 - **Las dos niñas con gafas no se confunden:** `volantes` las lleva rosas, con el pelo suelto y ropa clara (blanco y amarillo); `grupo-nina`, moradas, con trencitas y vestido berenjena. De espaldas se ven la melena suelta y la falda amarilla.
@@ -180,11 +184,16 @@ hacer es taparla. Por eso, si ella está a menos de 40 px y viene de frente, pas
 | **Se encuentra con una pareja** | Se cruzan y siguen: no se mezclan ni se paran en el mismo tramo de valla |
 | **Tutorial** | Andan juntos, sin gestos ni jaulas ni bancos |
 
+### La familia de tres que va junta
+
+**Decidido por David:** `trio-mujer`, `trio-hombre` y `trio-nino`, siempre juntos. El cómo es propuesta: las mismas reglas que el grupo de cuatro, con tres sitios. El niño va delante con un adulto al lado y el otro
+detrás; ante una jaula, el niño en medio. Caben los tres en ovejas y establo si no hay nadie dentro; en el banco se sientan el niño y un adulto. Cuentan como tres en el tope.
+
 ### Cuántos a la vez
 
-**Decidido por David:** 17 visitantes y, al ver la lámina, **más**. Propuesta: **23** (hoy, 14) y, aparte, los dos cuidadores, que no cuentan en el tope. Los visitantes se reparten por el parque en 17 sitios (13 sueltos y 4 grupos).
+**Decidido por David:** 17 visitantes y, al ver la lámina, **más**. Propuesta: **26** (hoy, 14) y, aparte, los dos cuidadores, que no cuentan en el tope. Los visitantes se reparten por el parque en 18 sitios (13 sueltos y 5 grupos).
 
-- **El tope es un solo número,** `VISITOR_COUNT` en `world/VisitorCrowd.ts`. La lista va en orden: uno suelto, los cuatro grupos y el resto de sueltos. Al bajarlo salen los del final: hasta 11 no se parte ningún grupo.
+- **El tope es un solo número,** `VISITOR_COUNT` en `world/VisitorCrowd.ts`. La lista va en orden: uno suelto, los cinco grupos y el resto de sueltos. Al bajarlo salen los del final: hasta 14 no se parte ningún grupo.
 **En el código:** la regla, en `core/group.ts`, sin Phaser y con sus pruebas; `VisitorCrowd` solo la usa. El dibujo de siempre de cada muñeco va escrito en su ficha, para que un niño no salga como un señor
 mayor si falta el suyo. El primero de la lista va siempre suelto: es el que usan las pruebas de hoy.
 
@@ -276,7 +285,7 @@ Hasta que los bancos nuevos estén puestos nadie se sienta: los de hoy son plano
 - El dibujo de siempre sigue mandando en el sitio, el paso y la profundidad. Encima va el 3D, con `dress` (`world/Leon3d.ts`), como los animales. **Si falta la hoja, o no ha llegado, se ve el de siempre.**
 - Nuevo `core/visitor3d.ts` (sin Phaser): qué dibujo toca según ande, se pare, acaricie o se siente. Nuevo `world/Visitor3d.ts`: lo viste y carga su hoja.
 - Nuevo `data/visitors3d.ts`: las fichas del juego (nombre de la hoja y alto). Cada visitante coge una, así que no se repiten.
-- **La lista de 8 dibujos de siempre no se toca:** de ella dependen el acuario, las hojas de montar y sus pruebas. Cada visitante lleva dos datos: su dibujo de siempre (0–7) y su muñeco (0–22).
+- **La lista de 8 dibujos de siempre no se toca:** de ella dependen el acuario, las hojas de montar y sus pruebas. Cada visitante lleva dos datos: su dibujo de siempre (0–7) y su muñeco (0–25).
 - **La vista B** cambia dónde se pinta cada cosa. Los visitantes pasan por los mismos sitios que la cuidadora (`Walker`, `depthForY`), así que lo que se haga para ella les sirve. No se hace aparte.
 - **El puente** es una cuesta suave, sin escalones (mirado en su pieza): la silla pasa. Que siga así al construirlo.
 
@@ -287,7 +296,7 @@ Cuando esté la monta (`2026-12-25-monta-3d-design.md`), el visitante es una hoj
 
 - Se aceptan sus puntos de cadera, rodillas, tobillos y manos, y la escala `px por unidad / 6,667`. El cuerpo común ofrece la función que lo coloca con esos puntos, sin escena ni cámara.
 - Son **5 dibujos sentado, uno por vista** (`pie-abajo0`, `pie-lado0`…), en su propia hoja de 144 px (unos 0,3 MB), cargada solo para montar: no entra en las cuentas de abajo. El vaivén lo pone el juego.
-- Son **22 personas y no 8** (ni los cuidadores ni `iker` montan), así que la hoja se llama por la persona (`monta-amara`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
+- Son **25 personas y no 8** (ni los cuidadores ni `iker` montan), así que la hoja se llama por la persona (`monta-amara`) y no por el número de `visitorMountedPiece`, que solo llega a 8 y sigue para el dibujo de siempre.
 - **`iker` no monta** (David): va en silla de ruedas. En el código, su ficha lleva `monta: false` y nunca coge un caballo, vaya solo o se pare al lado de uno libre. No tiene hoja `monta-`, y tampoco sale con el dibujo de siempre a caballo.
 - Todos se modelan a **7,5 px por unidad, como la cuidadora**, y cada figura ya con su tamaño: la escala sobre el caballo es 1,125 para todos, niños incluidos.
 - Montados llevan las dos manos en las riendas. Bastón, bolsito y peluche no se ven; gorro, gorra, trencitas y moños se quedan. La melena de `duo-mujer` y su collar se quedan. Los vestidos (`laila`,
@@ -304,18 +313,18 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 |---|---|---|
 | Un dibujo | 96×128 px, unas tres veces su tamaño en el mundo | 48 KB en memoria |
 | Un visitante | 54 dibujos en 9×6: 864×768 px | **2,5 MB** |
-| Los 23 a la vez | 23 × 2,5 | 57,5 MB |
+| Los 26 a la vez | 26 × 2,5 | 65 MB |
 | Un cuidador, andar y saludar | 64 dibujos (andar 30, de pie 5, parpadeo 1, reír 2, dos saludos en tres vistas 18, chocar la mano 4, trabajar 4) en 8×8 | 3,1 MB |
 | Un cuidador, gracias | 4 gracias × 6 dibujos de 128×128, para que quepan escoba y cubos | 1,5 MB |
 | Los dos cuidadores | 2 × 4,6 | 9,2 MB |
-| **Todo cargado** | 57,5 + 9,2 | **66,7 MB** |
+| **Todo cargado** | 65 + 9,2 | **74,2 MB** |
 | En disco | La cuidadora, con más dibujos y más grandes, pesa 0,3 MB | De 2 a 4 MB todos |
 
 - **No están todos cargados:** se usa lo mismo que con los animales (`SheetUse`): la hoja se carga a menos de 120 px de la pantalla y se suelta lejos. Lo normal serán de 4 a 6: **10–15 MB**. El grupo de cuatro se carga entero, 10 MB de una vez: con él cerca, hasta unos 20. Un cuidador cerca suma 4,6.
   El tope de 90 MB de los animales (`FAR_BUDGET_MB`) no cambia.
 - El 3D importado hoy pesa 24,4 MB en disco, con un tope de 40 para todo. Los visitantes caben, pero el parque y los interiores también tienen que caber.
 - Si no llega: primero se quitan las hojas de gracias y los gestos propios, luego se baja a 80×112 por dibujo. **Nunca** se quitan las diagonales.
-- Blender: unos 1.400 dibujos pequeños; con un solo proceso, unos 15 minutos.
+- Blender: unos 1.600 dibujos pequeños; con un solo proceso, unos 15 minutos.
 
 ## Casos y pruebas
 
@@ -342,7 +351,7 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Pareja: monta quien guía, monta quien acompaña, montan las dos | El que no monta espera; no se van hasta bajar el último | Unitaria |
 | Pareja: banco vacío, con uno sentado, ocupado a la vez por otro | Solo el vacío; se sientan y se levantan juntos | Unitaria |
 | Pareja: falta una hoja, o llega tarde | Los dos con el dibujo de siempre hasta tener ambas | Unitaria |
-| Tope a 23, y bajado a 17, 14 y 11 | Todos cuentan dentro del tope; al bajar salen los sueltos del final y ningún grupo se parte | Unitaria |
+| Tope a 26, y bajado a 17 y 14 | Todos cuentan dentro del tope; al bajar salen los sueltos del final y ningún grupo se parte | Unitaria |
 | Pareja: las tres, y los abuelos a su paso | La misma regla en todas; a 22 px/s no se separan | Unitaria |
 | Cuidador: ella se acerca por primera vez y se queda al lado | Un saludo, y ninguno más mientras siga ahí, aunque pasen 45 s | Unitaria y juego |
 | Cuidador: se aleja y vuelve antes de 45 s, o se queda entre 64 y 120 px entrando y saliendo | No saluda ni gasta bolsa; no cuenta como otro acercamiento | Unitaria |
@@ -369,7 +378,7 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | La hoja se suelta y vuelve | De siempre, y otra vez en 3D; sin huecos | Unitaria de `SheetUse`, que ya está |
 | Partida vieja | Igual que una nueva: no se guarda nada de los visitantes | No hace falta |
 
-**Pruebas mínimas al construir:** tipos; unitarias de lo tocado; y una de juego, `visitantes3d.spec.ts`, de tres casos y con `--workers=1`: los 23 salen distintos, andan mirando hacia donde van y, durante 20 s, ningún grupo se separa; uno va a
+**Pruebas mínimas al construir:** tipos; unitarias de lo tocado; y una de juego, `visitantes3d.spec.ts`, de tres casos y con `--workers=1`: los 26 salen distintos, andan mirando hacia donde van y, durante 20 s, ningún grupo se separa; uno va a
 un banco, se sienta mirando al camino y se levanta; y un cuidador saluda a la cuidadora la primera vez que se acerca (siempre «sí», así no depende del azar), una sola vez, sin que ella deje de andar. Que sin hojas salga todo como siempre lo miran las unitarias y las pruebas de juego de GitHub, que no tiene los dibujos. Si aún no hay bancos nuevos, el segundo caso se apunta como pendiente y no se escribe a medias.
 **Para la tanda final:** `caballos`, `repaso-213`, `retoques-213`, `revision-213`, `acuario`, `zoo-grande` y `ovejas3d`. Ninguna se cambia.
 
@@ -381,7 +390,7 @@ un banco, se sienta mirando al camino y se levanta; y un cuidador saluda a la cu
 
 Cuando le toque Blender, y por partes que funcionan solas:
 
-1. **Lámina con los 25 muñecos quietos, ordenados por grupos**, `art-work/visitantes-3d/visitantes.png` (repo privado): en grande y a tamaño de juego, junto a la cuidadora y un león. Cada grupo junto y con un hueco antes del siguiente, en este orden: el
+1. **Lámina con los 28 muñecos quietos, ordenados por grupos**, `art-work/visitantes-3d/visitantes.png` (repo privado): en grande y a tamaño de juego, junto a la cuidadora y un león. Cada grupo junto y con un hueco antes del siguiente, en este orden: el
    grupo de cuatro, los dos adultos, las dos mujeres, los dos abuelos y, en otra fila, los sueltos. **Los dos cuidadores, aparte, con la cuidadora al lado** para comparar. Se enseña a David y se sigue sin esperar.
 2. Muestra de andar de uno de cada figura y de la silla. Se corrige una vez.
 3. Hojas, tira, GIF, script y un `.blend` por muñeco.
@@ -394,7 +403,7 @@ Cuando le toque Blender, y por partes que funcionan solas:
 
 ## Dudas para David
 
-- ¿Le gustan los seis nuevos y que sean 23?
+- ¿Le gustan los nuevos y que sean 26?
 - ¿Pueden dejar de montar los visitantes hasta que esté la monta en 3D, para que no cambien de persona al subirse?
 - ¿Le gustan las dos formas de saludar de cada cuidador, y que saluden una de cada dos veces?
 - ¿Se sientan bastante, o quiere los bancos más llenos?
