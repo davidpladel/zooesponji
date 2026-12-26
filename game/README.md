@@ -337,7 +337,9 @@ Las piezas de los menús (píldoras, paneles, carteles, chapa de cerrar, monedas
   carga junto con la normal (`ui/font.ts`). `ui/wrap.ts` corta letra a letra en chino y japonés sin dejar «「（» al
   final de línea (el coreano lleva espacios y se corta por palabras), y parte con guion las palabras más anchas que su sitio (alemán). La lista de idiomas de
   Ajustes es una rejilla (`ui/pickerLayout.ts`) que cabe con los 18 en 568×320.
-- **Sin emoji para algo:** se dibuja a píxeles en una tabla de letras (la toalla en `ui/towelArt.ts`, la tiendita y
+- **Comidas, medicinas, caritas y señales** (vista nueva): dos hojas en 3D del repo privado. Se pintan siempre con `ui/cosas.ts` (`cosa`, `CosaPool` para lo que se reutiliza, `flyCoins`); los
+  nombres y su emoji de reserva, para cuando no hay dibujos importados, en `core/cosas.ts`. En una pantalla no se escribe ningún emoji que haga de dibujo.
+- **Sin emoji para algo (vista de siempre):** se dibuja a píxeles en una tabla de letras (la toalla en `ui/towelArt.ts`, la tiendita y
   la cruz en `core/guideArt.ts`) con su prueba de medidas y colores.
 
 ## Estructura

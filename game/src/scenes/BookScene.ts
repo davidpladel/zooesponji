@@ -15,12 +15,13 @@ import { bus, type BookPageKind } from '../systems/events';
 import { getLanguage, isRtl } from '../systems/language';
 import { getSession } from '../systems/session';
 import { FOOT, addDots, addProgressBar, groundTexture, holdPortraits, keeperPortrait, penMedal, portraitImage } from '../ui/bookArt';
+import { cosa, cosaTexture, type Cosa } from '../ui/cosas';
 import { addIcon } from '../ui/icons';
 import { newLook } from '../ui/look';
 import { fitted, parkCut } from '../ui/parkCut';
 import { makePressable } from '../ui/press';
 import { textStyle } from '../ui/theme';
-import { addEmoji, addUiText } from '../ui/text';
+import { addUiText } from '../ui/text';
 import { wrapStyle } from '../ui/wrap';
 import { addCloseBadge, addPanel, addPillButton, addRibbonTitle, addVeil, coinImage, pillImage, restartOnResize, setRibbonText, tileImage } from '../ui/widgets';
 import { markText } from '../ui/textBox';
@@ -321,10 +322,7 @@ export class BookScene extends Phaser.Scene {
     if (this.isNew) {
       // En la esquina de la ficha del dibujo, por encima de ella.
       const corner = tile.getTopRight();
-      const badge = this.add
-        .text(corner.x - 6, corner.y + 6, '✨', { fontSize: `${this.titleSize()}px` })
-        .setOrigin(0.5)
-        .setDepth(tile.depth + 2);
+      const badge = cosa(this, 'brillo', corner.x - 6, corner.y + 6, this.titleSize() * 1.3).setDepth(tile.depth + 2);
       this.tweens.add({ targets: badge, scale: 1.3, duration: 500, yoyo: true, repeat: -1 });
       this.content.push(badge);
     }
@@ -397,11 +395,11 @@ export class BookScene extends Phaser.Scene {
     if (!coins.special) return;
     const { foodId, extra } = coins.special;
     const art = getArt()?.foods[foodId];
-    const food: Phaser.GameObjects.Image | Phaser.GameObjects.Text = !unlocked
-      ? addEmoji(this, 0, 0, '⭐', size)
-      : art
+    const food: Cosa = !unlocked
+      ? cosa(this, 'estrella', 0, 0, size * 1.1)
+      : art && !cosaTexture(this, foodId, size * 1.4)
         ? this.add.image(0, 0, foodKey(foodId)).setScale(Math.max(2, Math.round((size * 1.2) / art.height)))
-        : addEmoji(this, 0, 0, FOODS[foodId].emoji, size);
+        : cosa(this, foodId, 0, 0, size * 1.4);
     // «+1» siempre de izquierda a derecha: en árabe, sin aislarlo, sale «1+». Aislado con LRI…PDI (U+2066, U+2069).
     const LTR_START = String.fromCodePoint(0x2066);
     const LTR_END = String.fromCodePoint(0x2069);
@@ -442,7 +440,7 @@ export class BookScene extends Phaser.Scene {
   /** Candado y tiendita, uno al lado del otro. Devuelve lo que baja el texto. */
   private lockedSigns(x: number, y: number, size: number): number {
     const shop = parkCut(this, 'tienda_fachada');
-    this.content.push(addIcon(this, shop ? x - size * 0.72 : x, y, 'lock', size * 0.62, 0x8d6e4a));
+    this.content.push(cosaTexture(this, 'candado', size * 0.8) ? cosa(this, 'candado', shop ? x - size * 0.72 : x, y, size * 0.8) : addIcon(this, shop ? x - size * 0.72 : x, y, 'lock', size * 0.62, 0x8d6e4a));
     if (shop) this.content.push(this.add.image(x + size * 0.42, y, fitted(this, shop, size * 1.25)));
     return this.panel.height * 0.24;
   }
@@ -501,17 +499,21 @@ export class BookScene extends Phaser.Scene {
     } else if (art && pic.kind === 'gate' && art.props['park-gate']) {
       obj = this.add.image(x, y, propKey('park-gate'));
     } else {
+      const side = Math.min(maxH, maxW) * 0.8;
+      // Sin dibujo de esa página: la incógnita si falta y, si es un sitio, un cuadro.
+      const instead = !unlocked ? 'pregunta' : pic.kind === 'gate' ? 'cuadro' : null;
+      const drawn = instead && cosaTexture(this, instead, side);
       const emoji = pic.kind === 'animal' || pic.kind === 'companion' ? ANIMALS[pic.animalId].emoji : pic.kind === 'pet' ? '🐕' : pic.kind === 'keeper' ? '👩‍🌾' : pic.kind === 'logo' ? '🦁' : '🏞️';
-      obj = this.add.text(x, y, emoji, { fontSize: `${Math.round(Math.min(maxH, maxW) * 0.8)}px` }).setOrigin(0.5);
+      obj = drawn ? this.add.image(x, y, drawn).setData('entera', true) : this.add.text(x, y, emoji, { fontSize: `${Math.round(side)}px` }).setOrigin(0.5);
     }
-    if (!(obj instanceof Phaser.GameObjects.Text)) {
+    if (!(obj instanceof Phaser.GameObjects.Text) && !obj.getData('entera')) {
       // Escala entera: el pixel art se ve nítido.
       // El logo es un dibujo liso: se ajusta al hueco. El pixel art, a escala entera para verse nítido.
       const fit = Math.min(maxH / obj.height, maxW / obj.width);
       if (pic.kind === 'logo') obj.setScale(fit);
       else obj.setScale(Math.max(1, Math.floor(fit)));
       if (!unlocked) obj.setTint(0x4e342e).setTintMode(Phaser.TintModes.FILL);
-    } else if (!unlocked) {
+    } else if (!unlocked && obj instanceof Phaser.GameObjects.Text) {
       obj.setText('❔');
     }
     // Cromo: ficha blanca un poco girada detrás del dibujo.

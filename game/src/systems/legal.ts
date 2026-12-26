@@ -31,7 +31,7 @@ export function openLegal(): void {
   const header = document.createElement('header');
   const close = document.createElement('button');
   close.type = 'button';
-  close.textContent = '✖';
+  close.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" style="display:block;margin:auto" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>';
   close.setAttribute('aria-label', t('legal.close'));
   close.addEventListener('click', () => closeLegal());
   header.append(close);

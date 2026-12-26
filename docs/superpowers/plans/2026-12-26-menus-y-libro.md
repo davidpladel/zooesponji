@@ -126,7 +126,7 @@ Manda la [spec de todo nuevo](../specs/2026-12-26-todo-nuevo-design.md). Aquí, 
 
 **Preparado el 2026-12-26, sin abrir Blender** (repo privado, `art-work/menus-3d/piezas/`): `paquete_a.py` (24 casillas) y `paquete_b.py` (43 de 48), con el nombre de cada casilla;
 `sacar.py`, que las dibuja; `planas.py`, lo plano, que no pasa por Blender; y `lamina.py`, la muestra y la hoja del juego. Se han ejecutado con un Blender de mentira para cazar fallos y ver las
-formas: a tamaño de juego se reconocen. **Sacadas el mismo día:** `juego/cosas-a.webp` y `cosas-b.webp`, 0,3 MB entre las dos. Falta verlas en el juego.
+formas: a tamaño de juego se reconocen. **Sacadas el mismo día:** `juego/cosas-a.webp` y `cosas-b.webp`, 0,3 MB entre las dos. Ya en el juego (ver «Cómo quedó el código», más abajo).
 
 - La **gallina** es la que ya está dibujada (`gallina-comida/feliz0`) y la **silla**, la del caballete del establo, sin él.
 - La **cruz de la clínica** no es una pieza: es `addClinicCross` (verde con huella), que ya va por código y se ve también en GitHub.
@@ -174,13 +174,21 @@ acaba el dedo (`punta`). Si la hoja no ha llegado, se espera o no se enseña nad
 | Girar el móvil (`RotateScene`) | 🦁 y ↻ | Retrato del león y dos `flecha` | `polish` («en vertical»): sin emoji |
 | Error y legales (`errors.ts`, `legal.ts`) | 🐼🩹 🔄 ✖ | Dibujo SVG dentro del código: tiene que salir aunque no cargue nada | `polish` («¡Ups!»): sigue el botón `#error-retry`; el dibujo no es texto |
 
-- [ ] Antes de cambiar nada, `cosas3d.spec.ts` con lo de la tabla: falla. Una prueba por fila donde pone `cosas3d`; sin dibujos importados (GitHub) se saltan, como las demás del 3D.
-- [ ] Unitarias: nombres de las dos hojas (todas las comidas de `FOOD_IDS`, pasos de limpiar y medicinas tienen casilla); la mano lleva su `punta`; `guia.test.ts`, la cruz verde.
-- [ ] `ui/cosas.ts`, el importador y el manifiesto. Commit `feat(menus): hoja de cosas en 3D`.
-- [ ] Comer, limpiar y curar. Commit `feat(cuidados): comidas, jabón y medicinas en 3D`.
-- [ ] Parque, tutorial, botones y mapa. Commit `feat(parque): caritas, moneda, mano y señales nuevas`.
-- [ ] Libro, tablón, avisos, girar y error. Commit `feat(menus): sin emojis que hagan de dibujo`.
+- [x] `cosas3d.spec.ts` con lo de la tabla, escrita **sin lanzar**. Una prueba por fila donde pone `cosas3d`; sin dibujos importados (GitHub) se saltan, como las demás del 3D.
+- [x] Unitarias: nombres de las dos hojas (todas las comidas de `FOOD_IDS`, pasos de limpiar y medicinas tienen casilla); la mano lleva su `punta`; `guia.test.ts`, la cruz verde.
+- [x] `ui/cosas.ts`, el importador y el manifiesto. Commit `feat(menus): hoja de cosas en 3D`.
+- [x] Comer, limpiar y curar. Commit `feat(cuidados): comidas, jabón y medicinas en 3D`.
+- [x] Parque, tutorial, botones y mapa. Commit `feat(parque): caritas, moneda, mano y señales nuevas`.
+- [x] Libro, tablón, avisos, girar y error. Commit `feat(menus): sin emojis que hagan de dibujo`.
 - [ ] Solo las pruebas de juego de lo tocado: `cosas3d menus3d cuidados cruz-enfermo guia tutorial lecciones tutorial-montar board mapa mapa-compra polish`, de una en una.
+
+**Cómo quedó el código (2026-12-26).** Cambia de lo previsto:
+
+- Las **dos hojas se cargan con el parque** y se quedan (solo en la vista nueva), en vez de soltar la A al cerrar: unos 3,5 MB más de memoria gráfica, y a cambio nada espera ni se queda en blanco.
+- Los emojis de reserva están en un solo sitio, `core/cosas.ts`; se pinta siempre con `cosa`, `CosaPool` o `flyCoins`.
+- **Quedan para las sesiones de los interiores**, con las piezas ya listas: tienda y puerta de las salas (`ShopScene`, `ShopHint`, `ShopBuilding`, `Shopkeeper`, `ShopInterior`), clínica (`ClinicScene`) y acuario (`AquariumScene`, `TankScene`).
+- Mirado en el navegador, sin pasar pruebas de juego: comer, limpiar, curar, malito en su jaula, mapa, tutorial, libro, girar el móvil y error. **Sin ver todavía:** el tablón y el aviso de votar (necesitan servidor), las huellas, el aro, el botón de la clínica y el de bajarse del caballo.
+- `cosas3d` no cubre aún la cura y el baño enteros, el conejo con el león, acariciar, los granos ni la moneda de los visitantes: se añaden al pasar las pruebas.
 
 **Estadísticas:** ninguna nueva; no hay nada más que tocar, solo cambia el dibujo.
 

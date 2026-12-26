@@ -192,7 +192,9 @@ Hechas las partes 0 a 5, la 3 bis y la 7. Con la vista de siempre no cambia nada
 - **¿Salir?:** ▶ y la puerta sin letras; la pregunta se queda.
 - **Tablón:** pestañas en rodaja y, en el muro, ✓ verde (hecha) y estrella (elegida) en vez de la palabra.
 
-**Falta:** la parte 6 (22 piezas, la mano, la silla sola y la cuidadora en grande). La mano y la cruz de la clínica siguen en píxeles, y el 🙋 de votar es un emoji.
+**Falta:** la cuidadora en grande, y lo de las salas (tienda, clínica y acuario), que lo ponen sus sesiones.
+
+- **Comidas, medicinas, caritas y señales** (parte 6 del plan): código puesto y mirado en el navegador; faltan las pruebas de juego y la revisión de David. La cruz de la clínica es verde con huella en todas partes.
 
 ## Fuera
 

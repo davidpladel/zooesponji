@@ -6,10 +6,12 @@ import { t } from '../data/strings';
 import { sfx } from '../systems/audio';
 import { getCommunity } from '../systems/community';
 import { bus } from '../systems/events';
-import { getLanguage } from '../systems/language';
+import type { CosaName } from '../core/cosas';
+import { getLanguage, isRtl } from '../systems/language';
+import { cosa } from '../ui/cosas';
 import { newLook } from '../ui/look';
 import { stampTexture } from '../ui/wood';
-import { addEmoji, addUiText, fitText } from '../ui/text';
+import { addUiText, fitText } from '../ui/text';
 import { UI, textStyle } from '../ui/theme';
 import { addCloseBadge, addPanel, addPillButton, addRibbonTitle, addTile, addVeil, restartOnResize } from '../ui/widgets';
 import { markBox, markText } from '../ui/textBox';
@@ -100,11 +102,11 @@ export class BoardScene extends Phaser.Scene {
     const tabW = tabH * (newLook() ? 1 : 1.25);
     const tabX = panel.x + panelW * 0.03 + tabW / 2;
     const gap = ((bottom - top) - tabH * 3) / 2;
-    const zones: [BoardZone, string][] = [['poll', '🙋'], ['wall', '⭐'], ['idea', '💡']];
-    zones.forEach(([zone, emoji], i) => {
+    const zones: [BoardZone, CosaName, string][] = [['poll', 'mano', '🙋'], ['wall', 'estrella', '⭐'], ['idea', 'bombilla', '💡']];
+    zones.forEach(([zone, name, emoji], i) => {
       const y = top + tabH / 2 + i * (tabH + Math.min(gap, tabH * 0.4));
       const tab = addPillButton(this, tabX, y, tabW, tabH, { color: zone === this.zoneKey ? 'yellow' : 'sand', onTap: () => this.goZone(zone) });
-      tab.add(addEmoji(this, 0, -tabH * 0.04, emoji, tabH * 0.52));
+      tab.add(cosa(this, name, 0, -tabH * 0.04, tabH * 0.56, { emoji }));
       this.tabs.set(zone, tab);
     });
     const left = tabX + tabW / 2 + panelW * 0.03;
@@ -140,15 +142,15 @@ export class BoardScene extends Phaser.Scene {
     const b = this.body;
     if (!status) {
       this.view = 'offline';
-      this.bigMessage('📡', t('board.offline'));
+      this.bigMessage('antena', t('board.offline'));
       return;
     }
-    if (!community.online) this.strip('📡 ' + t('board.offline'));
+    if (!community.online) this.strip(t('board.offline'));
     const poll = status.votacion;
     const phase = community.phase();
     if (!poll || phase === 'none') {
       this.view = 'none';
-      this.bigMessage('🗳️', t('board.noPoll'));
+      this.bigMessage('urna', t('board.noPoll'));
       return;
     }
     const lang = getLanguage();
@@ -210,12 +212,13 @@ export class BoardScene extends Phaser.Scene {
       const bar = this.add.graphics();
       bar.fillStyle(0xffffff, 0.35).fillRoundedRect(barX, y - rowH * 0.25, barW, rowH * 0.5, 8);
       bar.fillStyle(option.id === mine ? 0x4caf50 : 0xffb300, 1).fillRoundedRect(barX, y - rowH * 0.25, Math.max(8, (barW * share) / 100), rowH * 0.5, 8);
-      if (option.id === mine) addUiText(this, barX + barW + 6, y, '✓', textStyle(Math.round(rowH * 0.4), '#4caf50', '#ffffff')).setOrigin(0, 0.5);
+      if (option.id === mine && newLook()) this.add.image(barX + barW + 6, y, stampTexture(this, rowH * 0.5, true)).setOrigin(0, 0.5);
+      else if (option.id === mine) addUiText(this, barX + barW + 6, y, '✓', textStyle(Math.round(rowH * 0.4), '#4caf50', '#ffffff')).setOrigin(0, 0.5);
     });
     const footY = b.bottom - Math.min(b.height * 0.12, 40);
     if (phase === 'voted') {
       const left = daysLeft(status);
-      fitText(addUiText(this, b.x + b.width * 0.25, footY, `⏳ ${left <= 1 ? t('board.lastDay') : t('board.daysLeft', { n: left })}`, textStyle(22, UI.brown, UI.cream)).setOrigin(0.5), b.width * 0.46);
+      fitText(addUiText(this, b.x + b.width * 0.25, footY, left <= 1 ? t('board.lastDay') : t('board.daysLeft', { n: left }), textStyle(22, UI.brown, UI.cream)).setOrigin(0.5), b.width * 0.46);
       if (community.online) {
         this.change = addPillButton(this, b.x + b.width * 0.75, footY, 180, 56, { color: 'blue', label: t('board.change'), onTap: () => this.startChange() });
       }
@@ -229,7 +232,7 @@ export class BoardScene extends Phaser.Scene {
     const status = community.status;
     const b = this.body;
     if (!status) {
-      this.bigMessage('📡', t('board.offline'));
+      this.bigMessage('antena', t('board.offline'));
       return;
     }
     community.markBoardSeen();
@@ -322,7 +325,7 @@ export class BoardScene extends Phaser.Scene {
     const tx = b.x + b.width * 0.56;
     const room = b.right - tx;
     fitText(addUiText(this, tx, b.y + b.height * 0.18, t('board.ideaCard'), textStyle(30, UI.brown, UI.cream)).setOrigin(0, 0.5), room);
-    fitText(addUiText(this, tx, b.y + b.height * 0.38, `👉 ${t('board.showAdult')}`, textStyle(24, UI.brown, UI.cream)).setOrigin(0, 0.5), room);
+    fitText(addUiText(this, tx, b.y + b.height * 0.38, t('board.showAdult'), textStyle(24, UI.brown, UI.cream)).setOrigin(0, 0.5), room);
     fitText(addUiText(this, tx, b.y + b.height * 0.7, t('board.version', { v: APP_VERSION || '—' }), textStyle(16, UI.brown, UI.cream)).setOrigin(0, 0.5), room);
     fitText(addUiText(this, tx, b.y + b.height * 0.82, t('board.terms'), textStyle(14, UI.brown, UI.cream)).setOrigin(0, 0.5), room);
   }
@@ -358,7 +361,7 @@ export class BoardScene extends Phaser.Scene {
   /** Dibujo del servidor; mientras carga, o si falla, el de reserva. */
   private drawing(name: string | null, x: number, y: number, size: number): Phaser.GameObjects.Container {
     const holder = this.add.container(x, y);
-    const fallback = addEmoji(this, 0, 0, '🖼️', size * 0.6);
+    const fallback = cosa(this, 'cuadro', 0, 0, size * 0.7);
     holder.add(fallback);
     const url = getCommunity()?.drawingUrl(name) ?? null;
     if (!url) return holder;
@@ -395,15 +398,17 @@ export class BoardScene extends Phaser.Scene {
     return key;
   }
 
-  private bigMessage(emoji: string, text: string): void {
+  private bigMessage(name: CosaName, text: string): void {
     const b = this.body;
-    addEmoji(this, b.centerX, b.centerY - b.height * 0.12, emoji, b.height * 0.32);
+    cosa(this, name, b.centerX, b.centerY - b.height * 0.12, b.height * 0.36);
     fitText(addUiText(this, b.centerX, b.centerY + b.height * 0.25, text, textStyle(26, UI.brown, UI.cream)).setOrigin(0.5), b.width);
   }
 
   private strip(text: string): void {
     const b = this.body;
-    fitText(addUiText(this, b.centerX, b.y - 6, text, textStyle(16, '#ffffff', UI.outline)).setOrigin(0.5, 1).setDepth(5), b.width);
+    const label = fitText(addUiText(this, b.centerX, b.y - 6, text, textStyle(16, '#ffffff', UI.outline)).setOrigin(0.5, 1).setDepth(5), b.width - 28);
+    const dir = isRtl(getLanguage()) ? 1 : -1;
+    cosa(this, 'antena', label.x + dir * (label.width / 2 + 14), label.y - label.height / 2, 22).setDepth(5);
   }
 
   private confetti(): void {
