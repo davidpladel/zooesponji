@@ -121,7 +121,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
   - Spec escrita (2026-12-25): [interiores](../specs/2026-12-25-interiores-3d-design.md). Valen sus seis recomendaciones.
   - [x] **Tienda** (2026-12-26): dibujos aprobados por David y código montado, con `?vista=b`. Falta lanzar sus pruebas de juego y que David la vea en el móvil.
     Quedan a píxeles dentro: Luna (en la peana y andando). El delfín no tiene retrato para su peana.
-  - [ ] **Clínica** (2026-12-26): código montado con `?vista=b` y sus tres pruebas de juego pasadas. Falta el turno de Blender: los dibujos de ahora son de muestra. **No sacar versión con ellos.** Y que David la vea.
+  - [ ] **Clínica** (2026-12-26): código montado con `?vista=b`, dibujos buenos puestos y sus tres pruebas de juego pasadas (con los de muestra). Falta que David la vea.
   - [x] Mirar cómo son las tiendas de verdad: recuerdos, estanterías y cartelería.
   - [x] **Cruz de la clínica por dentro:** verde con huella, en el farolillo de la pared (2026-12-26).
   - [x] Pósters de los animales que ya se tienen: la tienda va creciendo con el zoo.
