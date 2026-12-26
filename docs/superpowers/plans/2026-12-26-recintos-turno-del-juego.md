@@ -16,8 +16,7 @@ Las reglas de `core/park.ts` no cambian: cuántos hay, velocidades, moneda y dos
       Con «reducir movimiento», abierta y sin temblar.
 - [ ] **Ardilla que trepa detrás de la copa.** Hoy sube 14 px y se desvanece. En los árboles nuevos la copa empieza a 20 px del pie (`arbol`), 18 (`cerezo`) y 23 (`arbol_alto`): sube eso más su alto, y se recorta por la línea de la copa
       en vez de desvanecerse. No vale ponerla detrás del árbol: el tronco y la copa son un solo dibujo y tampoco se la vería en el tronco. La línea, en una tabla por pieza, con su prueba.
-- [ ] **La ardilla que come:** la spec trae tres dibujos de sentada, pero hoy ninguna se para nunca. Propuesta: 1,2 s comiendo al pie del árbol antes de echar a correr; si la tocan, huye en el acto. No da nada ni cambia cada cuánto salen.
-      **Es un cambio pequeño de lo que hacen:** lo decide la sesión principal. Si no, los tres dibujos sobran.
+- [ ] **La ardilla que come:** la spec trae tres dibujos de sentada, pero hoy ninguna se para nunca. **Decidido el 2026-12-26 por la sesión principal:** 1,2 s comiendo al pie del árbol antes de echar a correr; si la tocan, huye en el acto. No da nada ni cambia cada cuánto salen. Con su prueba, también la de tocarla mientras come.
 - [ ] El maíz y la moneda que sube son de los paquetes A y B: aquí solo se cambia de dónde se cogen.
 
 **Estadísticas:** ninguna nueva; `squirrel-tapped` y `peacock-tapped` siguen igual.
@@ -72,5 +71,4 @@ F["alto3"] = de(ALTO, boca="poco", happy=(1, 1), tilt=-5, orejas=6)
 1. Con Blender: muestra de pavo y ardillas, mirarla, todos los dibujos, y los ocho de las jirafas.
 2. Con el juego: ovejas (no esperan dibujos), pavos y ardillas, jirafas.
 
-- Para la sesión principal: ¿la ardilla se para a comer 1,2 s, o se quitan esos tres dibujos?
-- El repaso de bocas también toca las jirafas: mejor hacer sus ocho dibujos en esa misma tanda.
+- Sin dudas abiertas. Los ocho dibujos de las jirafas, en este turno de Blender, después de pavos y ardillas.

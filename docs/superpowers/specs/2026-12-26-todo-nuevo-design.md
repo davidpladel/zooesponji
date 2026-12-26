@@ -124,7 +124,7 @@ Las reglas del juego no cambian: hacen lo mismo que hoy, con otro dibujo.
 - **Pavo:** cuerpo azul redondo, cuello corto, coronita de tres bolitas. Cola cerrada larga, pero recogida: que no parezca un vestido. Abierta, abanico de una sola pieza
   con 11 «ojos» grandes; ancho, 46 px. Ampliado y a 20 px, los ojos siguen siendo puntos redondos.
 - **Ardillas:** la cola es lo que se ve: tan grande como el cuerpo y en forma de interrogación. Cabeza grande y manos juntas al comer.
-- Corregido el 2026-12-26 mirando `ParkLife.ts`; guiones listos y cómo se pondrán: [plan de recintos](../plans/2026-12-26-recintos-turno-del-juego.md). Hoy ninguna ardilla se para: la de comer espera decisión.
+- Corregido el 2026-12-26 mirando `ParkLife.ts`; guiones listos y cómo se pondrán: [plan de recintos](../plans/2026-12-26-recintos-turno-del-juego.md). La ardilla come 1,2 s al pie del árbol antes de correr, y huye si la tocan.
 - Hojas de 160 px por dibujo para el pavo y de 96 para las ardillas; unos 8 MB en total, sueltos cuando no están a la vista.
 - La subida al tronco se mira con los árboles nuevos: la ardilla desaparece **detrás** de la copa.
 - El maíz que se echa: cuatro granos del paquete A, sueltos.
