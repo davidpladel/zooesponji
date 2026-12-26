@@ -517,6 +517,8 @@ const jirafa: Species3d = {
   },
   // Las patas de delante resbalan hacia fuera en dos tiempos, ¡uy!, y por fin bebe. Va la mitad que los demás.
   drinks: { steps: [['bebe0', 500], ['bebe1', 800], ...times(6, GIRAFFE_SIP), ['bebe1', 450], ...times(4, GIRAFFE_SIP), ['bebe1', 260], ['bebe0', 260], ['bebe4', 1100]], every: 80_000, reach: 20, snout: 37, room: 37 },
+  // Mira la rama, saca la lengua, agarra y masca con el cuello en alto. Los dibujos, en la spec de recintos: hasta que no estén en su hoja, no lo hace.
+  browses: { steps: [['alto0', 700], ...times(3, [['alto1', 420], ...times(3, loop('alto', [2, 3], 230))]), ['alto0', 500]], frames: range('alto', 4), every: 45_000, reach: 22 },
   reactions: {
     ...STOOP,
     // El plátano es el único que sale dibujado en su boca.

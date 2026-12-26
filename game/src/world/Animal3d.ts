@@ -24,6 +24,7 @@ const BUSY = 'gesto3d';
 const AFLOAT = 'nadando';
 const SLIDING = 'resbalando';
 const SHORE = 'orilla';
+const BROWSING = 'rama3d';
 const PETTED = 'caricia';
 const DIRTY = 'sucio';
 const WALLOW = 'charco';
@@ -105,7 +106,14 @@ async function ready(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, speci
 export const setSick3d = (base: Phaser.GameObjects.GameObject, sick: boolean): void => void base.setData(SICK, sick);
 export const setCalled3d = (base: Phaser.GameObjects.GameObject, called: boolean): void => void base.setData(CALLED, called);
 /** Está en la orilla con el agua a ese lado: que beba. Se borra solo cuando acaba (o si lo deja a medias). */
-export const setShore3d = (base: Phaser.GameObjects.GameObject, side: 'left' | 'right' | null): void => void base.setData(SHORE, side);
+export const setShore3d = (base: Phaser.GameObjects.GameObject, side: 'left' | 'right' | null): void => void base.setData(BROWSING, false).setData(SHORE, side);
+/** Está junto a una rama que le queda a ese lado: que coma. Se acaba igual que beber. */
+export const setBranch3d = (base: Phaser.GameObjects.GameObject, side: 'left' | 'right'): void => void base.setData(BROWSING, true).setData(SHORE, side);
+/** ¿Trae ya su hoja los dibujos de comer de lo alto? */
+export const canBrowse3d = (species: AnimalId, look: string | null): boolean => {
+  const has = look === null ? undefined : getArt()?.dibujos3d[sheetName(look, 'paseo')]?.frames;
+  return species3d(species)?.browses?.frames.every((f) => has?.includes(f)) === true;
+};
 export const isDrinking3d = (base: Phaser.GameObjects.GameObject): boolean => (base.getData(SHORE) ?? null) !== null;
 /** Un visitante la está acariciando. */
 export const setPetted3d = (base: Phaser.GameObjects.GameObject): void => void base.setData(PETTED, true);
@@ -239,6 +247,7 @@ function dressWalker(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, speci
         base.setData(PETTED, false);
         life.petted();
       }
+      life.browsing = base.getData(BROWSING) === true;
       life.sliding = base.getData(SLIDING) === true;
       life.perched = isPerched3d(base);
       life.leap = leapOf3d(base);

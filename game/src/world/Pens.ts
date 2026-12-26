@@ -7,6 +7,8 @@ import { penCount, isPenOpen, type GameState } from '../core/economy';
 import { behindTarget, BODY_RADIUS, fleeTarget, followTarget, herdTarget, isBehind, keepsNear, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
 import { isAfloat, isAshore, landing, padInFront, poolOf, slidesTo, stepSwimmer, type Pool } from '../core/swim';
 import { depthForY, FLAT_DEPTH } from '../core/depth';
+import { branchesIn, branchSpot, type Branch } from '../core/branches';
+import { BRANCHES } from '../data/branches';
 import { Climber, climbsIn, pickClimb, type Climb, type Way } from '../core/perch';
 import type { Push } from '../core/toys';
 import { tileCenter } from '../core/movement';
@@ -28,8 +30,9 @@ import { createAnimal, createCompanion, type Walker } from './Actors';
 import { frame3d } from './Leon3d';
 import { PandaToys, SWING_PIECE } from './PandaToys';
 import { parkPiece } from './Park3d';
+import { wantsStill } from './ParkAlive';
 import { perchedUp3d, setPerched3d } from './perched';
-import { drop3d, hold3d, isBusy3d, isDrinking3d, isTutorial, isWallowing3d, setAfloat3d, setCalled3d, setDirty3d, setFresh3d, setPetted3d, setShore3d, setSliding3d, setSick3d, setWallow3d, stock3d } from './Animal3d';
+import { canBrowse3d, drop3d, hold3d, isBusy3d, isDrinking3d, isTutorial, isWallowing3d, setAfloat3d, setBranch3d, setCalled3d, setDirty3d, setFresh3d, setPetted3d, setShore3d, setSliding3d, setSick3d, setWallow3d, stock3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
 import { canStroll3d, strollSheets } from './Monta3d';
 import { Mount } from './Mount';
@@ -62,6 +65,9 @@ interface Wanderer {
   thirst: number;
   /** La orilla a la que va, o en la que está bebiendo. */
   shore: WaterEdge | null;
+  /** Ms hasta que le apetezca comer de una rama (`browses`), y si lo de `shore` es una rama. */
+  hunger: number;
+  browsing: boolean;
   /** Ha llegado a la orilla y está bebiendo. */
   sipping: boolean;
   /** Ms hasta que le apetezca revolcarse (solo las especies que lo hacen: `wallows`), y si va de camino al charco o ya está en él. */
@@ -95,6 +101,7 @@ const CALLED_SPEED = 2.4;
 const BEHIND_PADS_DEPTH = FLAT_DEPTH + 1;
 /** Ms que espera para volver a intentarlo si no hay orilla libre o no ha podido llegar. */
 const THIRST_RETRY = 5000;
+const nextHunger = (species: AnimalId | null): number => ((species && species3d(species)?.browses?.every) || 0) * (1 + Math.random());
 const nextThirst = (species: AnimalId | null): number => ((species && species3d(species)?.drinks?.every) || 0) * (1 + Math.random());
 
 /** Ms que pasan, como poco, entre que uno se revuelca y le toca a otro del mismo recinto: ensuciarse no puede ser una tarea sin fin. */
@@ -117,6 +124,8 @@ interface Pen {
   pool: Pool | null;
   /** Las piezas a las que se suben sus animales. */
   climbs: Climb[];
+  /** Las ramas altas de las que se puede comer. */
+  branches: Branch[];
   /** La pelota y el columpio de los pandas. */
   toys: PandaToys | null;
   gate: Point;
@@ -237,6 +246,8 @@ const wanderer = (walker: Walker, residentId: string | null, species: AnimalId |
   coming: null,
   rideRest: 0,
   thirst: nextThirst(species),
+  hunger: nextHunger(species),
+  browsing: false,
   shore: null,
   sipping: false,
   itch: nextItch(species, look),
@@ -335,7 +346,7 @@ export class Pens {
       for (const w of [...animals, ...(companion ? [companion] : [])]) w.walker.object.setAlpha(unlocked ? 1 : LOCKED_ALPHA);
 
       if (isMudPen(id)) this.addPuddle(id, space, props);
-      this.pens.push({ id, rect, space, pool: poolOf(rect, props, TILE_SIZE, waters), climbs: climbsIn(rect, props, PERCHES[id] ?? {}), toys: id === 'panda' ? PandaToys.build(scene, rect, props) : null, gate: gate.tile, home, animals, companion, lock, lockAt: { x: home.x, y: home.y + 14 }, lockPrice: price, petting: def.visitors === true, keeperInside: false, followLeft: 0, wallowRest: 0, shown: unlocked });
+      this.pens.push({ id, rect, space, pool: poolOf(rect, props, TILE_SIZE, waters), climbs: climbsIn(rect, props, PERCHES[id] ?? {}), branches: branchesIn(rect, props, BRANCHES[id] ?? {}), toys: id === 'panda' ? PandaToys.build(scene, rect, props) : null, gate: gate.tile, home, animals, companion, lock, lockAt: { x: home.x, y: home.y + 14 }, lockPrice: price, petting: def.visitors === true, keeperInside: false, followLeft: 0, wallowRest: 0, shown: unlocked });
     }
   }
 
@@ -677,47 +688,88 @@ export class Pens {
   }
 
   /**
-   * Sed: de vez en cuando va a la orilla y bebe. Cierto mientras está bebiendo (no se mueve de allí). Solo con sus dibujos
+   * Sed: de vez en cuando va a la orilla y bebe, o a un árbol alto y come de sus ramas (`browses`). Cierto mientras está en ello (no se mueve de allí). Solo con sus dibujos
    * en 3D, y nunca malito.
    */
   private drink(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): boolean {
     const object = w.walker.object;
     const drinks = w.species && species3d(w.species)?.drinks;
     if (!drinks || !frame3d(object)) return false;
-    const leave = (thirst: number): void => {
+    const leave = (soon = false): void => {
+      if (w.browsing) w.hunger = soon ? THIRST_RETRY : nextHunger(w.species);
+      else w.thirst = soon ? THIRST_RETRY : nextThirst(w.species);
       w.shore = null;
       w.sipping = false;
-      w.thirst = thirst;
+      w.browsing = false;
       w.roam = { ...w.roam, radius: w.radius };
       setShore3d(object, null);
     };
     // Malito no bebe, y sucio tampoco: no hay dibujos de beber con barro.
     const sick = w.residentId !== null && (isSick(this.care, w.residentId) || isDirty(this.care, w.residentId));
     if (w.shore) {
-      if (sick) leave(nextThirst(w.species));
+      if (sick) leave();
       else if (w.sipping) {
-        if (isDrinking3d(object)) return true;
-        leave(nextThirst(w.species));
+        if (isDrinking3d(object)) {
+          if (w.browsing) this.leaves(w);
+          return true;
+        }
+        leave();
       } else if (w.roam.target === null) {
         const { at, side } = w.shore;
-        if (w.roam.pos.x !== at.x || w.roam.pos.y !== at.y) leave(THIRST_RETRY);
+        if (w.roam.pos.x !== at.x || w.roam.pos.y !== at.y) leave(true);
         else {
           w.sipping = true;
           // Los demás pasan más lejos, para no empujarlo.
           w.roam = { ...w.roam, radius: drinks.room };
-          setShore3d(object, side);
+          if (w.browsing) setBranch3d(object, side);
+          else setShore3d(object, side);
           return true;
         }
       }
       return false;
     }
     w.thirst -= delta;
-    if (w.thirst > 0 || sick || w.roam.target !== null || isBusy3d(object)) return false;
+    w.hunger -= delta;
+    if (sick || w.roam.target !== null || isBusy3d(object)) return false;
+    if (w.thirst > 0) {
+      if (w.hunger <= 0) this.toBranch(pen, w, all);
+      return false;
+    }
     const taken = all.filter((o) => o !== w).flatMap((o) => [o.roam.pos, ...(o.roam.target ? [o.roam.target] : []), ...(o.shore ? [{ ...o.shore.at, gap: w.radius + this.roomOf(o) }] : [])]);
     w.shore = waterEdge(pen.space, this.waters, w.roam.pos, taken, drinks.reach);
     if (w.shore) w.roam = { ...w.roam, target: { ...w.shore.at }, rest: 0 };
     else w.thirst = THIRST_RETRY;
     return false;
+  }
+
+  /** Va a comer de la rama más cercana que esté libre. En el tutorial, no. */
+  private toBranch(pen: Pen, w: Wanderer, all: readonly Wanderer[]): void {
+    const browses = w.species && species3d(w.species)?.browses;
+    w.hunger = THIRST_RETRY;
+    if (!browses || !w.species || pen.branches.length === 0 || isTutorial(this.scene) || !canBrowse3d(w.species, w.look)) return;
+    const others = all.filter((o) => o !== w);
+    const eating = others.flatMap((o) => (o.browsing && o.shore ? [o.shore.at] : []));
+    const spot = branchSpot(pen.space, pen.branches, w.roam.pos, eating, others.map((o) => o.roam.pos), browses.reach);
+    if (!spot) return;
+    w.shore = spot;
+    w.browsing = true;
+    w.roam = { ...w.roam, target: { ...spot.at }, rest: 0 };
+  }
+
+  /** Al agarrar la rama se sueltan unas hojitas. */
+  private leaves(w: Wanderer): void {
+    const { object } = w.walker;
+    const pulls = frame3d(object) === 'alto1';
+    if (pulls === (object.getData('tira') === true)) return;
+    object.setData('tira', pulls);
+    if (!pulls || !w.shore || wantsStill()) return;
+    const ahead = w.shore.side === 'right' ? 1 : -1;
+    for (let i = 0; i < 3; i++) {
+      const leaf = parkPiece(this.scene, 'hojita', w.walker.x + ahead * (18 + i * 4), w.walker.y);
+      if (!leaf) return;
+      standUp(leaf, w.walker.y).setY(w.walker.y - 58).setDepth(object.depth + 1);
+      this.scene.tweens.add({ targets: leaf, y: w.walker.y - 2, x: leaf.x + (i - 1) * 7, angle: 200 * (i - 1), delay: i * 130, duration: 1300, ease: 'Sine.easeIn', onComplete: () => leaf.destroy() });
+    }
   }
 
   /**

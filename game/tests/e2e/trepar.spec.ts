@@ -95,6 +95,30 @@ for (const [piece, up] of [['loma_ovejas', 18], ['fardos', 20]] as const)
     expect(errors).toEqual([]);
   });
 
+test('una jirafa come de las ramas altas; se la llama y lo deja', async ({ page }) => {
+  test.setTimeout(300_000);
+  const manifest = await page.request.get('/art/manifest.json');
+  const frames = manifest.ok() ? ((await manifest.json()) as { dibujos3d?: Record<string, { frames: string[] }> }).dibujos3d?.['jirafa-paseo']?.frames : undefined;
+  test.skip(!frames?.includes('alto0'), 'Hasta que salgan de Blender sus dibujos de comer de lo alto');
+  const errors = await enter(page, { x: 34, y: 26 });
+  const eater = await page.waitForFunction(() => {
+    const world = (window as unknown as Lab).__GAME__.scene.getScene('World') as World;
+    const all = world.pens.pens.find((p) => p.id === 'sabana')!.animals as unknown as { species: string; residentId: string; hunger: number; thirst: number; walker: { object: Phaser.GameObjects.Sprite } }[];
+    const giraffes = all.filter((w) => w.species === 'jirafa');
+    for (const g of giraffes) Object.assign(g, { hunger: Math.min(g.hunger, 0), thirst: 60_000 });
+    return giraffes.find((g) => g.walker.object.getData('dibujo3d') === 'alto2')?.residentId ?? null;
+  }, undefined, { timeout: 150_000, polling: 50 }).then((h) => h.jsonValue());
+  await page.screenshot({ path: test.info().outputPath('rama.png') });
+  await page.evaluate((who) => ((window as unknown as Lab).__GAME__.scene.getScene('World') as unknown as { feedResident(id: string): boolean }).feedResident(who!), eater);
+  await page.waitForTimeout(500);
+  const frame = await page.evaluate((who) => {
+    const world = (window as unknown as Lab).__GAME__.scene.getScene('World') as World;
+    return String(world.pens.pens.find((p) => p.id === 'sabana')!.animals.find((w) => w.residentId === who)!.walker.object.getData('dibujo3d'));
+  }, eater);
+  expect(frame).not.toMatch(/^alto/);
+  expect(errors).toEqual([]);
+});
+
 test('un panda se columpia: el asiento y él van a la vez; se le llama y baja enseguida', async ({ page }) => {
   test.setTimeout(300_000);
   const errors = await enter(page, { x: 97, y: 87 });

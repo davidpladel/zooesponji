@@ -59,17 +59,18 @@ F["alto3"] = de(ALTO, boca="poco", happy=(1, 1), tilt=-5, orejas=6)
 ```
 
       Se sacan con los ocho nombres sueltos y se vuelve a pasar `hojas.py`. En la muestra hay que mirar que la lengua suba hacia la rama: `FUERA` cuelga hacia abajo, y puede hacer falta otra lista de puntos hacia arriba.
-- [ ] `core/branches.ts` y `data/branches.ts`: de cada acacia alta, sus ramos: (-35, 68) y (41, 68) en `acacia_alta`, sin contar el de dentro, que cae sobre el tronco; (-45, 68) y (23, 70) en `acacia_alta2`. Por su tamaño en el mapa (1, 0,92 y 0,9).
-- [ ] Se ponen a 22 px del ramo, por fuera, mirando al tronco y un poco por delante, para que la cabeza se pinte sobre las hojas. Una jirafa por árbol. Solo valen los sitios en suelo libre.
-- [ ] Copia de cómo beben (`drink` en `Pens.ts`): unas ganas propias cada 45 s, ir, comer unos 6 s y volver a pasear. Beber manda. Se corta si la llaman, está malita o empieza el tutorial.
-- [ ] Al agarrar, dos o tres hojitas que caen, si no se ha pedido «reducir movimiento».
-- [ ] Pruebas: llega y come con el morro dentro del ramo en los tres árboles; se corta al llamarla; dos jirafas no van al mismo árbol; no pisa el agua ni la valla; con el mapa de hoy, nada.
+- [x] `core/branches.ts` y `data/branches.ts`: de cada acacia alta, sus ramos: (-35, 68) y (41, 68) en `acacia_alta`, sin contar el de dentro, que cae sobre el tronco; (-45, 68) y (23, 70) en `acacia_alta2`. Por su tamaño en el mapa (1, 0,92 y 0,9).
+- [x] Se ponen a 22 px del ramo, por fuera, mirando al tronco y un poco por delante, para que la cabeza se pinte sobre las hojas. Una jirafa por árbol. Solo valen los sitios en suelo libre.
+- [x] Copia de cómo beben (`drink` en `Pens.ts`): unas ganas propias cada 45 s, ir, comer unos 6 s y volver a pasear. Beber manda. Se corta si la llaman, está malita o empieza el tutorial.
+- [x] Al agarrar, tres hojitas que caen, si no se ha pedido «reducir movimiento».
+- [ ] Al importar los dibujos: mirar que el morro cae en la rama (`reach: 22`, a ojo) y que las hojitas salen de su boca.
+- [ ] Pruebas (unitarias en verde; la de juego, escrita en `trepar.spec.ts` y sin lanzar: se salta hasta que haya dibujos): llega y come con el morro dentro del ramo en los tres árboles; se corta al llamarla; dos jirafas no van al mismo árbol; no pisa el agua ni la valla; con el mapa de hoy, nada.
 
 **Estadísticas de 2 y 3:** ninguna; el niño no toca nada nuevo.
 
 ## Orden y dudas
 
 1. Con Blender: muestra de pavo y ardillas, mirarla, todos los dibujos, y los ocho de las jirafas.
-2. Con el juego: ovejas (no esperan dibujos), pavos y ardillas, jirafas.
+2. Con el juego: **código hecho el 2026-12-26.** Falta importar los dibujos, mirarlo en pantalla y lanzar las pruebas de juego.
 
 - Sin dudas abiertas. Los ocho dibujos de las jirafas, en este turno de Blender, después de pavos y ardillas.

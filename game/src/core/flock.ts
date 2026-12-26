@@ -128,7 +128,7 @@ export function freeSpot(p: Vec, space: PenSpace, margin: number): boolean {
   );
 }
 
-function reachable(pos: Vec, p: Vec, space: PenSpace, margin: number): Vec | null {
+export function reachable(pos: Vec, p: Vec, space: PenSpace, margin: number): Vec | null {
   return freeSpot(p, space, margin) && !segmentHitsRects(pos, p, space.obstacles) ? p : null;
 }
 

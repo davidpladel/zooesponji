@@ -25,6 +25,11 @@ export interface Species3d {
    * centro (pasa los 8 de tierra pintados en el borde y toca el agua); `room`, su radio mientras bebe, para que no lo empujen.
    */
   drinks?: { steps: readonly Step[]; every: number; reach: number; snout: number; room: number };
+  /**
+   * Los que comen de las ramas altas de su recinto (`core/branches.ts`): sus dibujos (mirando a la izquierda), los ms mínimos entre una vez y otra (hasta el
+   * doble, al azar) y lo que asoma el morro. Van en su hoja de paseo; si aún no los trae, no comen de lo alto y todo lo demás sigue igual.
+   */
+  browses?: { steps: readonly Step[]; frames: readonly string[]; every: number; reach: number };
   /** Los que nadan en el agua de su recinto (`core/swim.ts`); para los demás, el agua es un obstáculo. */
   swims?: {
     /** De 0 a 1: cuántas veces, al ir a algún sitio, elige el agua. */
@@ -210,6 +215,8 @@ export class PenLife {
   private done = false;
   /** Va de barriga: resbala en vez de andar. Malito, nunca. */
   sliding = false;
+  /** Lo que tiene a ese lado no es el agua, sino una rama. */
+  browsing = false;
   /** Subido a algo: solo los gestos que caben ahí. */
   perched = false;
   /** Por dónde va de un salto, de 0 a 1; null si no salta. */
@@ -235,6 +242,11 @@ export class PenLife {
   /** La acarician: en cuanto esté parada, cara de gusto. */
   petted(): void {
     if (this.def.cuddle && !this.cuddle) this.cuddleWait = CUDDLE_WAIT;
+  }
+
+  /** Lo que hace en la orilla, o junto a la rama. */
+  private get mouthful(): readonly Step[] | undefined {
+    return (this.browsing ? this.def.browses : this.def.drinks)?.steps;
   }
 
   /** ¿Ha acabado de beber, o lo ha dejado a medias? Hasta que se aparta de la orilla. */
@@ -302,7 +314,7 @@ export class PenLife {
     if (walking || calm || sick) this.cuddle = null;
     this.cuddleWait = Math.max(0, this.cuddleWait - delta);
     if (!shore) this.full = false;
-    else if (walking || calm || sick || !this.def.drinks) this.full = true;
+    else if (walking || calm || sick || !this.mouthful) this.full = true;
     if (!shore || this.full) this.sip = null;
     if (walking) {
       this.stopped = 0;
@@ -315,7 +327,7 @@ export class PenLife {
     if (this.stopped < STAND_FIRST) return { name: `pie-${VIEW[facing]}0`, flip };
     if (shore && !this.full) {
       gestures.cut();
-      const frame = (this.sip ??= new Strip(this.def.drinks!.steps)).advance(delta);
+      const frame = (this.sip ??= new Strip(this.mouthful!)).advance(delta);
       if (frame) return { name: frame, flip: shore === 'right' };
       this.sip = null;
       this.full = true;
