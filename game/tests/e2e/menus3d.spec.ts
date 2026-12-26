@@ -106,3 +106,26 @@ test('libro: tocar la ficha de la granja lleva a su portadilla, y al cambiar de 
   expect(await page.evaluate(() => window.__ZOO__!.bookPage())).toBe('chapter-granja');
   expect(errors).toEqual([]);
 });
+
+test('mapa: la cabeza de la cuidadora está donde ella, y tocar los pandas la lleva a su puerta', async ({ page }) => {
+  await needsArt(page);
+  const errors = await enter(page, 'b', [844, 390], '&mapa=grande');
+  await page.evaluate(() => window.__ZOO__!.setCounts({ panda: 1 }));
+  const door = (await page.evaluate(() => window.__ZOO__!.gateApproachTile('panda')))!;
+  await page.mouse.click(110, 100);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.plan())).not.toBeNull();
+  const { keeper } = (await page.evaluate(() => window.__ZOO__!.plan()))!;
+  const head = await page.evaluate(() =>
+    ((window as unknown as Lab).__GAME__.scene.getScene('Plan').children.list as Phaser.GameObjects.Image[]).filter((o) => o.texture?.key.startsWith('3d-cuidadora-parque-cabeza')).map(({ x, y }) => ({ x, y })),
+  );
+  expect(head).toEqual([{ x: keeper.x, y: keeper.y }]);
+  const panda = (await page.evaluate(() => window.__ZOO__!.planPlacePos('panda')))!;
+  await page.mouse.click(panda.x, panda.y);
+  await expect
+    .poll(async () => {
+      const at = await page.evaluate(() => window.__ZOO__!.keeperTile());
+      return at ? Math.abs(at.x - door.x) + Math.abs(at.y - door.y) : 99;
+    }, { timeout: 90_000 })
+    .toBeLessThanOrEqual(1);
+  expect(errors).toEqual([]);
+});

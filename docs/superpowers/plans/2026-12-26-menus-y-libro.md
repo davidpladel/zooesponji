@@ -79,11 +79,11 @@ y `tests/e2e/menus3d.spec.ts`.
 
 **Ficheros:** `src/scenes/PlanScene.ts`, `src/ui/planIcons.ts`.
 
-- [ ] Mesa de madera detrás; tocarla sigue cerrando. Marco de madera por fuera del zoo, sin quitarle sitio.
-- [ ] `keeperIcon` devuelve la cabeza: recorte de `quieta0` (el 56 % de arriba), en un círculo de papel con aro amarillo. A caballo, la cara del caballo al lado. El centro del círculo es su sitio.
-- [ ] Lo cerrado: gris y candado en un círculo oscuro, dentro de su icono.
-- [ ] De juego: con `vista=b&mapa=grande` se abre, la cabeza está donde la cuidadora y tocar pandas la lleva. Repetir `mapa.spec.ts` y las del mapa de `parque3d.spec.ts`.
-- [ ] Commit `feat(mapa): mesa de madera y la cabeza de la cuidadora`.
+- [x] Mesa de madera detrás; tocarla sigue cerrando. Marco de madera por fuera del zoo, sin quitarle sitio.
+- [x] `keeperIcon` devuelve la cabeza: recorte de `quieta0` (el 56 % de arriba), en un círculo de papel con aro amarillo. A caballo, la cara del caballo al lado. El centro del círculo es su sitio.
+- [x] Lo cerrado: gris y candado en un círculo oscuro, dentro de su icono.
+- [x] De juego: con `vista=b&mapa=grande` se abre, la cabeza está donde la cuidadora y tocar pandas la lleva. Repetir `mapa.spec.ts` y las del mapa de `parque3d.spec.ts`.
+- [x] Commit `feat(mapa): mesa de madera y la cabeza de la cuidadora`.
 
 **Parte 3 bis: al comprar, el mapa se abre y parpadea dónde está** (elegido por David; se hace aquí y **no** en la 2.14.0, dicho por la principal). Solo con la vista nueva. Reglas: spec «sin leer»,
 mejora 6, y bloque 6 de su plan.

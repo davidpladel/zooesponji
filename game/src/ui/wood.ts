@@ -107,6 +107,11 @@ export function plankTexture(scene: Phaser.Scene, w: number, h: number): string 
   });
 }
 
+/** Un trozo de mesa de tablas, para repetirlo detrás del mapa. */
+export function tableTexture(scene: Phaser.Scene): string {
+  return ensure(scene, 'madera-mesa', 512, 160, (ctx) => grain(ctx, 512, 160, 40));
+}
+
 /** Tablilla de madera: títulos y avisos, con letra blanca encima. */
 export function plaqueTexture(scene: Phaser.Scene, w: number, h: number): string {
   const W = Math.round(w);

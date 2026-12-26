@@ -24,7 +24,9 @@ import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import { addIcon } from '../ui/icons';
 import { smooth } from '../ui/paint';
-import { keeperIcon, placeIcon } from '../ui/planIcons';
+import { newLook } from '../ui/look';
+import { tableTexture } from '../ui/wood';
+import { keeperBadge, keeperIcon, placeIcon } from '../ui/planIcons';
 import { addEmoji } from '../ui/text';
 import { addCloseBadge, addVeil, restartOnResize } from '../ui/widgets';
 import type { WorldScene } from './WorldScene';
@@ -43,6 +45,8 @@ const TREE = 0x3f7f3a;
 const TREE_PROPS = new Set(['tree', 'cherry-tree', 'pine', 'palm', 'bush']);
 /** Lo cerrado, con los dibujos del parque nuevo: apagado. */
 const LOCKED_TINT = 0x9aa3a8;
+/** Con los menús nuevos se aclara: se tiene que reconocer quién vive ahí. */
+const LOCKED_WOOD = 0xc4cace;
 /** El latido alrededor de la cuidadora. */
 const RING = 0xffd23c;
 
@@ -104,6 +108,9 @@ export class PlanScene extends Phaser.Scene {
     this.scene.bringToTop();
     // Fuera del zoo: tocar cierra.
     addVeil(this, () => this.close());
+    const wood = newLook();
+    // Con los menús nuevos, el mapa está sobre una mesa. No se toca: los toques de fuera los sigue cogiendo el velo.
+    if (wood) this.add.tileSprite(0, 0, width, height, tableTexture(this)).setOrigin(0);
 
     // El zoo dibujado o, sin el parque nuevo, una casilla por píxel, ampliado.
     const drawn = park3d()?.plano !== undefined;
@@ -124,6 +131,12 @@ export class PlanScene extends Phaser.Scene {
     this.mapBox.setTo(layout.x, layout.y, zooW, zooH);
     // Dentro del zoo, tocar un camino lleva allí (segunda prueba de David); el césped o el agua no hacen nada (ni cierran).
     const cellsOfMap = planCells(map);
+    if (wood) {
+      const edge = this.add.graphics();
+      edge.fillStyle(0x3a2010, 0.35).fillRoundedRect(layout.x - 7, layout.y - 3, zooW + 14, zooH + 16, 10);
+      edge.fillStyle(0x5b3a22).fillRoundedRect(layout.x - 7, layout.y - 7, zooW + 14, zooH + 14, 10);
+      edge.fillStyle(0xc9945c).fillRoundedRect(layout.x - 5, layout.y - 5, zooW + 10, zooH + 10, 8);
+    }
     const zooImage = this.add.image(layout.x, layout.y, key).setOrigin(0).setDisplaySize(zooW, zooH).setInteractive();
     zooImage.on('pointerup', (pointer: Phaser.Input.Pointer) => {
       const dest = planDestination(cellsOfMap, map.width, planTileAt(layout, { x: pointer.x, y: pointer.y }));
@@ -142,7 +155,7 @@ export class PlanScene extends Phaser.Scene {
       const at = planToScreen(layout, { x: prop.x / tile, y: prop.y / tile - 0.5 });
       g.fillCircle(at.x, at.y, Math.max(1.5, layout.scale * 0.6));
     }
-    g.lineStyle(3, FRAME, 1).strokeRect(layout.x - 1.5, layout.y - 1.5, zooW + 3, zooH + 3);
+    if (!wood) g.lineStyle(3, FRAME, 1).strokeRect(layout.x - 1.5, layout.y - 1.5, zooW + 3, zooH + 3);
 
     // Un icono por sitio, sin pisarse.
     // El tablón, solo si está en el zoo (con la comunidad en marcha).
@@ -161,14 +174,17 @@ export class PlanScene extends Phaser.Scene {
       const icon = placeIcon(this, p.place, p.locked);
       if ('texture' in icon) {
         const img = this.add.image(c.x, c.y, icon.texture, icon.frame);
-        if (icon.frame && p.locked) img.setTint(LOCKED_TINT).setAlpha(0.8);
+        if (icon.frame && p.locked) img.setTint(wood ? LOCKED_WOOD : LOCKED_TINT).setAlpha(0.8);
         const k = (size * 0.9) / Math.max(img.width, img.height);
         // A escala entera si cabe (píxeles nítidos).
         img.setScale(k >= 1 ? Math.floor(k) : k);
       } else {
         addEmoji(this, c.x, c.y, icon.emoji, size * 0.7).setOrigin(0.5).setAlpha(p.locked ? 0.55 : 1);
       }
-      if (p.locked) addIcon(this, c.x + size * 0.32, c.y + size * 0.3, 'lock', size * 0.42, 0x5b6770);
+      if (p.locked && wood) {
+        this.add.circle(c.x + size * 0.28, c.y + size * 0.28, size * 0.22, 0x4a4f55).setStrokeStyle(2, 0xffffff);
+        addIcon(this, c.x + size * 0.28, c.y + size * 0.27, 'lock', size * 0.28);
+      } else if (p.locked) addIcon(this, c.x + size * 0.32, c.y + size * 0.3, 'lock', size * 0.42, 0x5b6770);
       const hit = this.add.zone(c.x, c.y, size, size).setInteractive();
       hit.on('pointerup', () => this.go(p.place, p.locked));
       this.icons.push({ place: p.place, locked: p.locked, x: c.x, y: c.y, size });
@@ -202,15 +218,7 @@ export class PlanScene extends Phaser.Scene {
     this.keeperAt = planToScreen(layout, { x: me.world.x / tile, y: me.world.y / tile });
     const ring = this.add.circle(this.keeperAt.x, this.keeperAt.y, size * 0.45).setStrokeStyle(4, RING);
     this.tweens.add({ targets: ring, scale: 1.5, alpha: 0, duration: 900, repeat: -1 });
-    const art = keeperIcon(this, me.horseLook);
-    const figure = size * 0.95;
-    if (art.horse) {
-      const horse = this.add.image(this.keeperAt.x, this.keeperAt.y + figure * 0.1, art.horse, art.horseFrame);
-      horse.setScale(figure / Math.max(horse.width, horse.height));
-    }
-    const keeper = this.add.image(this.keeperAt.x, this.keeperAt.y - (art.horse ? figure * 0.2 : 0), art.keeper, art.keeperFrame);
-    keeper.setScale((art.horse ? figure * 0.8 : figure) / Math.max(keeper.width, keeper.height));
-    this.tweens.add({ targets: keeper, y: keeper.y - 3, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.addKeeper(size, me.horseLook);
 
     // La X, en la franja de la derecha.
     const badge = Phaser.Math.Clamp(height * 0.13, 44, 56);
@@ -222,6 +230,26 @@ export class PlanScene extends Phaser.Scene {
       bus.emit('plan-opened', {});
       void getSession().markPlanOpened();
     }
+  }
+
+  /** La cuidadora en su sitio: su cabeza en un círculo o, sin los menús nuevos (o su dibujo), de cuerpo entero con el caballo debajo. */
+  private addKeeper(size: number, horseLook: string | null): void {
+    const { x, y } = this.keeperAt;
+    const badge = newLook() ? keeperBadge(this, size * 1.05, horseLook !== null) : null;
+    if (badge) {
+      if (badge.horse) this.add.image(x + size * 0.72, y + size * 0.12, badge.horse);
+      this.add.image(x, y, badge.head);
+      return;
+    }
+    const art = keeperIcon(this, horseLook);
+    const figure = size * 0.95;
+    if (art.horse) {
+      const horse = this.add.image(x, y + figure * 0.1, art.horse, art.horseFrame);
+      horse.setScale(figure / Math.max(horse.width, horse.height));
+    }
+    const keeper = this.add.image(x, y - (art.horse ? figure * 0.2 : 0), art.keeper, art.keeperFrame);
+    keeper.setScale((art.horse ? figure * 0.8 : figure) / Math.max(keeper.width, keeper.height));
+    this.tweens.add({ targets: keeper, y: keeper.y - 3, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   /** Se cierra sin elegir sitio (X, fuera del zoo o atrás). */
