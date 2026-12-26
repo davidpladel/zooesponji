@@ -143,6 +143,11 @@ son, quién guía y quién es niño. Lo de abajo, «Las parejas», vale también
 - **Lado a lado:** a 14 px. Medido en el mapa: **ningún camino tiene menos de dos casillas de ancho** (1.122 de las 1.589 casillas son de caminos de dos), así que caben en todos. Si el sitio de al lado
   no se pisa (puertas, esquinas, junto a un adorno), quien acompaña se pone **detrás**, a 14 px, por donde ha pasado quien guía, y vuelve a su lado cuando hay sitio. Pasa de un sitio a otro andando, nunca de golpe.
 - **Quien es más bajo, siempre delante para quien mira:** andando de lado, va por abajo de la pantalla; así no se le tapa. En las tres parejas es quien guía.
+- **De la mano, de vez en cuando (David, 2026-12-26):** las tres parejas, y también los dos adultos del grupo de cuatro y los de la familia. Brazos caídos y manos juntas a la altura de la cadera. Propuesta:
+  - **Uno de cada tres paseos,** por sorteo sin repetir más de dos seguidos, y de 6 a 12 s cada vez. Nunca dos parejas a la vez en pantalla si se puede evitar.
+  - **Solo andando lado a lado y ya colocados:** se cogen cuando los dos están a menos de 2 px de su sitio. Se sueltan al ponerse uno detrás del otro, al girar a otra vista, al pararse ante una jaula, señalar, sentarse, montar o cruzar
+    una puerta. Al girar vuelven a colocarse andando y se la dan otra vez si queda tiempo.
+  - **Lleva dibujos propios** (hoja `mano`: 35 por persona, 10 personas), porque la distancia entre los dos tiene que ser exacta: está en `juego/parejas.json`. Si falta la hoja de uno, ninguno la da.
 - **Se esperan:** si quien acompaña queda a más de 28 px, quien guía se para hasta que llega. Para alcanzarla puede ir un poco más deprisa (36 px/s) para alcanzarlo, sin salirse de lo que se pisa.
 - **Pararse y salir:** se paran a la vez, miran a la misma jaula y echan a andar a la vez, con un solo rato de espera para los dos. Señalan los dos, o señala uno y ríe el otro.
 - **Entrar e irse:** hoy nadie entra ni sale del parque: todos están desde el principio y no paran de pasear. Los dos aparecen juntos y siguen juntos. Entrar e irse a la vez vale para las ovejas y el
@@ -156,7 +161,7 @@ son, quién guía y quién es niño. Lo de abajo, «Las parejas», vale también
 | **Tope de visitantes** | Cuentan como dos dentro del tope |
 | **Falta el dibujo de uno** | Las dos hojas se piden y se sueltan juntas. Hasta que estén **las dos**, los dos salen con el dibujo de siempre, y siguen yendo juntos: nunca uno en 3D y otro no |
 | **No encuentran cómo juntarse** | Si a los 10 s de bajar del caballo no hay camino, quien acompaña aparece al lado de quien guía cuando ninguno de los dos se ve en pantalla |
-| **Tutorial** | Andan juntos; sin gestos, como los demás |
+| **Tutorial** | Andan juntos; sin gestos ni darse la mano, como los demás |
 
 ### El grupo de cuatro que va junto
 
@@ -186,8 +191,7 @@ hacer es taparla. Por eso, si ella está a menos de 40 px y viene de frente, pas
 
 ### La familia de tres que va junta
 
-**Decidido por David:** `trio-mujer`, `trio-hombre` y `trio-nino`, siempre juntos. El cómo es propuesta: las mismas reglas que el grupo de cuatro, con tres sitios. El niño va delante con un adulto al lado y el otro
-detrás; ante una jaula, el niño en medio. Caben los tres en ovejas y establo si no hay nadie dentro; en el banco se sientan el niño y un adulto. Cuentan como tres en el tope.
+**Decidido por David:** `trio-mujer`, `trio-hombre` y `trio-nino`, siempre juntos. El cómo es propuesta: las mismas reglas que el grupo de cuatro, con tres sitios. El niño va delante y los dos adultos detrás, uno al lado del otro; ante una jaula, el niño en medio. Caben los tres en ovejas y establo si no hay nadie dentro; en el banco se sientan el niño y un adulto. Cuentan como tres en el tope.
 
 ### Cuántos a la vez
 
@@ -317,6 +321,7 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Un cuidador, andar y saludar | 64 dibujos (andar 30, de pie 5, parpadeo 1, reír 2, dos saludos en tres vistas 18, chocar la mano 4, trabajar 4) en 8×8 | 3,1 MB |
 | Un cuidador, gracias | 4 gracias × 6 dibujos de 128×128, para que quepan escoba y cubos | 1,5 MB |
 | Los dos cuidadores | 2 × 4,6 | 9,2 MB |
+| De la mano | 10 personas × 1,6 MB, solo mientras se la dan | De 3 a 7 MB |
 | **Todo cargado** | 65 + 9,2 | **74,2 MB** |
 | En disco | La cuidadora, con más dibujos y más grandes, pesa 0,3 MB | De 2 a 4 MB todos |
 
@@ -348,6 +353,7 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Grupo: falta una hoja de las cuatro, o llega tarde | Los cuatro con el dibujo de siempre hasta tenerlas todas | Unitaria |
 | Una pareja y el grupo se cruzan | No se mezclan ni cambian de guía | Unitaria |
 | Pareja: ovejas con 0, 1, 2 y 3 dentro | Entran con 0 y 1; con 2 y 3, no. Nunca más de 3 | Unitaria |
+| Pareja de la mano: gira, se para, pasa una puerta, falta una hoja, uno se queda atrás | Se suelta antes; nunca se ve un brazo en el aire sin nadie al lado | Unitaria |
 | Pareja: monta quien guía, monta quien acompaña, montan las dos | El que no monta espera; no se van hasta bajar el último | Unitaria |
 | Pareja: banco vacío, con uno sentado, ocupado a la vez por otro | Solo el vacío; se sientan y se levantan juntos | Unitaria |
 | Pareja: falta una hoja, o llega tarde | Los dos con el dibujo de siempre hasta tener ambas | Unitaria |
