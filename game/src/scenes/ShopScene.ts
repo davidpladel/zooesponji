@@ -28,6 +28,7 @@ import { ShopPet } from '../world/ShopPet';
 import { Shopkeeper } from '../world/Shopkeeper';
 import { textStyle } from '../ui/theme';
 import { addUiText } from '../ui/text';
+import { boughtPens } from '../core/newPens';
 import { addCloseBadge, addPillButton, restartOnResize } from '../ui/widgets';
 import type { AdOfferSceneData } from './AdOfferScene';
 import { markText } from '../ui/textBox';
@@ -52,6 +53,8 @@ export interface ShopSceneData {
   keeper?: Vec;
   /** Lo que había en las peanas (no cambia mientras se está dentro). */
   stock?: StockId[];
+  /** Recintos de lo comprado en esta visita. */
+  bought?: PenId[];
 }
 
 interface Product {
@@ -106,6 +109,8 @@ export class ShopScene extends Phaser.Scene {
 
   /** Lo que hay en las peanas en esta visita: se decide al entrar. */
   private stock: StockId[] = [];
+  /** Recintos con algo comprado en esta visita: al salir, parpadean en el mapa. */
+  private bought: PenId[] = [];
 
   init(data?: ShopSceneData): void {
     this.products.clear();
@@ -113,6 +118,7 @@ export class ShopScene extends Phaser.Scene {
     this.activeId = null;
     this.restored = data?.keeper ?? null;
     this.stock = data?.stock ?? shopStock(getSession().state);
+    this.bought = data?.bought ?? [];
     this.entering = false;
     this.armed = false;
     this.idleMs = 0;
@@ -179,7 +185,7 @@ export class ShopScene extends Phaser.Scene {
       keyboard.on('keydown', this.endEntry, this);
     }
     this.input.on(Phaser.Input.Events.POINTER_UP, this.onPointerUp, this);
-    restartOnResize(this, () => ({ keeper: this.entering ? ENTRY_TARGET : this.keeper.feet, stock: this.stock }) satisfies ShopSceneData);
+    restartOnResize(this, () => ({ keeper: this.entering ? ENTRY_TARGET : this.keeper.feet, stock: this.stock, bought: this.bought }) satisfies ShopSceneData);
     // Solo al entrar de verdad: al volver a montarse por un giro no se repite.
     if (!this.restored) this.time.delayedCall(AD_OFFER_MS, () => this.offerAd());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -388,7 +394,7 @@ export class ShopScene extends Phaser.Scene {
     this.cameras.main.fadeOut(180, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.scene.stop();
-      this.scene.resume('World', { from: 'shop' });
+      this.scene.resume('World', { from: 'shop', bought: this.bought });
     });
   }
 
@@ -684,6 +690,7 @@ export class ShopScene extends Phaser.Scene {
     const result = await getSession().buy(entry.id);
     if (result.ok) {
       sfx.play('buy');
+      this.bought = [...new Set([...this.bought, ...boughtPens(before, result.state)])];
       // En la peana de un recinto recién comprado pasa a venderse su "otro animal"; si se completa, AGOTADO.
       this.renderProducts();
       this.activeId = null;

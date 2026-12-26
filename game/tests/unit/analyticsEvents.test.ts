@@ -890,6 +890,17 @@ describe('mapa del zoo (2.13.0)', () => {
     expect(t.sent).toEqual(expect.arrayContaining(['plano | plano-va | cabra', 'plano | plano-va | acuario/cerrado', 'plano | plano-va | tienda', 'plano | plano-va | clinica/cerrado']));
   });
 
+  it('tras comprar se abre solo: cuenta aparte, no como abrirlo; y tocar lo que parpadea, también', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('plan-bought', { pens: 2 });
+    expect(t.values.get('plano | plano-compra')).toBe(2);
+    expect(t.sent).not.toContain('plano | plano-abre');
+    t.events.emit('plan-go', { place: 'panda', locked: false });
+    t.events.emit('plan-bought-go', { penId: 'panda' });
+    expect(t.sent).toEqual(expect.arrayContaining(['plano | plano-va | panda', 'plano | plano-compra-va | panda']));
+  });
+
   it('se toca un camino o el tablón y la cuidadora va (segunda prueba de David)', async () => {
     const t = setup();
     await t.tracker.start();

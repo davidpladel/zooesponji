@@ -112,6 +112,9 @@ export interface GameEvents {
   'plan-opened': Record<string, never>;
   'plan-go': { place: PlanPlace; locked: boolean };
   'plan-closed': { seconds: number };
+  /** El mapa se abre solo al salir de la tienda, con tantos recintos parpadeando, y se toca uno de ellos. */
+  'plan-bought': { pens: number };
+  'plan-bought-go': { penId: PenId };
   /** Una comida tocada sin arrastrar: la mano enseña a arrastrarla. */
   'drag-hint': { residentId: string; foodId: FoodId };
   /** Se ha pisado la puerta de la tienda sin monedas suficientes para abrirla. */

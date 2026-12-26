@@ -144,6 +144,8 @@ export class GameTracker implements AnalyticsHooks {
     on('peacock-tapped', ({ kind, coins }) => this.send('parque', 'pavo-toca', kind, coins));
     on('plan-opened', () => this.send('plano', 'plano-abre'));
     on('plan-go', ({ place, locked }) => this.send('plano', 'plano-va', planPlaceName(place, locked)));
+    on('plan-bought', ({ pens }) => this.send('plano', 'plano-compra', undefined, pens));
+    on('plan-bought-go', ({ penId }) => this.send('plano', 'plano-compra-va', penId));
     on('plan-closed', ({ seconds }) => this.send('plano', 'plano-cierra', undefined, seconds));
     on('drag-hint', ({ residentId, foodId }) => this.send('comer', 'pista-arrastrar', part(residentName(residentId), foodId)));
     on('control-used', ({ mode }) => {

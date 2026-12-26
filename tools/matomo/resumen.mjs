@@ -208,6 +208,8 @@ out.push('## Mapa del zoo', '', 'Desde la 2.13.0. El botón del mapa sale desde 
   ['Abre el mapa', n('plano-abre')],
   ['Lo cierra sin elegir sitio', n('plano-cierra')],
   ['Toca un sitio y va', n('plano-va')],
+  ['Se abre solo al comprar', n('plano-compra')],
+  ['Toca un recinto que parpadea', n('plano-compra-va')],
 ]), '', table(['Va a', 'Veces'], [...(index.get('plano-va')?.keys() ?? [])].sort().map((name) => [name, n('plano-va', name)])), '');
 
 const AD_SLOTS = ['tienda', 'pausa'];

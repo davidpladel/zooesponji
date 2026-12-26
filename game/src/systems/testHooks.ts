@@ -188,6 +188,8 @@ export interface ZooTestApi {
   /** Un punto de camino del mapa, lejos de los sitios y de la cuidadora, con su casilla. */
   planPathPos(): { pos: Vec; tile: { x: number; y: number } } | null;
   planOpened(): boolean;
+  /** Recintos que parpadean en el mapa abierto. */
+  planBlinking(): string[];
   /** Monedas de la partida. */
   coins(): number;
   /** ¿Va sentada en el caballo? (no aparcada dentro de un sitio ni subiéndose) */
@@ -422,7 +424,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     'board-opened', 'board-voted', 'board-qr', 'board-offline', 'poll-notice', 'poll-winner-notice',
     'update-offered', 'update-accepted', 'update-later', 'update-forced', 'update-failed',
     'tutorial-offered', 'tutorial-answered', 'tutorial-started', 'tutorial-step', 'tutorial-ended', 'tutorial-prepared',
-    'plan-opened', 'plan-go', 'plan-closed',
+    'plan-opened', 'plan-go', 'plan-closed', 'plan-bought', 'plan-bought-go',
     'saddle-hint', 'ride-started', 'ride-ended', 'squirrel-tapped', 'peacock-tapped',
     'aquarium-locked', 'aquarium-opened', 'aquarium-closed', 'tank-opened', 'tank-closed', 'dolphin-ate', 'dolphin-played', 'tank-water-tapped',
   ];
@@ -547,6 +549,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     planGrassPos: () => activeScene<PlanScene>('Plan')?.grassScreenPos() ?? null,
     planPathPos: () => activeScene<PlanScene>('Plan')?.pathScreenPos() ?? null,
     planOpened: () => getSession().plan.opened,
+    planBlinking: () => activeScene<PlanScene>('Plan')?.blinking() ?? [],
     coins: () => getSession().state.coins,
     dismountButtonPos: () => activeScene<HudScene>('Hud')?.dismountButtonPos() ?? null,
     aquariumLocked: () => getSession().state.counts.acuario === 0,

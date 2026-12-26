@@ -1,6 +1,9 @@
 import * as Phaser from 'phaser';
 import { getArt } from '../art/art';
 import type { Rect } from '../core/bubbleLayout';
+import { NewPens } from '../core/newPens';
+import { newLook } from '../ui/look';
+import type { PlanSceneData } from './PlanScene';
 import { KEEPER_SPEED, MAPS, TEXTURES, TILE_SIZE } from '../config';
 import { fallSick, makeMuddy, pickTapScene, soil } from '../core/care';
 import { CareDirector } from '../core/careDirector';
@@ -114,6 +117,9 @@ export class WorldScene extends Phaser.Scene {
   private mapData!: TiledMap;
   /** Quien se mueve por el zoo: la cuidadora a pie o, montada, el caballo (`Mount`) con ella encima. */
   private keeper!: Walker;
+  private readonly news = new NewPens();
+  /** Al volver de la tienda queda por abrir el mapa con lo comprado. */
+  private showNews = false;
   /** La cuidadora a pie (su dibujo; montada, va recortado encima del caballo). */
   private onFoot!: Walker;
   /** Montar a caballo (2.13.0): el caballo montado, la montura (reloj) y por qué acaba. No se guarda. */
@@ -265,6 +271,8 @@ export class WorldScene extends Phaser.Scene {
     };
     const offLessonEnded = bus.on('tutorial-ended', ({ done }) => afterLesson(!done));
     const offLessonAnswered = bus.on('tutorial-answered', ({ learn }) => {
+      // Aceptada, el mapa no se abre solo: lo comprado parpadea cuando lo abra. Saltada, sí: al volver, en `onResume`.
+      if (learn) this.showNews = false;
       if (!learn) afterLesson(true);
     });
     this.events.on(Phaser.Scenes.Events.RESUME, this.onResume, this);
@@ -347,6 +355,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** Entra en el acuario: el mundo queda en pausa debajo. */
   openAquarium(): void {
+    this.news.seen(AQUARIUM_PEN);
     this.stopWalking();
     this.parkHorse();
     this.trail.hide();
@@ -428,6 +437,7 @@ export class WorldScene extends Phaser.Scene {
   private watchPens(pos: Vec, delta: number): void {
     const step = stepNear(this.near, this.pens.rects(), pos, delta);
     this.near = step.state;
+    if (step.entered) this.news.seen(step.entered);
     if (step.entered) bus.emit('pen-near', { penId: step.entered, locked: !isPenOpen(getSession().state, step.entered) });
   }
 
@@ -985,11 +995,23 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Abre el mapa del zoo (2.13.0): el mundo queda en pausa debajo (montada, sigue encima del caballo). */
-  openPlan(): void {
+  openPlan(bought = false): void {
     if (this.scene.isActive('Plan') || this.busyRiding()) return;
     this.stopWalking();
     this.scene.pause();
-    this.scene.launch('Plan', {});
+    this.scene.launch('Plan', { bought } satisfies PlanSceneData);
+  }
+
+  /** Recintos con algo recién comprado que aún no se ha ido a ver: parpadean en el mapa. */
+  newPens(): PenId[] {
+    return this.news.list();
+  }
+
+  /** Al salir de la tienda con animales nuevos, el mapa se abre solo, si no hay otra ventana. */
+  private showBought(): void {
+    if (!this.showNews) return;
+    this.showNews = false;
+    if (this.scene.isActive() && !this.tutorialRunning() && !this.scene.isActive('AdOffer') && !this.scene.isActive('PollNotice')) this.openPlan(true);
   }
 
   /** Dónde está la cuidadora (px del mundo) y, si va montada, el aspecto del caballo: para el mapa del zoo. */
@@ -1080,7 +1102,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncPet();
   }
 
-  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean; ride?: string; go?: PlanPlace | null; tile?: Point | null }): void {
+  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean; ride?: string; go?: PlanPlace | null; tile?: Point | null; bought?: PenId[] }): void {
     if (data?.from === 'shop') this.leaveShop();
     if (data?.from === 'clinic') this.leaveClinic();
     if (data?.from === 'aquarium') this.leaveAquarium();
@@ -1108,9 +1130,19 @@ export class WorldScene extends Phaser.Scene {
     if (data?.from === 'shop') {
       this.lessonOffers = 'shop';
       this.lessonOfferWaiting = false;
+      // Solo con los menús nuevos: en los de siempre no se abre nada.
+      if (newLook() && data.bought?.length) {
+        this.news.add(data.bought);
+        this.showNews = true;
+      }
     }
     if (this.lessonOffersPending()) {
       this.time.delayedCall(AD_OFFER_MS, () => this.maybeLessonOffer());
+      return;
+    }
+    if (this.showNews) {
+      // Sin anuncio en esta salida.
+      this.time.delayedCall(AD_OFFER_MS, () => this.showBought());
       return;
     }
     // Una pausa natural: se vuelve de dar de comer o de la tienda. De Ajustes, del libro o de «¿Salir?», no.

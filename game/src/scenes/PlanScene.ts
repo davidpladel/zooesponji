@@ -19,6 +19,7 @@ import {
   type PlanPlace,
   type PlanRect,
 } from '../core/zooPlan';
+import type { PenId } from '../data/pens';
 import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
@@ -49,10 +50,14 @@ const LOCKED_TINT = 0x9aa3a8;
 const LOCKED_WOOD = 0xc4cace;
 /** El latido alrededor de la cuidadora. */
 const RING = 0xffd23c;
+/** El de lo recién comprado: coral, para que no se confunda con ella. */
+const NEWS = 0xe8493c;
 
 export interface PlanSceneData {
   /** Se vuelve a montar al cambiar de tamaño: no cuenta como abrirlo otra vez. */
   again?: boolean;
+  /** Se abre solo al salir de la tienda: no cuenta como descubrir el botón. */
+  bought?: boolean;
   openedAt?: number;
 }
 
@@ -71,6 +76,9 @@ interface PlacedIcon {
 export class PlanScene extends Phaser.Scene {
   private openedAt = 0;
   private again = false;
+  private bought = false;
+  /** Recintos con algo recién comprado, que parpadean. */
+  private news: PenId[] = [];
   private icons: PlacedIcon[] = [];
   /** El recinto o edificio entero de cada sitio, en pantalla. */
   private zones: { place: PlanPlace; rect: PlanRect }[] = [];
@@ -89,6 +97,8 @@ export class PlanScene extends Phaser.Scene {
 
   init(data: PlanSceneData = {}): void {
     this.again = data.again === true;
+    this.bought = data.bought === true;
+    this.news = [];
     this.openedAt = data.openedAt ?? Date.now();
     this.icons = [];
     this.zones = [];
@@ -190,6 +200,9 @@ export class PlanScene extends Phaser.Scene {
       this.icons.push({ place: p.place, locked: p.locked, x: c.x, y: c.y, size });
     });
 
+    this.news = world.newPens().filter((pen) => this.icons.some((i) => i.place === pen));
+    for (const pen of this.news) this.blink(this.icons.find((i) => i.place === pen)!);
+
     // Para las pruebas: una casilla de césped fuera de los sitios y lejos de los iconos.
     const cells = planCells(map);
     for (let i = 0; i < cells.length && !this.grassAt; i++) {
@@ -225,11 +238,23 @@ export class PlanScene extends Phaser.Scene {
     this.closeAt = { x: width - PLAN_MARGIN - Math.max(badge, PLAN_SIDE) / 2, y: PLAN_MARGIN + badge / 2 };
     addCloseBadge(this, this.closeAt.x, this.closeAt.y, () => this.close(), badge);
 
-    restartOnResize(this, () => ({ again: true, openedAt: this.openedAt }));
-    if (!this.again) {
+    restartOnResize(this, () => ({ again: true, bought: this.bought, openedAt: this.openedAt }));
+    if (!this.again && this.bought) bus.emit('plan-bought', { pens: this.news.length });
+    else if (!this.again) {
       bus.emit('plan-opened', {});
       void getSession().markPlanOpened();
     }
+  }
+
+  /** Aro coral con un latido suave (nunca un destello); con «reducir movimiento», quieto. */
+  private blink(icon: PlacedIcon): void {
+    const ring = this.add.circle(icon.x, icon.y, icon.size * 0.56).setStrokeStyle(5, NEWS);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.tweens.add({ targets: ring, scale: 1.28, alpha: 0.45, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
+  blinking(): PenId[] {
+    return [...this.news];
   }
 
   /** La cuidadora en su sitio: su cabeza en un círculo o, sin los menús nuevos (o su dibujo), de cuerpo entero con el caballo debajo. */
@@ -265,6 +290,8 @@ export class PlanScene extends Phaser.Scene {
     if (this.leaving || !this.scene.isActive()) return;
     sfx.play('tap');
     bus.emit('plan-go', { place, locked });
+    const pen = this.news.find((p) => p === place);
+    if (pen) bus.emit('plan-bought-go', { penId: pen });
     this.finish(place, tile);
   }
 

@@ -26,7 +26,7 @@ export const CATALOG = {
   acuario: ['acuario-entra', 'cristal-abre', 'delfin-come', 'delfin-juega', 'agua-toca', 'cristal-fin'],
   caballos: ['silla-pista', 'monta', 'desmonta'],
   parque: ['ardilla-toca', 'pavo-toca'],
-  plano: ['plano-abre', 'plano-va', 'plano-cierra'],
+  plano: ['plano-abre', 'plano-va', 'plano-cierra', 'plano-compra', 'plano-compra-va'],
   libro: ['abre', 'lee', 'hojea', 'bloqueada', 'indice', 'libro-fin'],
   ajustes: ['musica', 'sonidos', 'joystick', 'idioma', 'privacidad', 'salir-pregunta', 'salir-si', 'salir-no'],
   anuncio: ['anuncio-ofrece', 'anuncio-acepta', 'anuncio-no', 'anuncio-visto', 'anuncio-cortado', 'anuncio-fallo', 'anuncio-vacio', 'anuncio-segundos'],
