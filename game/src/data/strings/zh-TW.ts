@@ -31,7 +31,7 @@ export const STRINGS_ZH_TW: Record<StringKey, string> = {
   'settings.stats': '統計',
   'settings.language': '繁體中文',
   'credits.madeBy': 'Daniela 和 Adrián 用心製作',
-  'credits.copyright': '© 2026 davidpladel · 版權所有',
+  'credits.copyright': '© 2026-2027 davidpladel · 版權所有',
   'animal.leon': '獅子',
   'animal.cabra': '山羊',
   'animal.pantera': '黑豹',

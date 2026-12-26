@@ -33,7 +33,7 @@ import { canStroll3d, strollSheets } from './Monta3d';
 import { Mount } from './Mount';
 import { placeSign } from './placeSigns';
 import { layFlat, ratioOf, standUp } from './standing';
-import { visitorMountedPiece } from '../core/riding';
+import { isRideable, visitorMountedPiece } from '../core/riding';
 
 /** Algo que pasea dentro de un recinto: un animal o su acompañante (la leona). */
 interface Wanderer {
@@ -436,8 +436,8 @@ export class Pens {
     if (!people.seat || !RIDING_PENS.includes(pen.id)) return;
     for (const visitor of people.standing) {
       if (!rectContains(pen.rect, visitor)) continue;
-      // El caballo libre más cercano (no la gallina de al lado).
-      const free = pen.animals.filter((w) => !w.lent && w.species === 'caballo' && w.residentId !== null && w.residentId !== this.held && w.rideRest <= 0 && !this.boarding.has(w));
+      // El caballo libre y sano más cercano (no la gallina de al lado).
+      const free = pen.animals.filter((w) => !w.lent && w.residentId !== null && isRideable(this.care, w.residentId) && w.residentId !== this.held && w.rideRest <= 0 && !this.boarding.has(w));
       const horse = nearestWithin(free.map((w) => Object.assign({ x: w.walker.x, y: w.walker.y }, { w })), visitor, HEART_RADIUS)?.w;
       if (!horse) continue;
       const seated = people.seat(visitor, 2);

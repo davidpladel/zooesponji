@@ -29,7 +29,7 @@ export const STRINGS_ZH: Record<StringKey, string> = {
   'settings.stats': '统计',
   'settings.language': '简体中文',
   'credits.madeBy': 'Daniela 和 Adrián 用心制作',
-  'credits.copyright': '© 2026 davidpladel · 保留所有权利',
+  'credits.copyright': '© 2026-2027 davidpladel · 保留所有权利',
   'animal.leon': '狮子',
   'animal.cabra': '山羊',
   'animal.pantera': '黑豹',

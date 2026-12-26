@@ -31,7 +31,7 @@ export const STRINGS_TR: Record<StringKey, string> = {
   'settings.stats': 'İstatistikler',
   'settings.language': 'Türkçe',
   'credits.madeBy': 'Daniela ve Adrián sevgiyle yaptı',
-  'credits.copyright': '© 2026 davidpladel · Tüm hakları saklıdır',
+  'credits.copyright': '© 2026-2027 davidpladel · Tüm hakları saklıdır',
   'animal.leon': 'Aslan',
   'animal.cabra': 'Keçi',
   'animal.pantera': 'Kara panter',

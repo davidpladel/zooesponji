@@ -30,7 +30,7 @@ export const STRINGS_AR: Record<StringKey, string> = {
   'settings.stats': 'الإحصاءات',
   'settings.language': 'العربية',
   'credits.madeBy': 'صُنعت بحب من Daniela و Adrián',
-  'credits.copyright': '© 2026 davidpladel · جميع الحقوق محفوظة',
+  'credits.copyright': '© 2026-2027 davidpladel · جميع الحقوق محفوظة',
   'animal.leon': 'أسد',
   'animal.cabra': 'ماعز',
   'animal.pantera': 'نمر أسود',

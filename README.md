@@ -115,11 +115,11 @@ El juego se ha hecho por hitos: spec de diseño → plan → ejecución.
 
 - [ ] **1. Preparar:** guiones de Blender y código de cada parte. Visitantes, tienda, clínica y acuario por dentro, delfines, Luna, pavos y ardillas, comidas, baño, medicinas, monedas y señales. Código de los visitantes y los dos cuidadores, hecho (2026-12-26).
 - [ ] **2. Blender:** sacar los dibujos, una parte detrás de otra, y ponerlos en el juego. Repaso de bocas y Churro.
-- [ ] **3. Juntar** con los arreglos de la 2.14.0 y encender la vista nueva y el zoo grande.
+- [ ] **3. Juntar** con los arreglos de la 2.14.0 (hecho en local el 2026-12-26) y encender la vista nueva y el zoo grande.
 - [ ] **4. Pruebas:** todas las unitarias, las de juego, «nada antiguo a la vista», partidas viejas y el móvil de David.
 - [ ] **5. Sacarla:** visto bueno de David, capturas y notas de versión, y su permiso para Play.
 
-⏳ **Siguiente versión, 2.14.0** (rama `feat/release-2.14.0`, será el versionCode 18): plan abierto en `docs/superpowers/plans/2026-12-23-version-2-14.md`, con lo que entra y las candidatas. Ya apuntado: cambiar el año del copyright a «© 2026-2027» si sale ya en 2027. Está escrito a mano: `credits.copyright` en los 18 idiomas de `game/src/data/strings/` (portada y menú ⚙️), la privacidad (`game/public/privacidad*.html`) y las páginas de `web/paginas/`.
+⏳ **Siguiente versión, 2.14.0** (rama `feat/release-2.14.0`, será el versionCode 18): plan abierto en `docs/superpowers/plans/2026-12-23-version-2-14.md`, con lo que entra y las candidatas. **Año del copyright, hecho el 2026-12-25** («© 2026-2027» en los 18 idiomas, la privacidad y la web, con su prueba; la web, sin publicar). **Escritos el 2026-12-25 y pendientes del visto bueno de David:** los carteles que abren las páginas de sus animales (`2026-12-25-carteles-recintos.md`), las mejoras para quien no lee (`2026-12-25-sin-leer.md`) y la propuesta de qué va en cada versión (`2026-12-25-orden-de-versiones.md`); si el 3D va en la 2.14.0 está por decidir. **Arreglos aprobados el 2026-12-25 y programados el 2026-12-26** (`2026-12-23-arreglos-2-14.md`): caballos malitos, cura y limpieza al cambiar el tamaño, y estadísticas al cerrar la app, con sus unitarias; faltan sus pruebas de juego. Cómo unir con el 3D: `2026-12-26-unir-con-el-3d.md`.
 
 🧪 **Menús y libro de madera y papel** (prueba, misma rama, solo con `?vista=b`; [spec](docs/superpowers/specs/2026-12-26-menus-y-libro-design.md)): portada, botones, libro, mapa (que se abre solo al comprar), ajustes, avisos y tablón. Faltan las comidas, el jabón y las medicinas en 3D.
 
@@ -209,6 +209,6 @@ Sonido: efectos de [Kenney](https://kenney.nl/), música "Happy Adventure" de Ti
 
 ## Licencia
 
-Copyright (C) 2026 [davidpladel](https://github.com/davidpladel) — hecho con cariño por Daniela y Adrián 💛
+Copyright (C) 2026-2027 [davidpladel](https://github.com/davidpladel) — hecho con cariño por Daniela y Adrián 💛
 
 [Todos los derechos reservados](LICENSE). El código es visible para que puedas verlo y estudiarlo, pero no se puede copiar, modificar ni publicar (ni en Google Play, App Store, Steam u otras tiendas) sin permiso por escrito. Las versiones anteriores se publicaron bajo GPL-3.0 y esas copias conservan esa licencia. Avisos de terceros en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

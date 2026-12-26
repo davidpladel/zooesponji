@@ -20,6 +20,9 @@ import type { CareLife } from '../core/animal3d';
 
 export interface CureSceneData {
   residentId: string;
+  /** Solo al volver a montarse por un cambio de tamaño: por dónde iba. */
+  doses?: number;
+  done?: boolean;
 }
 
 const MEDICINE_EMOJI: Readonly<Record<MedicineId, string>> = { pastilla: '💊', vendaje: '🩹', jarabe: '🧴', termometro: '🌡️' };
@@ -35,6 +38,10 @@ export class CureScene extends Phaser.Scene {
   private residentId = 'bills';
   private doses = 0;
   private done = false;
+  /** Se ha vuelto a montar por un cambio de tamaño: no cuenta como abrirla otra vez. */
+  private again = false;
+  /** Veces que se ha montado: lo que quedara a medias de la vez anterior no toca la de ahora. */
+  private mountedTimes = 0;
   private animal!: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
   /** El animal en 3D, con su cara de malito hasta que se cura (null si su especie no lo tiene todavía). */
   private skin: CareLife | null = null;
@@ -53,8 +60,10 @@ export class CureScene extends Phaser.Scene {
   init(data: CureSceneData): void {
     if (!findResident(data.residentId)) throw new Error(`Residente desconocido: ${data.residentId}`);
     this.residentId = data.residentId;
-    this.doses = 0;
-    this.done = false;
+    this.doses = data.doses ?? 0;
+    this.done = data.done ?? false;
+    this.again = data.doses !== undefined;
+    this.mountedTimes += 1;
     this.medicines.clear();
     this.homes.clear();
     this.fx = [];
@@ -93,7 +102,7 @@ export class CureScene extends Phaser.Scene {
     this.createTray(width, height, panelW);
     const badge = Phaser.Math.Clamp(height * 0.13, 44, 64);
     addCloseBadge(this, width / 2 + panelW / 2 - badge * 0.35, top + badge * 0.35, () => this.close(), badge);
-    restartOnResize(this);
+    restartOnResize(this, () => this.resizeData());
     this.input.on(Phaser.Input.Events.DRAG_START, this.onDragStart, this);
     this.input.on(Phaser.Input.Events.DRAG, this.onDrag, this);
     this.input.on(Phaser.Input.Events.DRAG_END, this.onDragEnd, this);
@@ -104,7 +113,14 @@ export class CureScene extends Phaser.Scene {
       this.input.off(Phaser.Input.Events.DRAG_END, this.onDragEnd, this);
       this.input.keyboard?.off('keydown-ESC', this.close, this);
     });
-    bus.emit('cure-opened', { residentId: this.residentId });
+    if (!this.again) bus.emit('cure-opened', { residentId: this.residentId });
+    // Cambió de tamaño ya curado (y pagado): se cierra sola.
+    if (this.done) this.time.delayedCall(0, () => this.close());
+  }
+
+  /** Lo que se lleva al volver a montarse por un cambio de tamaño. */
+  private resizeData(): CureSceneData {
+    return { residentId: this.residentId, doses: this.doses, done: this.done };
   }
 
   close(): void {
@@ -189,7 +205,10 @@ export class CureScene extends Phaser.Scene {
 
   private async finish(): Promise<void> {
     this.done = true;
+    const mounted = this.mountedTimes;
     const coins = await getSession().cureAnimal(this.residentId);
+    // Mientras se guardaba se cerró o cambió de tamaño: esta ventana ya no es la que se ve.
+    if (mounted !== this.mountedTimes || !this.scene.isActive()) return;
     sfx.play('especial');
     this.skin?.cured();
     this.tweens.killTweensOf(this.sad);

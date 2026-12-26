@@ -37,6 +37,7 @@ import { joystickState } from '../systems/joystickState';
 import { getSession } from '../systems/session';
 import { LESSON_SKIP_WAIT_MS, LESSON_START_MS, pendingLessonOffers } from '../core/lessons';
 import type { TutorialOfferSceneData } from './TutorialOfferScene';
+import type { TutorialScene } from './TutorialScene';
 import { computeZoom } from '../systems/viewport';
 import { createKeeper, createPet, type Walker } from '../world/Actors';
 import { canRun3d, dressKeeper, greet3d, setGait3d } from '../world/Cuidadora3d';
@@ -435,7 +436,9 @@ export class WorldScene extends Phaser.Scene {
     const step = Math.min(delta, 1000);
     const session = getSession();
     let care = session.care;
-    for (const event of this.care.update(step, session.state, care)) {
+    // En la lección de montar nadie enferma ni sale barro: sin caballo sano no hay silla y la lección se quedaba parada.
+    const ridingLesson = this.scene.isActive('Tutorial') && this.scene.get<TutorialScene>('Tutorial').currentLesson() === 'montar';
+    for (const event of ridingLesson ? [] : this.care.update(step, session.state, care)) {
       if (event.type === 'muddy') {
         care = makeMuddy(care, event.penId);
         bus.emit('puddle-muddy', { penId: event.penId });

@@ -917,3 +917,176 @@ describe('mapa del zoo (2.13.0)', () => {
     expect(t.values.get('plano | plano-cierra')).toBe(7);
   });
 });
+
+describe('GameTracker: la app se cierra con una ventana abierta (2.14.0)', () => {
+  const OPEN = 'zooesponji_v3_open';
+  const TRES_HORAS = 3 * 3_600_000;
+  type Setup = ReturnType<typeof setup>;
+
+  /** Una apertura del juego sobre el mismo móvil: `store` es lo que queda guardado entre una y otra. */
+  async function openApp(store: KeyValueStore, active = true): Promise<Setup> {
+    const t = setup({ store, active });
+    await t.tracker.start();
+    if (active) t.tracker.sessionStarted([]);
+    return t;
+  }
+  const wait = (t: Setup, seconds: number): void => { t.clock.time += seconds * 1000; };
+  const closings = (t: Setup): string[] => t.sent.filter((k) => /tienda-fin|tienda-sin-compra|libro-fin|plano-cierra/.test(k));
+
+  it('la tienda, sin comprar', async () => {
+    const store = createMemoryStore();
+    const first = await openApp(store);
+    first.events.emit('shop-opened', {});
+    wait(first, 12);
+    first.tracker.goingBackground(12);
+    expect(closings(first)).toEqual([]);
+    const second = await openApp(store);
+    expect(closings(second)).toEqual(['tienda | tienda-fin', 'tienda | tienda-sin-compra']);
+    expect(second.values.get('tienda | tienda-fin')).toBe(12);
+    // Y solo una vez.
+    expect(closings(await openApp(store))).toEqual([]);
+  });
+
+  it('la tienda, con una compra', async () => {
+    const store = createMemoryStore();
+    const first = await openApp(store);
+    first.events.emit('shop-opened', {});
+    first.events.emit('purchase', { itemId: 'pantera', penId: 'pantera', residentId: 'noche', cost: 50 });
+    wait(first, 5);
+    first.tracker.goingBackground(5);
+    expect(closings(await openApp(store))).toEqual(['tienda | tienda-fin']);
+  });
+
+  it('el libro, contando la página que estaba abierta', async () => {
+    const store = createMemoryStore();
+    const first = await openApp(store);
+    first.events.emit('book-opened', { pageId: 'bills' });
+    first.events.emit('book-page-shown', { pageId: 'bills', kind: 'contenido' });
+    wait(first, 5);
+    first.events.emit('book-page-shown', { pageId: 'sasha', kind: 'contenido' });
+    wait(first, 4);
+    first.tracker.goingBackground(9);
+    const second = await openApp(store);
+    expect(closings(second)).toEqual(['libro | libro-fin | 2-3']);
+    expect(second.values.get('libro | libro-fin | 2-3')).toBe(9);
+    expect(second.sent).not.toContain('libro | lee | sasha');
+  });
+
+  it('el libro, sin contar una página solo hojeada ni una bloqueada', async () => {
+    const store = createMemoryStore();
+    const first = await openApp(store);
+    first.events.emit('book-opened', { pageId: 'bills' });
+    first.events.emit('book-page-shown', { pageId: 'bills', kind: 'contenido' });
+    wait(first, 5);
+    first.events.emit('book-page-shown', { pageId: 'noche', kind: 'bloqueada' });
+    wait(first, 4);
+    first.tracker.goingBackground(9);
+    expect(closings(await openApp(store))).toEqual(['libro | libro-fin | 1']);
+  });
+
+  it('el mapa', async () => {
+    const store = createMemoryStore();
+    const first = await openApp(store);
+    first.events.emit('plan-opened', {});
+    wait(first, 7);
+    first.tracker.goingBackground(7);
+    const second = await openApp(store);
+    expect(closings(second)).toEqual(['plano | plano-cierra']);
+    expect(second.values.get('plano | plano-cierra')).toBe(7);
+  });
+
+  it('el mapa que se abre solo al comprar también cuenta, sin el rato fuera', async () => {
+    const store = createMemoryStore();
+    const first = await openApp(store);
+    first.events.emit('plan-bought', { pens: 1 });
+    wait(first, 7);
+    first.tracker.goingBackground(7);
+    const second = await openApp(store);
+    expect(closings(second)).toEqual(['plano | plano-cierra']);
+    expect(second.values.get('plano | plano-cierra')).toBe(7);
+
+    second.events.emit('plan-bought', { pens: 1 });
+    wait(second, 10);
+    second.tracker.goingBackground(10);
+    wait(second, 60);
+    second.tracker.resumed();
+    wait(second, 5);
+    second.events.emit('plan-closed', { seconds: 75 });
+    expect(second.values.get('plano | plano-cierra')).toBe(15);
+  });
+
+  it('tocar un sitio del mapa ya lo cierra: no queda nada pendiente', async () => {
+    const store = createMemoryStore();
+    const first = await openApp(store);
+    first.events.emit('plan-opened', {});
+    first.events.emit('plan-go', { place: 'cabra', locked: false });
+    first.tracker.goingBackground(7);
+    expect(await store.get(OPEN)).toBeNull();
+  });
+
+  it('nada abierto al salir: no se escribe nada', async () => {
+    const store = createMemoryStore();
+    const first = await openApp(store);
+    first.events.emit('shop-opened', {});
+    first.events.emit('shop-closed', {});
+    first.tracker.goingBackground(3);
+    expect(await store.get(OPEN)).toBeNull();
+  });
+
+  it('con las estadísticas apagadas al volver, se tira: tampoco sale después', async () => {
+    const store = createMemoryStore();
+    const first = await openApp(store);
+    first.events.emit('shop-opened', {});
+    first.tracker.goingBackground(3);
+    expect((await openApp(store, false)).sent).toEqual([]);
+    expect(closings(await openApp(store))).toEqual([]);
+  });
+
+  it('con las estadísticas apagadas al volver y encendidas en la misma partida, tampoco sale', async () => {
+    const store = createMemoryStore();
+    const first = await openApp(store);
+    first.events.emit('shop-opened', {});
+    first.tracker.goingBackground(3);
+    const second = await openApp(store, false);
+    second.sink.active = true;
+    second.tracker.sessionStarted([]);
+    expect(closings(second)).toEqual([]);
+  });
+
+  it.each([['un momento', 60, false], ['tres horas', TRES_HORAS / 1000, true]] as const)('volver a la tienda tras %s: cuenta una sola visita', async (_name, away, otherSession) => {
+    const store = createMemoryStore();
+    const t = await openApp(store);
+    t.events.emit('shop-opened', {});
+    wait(t, 10);
+    t.tracker.goingBackground(10);
+    wait(t, away);
+    if (otherSession) t.tracker.sessionStarted([]);
+    else t.tracker.resumed();
+    expect(closings(t)).toEqual([]);
+    wait(t, 5);
+    t.events.emit('shop-closed', {});
+    expect(closings(t)).toEqual(['tienda | tienda-fin', 'tienda | tienda-sin-compra']);
+    expect(t.values.get('tienda | tienda-fin')).toBe(15);
+    expect(closings(await openApp(store))).toEqual([]);
+  });
+
+  it('el mapa no cuenta el rato fuera', async () => {
+    const t = await openApp(createMemoryStore());
+    t.events.emit('plan-opened', {});
+    wait(t, 10);
+    t.tracker.goingBackground(10);
+    t.clock.time += TRES_HORAS;
+    t.tracker.sessionStarted([]);
+    wait(t, 5);
+    t.events.emit('plan-closed', { seconds: 10_815 });
+    expect(t.values.get('plano | plano-cierra')).toBe(15);
+  });
+
+  it('un almacén que falla no rompe el juego', async () => {
+    const broken: KeyValueStore = { get: () => Promise.reject(new Error('roto')), set: () => Promise.reject(new Error('roto')) };
+    const t = await openApp(broken);
+    t.events.emit('shop-opened', {});
+    expect(() => t.tracker.goingBackground(3)).not.toThrow();
+    expect(() => t.tracker.resumed()).not.toThrow();
+  });
+});

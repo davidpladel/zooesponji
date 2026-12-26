@@ -29,7 +29,7 @@ export const STRINGS_JA: Record<StringKey, string> = {
   'settings.stats': 'とうけい',
   'settings.language': '日本語',
   'credits.madeBy': 'Daniela と Adrián が こころをこめて つくったよ',
-  'credits.copyright': '© 2026 davidpladel · All rights reserved',
+  'credits.copyright': '© 2026-2027 davidpladel · All rights reserved',
   'animal.leon': 'ライオン',
   'animal.cabra': 'ヤギ',
   'animal.pantera': 'クロヒョウ',

@@ -289,6 +289,11 @@ Protocolo (revisado el 2026-11-09 con los cuidados). Cada novedad que el niño p
    que sale sin errores.
 7. Las partidas de los jugadores con IA llevan las estadísticas apagadas (`settings.stats: false` en su escenario).
 
+**Ventanas abiertas al cerrar la app (2.14.0).** Al irse a segundo plano, `GameTracker` guarda en `zooesponji_v3_open`
+(`core/openWindows.ts`) los segundos de la tienda, el libro y el mapa que estén abiertos, y las compras o páginas leídas. Si el jugador
+vuelve sin que la app se cierre, se borra; si se cerró, `tienda-fin`, `libro-fin` y `plano-cierra` salen al abrir el juego otra vez, con
+esa fecha. Con las estadísticas apagadas, se tira. Comer, limpiar y curar siguen sin contarse en ese caso.
+
 ## Jugadores con IA
 
 Niños simulados (5 años sin leer y 10 años que lee) juegan a la versión construida solo con capturas, tocando,
