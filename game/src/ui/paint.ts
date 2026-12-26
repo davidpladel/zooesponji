@@ -4,7 +4,7 @@ import { FONT_STACK, PILL, UI, type PillColor } from './theme';
 type Ctx = CanvasRenderingContext2D;
 
 /** Rectángulo redondeado con arcTo (también en WebView sin roundRect). */
-function roundedPath(ctx: Ctx, x: number, y: number, w: number, h: number, r: number): void {
+export function roundedPath(ctx: Ctx, x: number, y: number, w: number, h: number, r: number): void {
   const k = Math.max(0, Math.min(r, w / 2, h / 2));
   ctx.beginPath();
   ctx.moveTo(x + k, y);
@@ -15,13 +15,13 @@ function roundedPath(ctx: Ctx, x: number, y: number, w: number, h: number, r: nu
   ctx.closePath();
 }
 
-function fill(ctx: Ctx, style: string | CanvasGradient, x: number, y: number, w: number, h: number, r: number): void {
+export function fill(ctx: Ctx, style: string | CanvasGradient, x: number, y: number, w: number, h: number, r: number): void {
   ctx.fillStyle = style;
   roundedPath(ctx, x, y, w, h, r);
   ctx.fill();
 }
 
-function vertical(ctx: Ctx, y0: number, y1: number, top: string, bottom: string): CanvasGradient {
+export function vertical(ctx: Ctx, y0: number, y1: number, top: string, bottom: string): CanvasGradient {
   const gradient = ctx.createLinearGradient(0, y0, 0, y1);
   gradient.addColorStop(0, top);
   gradient.addColorStop(1, bottom);
@@ -39,7 +39,7 @@ export function smooth(scene: Phaser.Scene, key: string): void {
 }
 
 /** Crea la textura una sola vez por clave. */
-function ensure(scene: Phaser.Scene, key: string, w: number, h: number, draw: (ctx: Ctx) => void): string {
+export function ensure(scene: Phaser.Scene, key: string, w: number, h: number, draw: (ctx: Ctx) => void): string {
   if (scene.textures.exists(key)) return key;
   const texture = scene.textures.createCanvas(key, Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h)));
   if (!texture) throw new Error(`No se pudo crear la textura ${key}`);
