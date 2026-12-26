@@ -64,6 +64,8 @@ export interface ArtManifest {
   parque3d: Park3dArt | null;
   /** El del zoo grande (`zoo-grande.tmj`). */
   parque3dGrande: Park3dArt | null;
+  /** Un dibujo quieto de cada animal en 3D, todos en una lámina: el libro y los avisos. */
+  retratos: Portraits | null;
 }
 
 type Loose = Record<string, unknown>;
@@ -225,6 +227,7 @@ export function parseManifest(value: unknown): ArtManifest | null {
     dibujos3d,
     parque3d: parsePark3d(value.parque3d),
     parque3dGrande: parsePark3d(value.parque3dGrande),
+    retratos: parsePortraits(value.retratos),
     props,
     interior,
     acuario,
@@ -242,6 +245,23 @@ export function parseManifest(value: unknown): ArtManifest | null {
     animals,
     decor,
   };
+}
+
+export interface Portraits extends ImageInfo {
+  /** Lado de cada retrato, que van por filas en el orden de `nombres`. */
+  lado: number;
+  /** A qué altura pisan, dentro de su cuadro. */
+  pie: number;
+  nombres: string[];
+}
+
+/** Los retratos, o null si faltan o están mal: entonces salen los dibujos de siempre. */
+function parsePortraits(value: unknown): Portraits | null {
+  const image = asImage(value);
+  if (!image || !isObject(value)) return null;
+  const { lado, pie, nombres } = value;
+  if (typeof lado !== 'number' || !(lado > 0) || typeof pie !== 'number' || !(pie > 0) || !Array.isArray(nombres) || nombres.some((n) => typeof n !== 'string')) return null;
+  return { ...image, lado, pie, nombres: nombres as string[] };
 }
 
 /** El aspecto si su hoja está en el manifiesto; si no, el de su especie (arte importado antes de añadirlo). */

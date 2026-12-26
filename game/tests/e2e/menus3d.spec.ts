@@ -51,3 +51,58 @@ for (const size of [[568, 320], [1280, 800]] as [number, number][])
     expect(toast.x - toast.w / 2).toBeGreaterThanOrEqual(0);
     expect(toast.x + toast.w / 2).toBeLessThanOrEqual(size[0]);
   });
+
+interface Drawn { key: string; frame: string; filled: boolean }
+/** Lo que hay pintado en el libro (también dentro de las fichas): textura, recorte y si es una silueta. */
+const inBook = (page: Page): Promise<Drawn[]> =>
+  page.evaluate(() => {
+    const out: { key: string; frame: string; filled: boolean }[] = [];
+    const walk = (list: Phaser.GameObjects.GameObject[]): void => {
+      for (const o of list) {
+        const image = o as Phaser.GameObjects.Image & { list?: Phaser.GameObjects.GameObject[] };
+        if (image.list) walk(image.list);
+        // 1: el modo de tinte que tapa el dibujo con un solo color.
+        else if (image.texture && image.visible) out.push({ key: image.texture.key, frame: String(image.frame.name), filled: image.tintMode === 1 });
+      }
+    };
+    walk((window as unknown as Lab).__GAME__.scene.getScene('Book').children.list);
+    return out;
+  });
+const portraitsIn = (page: Page): Promise<boolean> => page.evaluate(() => (window as unknown as Lab).__GAME__.textures.exists('madera-retratos'));
+async function needsArt(page: Page): Promise<void> {
+  const manifest = await page.request.get('/art/manifest.json');
+  test.skip(!manifest.ok() || !(await manifest.json()).retratos, 'Solo con los dibujos importados');
+}
+async function openBook(page: Page, id: string): Promise<void> {
+  await page.evaluate((p) => window.__ZOO__!.openBook(p), id);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.bookPage())).toBe(id);
+}
+
+test('libro: el animal sale con su retrato en 3D, el que falta en silueta con la tiendita, y al cerrar se sueltan', async ({ page }) => {
+  await needsArt(page);
+  const errors = await enter(page, 'b', [844, 390], '&mapa=grande');
+  await openBook(page, 'gordi');
+  await expect.poll(async () => (await inBook(page)).filter((d) => d.key === 'madera-retratos')).toEqual([{ key: 'madera-retratos', frame: 'cabra-gordi', filled: false }]);
+  // Al llegar los retratos se repinta, pero la página se cuenta una vez.
+  expect((await page.evaluate(() => window.__ZOO__!.busLog())).filter((e) => e === 'book-page-shown')).toHaveLength(1);
+  await page.evaluate(() => window.__ZOO__!.bookNext());
+  await expect.poll(async () => (await inBook(page)).filter((d) => d.key === 'madera-retratos')).toEqual([{ key: 'madera-retratos', frame: 'cabra', filled: true }]);
+  expect((await inBook(page)).some((d) => d.key.includes('tienda_fachada'))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => portraitsIn(page)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('libro: tocar la ficha de la granja lleva a su portadilla, y al cambiar de tamaño sigue en su página', async ({ page }) => {
+  await needsArt(page);
+  const errors = await enter(page, 'b', [568, 320], '&mapa=grande');
+  await openBook(page, 'index');
+  const card = (await page.evaluate(() => window.__ZOO__!.bookIndexPos('granja')))!;
+  await page.mouse.click(card.x, card.y);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.bookPage())).toBe('chapter-granja');
+  expect((await inBook(page)).filter((d) => d.key.includes('jaula_'))).toHaveLength(4);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => window.__ZOO__!.bookPage())).toBe('chapter-granja');
+  expect(errors).toEqual([]);
+});

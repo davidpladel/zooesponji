@@ -62,18 +62,18 @@ y `tests/e2e/menus3d.spec.ts`.
 **Ficheros:** repo privado: `art-work/menus-3d/retratos.py`. Aquí: `scripts/import-art.ts`, `src/art/manifest.ts`, `src/art/art.ts`, `src/scenes/BookScene.ts`; crear
 `src/ui/bookArt.ts`, `src/core/bookGround.ts` y `tests/unit/bookArt.test.ts`.
 
-- [ ] `retratos.py`, a partir de `recortes.py`: `quieto0` de cada `<look>-comida`, recortado a 256×256 con los pies a la misma altura y el tamaño de `SIZE_3D`; `retratos.webp` y
+- [x] `retratos.py`, a partir de `recortes.py`: `quieto0` de cada `<look>-comida`, recortado a 256×256 con los pies a la misma altura y el tamaño de `SIZE_3D`; `retratos.webp` y
   `retratos.json` (`{ ancho, alto, lado, nombres: string[] }`). Mirar la lámina entera antes de seguir.
-- [ ] Manifiesto: `retratos` opcional. Si falta o está mal, `null`, y el libro sale con los dibujos de siempre.
-- [ ] Unitaria: cada animal de `BOOK_PAGES` tiene retrato (salvo delfines y Luna), con los nombres propios de `OWN_LOOK_3D`; cada recinto tiene suelo en `bookGround`.
-- [ ] `bookArt.ts`: `bookPicture(scene, page, box, unlocked)` (retrato, o silueta con el mismo recorte), `penMedal(scene, penId, size)` (el cartel `jaula_*`; el acuario, su fachada) y
+- [x] Manifiesto: `retratos` opcional. Si falta o está mal, `null`, y el libro sale con los dibujos de siempre.
+- [x] Unitaria: cada animal de `BOOK_PAGES` tiene retrato (salvo delfines y Luna), con los nombres propios de `OWN_LOOK_3D`; cada recinto tiene suelo en `bookGround`.
+- [x] `bookArt.ts`: `bookPicture(scene, page, box, unlocked)` (retrato, o silueta con el mismo recorte), `penMedal(scene, penId, size)` (el cartel `jaula_*`; el acuario, su fachada) y
   `groundTexture(scene, kind, w, h)`. `picture()` de `BookScene` la llama con la vista nueva y, si no, hace lo de hoy.
-- [ ] Cargar `retratos` al abrir y soltarlo al cerrar. Mientras llega, el dibujo de siempre; al llegar, se repinta **esa** página una vez, sin repetir el aviso `book-page-shown`.
-- [ ] Páginas: medallón en vez de cinta, lomo, monedas, puntitos. Con más de 10 páginas en el capítulo, los puntitos son los del recinto; nunca más de 8.
-- [ ] Cerrado: silueta, candado y tiendita. Índice: fichas de 3 en 3 con barra. Portadilla: los medallones de sus recintos.
-- [ ] De juego: Gordi comprada sale con su retrato; sin comprar, silueta y tiendita; tocar la ficha de Granja lleva a su portadilla; cambio de tamaño en la página 5, sigue en la 5 y un solo
+- [x] Cargar `retratos` al abrir y soltarlo al cerrar. Mientras llega, el dibujo de siempre; al llegar, se repinta **esa** página una vez, sin repetir el aviso `book-page-shown`.
+- [x] Páginas: medallón en vez de cinta, lomo, monedas, puntitos. Con más de 10 páginas en el capítulo, los puntitos son los del recinto; nunca más de 8.
+- [x] Cerrado: silueta, candado y tiendita. Índice: fichas de 3 en 3 con barra. Portadilla: los medallones de sus recintos.
+- [x] De juego: Gordi comprada sale con su retrato; sin comprar, silueta y tiendita; tocar la ficha de Granja lleva a su portadilla; cambio de tamaño en la página 5, sigue en la 5 y un solo
   aviso; cerrar suelta la textura; 568×320 y árabe, nada se pisa.
-- [ ] Repetir `-g libro` en `shop.spec.ts`, `polish.spec.ts` y `zoo-grande.spec.ts`. Commit `feat(libro): los animales en 3D, medallones y un índice sin letras`.
+- [x] Repetir `-g libro` en `shop.spec.ts`, `polish.spec.ts` y `zoo-grande.spec.ts`. Commit `feat(libro): los animales en 3D, medallones y un índice sin letras`.
 
 ### Parte 3: el mapa
 

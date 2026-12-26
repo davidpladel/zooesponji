@@ -25,6 +25,17 @@ describe('parseManifest', () => {
     expect(parseManifest({ ...valid(), parque: { pavo: { file: 'x.png' } } })).toBeNull();
   });
 
+  it('retratos: sin ellos, o mal hechos, el resto del arte sigue valiendo', () => {
+    const retratos = { file: 'retratos.webp', width: 512, height: 256, lado: 256, pie: 250, nombres: ['leon', 'cabra'] };
+    expect(parseManifest({ ...valid(), retratos })?.retratos).toEqual(retratos);
+    expect(parseManifest(valid())?.retratos).toBeNull();
+    for (const bad of [{ ...retratos, lado: 0 }, { ...retratos, nombres: [3] }, { file: 'x' }, 'x']) {
+      const m = parseManifest({ ...valid(), retratos: bad });
+      expect(m).not.toBeNull();
+      expect(m!.retratos).toBeNull();
+    }
+  });
+
   it('acepta un manifiesto completo', () => {
     expect(parseManifest(valid())?.animals.panda.frameWidth).toBe(32);
   });

@@ -143,10 +143,11 @@ export function addPanel(scene: Phaser.Scene, x: number, y: number, w: number, h
 /** Cartel de título, pensado para montarse sobre el borde de arriba del panel. */
 export function addRibbonTitle(scene: Phaser.Scene, x: number, y: number, w: number, h: number, text: string): Phaser.GameObjects.Container {
   const ribbon = scene.add.container(x, y);
-  ribbon.add(centered(scene.add.image(0, 0, newLook() ? plaqueTexture(scene, w, h) : ribbonTexture(scene, w, h)), h));
+  const plate = centered(scene.add.image(0, 0, newLook() ? plaqueTexture(scene, w, h) : ribbonTexture(scene, w, h)), h);
+  ribbon.add(plate);
   const label = addUiText(scene, 0, 0, '', textStyle(10)).setOrigin(0.5);
   ribbon.add(label);
-  ribbon.setSize(w, h).setData('label', label).setDepth(25);
+  ribbon.setSize(w, h).setData({ label, plate }).setDepth(25);
   setRibbonText(ribbon, text);
   return ribbon;
 }
@@ -161,6 +162,11 @@ export function setRibbonText(ribbon: Phaser.GameObjects.Container, text: string
     label.setStyle(textStyle(size));
   }
   markBox(label, ribbon.width * 0.88);
+  if (!newLook()) return;
+  // La tablilla mide lo que su texto: una tabla enorme para «Índice» pesa mucho.
+  const plate = ribbon.getData('plate') as Phaser.GameObjects.Image;
+  const w = Math.min(ribbon.width, Math.ceil((label.width + ribbon.height * 1.3) / 16) * 16);
+  centered(plate.setTexture(plaqueTexture(ribbon.scene, w, ribbon.height)), ribbon.height);
 }
 
 /** Chapa roja de cerrar. Se ve de `size` px, pero responde en al menos 64 px. */

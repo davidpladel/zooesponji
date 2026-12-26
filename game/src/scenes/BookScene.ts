@@ -1,16 +1,23 @@
 import { bigDolphinKey, dolphinLookKey } from '../world/tankArt';
 import * as Phaser from 'phaser';
 import { ART_KEYS, animalKey, companionKey, foodKey, getArt, idleFrame, lookOr, petKey, propKey } from '../art/art';
-import { bookStartPage, chapterProgress, isBookComplete, isContentPage, isPageUnlocked, pageCoins, pagePosition, type PageCoins } from '../core/book';
+import { bookStartPage, chapterProgress, isBookComplete, isContentPage, isPageUnlocked, pageCoins, pageDots, pagePosition, type PageCoins } from '../core/book';
 import type { Vec } from '../core/movement';
 import { ANIMALS, isTankSpecies } from '../data/animals';
 import { FOODS } from '../data/foods';
 import { BOOK_BACK_ID, BOOK_CHAPTERS, BOOK_PAGES, CHAPTER_PENS, chapterPageId, chapterTitleKey, type BookPage, type ChapterId } from '../data/book';
+import { PEN_GROUND, penOfPage, portraitOf } from '../core/bookGround';
+import { penCount } from '../core/economy';
 import { findResident } from '../data/pens';
 import { t, type StringKey } from '../data/strings';
 import { sfx } from '../systems/audio';
 import { bus, type BookPageKind } from '../systems/events';
+import { getLanguage, isRtl } from '../systems/language';
 import { getSession } from '../systems/session';
+import { FOOT, addDots, addProgressBar, groundTexture, holdPortraits, keeperPortrait, penMedal, portraitImage } from '../ui/bookArt';
+import { addIcon } from '../ui/icons';
+import { newLook } from '../ui/look';
+import { fitted, parkCut } from '../ui/parkCut';
 import { makePressable } from '../ui/press';
 import { textStyle } from '../ui/theme';
 import { addEmoji, addUiText } from '../ui/text';
@@ -49,6 +56,8 @@ export class BookScene extends Phaser.Scene {
   private ribbon!: Phaser.GameObjects.Container;
   /** Con el índice abierto: dónde está en pantalla la fila de cada capítulo. */
   private readonly indexRows = new Map<ChapterId, Vec>();
+  /** ¿La página abierta era nueva al llegar a ella? Se pinta su ✨ aunque se repinte. */
+  private isNew = false;
 
   constructor() {
     super('Book');
@@ -102,6 +111,8 @@ export class BookScene extends Phaser.Scene {
       this.input.off(Phaser.Input.Events.POINTER_UP, this.onUp, this);
     });
     this.showPage();
+    // Los retratos llegan enseguida: mientras, el dibujo de siempre. Al llegar se repinta la página, sin contarla otra vez.
+    if (newLook()) holdPortraits(this, () => this.paintPage());
   }
 
   close(): void {
@@ -160,18 +171,30 @@ export class BookScene extends Phaser.Scene {
   }
 
   private showPage(): void {
-    for (const obj of this.content) obj.destroy();
-    this.content = [];
-    this.indexRows.clear();
     const page = this.pages[this.index]!;
-    // Sin flecha hacia donde no hay más páginas.
-    this.arrows[0]?.setVisible(this.index > 0);
-    this.arrows[1]?.setVisible(this.index < this.pages.length - 1);
     void getSession().setBookPage(page.id);
     // La portada lleva el logo, no un personaje: no cuenta como página leída.
     const passing = !isContentPage(page) || page.picture.kind === 'logo';
     const kind: BookPageKind = passing ? 'paso' : isPageUnlocked(getSession().state, page) ? 'contenido' : 'bloqueada';
     bus.emit('book-page-shown', { pageId: page.id, kind });
+    this.isNew = kind !== 'bloqueada' && isContentPage(page) && !getSession().book.seen.includes(page.id);
+    this.paintPage();
+    if (this.isNew) void getSession().readPages([page.id]);
+    if (page.id === BOOK_BACK_ID) this.confetti();
+  }
+
+  private paintPage(): void {
+    for (const obj of this.content) {
+      this.tweens.killTweensOf(obj);
+      obj.destroy();
+    }
+    this.content = [];
+    this.indexRows.clear();
+    this.ribbon.setVisible(true);
+    const page = this.pages[this.index]!;
+    // Sin flecha hacia donde no hay más páginas.
+    this.arrows[0]?.setVisible(this.index > 0);
+    this.arrows[1]?.setVisible(this.index < this.pages.length - 1);
     if (page.role === 'index') this.showIndex();
     else if (page.role === 'divider') this.showDivider(page);
     else this.showContent(page);
@@ -192,6 +215,10 @@ export class BookScene extends Phaser.Scene {
     const state = getSession().state;
     this.heading(t('book.index.title'));
     const chapters = BOOK_CHAPTERS.filter((chapter) => CHAPTER_PENS[chapter].length > 0);
+    if (newLook() && parkCut(this, 'acuario_fachada')) {
+      this.showCards(chapters);
+      return;
+    }
     // Con más de 5 capítulos (el acuario, 2.13.0), en dos columnas: en una, la letra no cabía en pantallas bajas.
     const cols = chapters.length > 5 ? 2 : 1;
     const rows = Math.ceil(chapters.length / cols);
@@ -221,19 +248,66 @@ export class BookScene extends Phaser.Scene {
     });
   }
 
+  /** Índice sin letras: una ficha por capítulo con el medallón de su primer recinto y una barra que se llena. En gris, si aún no hay nadie. */
+  private showCards(chapters: readonly ChapterId[]): void {
+    const p = this.panel;
+    const state = getSession().state;
+    const cols = 3;
+    const rows = Math.ceil(chapters.length / cols);
+    const rtl = isRtl(getLanguage());
+    const stepX = (p.width * 0.9) / cols;
+    const stepY = (p.height * 0.8) / rows;
+    const [w, h] = [stepX * 0.92, stepY * 0.88];
+    chapters.forEach((chapter, i) => {
+      const x = p.centerX + ((i % cols) - (cols - 1) / 2) * stepX * (rtl ? -1 : 1);
+      const y = p.y + p.height * 0.13 + (Math.floor(i / cols) + 0.5) * stepY;
+      const { n, total } = chapterProgress(state, chapter);
+      const card = this.add.container(x, y).setSize(w, h);
+      const medal = penMedal(this, CHAPTER_PENS[chapter][0]!, h * 0.62, n === 0)!;
+      card.add([tileImage(this, w, h), medal.setY(-h * 0.12), addProgressBar(this, 0, h * 0.34, w * 0.76, Math.max(8, h * 0.1), n / total, rtl)]);
+      // Un deslizamiento pasa página; solo un toque abre el capítulo.
+      makePressable(card, (pointer) => {
+        if (pointer.getDistance() > SWIPE_PX) return;
+        bus.emit('book-index', { chapter });
+        this.goTo(chapterPageId(chapter));
+      });
+      this.content.push(card);
+      this.indexRows.set(chapter, { x, y });
+    });
+  }
+
+  /** Portadilla con los medallones de todos sus recintos (en gris, los que faltan), el nombre y la barra. Falso si no hay medallones. */
+  private showMedals(page: BookPage): boolean {
+    const pens = CHAPTER_PENS[page.chapter];
+    if (!newLook() || !parkCut(this, 'acuario_fachada')) return false;
+    const p = this.panel;
+    const state = getSession().state;
+    const rtl = isRtl(getLanguage());
+    const step = Math.min((p.width * 0.86) / pens.length, p.height * 0.62);
+    const size = Math.min(step * 0.86, p.height * (pens.length === 1 ? 0.54 : 0.46));
+    pens.forEach((penId, i) => {
+      const medal = penMedal(this, penId, size, penCount(state, penId) === 0);
+      if (medal) this.content.push(medal.setPosition(p.centerX + (i - (pens.length - 1) / 2) * step * (rtl ? -1 : 1), p.y + p.height * 0.42));
+    });
+    const { n, total } = chapterProgress(state, page.chapter);
+    this.content.push(addProgressBar(this, p.centerX, p.y + p.height * 0.82, p.width * 0.5, Math.max(12, p.height * 0.05), n / total, rtl));
+    return true;
+  }
+
   /** Portadilla de un capítulo: su nombre, su primer animal y cuántos amigos tienes ya en él. */
   private showDivider(page: BookPage): void {
     const chapter = t(chapterTitleKey(page.chapter));
     this.heading(chapter);
+    if (this.showMedals(page)) return;
     this.spread(page, true, chapter, t('book.chapter.count', chapterProgress(getSession().state, page.chapter)), null);
   }
 
   private showContent(page: BookPage): void {
     const session = getSession();
     const unlocked = isPageUnlocked(session.state, page);
-    const isNew = unlocked && isContentPage(page) && !session.book.seen.includes(page.id);
     // El cartel dice en qué capítulo estás; el nombre del animal va en la hoja del texto.
     this.heading(t(chapterTitleKey(page.chapter)));
+    this.medal(page);
     // Número de página dentro del capítulo ("3 de 18"). La contraportada no lleva.
     const position = page.id === BOOK_BACK_ID ? null : pagePosition(page);
     const tile = this.spread(
@@ -244,7 +318,7 @@ export class BookScene extends Phaser.Scene {
       position ? t('book.count', position) : null,
     );
 
-    if (isNew) {
+    if (this.isNew) {
       // En la esquina de la ficha del dibujo, por encima de ella.
       const corner = tile.getTopRight();
       const badge = this.add
@@ -253,9 +327,17 @@ export class BookScene extends Phaser.Scene {
         .setDepth(tile.depth + 2);
       this.tweens.add({ targets: badge, scale: 1.3, duration: 500, yoyo: true, repeat: -1 });
       this.content.push(badge);
-      void session.readPages([page.id]);
     }
-    if (page.id === BOOK_BACK_ID) this.confetti();
+  }
+
+  /** Con los menús nuevos, arriba va el medallón del recinto en vez del nombre del capítulo. */
+  private medal(page: BookPage): void {
+    const pen = newLook() ? penOfPage(page) : null;
+    if (!pen) return;
+    const medal = penMedal(this, pen, Phaser.Math.Clamp(this.scale.height * 0.19, 56, 110));
+    if (!medal) return;
+    this.ribbon.setVisible(false);
+    this.content.push(medal.setPosition(this.panel.centerX, this.panel.y + this.panel.height * 0.01).setDepth(25));
   }
 
   /**
@@ -263,29 +345,39 @@ export class BookScene extends Phaser.Scene {
    * Devuelve la ficha del dibujo.
    */
   private spread(page: BookPage, unlocked: boolean, title: string, text: string, footer: string | null): Phaser.GameObjects.Image {
+    const wood = newLook();
+    // Con los menús nuevos, puntitos en vez de «3 de 18», si son pocos.
+    const dots = wood ? pageDots(page) : null;
+    if (dots) footer = null;
     const p = this.panel;
     const size = this.titleSize();
     const leftX = p.x + p.width * 0.27;
     const rightX = p.x + p.width * 0.72;
     const columnW = p.width * 0.42;
     // Lomo del libro.
-    this.content.push(this.add.rectangle(p.centerX, p.y + p.height * 0.54, Math.max(2, p.width * 0.005), p.height * 0.74, 0xf0d9a8));
+    if (wood) this.spine();
+    else this.content.push(this.add.rectangle(p.centerX, p.y + p.height * 0.54, Math.max(2, p.width * 0.005), p.height * 0.74, 0xf0d9a8));
 
     // Con monedas (páginas de un animal), el dibujo sube y debajo van sus monedas.
     const coins = pageCoins(page);
-    const pictureObjects = this.picture(page, leftX, p.y + p.height * (coins ? 0.45 : 0.54), p.height * (coins ? 0.44 : 0.5), unlocked, p.width * 0.36);
+    const pictureObjects = wood
+      ? this.photo(page, leftX, p.y + p.height * (coins ? 0.41 : 0.5), p.width * 0.4, p.height * (coins ? 0.58 : 0.74), unlocked)
+      : this.picture(page, leftX, p.y + p.height * (coins ? 0.45 : 0.54), p.height * (coins ? 0.44 : 0.5), unlocked, p.width * 0.36);
     this.content.push(...pictureObjects);
     if (coins) this.coinRows(coins, unlocked, leftX, p.y + p.height * 0.78, p.y + p.height * 0.88, Math.round(size * 0.95));
 
-    const heading = addUiText(this, rightX, p.y + p.height * 0.17, title, {
+    // Lo que falta: un candado y la tiendita, que es donde se consigue.
+    const signs = wood && !unlocked ? this.lockedSigns(rightX, p.y + p.height * 0.27, p.height * 0.24) : 0;
+    const heading = addUiText(this, rightX, p.y + p.height * 0.17 + signs, title, {
       ...textStyle(Math.round(size * 1.15), '#5d4037'),
       strokeThickness: 0,
       align: 'center',
       wordWrap: wrapStyle(columnW),
     }).setOrigin(0.5, 0);
     const textTop = heading.y + heading.height + p.height * 0.03;
-    const textBottom = p.bottom - p.height * (footer ? 0.14 : 0.07);
+    const textBottom = p.bottom - p.height * (footer || dots ? 0.14 : 0.07);
     this.content.push(heading, this.fitText(text, rightX, textTop, columnW, textBottom - textTop, size));
+    if (dots) this.content.push(addDots(this, rightX, p.bottom - p.height * 0.09, Math.max(9, p.height * 0.032), dots));
     if (footer) {
       this.content.push(
         // Número de página: informa, no hace falta leerlo. Pequeño a propósito.
@@ -333,6 +425,54 @@ export class BookScene extends Phaser.Scene {
     const label = addUiText(this, x, y, text, { ...textStyle(size, '#3e2723'), strokeThickness: 0, align: 'center', wordWrap: wrapStyle(width), lineSpacing: 4 }).setOrigin(0.5, 0);
     for (let s = size; label.height > maxHeight && s > MIN_TEXT_PX; s -= 2) label.setFontSize(s - 2);
     return label;
+  }
+
+  /** El pliegue entre las dos hojas. */
+  private spine(): void {
+    const p = this.panel;
+    const g = this.add.graphics();
+    const top = p.y + p.height * 0.05;
+    const h = p.height * 0.9;
+    const w = p.width * 0.035;
+    g.fillGradientStyle(0x7a4a1c, 0x7a4a1c, 0x7a4a1c, 0x7a4a1c, 0, 0.3, 0, 0.3).fillRect(p.centerX - w, top, w, h);
+    g.fillGradientStyle(0x7a4a1c, 0x7a4a1c, 0x7a4a1c, 0x7a4a1c, 0.3, 0, 0.3, 0).fillRect(p.centerX, top, w, h);
+    this.content.push(g);
+  }
+
+  /** Candado y tiendita, uno al lado del otro. Devuelve lo que baja el texto. */
+  private lockedSigns(x: number, y: number, size: number): number {
+    const shop = parkCut(this, 'tienda_fachada');
+    this.content.push(addIcon(this, shop ? x - size * 0.72 : x, y, 'lock', size * 0.62, 0x8d6e4a));
+    if (shop) this.content.push(this.add.image(x + size * 0.42, y, fitted(this, shop, size * 1.25)));
+    return this.panel.height * 0.24;
+  }
+
+  /**
+   * La foto de la página con los menús nuevos: el animal en 3D sobre el suelo de su recinto (o su silueta, si falta). Sin su retrato, el
+   * dibujo de siempre en esa misma foto.
+   */
+  private photo(page: BookPage, x: number, y: number, w: number, h: number, unlocked: boolean): Phaser.GameObjects.GameObject[] {
+    const pic = page.picture;
+    if (pic.kind === 'logo') return this.picture(page, x, y, h * 0.8, unlocked, w * 0.86);
+    const pen = penOfPage(page);
+    const frame = this.add.image(x, y, groundTexture(this, pen ? PEN_GROUND[pen] : 'hierba', w, h));
+    const foot = y - h / 2 + h * FOOT;
+    const arch = pic.kind === 'gate' ? parkCut(this, 'arco') : null;
+    const drawn =
+      pic.kind === 'keeper'
+        ? keeperPortrait(this, x, foot, h * 0.74)
+        : arch
+          ? this.add.image(x, foot, fitted(this, arch, Math.min(w * 0.88, h * 0.95))).setOrigin(0.5, 1)
+          : portraitImage(this, portraitOf(page), x, foot, Math.min(w * 0.96, h * 0.9));
+    if (!drawn) {
+      const [old, obj] = this.picture(page, x, y, h * 0.7, unlocked, w * 0.8);
+      old!.destroy();
+      return [frame, obj!];
+    }
+    if (!unlocked) drawn.setTint(0x7a6248).setTintMode(Phaser.TintModes.FILL);
+    // Respira, sin despegarse del suelo.
+    else if (!arch) this.tweens.add({ targets: drawn, scaleY: drawn.scaleY * 1.02, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    return [frame, drawn];
   }
 
   /** Dibujo grande de la página. Bloqueada: silueta oscura, como en las colecciones de otros juegos. */

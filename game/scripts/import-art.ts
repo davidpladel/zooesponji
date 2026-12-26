@@ -162,6 +162,15 @@ function park(folder: string, prefix: string, map: string): unknown {
 const parque3d = park('juego', 'parque3d', 'zoo');
 const parque3dGrande = park('juego-grande', 'parque3d-grande', 'zoo-grande');
 
+// La lámina de retratos del libro (`art-work/menus-3d/retratos.py`).
+function portraits(): unknown {
+  const dir = join(artWork, 'menus-3d', 'juego');
+  if (!existsSync(join(dir, 'retratos.json'))) return undefined;
+  const info = JSON.parse(readFileSync(join(dir, 'retratos.json'), 'utf8')) as { file: string };
+  writeFileSync(join(outDir, info.file), readFileSync(join(dir, info.file)));
+  return info;
+}
+
 const manifest = {
   version: 1,
   terrain: { file: save(terrain, 'terrain.png'), columns: config.terrain.columns },
@@ -182,6 +191,7 @@ const manifest = {
   dibujos3d,
   parque3d,
   parque3dGrande,
+  retratos: portraits(),
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Arte importado en ${outDir}`);

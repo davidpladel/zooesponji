@@ -75,6 +75,19 @@ export function pagePosition(page: BookPage): { n: number; total: number } | nul
   return { n: pages.findIndex((p) => p.id === page.id) + 1, total: pages.length };
 }
 
+/** Más puntitos que estos no se cuentan de un vistazo. */
+const MAX_DOTS = 8;
+
+/** Los puntitos de una página (menús nuevos): los de su capítulo o, si son muchos, los de su recinto. Null: no lleva. */
+export function pageDots(page: BookPage): { n: number; total: number } | null {
+  if (!isContentPage(page)) return null;
+  const pen = page.unlock && 'penId' in page.unlock ? page.unlock.penId : null;
+  const chapter = contentOf(page.chapter);
+  const group = chapter.length <= MAX_DOTS ? chapter : chapter.filter((p) => pen && p.unlock && 'penId' in p.unlock && p.unlock.penId === pen);
+  const n = group.findIndex((p) => p.id === page.id) + 1;
+  return n > 0 && group.length > 1 && group.length <= MAX_DOTS ? { n, total: group.length } : null;
+}
+
 /** Desde esta entrada a la tienda (o desde que se abre por primera vez), el libro está siempre a la vista. */
 export const BOOK_NOTICE_VISITS = 3;
 
