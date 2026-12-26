@@ -28,6 +28,8 @@ export interface RoomLook {
   open?: number;
   /** Luces que pone la escena a mano, porque su sitio cambia. */
   loose?: readonly string[];
+  /** Lo que tiene despejado a la izquierda (px de la sala), si es menos que `SIDE`: se repite en espejo cuantas veces haga falta. */
+  clear?: number;
 }
 
 /**
@@ -53,7 +55,7 @@ export class Room3d {
     private readonly look: RoomLook,
   ) {
     this.art = roomArt(scene, name);
-    this.drawBack(look.plain);
+    this.drawBack(look.plain, look.clear);
     if (!this.art) return;
     this.grow(look.open ?? Infinity);
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
@@ -84,7 +86,7 @@ export class Room3d {
   }
 
   /** El fondo y, a su alrededor, la pared y el suelo siguen hasta el borde de la pantalla: sin bandas negras. */
-  private drawBack(plain: PlainColors): void {
+  private drawBack(plain: PlainColors, clear?: number): void {
     const { width, height } = this.scene.scale;
     const { offsetX: x, offsetY: y } = this.layout;
     const [w, h] = [W * this.s, H * this.s];
@@ -102,13 +104,16 @@ export class Room3d {
     const texture = this.scene.textures.get(key);
     const { width: tw, height: th } = this.art.fondo;
     // A los lados, otra vez su lado izquierdo, que está despejado (junto a él, como en un espejo); arriba y abajo, su última fila estirada: pared, zócalo y tablas siguen.
-    const side = Math.min(SIDE, x / this.s);
+    const side = Math.min(clear ?? SIDE, x / this.s);
+    const times = clear ? Math.ceil(x / (clear * this.s)) : 1;
+    const step = side * this.s;
     const cut = Math.round((side / W) * tw);
     const columns: [string, number, number, number, number, boolean][] = [
       ['centro', 0, tw, x, w, false],
-      ['izquierda', 0, cut, x - side * this.s, side * this.s, true],
-      ['izquierda', 0, cut, x + w, side * this.s, false],
     ];
+    for (let i = 0; i < times; i++) {
+      columns.push(['izquierda', 0, cut, x - (i + 1) * step, step, i % 2 === 0], ['izquierda', 0, cut, x + w + i * step, step, i % 2 === 1]);
+    }
     const rows: [string, number, number, number, number][] = [
       ['alto', 2, 2, 0, y],
       ['medio', 0, th, y, h],

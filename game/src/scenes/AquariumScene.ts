@@ -45,10 +45,12 @@ const FACES: readonly CosaName[] = ['sorprendida', 'ojos_estrella', 'contenta', 
 /** La sala lisa, si no llegan sus dibujos. */
 const PLAIN = { wall: 0x17507a, skirting: 0x1b4a6b, floor: 0x1d3f5a };
 const PLAIN_WATER = 0x2c9ccb;
+/** Hasta aquí (px de la sala) no hay aros en el suelo: es lo que se repite a los lados en pantallas anchas. */
+const CLEAR = 60;
 /** En 3D: lo que mide un delfín del cristal (su cuadro, px de la sala), cuánto más grandes que en el parque salen los visitantes y su azul, a contraluz. */
 const GLASS_DOLPHIN_W = 26;
 const PEOPLE_ZOOM = 38 / 35;
-const BACKLIGHT = 0x8296cc;
+const BACKLIGHT = 0x5f78b4;
 /** Los visitantes de la sala andan a esta velocidad (px de la sala por segundo), como los del zoo. */
 const PERSON_SPEED = 30;
 
@@ -182,7 +184,7 @@ export class AquariumScene extends Phaser.Scene {
     const cached = this.cache.tilemap.get(MAPS.aquarium) as { data?: TiledMap } | undefined;
     const map = cached?.data ?? null;
     this.inside = (map ? readAquariumInterior(map) : null) ?? FALLBACK;
-    this.interior = new ShopInterior(this, map, { room: 'aquarium', spots: toInteriorSpots(map, this.inside), sala: { name: 'acuario', plain: PLAIN } });
+    this.interior = new ShopInterior(this, map, { room: 'aquarium', spots: toInteriorSpots(map, this.inside), sala: { name: 'acuario', plain: PLAIN, clear: CLEAR } });
     const base = map ? buildWalkGrid(map) : openInteriorGrid();
     this.grid = shopWalkGrid(base, []);
     this.drawGlass();

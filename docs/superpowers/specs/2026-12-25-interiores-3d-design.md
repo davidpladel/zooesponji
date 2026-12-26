@@ -305,6 +305,26 @@ peana y andando) y los delfines en la peana.
 - **Estadísticas:** ninguna nueva; siguen `clinic-opened` y `clinic-closed`.
 - **Pruebas:** `tests/e2e/clinica3d.spec.ts` (tres casos) y el contenido de la lámina en `roomPlan.test.ts`.
 
+## Estado del acuario (2026-12-26)
+
+Montado con `?vista=b`, con los dibujos buenos. Falta que David lo vea.
+
+- **Sala:** marco de barco, medusas, ojos de buey, bancos de ola y aros en el suelo. El suelo se repite en espejo a los lados (`clear`, en `Room3d.ts`) sin repetir los aros.
+- **Cristal:** el agua ya montada y los delfines en pequeño. Se toca y se abre igual que antes.
+- **Visitantes:** los que pasean solos, en 3D y teñidos de azul (`world/RoomFigure.ts`), con las caritas nuevas.
+- **Pecera** (`world/tank3d.ts`, `core/tankPlan.ts`): capas, algas que se mecen, línea del agua, burbujas y rayos. Solo se cargan los delfines que se tienen y se sueltan al cerrar.
+- **Delfines:** 27 posturas de 240×160, no 28 de 384×256; así los cuatro ocupan lo que antes uno y medio. El dibujo de cada momento lo elige `core/dolphinPose.ts`.
+  El delfín pasa entre las dos mitades del aro.
+- **Libro y tienda:** los cuatro retratos van en la lámina de todos (`menus-3d/retratos.py`). Mientras llega, se ve el agua o la peana vacía, nunca el emoji.
+- **Estadísticas:** ninguna nueva. No cambia lo que se puede tocar; valen `aquarium-opened`, `tank-opened`, `dolphin-played` y `dolphin-ate`.
+- **Pruebas:** `dolphinPose.test.ts`, `tankPlan.test.ts` y `tests/e2e/acuario3d.spec.ts` (tres casos, **escrita y sin lanzar**).
+  `bookArt.test.ts` decía que los delfines no tienen retrato; ahora lo tienen, y por eso esa línea ha cambiado.
+- **Pendiente:**
+  - Burbuja y Ola: el libro dice colores que ya no son los del dibujo. Los textos nuevos esperan el sí de David.
+  - Medir la memoria en el móvil. Calculado: 29,5 MB con sala, pecera y los cuatro.
+  - En el zoo pequeño, el medallón del acuario en el libro es la caja a rayas: la cúpula solo está en la lámina del zoo grande.
+  - Las pruebas de `acuario.spec.ts` miran la vista de siempre: decidir qué se hace con ellas cuando la nueva sea la única.
+
 ## Dudas para David
 
 1. **¿Un póster por recinto o uno por animal?** Recomiendo **por recinto (13)**: caben grandes y se entienden. Con más de cincuenta serían sellos.

@@ -121,14 +121,17 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Interiores:** tienda, clínica y acuario, cada uno en su sesión. Decoración nueva, toda con Blender (David, 2026-12-25). Spec: `2026-12-25-interiores-3d-design.md`.
   - Spec escrita (2026-12-25): [interiores](../specs/2026-12-25-interiores-3d-design.md). Valen sus seis recomendaciones.
   - [x] **Tienda** (2026-12-26): dibujos aprobados por David y código montado, con `?vista=b`. Falta lanzar sus pruebas de juego y que David la vea en el móvil.
-    Luna, también en 3D desde el 2026-12-26. El delfín no tiene retrato para su peana.
+    Luna, también en 3D desde el 2026-12-26. El delfín ya tiene retrato para su peana.
   - [ ] **Clínica** (2026-12-26): código montado con `?vista=b`, dibujos buenos puestos y sus tres pruebas de juego pasadas (con los de muestra). Falta que David la vea.
+  - [ ] **Acuario** (2026-12-26): sala, pecera, juguetes y los cuatro delfines montados con `?vista=b`; delfines también en el libro y la tienda.
+    Falta que David lo vea, lanzar `acuario3d.spec.ts`, su sí a los textos de Burbuja y Ola, y medir la memoria en el móvil.
+    En el zoo pequeño, el medallón del libro sigue con el edificio antiguo.
   - [x] Mirar cómo son las tiendas de verdad: recuerdos, estanterías y cartelería.
   - [x] **Cruz de la clínica por dentro:** verde con huella, en el farolillo de la pared (2026-12-26).
   - [x] Pósters de los animales que ya se tienen: la tienda va creciendo con el zoo.
   - [ ] Animaciones pequeñas dentro.
   - [ ] Muy visual: muchos niños no leen. Texto, solo de adorno y nunca necesario.
-- [ ] **Delfines y acuario:** hablarlo con David antes de empezar.
+- [x] **Delfines y acuario:** decidido por David el 2026-12-26: mismos cuatro y mismo juego, con dibujos nuevos.
 - [x] **Monta en 3D de la cuidadora** (David la pide el 2026-12-25; hecha el 2026-12-26, `2026-12-25-monta-3d-design.md`): el caballo montado es el mismo que suelto. Falta que David la vea.
 - [x] **Visitantes montados en 3D** (2026-12-26), con la vista nueva. Con la de siempre siguen sobre el caballo de siempre.
 - [ ] Ardillas y pavos reales del parque: siguen con el dibujo de siempre; preguntar a David si pasan a 3D.

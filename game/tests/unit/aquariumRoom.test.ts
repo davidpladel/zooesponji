@@ -116,4 +116,17 @@ describe('visitantes de la sala: entran, miran y salen', () => {
     const after = roomChange(roomLeft(full, 3), () => 0.99, 4, 6, 4);
     expect(after.length).toBeLessThanOrEqual(3);
   });
+
+  it('no hay dos iguales a la vez, mientras haya de sobra; con un solo aspecto, se repite', () => {
+    for (let seed = 0; seed < 60; seed++) {
+      let x = seed / 60;
+      const rng = () => (x = (x * 9301 + 0.2113) % 1);
+      let people = initialRoomVisitors(rng, 4, 6);
+      for (let i = 0; i < 12; i++) {
+        expect(new Set(people.map((v) => v.look)).size).toBe(people.length);
+        people = roomChange(people, rng, 4, 6, 100 + i).filter((v) => v.phase !== 'sale');
+      }
+    }
+    expect(initialRoomVisitors(() => 0.99, 4, 1).every((v) => v.look === 0)).toBe(true);
+  });
 });

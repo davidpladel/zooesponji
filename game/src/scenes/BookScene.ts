@@ -462,6 +462,8 @@ export class BookScene extends Phaser.Scene {
         : arch
           ? this.add.image(x, foot, fitted(this, arch, Math.min(w * 0.88, h * 0.95))).setOrigin(0.5, 1)
           : portraitImage(this, portraitOf(page), x, foot, Math.min(w * 0.96, h * 0.9));
+    // Los delfines no tienen otro: hasta que llegue la lámina, solo su agua.
+    if (!drawn && pic.kind === 'animal' && isTankSpecies(pic.animalId)) return [frame];
     if (!drawn) {
       const [old, obj] = this.picture(page, x, y, h * 0.7, unlocked, w * 0.8);
       old!.destroy();

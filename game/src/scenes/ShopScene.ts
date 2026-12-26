@@ -9,6 +9,7 @@ import { bookPageAfterPurchase, bookStartPage, newlyUnlockedPages, showBookNotic
 import { onPedestal, shopEntries, shopStock, type ShopEntry, type StockId } from '../core/shopEntries';
 import { addClinicCross } from '../ui/clinicCross';
 import { shopkeeperLine } from '../core/shopLine';
+import { isTankSpecies } from '../data/animals';
 import type { PenId } from '../data/pens';
 import { ENTRY_TARGET, approachPoint, hintTarget, onDoorMat, openInteriorGrid, pickShopSpot, productInReach, shopWalkGrid } from '../core/shopWalk';
 import { buildWalkGrid, type TiledMap } from '../core/tiledmap';
@@ -664,6 +665,8 @@ export class ShopScene extends Phaser.Scene {
     const resident = newLook() ? onPedestal(entry) : null;
     const drawn = resident && smallPortrait(this, look3d({ resident }), pos.x, pos.y, PORTRAIT * s, entry.status !== 'buy');
     if (drawn) return drawn;
+    // Los delfines no tienen otro dibujo: mejor la peana vacía que un emoji.
+    if (resident && isTankSpecies(resident.species)) return this.add.image(pos.x, pos.y, '__DEFAULT').setVisible(false);
     const picture = animalPortrait(this, entry.species, pos.x, pos.y, 28 * s, entry.look);
     return picture.setOrigin(0.5, 1);
   }
