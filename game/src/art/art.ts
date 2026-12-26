@@ -62,6 +62,9 @@ export function lookOr(look: string, species: AnimalId): string {
 /** Textura de una hoja de dibujos en 3D (prueba): `leon-paseo`, `cuidadora-parque`… */
 export const key3d = (sheetName: string): string => `3d-${sheetName}`;
 
+/** Textura de una hoja de cosas en 3D (comidas, medicinas, caritas, señales). */
+export const cosasKey = (index: number): string => `cosas-${index}`;
+
 /** Texturas del parque en 3D: las láminas de piezas, el suelo en pequeño y sus trozos. */
 export const park3dKey = (name: string | number): string => `parque3d-${name}`;
 
@@ -105,6 +108,7 @@ export function queueArt(scene: Phaser.Scene, m: ArtManifest): void {
     if (park.plano) scene.load.image(park3dKey('plano'), artUrl(park.plano.file));
     park.laminas.forEach((page, i) => scene.load.image(park3dKey(`lamina-${i}`), artUrl(page.file)));
   }
+  if (groundRatio(window.location.search, import.meta.env.DEV) < 1) m.cosas.forEach((s, i) => sheet(cosasKey(i), { file: s.file, frameWidth: s.lado, frameHeight: s.lado }));
   for (const [id, s] of Object.entries(m.pets)) sheet(petKey(id), s);
   m.vets.forEach((v, i) => sheet(vetKey(i), v));
   for (const [piece, img] of Object.entries(m.interior)) scene.load.image(interiorKey(piece), artUrl(img.file));

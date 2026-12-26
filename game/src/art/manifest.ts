@@ -66,6 +66,8 @@ export interface ArtManifest {
   parque3dGrande: Park3dArt | null;
   /** Un dibujo quieto de cada animal en 3D, todos en una lámina: el libro y los avisos. */
   retratos: Portraits | null;
+  /** Comidas, medicinas, caritas, monedas y señales en 3D (`core/cosas.ts`); vacío = emojis y dibujos de siempre. */
+  cosas: CosaSheet[];
 }
 
 type Loose = Record<string, unknown>;
@@ -228,6 +230,7 @@ export function parseManifest(value: unknown): ArtManifest | null {
     parque3d: parsePark3d(value.parque3d),
     parque3dGrande: parsePark3d(value.parque3dGrande),
     retratos: parsePortraits(value.retratos),
+    cosas: parseCosas(value.cosas),
     props,
     interior,
     acuario,
@@ -262,6 +265,29 @@ function parsePortraits(value: unknown): Portraits | null {
   const { lado, pie, nombres } = value;
   if (typeof lado !== 'number' || !(lado > 0) || typeof pie !== 'number' || !(pie > 0) || !Array.isArray(nombres) || nombres.some((n) => typeof n !== 'string')) return null;
   return { ...image, lado, pie, nombres: nombres as string[] };
+}
+
+export interface CosaSheet extends ImageInfo {
+  /** Lado de cada casilla, que van por filas en el orden de `nombres`. */
+  lado: number;
+  nombres: string[];
+  /** Dónde acaba el dedo de cada mano, en partes de su casilla. */
+  punta: Record<string, [number, number]>;
+}
+
+/** Las hojas de cosas; si alguna está mal, ninguna: no se mezclan dibujos nuevos y viejos. */
+function parseCosas(value: unknown): CosaSheet[] {
+  if (!Array.isArray(value)) return [];
+  const out: CosaSheet[] = [];
+  for (const raw of value) {
+    const image = asImage(raw);
+    if (!image || !isObject(raw)) return [];
+    const { lado, nombres, punta = {} } = raw;
+    if (!isPositive(lado) || !Array.isArray(nombres) || nombres.some((n) => typeof n !== 'string') || !isObject(punta)) return [];
+    if (Object.values(punta).some((p) => !Array.isArray(p) || p.length !== 2 || !p.every(isShare))) return [];
+    out.push({ ...image, lado, nombres: nombres as string[], punta: punta as CosaSheet['punta'] });
+  }
+  return out;
 }
 
 /** El aspecto si su hoja está en el manifiesto; si no, el de su especie (arte importado antes de añadirlo). */

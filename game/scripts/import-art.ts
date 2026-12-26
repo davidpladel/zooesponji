@@ -171,6 +171,16 @@ function portraits(): unknown {
   return info;
 }
 
+// Las hojas de cosas: comidas y medicinas (a), caritas y señales (b) (`art-work/menus-3d/piezas/lamina.py`).
+function things(): unknown[] {
+  const dir = join(artWork, 'menus-3d', 'juego');
+  return ['cosas-a.json', 'cosas-b.json'].filter((name) => existsSync(join(dir, name))).map((name) => {
+    const info = JSON.parse(readFileSync(join(dir, name), 'utf8')) as { file: string };
+    writeFileSync(join(outDir, info.file), readFileSync(join(dir, info.file)));
+    return info;
+  });
+}
+
 // El fondo de la portada (`art-work/menus-3d/portada_fondo.py`). Se pide antes que el manifiesto: va con nombre fijo.
 const cover = join(artWork, 'menus-3d', 'piezas', 'portada-fondo.webp');
 if (existsSync(cover)) writeFileSync(join(outDir, 'portada.webp'), readFileSync(cover));
@@ -196,6 +206,7 @@ const manifest = {
   parque3d,
   parque3dGrande,
   retratos: portraits(),
+  cosas: things(),
 };
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Arte importado en ${outDir}`);

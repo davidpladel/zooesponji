@@ -1,5 +1,7 @@
 import * as Phaser from 'phaser';
 import type { Vec } from '../core/movement';
+import { sfx } from '../systems/audio';
+import { coinCosa, spinCoin, type CosaPool } from './cosas';
 import { addIcon, type IconName } from './icons';
 import { coinTexture, panelTexture, pillTexture, ribbonTexture, shadowOf, tileTexture } from './paint';
 import { newLook } from './look';
@@ -40,6 +42,8 @@ export function tileImage(scene: Phaser.Scene, w: number, h: number): Phaser.Gam
 }
 
 export function coinImage(scene: Phaser.Scene, diameter: number): Phaser.GameObjects.Image {
+  const drawn = coinCosa(scene, diameter);
+  if (drawn) return scene.add.image(0, 0, drawn);
   return centered(scene.add.image(0, 0, coinTexture(scene, diameter)), diameter);
 }
 
@@ -223,6 +227,27 @@ export function addCoinCounter(scene: Phaser.Scene, x: number, y: number, size =
     },
     label: () => text.text,
   };
+}
+
+/** Las monedas ganadas, que salen girando de `from` y van al contador. */
+export function flyCoins(scene: Phaser.Scene, pool: CosaPool, count: number, from: Vec): void {
+  for (let i = 0; i < count; i++) {
+    const coin = pool.get('moneda0', 36).setPosition(from.x, from.y);
+    spinCoin(coin, 36);
+    scene.tweens.add({
+      targets: coin,
+      x: HUD_COIN.x,
+      y: HUD_COIN.y,
+      scale: 0.6,
+      delay: i * 120,
+      duration: 600,
+      ease: 'Cubic.easeIn',
+      onComplete: () => {
+        coin.setVisible(false);
+        sfx.play('coin');
+      },
+    });
+  }
 }
 
 /** Velo verde oscuro translúcido que tapa el juego y bloquea los toques. */

@@ -36,6 +36,18 @@ describe('parseManifest', () => {
     }
   });
 
+  it('cosas: sin ellas, o con una hoja mal hecha, ninguna, y el resto del arte sigue valiendo', () => {
+    const a = { file: 'cosas-a.webp', width: 384, height: 192, lado: 192, nombres: ['manzana', 'pan'] };
+    const b = { file: 'cosas-b.webp', width: 256, height: 128, lado: 128, nombres: ['mano', 'moneda0'], punta: { mano: [0.43, 0.07] } };
+    expect(parseManifest({ ...valid(), cosas: [a, b] })?.cosas).toEqual([{ ...a, punta: {} }, b]);
+    expect(parseManifest(valid())?.cosas).toEqual([]);
+    for (const bad of ['x', [a, { ...b, lado: 0 }], [{ ...a, nombres: [3] }], [{ ...b, punta: { mano: [2, 0] } }], [{ file: 'x' }]]) {
+      const m = parseManifest({ ...valid(), cosas: bad });
+      expect(m).not.toBeNull();
+      expect(m!.cosas).toEqual([]);
+    }
+  });
+
   it('acepta un manifiesto completo', () => {
     expect(parseManifest(valid())?.animals.panda.frameWidth).toBe(32);
   });
