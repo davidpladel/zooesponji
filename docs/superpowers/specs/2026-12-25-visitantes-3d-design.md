@@ -160,7 +160,7 @@ son, quién guía y quién es niño. Lo de abajo, «Las parejas», vale también
 | **Montar** | Sube uno si hay un caballo libre; el otro se queda parado donde está, mirándolo, y no se va. Si queda otro caballo libre a su lado, puede subir también. Al bajar el último se juntan andando y salen. Vale con cualquiera de las dos personas |
 | **Banco** | Solo uno con **los dos sitios libres**; los reservan a la vez. Se sientan y se levantan juntos. Si no hay ninguno, no se sientan. Nadie ocupa el segundo sitio aunque uno tarde |
 | **Tope de visitantes** | Cuentan como dos dentro del tope |
-| **Falta el dibujo de uno** | Las dos hojas se piden y se sueltan juntas. Hasta que estén **las dos**, los dos salen con el dibujo de siempre, y siguen yendo juntos: nunca uno en 3D y otro no |
+| **Falta el dibujo de uno** | Las dos hojas se piden y se sueltan juntas. Hasta que estén **las dos** no aparece ninguno; nunca sale el dibujo antiguo |
 | **No encuentran cómo juntarse** | Si a los 10 s de bajar del caballo no hay camino, quien acompaña aparece al lado de quien guía cuando ninguno de los dos se ve en pantalla |
 | **Tutorial** | Andan juntos; sin gestos ni darse la mano, como los demás |
 
@@ -186,7 +186,7 @@ hacer es taparla. Por eso, si ella está a menos de 40 px y viene de frente, pas
 | **Banco** | Uno con los dos sitios libres: se sientan los niños, y los adultos se quedan de pie, uno a cada lado, sin ponerse delante. Si a los lados no hay sitio, en el borde del camino |
 | **Acuario** | Hoy caben 3 a la vez y hay 4 sitios. Sigue como está hasta que se rehaga. Entonces, propuesta: el grupo entra **solo con la sala vacía** y ocupa los 4 sitios; el tope sube a 4 solo para él. Mientras no esté hecho, nadie que vaya en grupo sale allí suelto |
 | **Tope de visitantes** | Cuentan como cuatro dentro del tope |
-| **Falta el dibujo de alguno** | Las cuatro hojas se piden y se sueltan juntas. Hasta tener las cuatro, los cuatro salen con el dibujo de siempre, y siguen yendo juntos |
+| **Falta el dibujo de alguno** | Las cuatro hojas se piden y se sueltan juntas. Hasta tener las cuatro no aparece ninguno |
 | **Se encuentra con una pareja** | Se cruzan y siguen: no se mezclan ni se paran en el mismo tramo de valla |
 | **Tutorial** | Andan juntos, sin gestos ni jaulas ni bancos |
 
@@ -287,14 +287,14 @@ Hasta que los bancos nuevos estén puestos nadie se sienta: los de hoy son plano
 
 ## Cómo entra en el juego
 
-- El dibujo de siempre sigue mandando en el sitio, el paso y la profundidad. Encima va el 3D, con `dress` (`world/Leon3d.ts`), como los animales. **Si falta la hoja, o no ha llegado, se ve el de siempre.**
+- El dibujo de siempre sigue mandando en el sitio, el paso y la profundidad. Encima va el 3D, con `dress` (`world/Leon3d.ts`), como los animales. **Si falta la hoja, o no ha llegado, el visitante espera sin verse: nunca sale el dibujo antiguo** (`2026-12-26-todo-nuevo-design.md`, regla 3). Los paseos de los que aún no se ven siguen su curso, y aparecen al llegar su hoja, fuera de la pantalla si se puede.
 - Nuevo `core/visitor3d.ts` (sin Phaser): qué dibujo toca según ande, se pare, acaricie o se siente. Nuevo `world/Visitor3d.ts`: lo viste y carga su hoja.
 - Nuevo `data/visitors3d.ts`: las fichas del juego (nombre de la hoja y alto). Cada visitante coge una, así que no se repiten.
 - **La lista de 8 dibujos de siempre no se toca:** de ella dependen el acuario, las hojas de montar y sus pruebas. Cada visitante lleva dos datos: su dibujo de siempre (0–7) y su muñeco (0–25).
 - **La vista B** cambia dónde se pinta cada cosa. Los visitantes pasan por los mismos sitios que la cuidadora (`Walker`, `depthForY`), así que lo que se haga para ella les sirve. No se hace aparte.
 - **El puente** es una cuesta suave, sin escalones (mirado en su pieza): la silla pasa. Que siga así al construirlo.
 
-**Montar a caballo.** Mientras no haya monta en 3D, quien monta sale con su hoja de siempre, y se le vería cambiar de persona al subirse. Propuesta: **con los muñecos puestos, los visitantes no
+**Montar a caballo.** Decidido el 2026-12-26: los visitantes entran en el juego **junto con su monta en 3D**, así que nadie cambia de persona al subirse; si la hoja de montar no ha llegado, no sube. Lo que sigue es la propuesta de antes. Mientras no haya monta en 3D, quien monta sale con su hoja de siempre, y se le vería cambiar de persona al subirse. Propuesta: **con los muñecos puestos, los visitantes no
 montan hasta que esté la monta en 3D**. No se hace sin el sí de David, porque quita algo que ya está en Play; si dice que no, se queda el cambio de dibujo.
 
 Cuando esté la monta (`2026-12-25-monta-3d-design.md`), el visitante es una hoja aparte encima del caballo. **Acuerdo con esa spec:**
@@ -336,7 +336,7 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 
 | Caso | Qué tiene que pasar | Prueba |
 |---|---|---|
-| Sin hojas en 3D (GitHub, o falta una) | El dibujo de siempre; nadie se sienta | Unitaria y juego |
+| Sin hojas en 3D (GitHub, o falta una) | No aparece ningún visitante; el juego sigue sin fallar | Unitaria y juego |
 | Anda en las ocho direcciones | La vista que toca, sin patinar | Unitaria |
 | Se para | Mira un momento hacia donde iba y luego parpadea o hace un gesto | Unitaria |
 | Echa a andar a mitad de un gesto | Lo deja al instante | Unitaria |
@@ -351,13 +351,13 @@ Cuentas hechas sobre el papel; se miden al tener las hojas.
 | Grupo: ovejas y establo con 0, 1, 2 y 3 dentro | Entran tres, y solo con 0; un adulto espera fuera | Unitaria |
 | Grupo: monta uno, o dos seguidos | De uno en uno; no salen hasta que han bajado todos | Unitaria |
 | Grupo: banco vacío, medio lleno, sin sitio a los lados | Niños sentados y adultos de pie; el medio lleno no se usa | Unitaria |
-| Grupo: falta una hoja de las cuatro, o llega tarde | Los cuatro con el dibujo de siempre hasta tenerlas todas | Unitaria |
+| Grupo: falta una hoja de las cuatro, o llega tarde | No aparece ninguno hasta tenerlas todas | Unitaria |
 | Una pareja y el grupo se cruzan | No se mezclan ni cambian de guía | Unitaria |
 | Pareja: ovejas con 0, 1, 2 y 3 dentro | Entran con 0 y 1; con 2 y 3, no. Nunca más de 3 | Unitaria |
 | Pareja de la mano: gira, se para, pasa una puerta, falta una hoja, uno se queda atrás | Se suelta antes; nunca se ve un brazo en el aire sin nadie al lado | Unitaria |
 | Pareja: monta quien guía, monta quien acompaña, montan las dos | El que no monta espera; no se van hasta bajar el último | Unitaria |
 | Pareja: banco vacío, con uno sentado, ocupado a la vez por otro | Solo el vacío; se sientan y se levantan juntos | Unitaria |
-| Pareja: falta una hoja, o llega tarde | Los dos con el dibujo de siempre hasta tener ambas | Unitaria |
+| Pareja: falta una hoja, o llega tarde | No aparece ninguno hasta tener ambas | Unitaria |
 | Tope a 26, y bajado a 17 y 14 | Todos cuentan dentro del tope; al bajar salen los sueltos del final y ningún grupo se parte | Unitaria |
 | Pareja: las tres, y los abuelos a su paso | La misma regla en todas; a 22 px/s no se separan | Unitaria |
 | Cuidador: ella se acerca por primera vez y se queda al lado | Un saludo, y ninguno más mientras siga ahí, aunque pasen 45 s | Unitaria y juego |
@@ -411,6 +411,5 @@ Cuando le toque Blender, y por partes que funcionan solas:
 ## Dudas para David
 
 - ¿Le gustan los nuevos y que sean 26?
-- ¿Pueden dejar de montar los visitantes hasta que esté la monta en 3D, para que no cambien de persona al subirse?
 - ¿Le gustan las dos formas de saludar de cada cuidador, y que saluden una de cada dos veces?
 - ¿Se sientan bastante, o quiere los bancos más llenos?
