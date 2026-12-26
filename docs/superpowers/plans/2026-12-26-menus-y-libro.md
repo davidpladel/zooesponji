@@ -36,26 +36,26 @@ el juego, se acaba la parte en marcha, se guarda y se le cede con «Te toca el j
 export const newLook = (search = window.location.search, dev = import.meta.env.DEV): boolean => groundRatio(search, dev) < 1;
 ```
 
-- [ ] Unitaria: `newLook('?vista=b', true)` sí; `('?vista=a', true)`, `('', true)` y `('?vista=b', false)` no.
-- [ ] `theme.ts`: `WOOD` con los colores de la spec.
-- [ ] `wood.ts`, con el `ensure` y el `fill` de `paint.ts` (exportarlos): `discTexture(scene, d, center)`, con `center` `'papel' | 'verde' | 'azul' | 'coral' | 'gris'`;
+- [x] Unitaria: `newLook('?vista=b', true)` sí; `('?vista=a', true)`, `('', true)` y `('?vista=b', false)` no.
+- [x] `theme.ts`: `WOOD` con los colores de la spec.
+- [x] `wood.ts`, con el `ensure` y el `fill` de `paint.ts` (exportarlos): `discTexture(scene, d, center)`, con `center` `'papel' | 'verde' | 'azul' | 'coral' | 'gris'`;
   `plankTexture(scene, w, h)`, marco y papel; `plaqueTexture(scene, w, h)`, tablilla; `counterTexture(scene, w, h)`. Claves con prefijo `madera-`.
-- [ ] Commit `feat(menus): piezas de madera y papel, apagadas`.
+- [x] Commit `feat(menus): piezas de madera y papel, apagadas`.
 
 ### Parte 1: botones, contador y avisos
 
 **Ficheros:** `src/ui/widgets.ts`, `src/ui/pixelArt.ts` (`addHudButton`), `src/ui/redCross.ts`, `src/scenes/HudScene.ts`; crear `src/core/toastPlace.ts`, `tests/unit/toastPlace.test.ts`
 y `tests/e2e/menus3d.spec.ts`.
 
-- [ ] `addPillButton`: con `newLook()`, si solo lleva icono, rodaja; si lleva letras, tablilla del mismo color. El orden y el encoger de los textos no cambian.
-- [ ] `addPanel`, `addRibbonTitle`, `addCloseBadge` y `addTile`: su textura nueva. Con esto **todas** las ventanas cambian de marco de una vez.
-- [ ] `addHudButton`: rodaja de papel y, dentro, `tienda_fachada` y `tablero_mapa` de la lámina del parque (`park3d()`); sin ella, el dibujo de hoy.
-- [ ] Cruz verde con huella: ya está puesta en todo menos en el iconito `CLINIC_ICON` del botón, que espera a David. **No se toca, ni su prueba:** la rodaja lleva dentro el icono que haya.
-- [ ] Contador: pastilla detrás, dentro del mismo contenedor; `set()` la ajusta. Si la de «sin leer» ya está, solo cambia su textura.
-- [ ] `toastPlace(size, screen, keeper, counter)`: arriba en el centro; si pisa el contador, a su derecha; si pisa a la cuidadora, abajo. Unitaria en 568×320, 800×360, 844×390 y 1280×800,
+- [x] `addPillButton`: con `newLook()`, si solo lleva icono, rodaja; si lleva letras, tablilla del mismo color. El orden y el encoger de los textos no cambian.
+- [x] `addPanel`, `addRibbonTitle`, `addCloseBadge` y `addTile`: su textura nueva. Con esto **todas** las ventanas cambian de marco de una vez.
+- [x] `addHudButton`: rodaja de papel y, dentro, `tienda_fachada` y `tablero_mapa` de la lámina del parque (`park3d()`); sin ella, el dibujo de hoy.
+- [x] Cruz verde con huella: ya está puesta en todo menos en el iconito `CLINIC_ICON` del botón, que espera a David. **No se toca, ni su prueba:** la rodaja lleva dentro el icono que haya.
+- [x] Contador: pastilla detrás, dentro del mismo contenedor; `set()` la ajusta. Si la de «sin leer» ya está, solo cambia su textura.
+- [x] `toastPlace(size, screen, keeper, counter)`: arriba en el centro; si pisa el contador, a su derecha; si pisa a la cuidadora, abajo. Unitaria en 568×320, 800×360, 844×390 y 1280×800,
   con aviso corto y de dos líneas. Con `place: 'right'` (la tienda), como hoy.
-- [ ] De juego: los botones están en su sitio y se tocan; el aviso de recinto cerrado no pisa a la cuidadora; con `vista=a`, las texturas de hoy.
-- [ ] Repetir `guia.spec.ts` y `joystick.spec.ts`. Commit `feat(menus): botones de madera, contador con fondo y avisos que no tapan a la cuidadora`.
+- [x] De juego: los botones están en su sitio y se tocan; el aviso de recinto cerrado no pisa a la cuidadora; con `vista=a`, las texturas de hoy.
+- [x] Repetir `guia.spec.ts` y `joystick.spec.ts`. Commit `feat(menus): botones de madera, contador con fondo y avisos que no tapan a la cuidadora`.
 
 ### Parte 2: el libro
 

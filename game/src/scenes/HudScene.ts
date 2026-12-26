@@ -16,7 +16,12 @@ import { getSession } from '../systems/session';
 import { textStyle } from '../ui/theme';
 import { addUiText } from '../ui/text';
 import { addHudButton, addShopBubble, clinicIconTexture, mapIconTexture, setBubbleTail, shopIconTexture } from '../ui/pixelArt';
+import { toastPlace } from '../core/toastPlace';
+import { newLook } from '../ui/look';
+import { fitted, parkCut } from '../ui/parkCut';
 import { makePressable } from '../ui/press';
+import { wrapStyle } from '../ui/wrap';
+import { plaqueTexture } from '../ui/wood';
 import { HUD_CLINIC, HUD_COIN, HUD_PLAN, HUD_SHOP, addCoinCounter, addPillButton, type CoinCounter } from '../ui/widgets';
 import type { TutorialScene } from './TutorialScene';
 import type { WorldScene } from './WorldScene';
@@ -41,6 +46,8 @@ export class HudScene extends Phaser.Scene {
   private toast!: Phaser.GameObjects.Container;
   private toastText!: Phaser.GameObjects.Text;
   private toastIcon!: Phaser.GameObjects.Image;
+  /** Tablilla de detrás del aviso, solo con los menús nuevos. */
+  private toastPlate: Phaser.GameObjects.Image | null = null;
   private gear!: Phaser.GameObjects.Container;
   /** Botón de la tienda: debajo de las monedas. */
   private shopButton!: Phaser.GameObjects.Container;
@@ -71,15 +78,22 @@ export class HudScene extends Phaser.Scene {
     this.toastText = addUiText(this, 0, 0, '', textStyle(28)).setOrigin(0.5);
     this.toastIcon = this.add.image(0, 0, shopIconTexture(this)).setScale(TOAST_ICON_SCALE);
     this.toast = this.add.container(this.scale.width / 2, 90, [this.toastText, this.toastIcon]).setDepth(50).setVisible(false);
+    this.toastPlate = null;
+    if (newLook()) {
+      const shop = parkCut(this, 'tienda_fachada');
+      if (shop) this.toastIcon.setTexture(fitted(this, shop, 46)).setScale(1);
+      this.toastPlate = this.add.image(0, 0, '__WHITE');
+      this.toast.addAt(this.toastPlate, 0);
+    }
 
     // Menú de ajustes: abajo a la izquierda (a la derecha están los botones de Android).
     this.gear = addPillButton(this, 0, 0, 56, 56, { color: 'blue', icon: 'gear', onTap: () => this.openSettings() });
     // La tienda está abierta desde el principio: el botón lleva a ella (huellas la primera vez, andando después).
-    this.shopButton = addHudButton(this, GUIDE_SCALE, shopIconTexture(this)).setPosition(HUD_SHOP.x, HUD_SHOP.y);
+    this.shopButton = addHudButton(this, GUIDE_SCALE, shopIconTexture(this), 'tienda_fachada').setPosition(HUD_SHOP.x, HUD_SHOP.y);
     makePressable(this.shopButton, () => this.tapShop());
     this.clinicButton = addHudButton(this, GUIDE_SCALE, clinicIconTexture(this)).setPosition(HUD_CLINIC.x, HUD_CLINIC.y);
     makePressable(this.clinicButton, () => this.tapClinic());
-    this.planButton = addHudButton(this, GUIDE_SCALE, mapIconTexture(this)).setPosition(HUD_PLAN.x, HUD_PLAN.y);
+    this.planButton = addHudButton(this, GUIDE_SCALE, mapIconTexture(this), 'tablero_mapa').setPosition(HUD_PLAN.x, HUD_PLAN.y);
     makePressable(this.planButton, () => this.tapPlan());
     // Hasta que se abre una vez, da saltitos (sin crecer: todos los botones miden siempre lo mismo).
     this.planPulse = getSession().plan.opened
@@ -249,19 +263,29 @@ export class HudScene extends Phaser.Scene {
   private showToast(text: string, icon?: 'shop', place?: 'right', ms = TOAST_MS, avoid: readonly Rect[] = []): void {
     this.tweens.killTweensOf(this.toast);
     this.toastText.setText(text);
+    if (this.toastPlate) this.fitToastText();
     // La tiendita va detrás del texto (a la izquierda en árabe, que se lee al revés), y el conjunto centrado.
     const dir = isRtl(getLanguage()) ? -1 : 1;
     const iconWidth = icon ? this.toastIcon.displayWidth + TOAST_ICON_GAP : 0;
     this.toastText.setX((-dir * iconWidth) / 2);
     this.toastIcon.setVisible(!!icon).setX(dir * (this.toastText.width / 2 + TOAST_ICON_GAP + this.toastIcon.displayWidth / 2 - iconWidth / 2));
     // A la derecha (aviso de página nueva en la tienda): borde derecho a 16 px del borde, sin pasar de la mitad.
-    const half = (this.toastText.width + iconWidth) / 2;
+    let half = (this.toastText.width + iconWidth) / 2;
+    let tall = this.toastText.height;
+    if (this.toastPlate) {
+      half = Math.ceil((half + 18) / 8) * 8;
+      tall = Math.max(tall, icon ? this.toastIcon.displayHeight : 0) + 14;
+      this.toastPlate.setTexture(plaqueTexture(this, half * 2, tall));
+      this.toastPlate.setOrigin(0.5, tall / 2 / this.toastPlate.height);
+    }
     const x = place === 'right' ? Math.max(this.scale.width / 2 + 1, this.scale.width - TOAST_EDGE - half) : this.scale.width / 2;
     const y = place === 'right' ? TOAST_RIGHT_Y : 90;
     // Si aun así pisa el botón de comprar o el globo del tendero (pantallas bajas), se aparta de ellos.
     const at = place === 'right'
-      ? placeClearAll({ x, y, w: half * 2, h: this.toastText.height }, avoid, { width: this.scale.width, height: this.scale.height, minY: TOAST_RIGHT_Y - 32 }, 6)
-      : { x, y };
+      ? placeClearAll({ x, y, w: half * 2, h: tall }, avoid, { width: this.scale.width, height: this.scale.height, minY: TOAST_RIGHT_Y - 32 }, 6)
+      : this.toastPlate
+        ? toastPlace({ w: half * 2, h: tall }, { width: this.scale.width, height: this.scale.height }, this.keeperRect(), this.hudRects())
+        : { x, y };
     this.toast.setPosition(at.x, at.y).setVisible(true).setAlpha(1).setScale(0.6);
     this.tweens.add({ targets: this.toast, scale: 1, duration: 200, ease: 'Back.easeOut' });
     this.tweens.add({
@@ -273,11 +297,32 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
+  /** Como mucho dos líneas: si no cabe, la letra se encoge hasta 16 px. */
+  private fitToastText(): void {
+    const room = Math.min(420, this.scale.width * 0.5);
+    for (let size = 24; size >= 16; size -= 2) {
+      this.toastText.setStyle({ ...textStyle(size), align: 'center', wordWrap: wrapStyle(room) }).setLineSpacing(-size * 0.3);
+      if (this.toastText.getWrappedText().length <= 2) return;
+    }
+  }
+
+  private keeperRect(): Rect | null {
+    return this.scene.isActive('World') ? this.scene.get<WorldScene>('World').keeperOnScreen() : null;
+  }
+
+  /** Lo que ocupan el contador y los botones de arriba. */
+  private hudRects(): Rect[] {
+    return [this.coins.container, this.shopButton, this.planButton, this.clinicButton, this.dismountButton]
+      .filter((b) => b.visible)
+      .map((b) => b.getBounds())
+      .map((b) => ({ x: b.centerX, y: b.centerY, w: b.width, h: b.height }));
+  }
+
   /** Caja del aviso de arriba en pantalla (centro y tamaño), para las pruebas. Null si no se ve. */
   toastRect(): { x: number; y: number; w: number; h: number } | null {
     if (!this.toast.visible) return null;
     // Solo lo que se ve: el texto y, si toca, la tiendita (la oculta no cuenta).
-    const parts = [this.toastText.getBounds(), ...(this.toastIcon.visible ? [this.toastIcon.getBounds()] : [])];
+    const parts = [this.toastText.getBounds(), ...(this.toastIcon.visible ? [this.toastIcon.getBounds()] : []), ...(this.toastPlate ? [this.toastPlate.getBounds()] : [])];
     const left = Math.min(...parts.map((b) => b.left));
     const right = Math.max(...parts.map((b) => b.right));
     const top = Math.min(...parts.map((b) => b.top));

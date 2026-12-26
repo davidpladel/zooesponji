@@ -1,11 +1,12 @@
 import type * as Phaser from 'phaser';
-import { ART_KEYS, animalKey, aquariumKey, idleFrame, key3d, lookOr, park3d, park3dKey } from '../art/art';
+import { ART_KEYS, animalKey, aquariumKey, idleFrame, key3d, lookOr, park3d } from '../art/art';
 import { TEXTURES } from '../config';
 import { MEDALLION, medallionAnimal, type Pixels } from '../core/medallion';
 import type { PlanPlace } from '../core/zooPlan';
 import { ANIMALS } from '../data/animals';
 import { PENS, isBuildingPen } from '../data/pens';
 import { dolphinSignTexture } from '../world/AquariumBuilding';
+import { parkCut, type Cut } from './parkCut';
 import { clinicIconTexture, shopIconTexture } from './pixelArt';
 
 /**
@@ -107,16 +108,9 @@ function boardIconTexture(scene: Phaser.Scene): string {
 }
 
 /** La pieza del parque nuevo de ese sitio: la cara redonda del cartel de su jaula o la fachada. Null con el parque de siempre. */
-function parkIcon(scene: Phaser.Scene, place: PlanPlace): { texture: string; frame: string } | null {
+function parkIcon(scene: Phaser.Scene, place: PlanPlace): Cut | null {
   const name = place === 'tienda' || place === 'clinica' ? `${place}_fachada` : place === 'tablon' || place === 'camino' ? 'tablon' : isBuildingPen(place) ? 'acuario_fachada' : `jaula_${place}`;
-  const piece = park3d()?.piezas[name];
-  const key = park3dKey(`lamina-${piece?.l}`);
-  if (!piece || !scene.textures.exists(key)) return null;
-  const texture = scene.textures.get(key);
-  const frame = `plano-${name}`;
-  // Del cartel, solo la cara: el poste va debajo.
-  if (!texture.has(frame)) texture.add(frame, 0, piece.x, piece.y, piece.w, name.startsWith('jaula_') ? Math.min(piece.w, piece.h) : piece.h);
-  return { texture: key, frame };
+  return parkCut(scene, name);
 }
 
 /** Textura del icono de un sitio, o el emoji que lo representa si no hay dibujo cargado. `frame`: del parque nuevo, un recorte de su lámina, en color aunque esté cerrado. */

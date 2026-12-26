@@ -1,5 +1,9 @@
 import type * as Phaser from 'phaser';
 import { parkKey } from '../art/art';
+import { newLook } from './look';
+import { fitted, parkCut } from './parkCut';
+import { smooth } from './paint';
+import { discTexture } from './wood';
 import { BUTTON_SIZE, CLINIC_ICON, MAP_ICON, PAW, SHOP_ICON, bubbleRows, buttonRows, pixelsOf, type BubbleSide } from '../core/guideArt';
 
 /** Textura hecha con un dibujo en filas (un píxel por letra). Se crea una sola vez por clave. */
@@ -40,12 +44,23 @@ export function addShopBubble(scene: Phaser.Scene, scale: number, tail: BubbleSi
 
 /** Lado (px) del dibujo dentro de un botón de arriba, el mismo para todos. */
 const BUTTON_ICON = 36;
+/** Rodaja de los botones de arriba con los menús nuevos: caben en el mismo sitio. */
+const WOOD_BUTTON = 64;
 
 /**
  * Botón redondo de arriba (tienda, clínica, mapa y bajarse del caballo): el mismo círculo para todos y el dibujo ajustado
- * al mismo hueco, sean 11 u 24 los píxeles con que está hecho.
+ * al mismo hueco, sean 11 u 24 los píxeles con que está hecho. Con los menús nuevos, una rodaja de madera y, dentro, la pieza `piece`
+ * del parque en 3D (o el dibujo de siempre, si no está).
  */
-export function addHudButton(scene: Phaser.Scene, scale: number, content: string): Phaser.GameObjects.Container {
+export function addHudButton(scene: Phaser.Scene, scale: number, content: string, piece?: string): Phaser.GameObjects.Container {
+  if (newLook()) {
+    const cut = piece ? parkCut(scene, piece) : null;
+    const disc = scene.add.image(0, 0, discTexture(scene, WOOD_BUTTON, 'papel'));
+    disc.setOrigin(0.5, WOOD_BUTTON / 2 / disc.height);
+    const icon = cut ? fitted(scene, cut, WOOD_BUTTON * 0.64) : buttonIcon(scene, content);
+    if (!cut) smooth(scene, icon);
+    return scene.add.container(0, 0, [disc, scene.add.image(0, 0, icon)]).setSize(WOOD_BUTTON, WOOD_BUTTON);
+  }
   const circle = scene.add.image(0, 0, pixelTexture(scene, 'guide-button', buttonRows())).setScale(scale);
   return scene.add.container(0, 0, [circle, scene.add.image(0, 0, buttonIcon(scene, content))]).setSize(BUTTON_SIZE * scale + 8, BUTTON_SIZE * scale + 8);
 }

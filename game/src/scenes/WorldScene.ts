@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { getArt } from '../art/art';
+import type { Rect } from '../core/bubbleLayout';
 import { KEEPER_SPEED, MAPS, TEXTURES, TILE_SIZE } from '../config';
 import { fallSick, makeMuddy, pickTapScene, soil } from '../core/care';
 import { CareDirector } from '../core/careDirector';
@@ -667,6 +668,14 @@ export class WorldScene extends Phaser.Scene {
   worldToScreen(world: Vec): Vec {
     const { worldView, zoomX, zoomY } = this.cameras.main;
     return mapToScreen(world, { x: worldView.x, y: worldView.y, zoomX, zoomY });
+  }
+
+  /** Lo que tapa la cuidadora en pantalla (centro y tamaño), para que los avisos no se le pongan encima. */
+  keeperOnScreen(): Rect {
+    const feet = this.worldToScreen(this.keeperPosition());
+    const zoom = this.cameras.main.zoomX;
+    const [w, h] = this.ride ? [44 * zoom, 48 * zoom] : [18 * zoom, 34 * zoom];
+    return { x: feet.x, y: feet.y - h / 2 + 2 * zoom, w, h };
   }
 
   /** Centro del tile en coordenadas relativas al canvas (para tests). */

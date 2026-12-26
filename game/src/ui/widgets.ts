@@ -2,11 +2,13 @@ import * as Phaser from 'phaser';
 import type { Vec } from '../core/movement';
 import { addIcon, type IconName } from './icons';
 import { coinTexture, panelTexture, pillTexture, ribbonTexture, shadowOf, tileTexture } from './paint';
+import { newLook } from './look';
 import { makePressable } from './press';
 import { addUiText } from './text';
 import { markBox, markText } from './textBox';
 import { wrapStyle } from './wrap';
-import { PILL, UI, textStyle, type PillColor } from './theme';
+import { PILL, UI, inkStyle, textStyle, type PillColor } from './theme';
+import { WOOD_OF, boardTexture, cardTexture, counterTexture, discTexture, plankTexture, plaqueTexture } from './wood';
 
 type Tap = (pointer: Phaser.Input.Pointer) => void;
 
@@ -25,11 +27,16 @@ function centered(image: Phaser.GameObjects.Image, bodyH: number): Phaser.GameOb
 }
 
 export function pillImage(scene: Phaser.Scene, w: number, h: number, color: PillColor, radius?: number): Phaser.GameObjects.Image {
+  if (newLook()) {
+    // Las cuadradas son rodajas; las demás, tablillas.
+    const texture = Math.round(w) === Math.round(h) ? discTexture(scene, w, WOOD_OF[color]) : boardTexture(scene, w, h, WOOD_OF[color], radius);
+    return centered(scene.add.image(0, 0, texture), h);
+  }
   return centered(scene.add.image(0, 0, pillTexture(scene, w, h, color, radius)), h);
 }
 
 export function tileImage(scene: Phaser.Scene, w: number, h: number): Phaser.GameObjects.Image {
-  return centered(scene.add.image(0, 0, tileTexture(scene, w, h)), h);
+  return centered(scene.add.image(0, 0, newLook() ? cardTexture(scene, w, h) : tileTexture(scene, w, h)), h);
 }
 
 export function coinImage(scene: Phaser.Scene, diameter: number): Phaser.GameObjects.Image {
@@ -55,14 +62,19 @@ const MIN_TEXT = 16;
 
 export function addPillButton(scene: Phaser.Scene, x: number, y: number, w: number, h: number, o: PillOptions): Phaser.GameObjects.Container {
   const button = scene.add.container(x, y);
-  button.add(pillImage(scene, w, h, o.color, o.radius));
+  // Con los menús nuevos, un botón con solo un dibujo es una rodaja, aunque su sitio sea más ancho.
+  const round = newLook() && o.icon !== undefined && o.label === undefined && o.coin === undefined;
+  button.add(pillImage(scene, round ? h : w, h, o.color, o.radius));
+  // Sobre papel, el texto va en tinta y sin contorno.
+  const ink = newLook() && o.color === 'sand';
+  const style = (size: number) => (ink ? inkStyle(size) : textStyle(size, '#ffffff', stroke));
   const cy = -Math.round(h * 0.045); // el canto de abajo sube el centro visual
   const stroke = PILL[o.color].stroke;
   const texts: Phaser.GameObjects.Text[] = [];
   const marks: Phaser.GameObjects.Image[] = [];
   const row: (Phaser.GameObjects.Text | Phaser.GameObjects.Image)[] = [];
   const text = (value: string): void => {
-    const item = addUiText(scene, 0, cy, value, textStyle(10, '#ffffff', stroke)).setOrigin(0, 0.5);
+    const item = addUiText(scene, 0, cy, value, style(10)).setOrigin(0, 0.5);
     texts.push(item);
     row.push(item);
   };
@@ -82,7 +94,7 @@ export function addPillButton(scene: Phaser.Scene, x: number, y: number, w: numb
   const alone = row.length === 1 && marks.length === 1;
   let size = Math.max(MIN_TEXT, Math.round(h * (alone ? 0.58 : 0.46)));
   const lay = (): number => {
-    for (const item of texts) item.setStyle(textStyle(size, '#ffffff', stroke));
+    for (const item of texts) item.setStyle(style(size));
     for (const mark of marks) mark.setScale((alone ? size : size * 1.1) / mark.width); // escala uniforme por ancho
     const gap = size * 0.3;
     const total = row.reduce((sum, item) => sum + item.displayWidth, 0) + gap * (row.length - 1);
@@ -105,7 +117,7 @@ export function addPillButton(scene: Phaser.Scene, x: number, y: number, w: numb
     marks.length = 0;
     const label = texts[0];
     if (lay() > room) {
-      label.setStyle({ ...textStyle(size, '#ffffff', stroke), align: 'center', wordWrap: wrapStyle(room) }).setLineSpacing(-size * 0.3);
+      label.setStyle({ ...style(size), align: 'center', wordWrap: wrapStyle(room) }).setLineSpacing(-size * 0.3);
       label.setX(-label.width / 2);
     }
   }
@@ -121,7 +133,7 @@ export function addPillButton(scene: Phaser.Scene, x: number, y: number, w: numb
 
 /** Panel crema. Se traga los toques para que no lleguen al velo de detrás. */
 export function addPanel(scene: Phaser.Scene, x: number, y: number, w: number, h: number): Phaser.GameObjects.Image {
-  const panel = centered(scene.add.image(x, y, panelTexture(scene, w, h)), h);
+  const panel = centered(scene.add.image(x, y, newLook() ? plankTexture(scene, w, h) : panelTexture(scene, w, h)), h);
   // Para el medidor de textos: lo que queda debajo del panel no se ve.
   panel.setData('cover', true);
   scene.add.zone(x, y, w, h).setInteractive();
@@ -131,7 +143,7 @@ export function addPanel(scene: Phaser.Scene, x: number, y: number, w: number, h
 /** Cartel de título, pensado para montarse sobre el borde de arriba del panel. */
 export function addRibbonTitle(scene: Phaser.Scene, x: number, y: number, w: number, h: number, text: string): Phaser.GameObjects.Container {
   const ribbon = scene.add.container(x, y);
-  ribbon.add(centered(scene.add.image(0, 0, ribbonTexture(scene, w, h)), h));
+  ribbon.add(centered(scene.add.image(0, 0, newLook() ? plaqueTexture(scene, w, h) : ribbonTexture(scene, w, h)), h));
   const label = addUiText(scene, 0, 0, '', textStyle(10)).setOrigin(0.5);
   ribbon.add(label);
   ribbon.setSize(w, h).setData('label', label).setDepth(25);
@@ -180,12 +192,24 @@ export interface CoinCounter {
 /** Moneda y número. (x, y) es el centro de la moneda. */
 export function addCoinCounter(scene: Phaser.Scene, x: number, y: number, size = 44): CoinCounter {
   const container = scene.add.container(x, y);
-  const text = addUiText(scene, size * 0.72, 0, '0', textStyle(Math.round(size * 0.8), '#ffffff', '#5a3210')).setOrigin(0, 0.5);
-  container.add([coinImage(scene, size), text]);
+  const wood = newLook();
+  const text = addUiText(scene, size * 0.72, 0, '0', wood ? inkStyle(Math.round(size * 0.7)) : textStyle(Math.round(size * 0.8), '#ffffff', '#5a3210')).setOrigin(0, 0.5);
+  // La pastilla de papel de detrás, que crece con el número (de 8 en 8 px, para no pintar una por cada cantidad).
+  const plate = wood ? scene.add.image(-size / 2 - 2, 0, '__WHITE') : null;
+  const fitPlate = (): void => {
+    if (!plate) return;
+    const h = size + 4;
+    const w = Math.ceil((size * 1.22 + 2 + text.width + size * 0.36) / 8) * 8;
+    plate.setTexture(counterTexture(scene, w, h));
+    plate.setOrigin(0, h / 2 / plate.height);
+  };
+  fitPlate();
+  container.add([...(plate ? [plate] : []), coinImage(scene, size), text]);
   return {
     container,
     set(coins, pop = false) {
       text.setText(String(coins));
+      fitPlate();
       if (!pop) return;
       scene.tweens.killTweensOf(container);
       container.setScale(1);
