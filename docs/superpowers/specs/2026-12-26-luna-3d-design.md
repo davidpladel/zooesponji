@@ -1,6 +1,6 @@
 # Luna en 3D
 
-**Estado (2026-12-26): guion preparado, sin pasar por Blender.** Solo imágenes quietas; no hay hojas de animación ni nada en el juego hasta que David
+**Estado (2026-12-26): las cuatro imágenes están hechas; falta que David diga si se parece.** Solo imágenes quietas; no hay hojas de animación ni nada en el juego hasta que David
 diga que se parece. Viene del [paquete D](2026-12-26-todo-nuevo-design.md). Cómo es ella no se describe aquí.
 
 ## Lo primero: cuatro imágenes
@@ -17,16 +17,19 @@ En el repo privado, `art-work/luna-3d/` (pasos en su `LEEME.md`):
 - `boceto.py`: una vista rápida sin Blender, para corregir medidas. No es el dibujo bueno.
 - `lamina.py`: junta la lámina y avisa si algo toca el borde.
 
-Comprobado: las posturas en boceto, la lámina con esos bocetos, y el guion entero con un Blender de mentira (nombres y cuentas).
-**Sin comprobar:** cómo queda de verdad en Blender (piel, brillo, collar, unión de las orejas).
+Hechas en Blender el 2026-12-26, con dos correcciones tras mirar las muestras. El `.blend` está guardado y revisado (se abre entero).
+
+## Para que David lo revise
+
+Lámina: `art-work/luna-3d/luna-lamina.png`, en el repo privado. Tres preguntas: si se parece, si 18 px le vale y si prefiere el pelo más o menos brillante.
+Se corrigen en `luna_forma.py` y salen otra vez en unos diez minutos.
 
 ## Lo que falta
 
-1. Con el turno de Blender: muestra, corregir hasta dos veces, lámina buena y `.blend`.
-2. **David dice si se parece** y si el alto le vale.
-3. Con su sí: andar y correr en cinco vistas, quieta, sentarse, dormitar y contenta, más retratos y peluche (tabla del paquete D). Son posturas nuevas en
+1. **David dice si se parece** y si el alto le vale.
+2. Con su sí: andar y correr en cinco vistas, quieta, sentarse, dormitar y contenta, más retratos y peluche (tabla del paquete D). Son posturas nuevas en
    `cuerpo()`, no otro modelo; faltan por escribir las de andar, correr y sentarse.
-4. Ponerla en el juego con sus pruebas.
+3. Ponerla en el juego con sus pruebas.
 
 ## Estadísticas
 
