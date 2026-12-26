@@ -60,7 +60,9 @@ Después quedan el repaso de bocas de las 13 especies y Churro. Aparte, en la ca
 
 ## Lo que no se hace
 
-- No se sube nada a GitHub ni a Play, no se fusiona ni se crean ramas. Nada del servidor.
+- **GitHub** (David, 2026-12-26: «ve guardando en GitHub, teniendo documentación actualizada»): código y documentos, a este repo; Blender, dibujos, láminas y cualquier otro recurso, **solo al
+  privado**. Cada parte se guarda con su documentación al día. Quien sube es la principal, tras mirar que no va nada privado.
+- No se sube nada a Play ni se toca `main`, ni se crean ramas. Nada del servidor.
 - Lo privado no sale de su carpeta: ni a un repo, ni a un `.blend`, ni a una lámina.
 - Capturas y arte, solo en el repo privado.
 - **Sin freno al 90 %** (David, 2026-12-26: «no pares al 90 %, sigue sacando el máximo»): se sigue hasta agotar el límite. Por eso se guarda en local cada parte que
