@@ -221,6 +221,11 @@ export interface ZooTestApi {
   visitorRidesNow(): number;
   /** Cómo se ve cada visitante montado ahora (como `riderLook`): su dibujo (`caballos-visitante-…`) o por capas. */
   visitorRideLooks(): NonNullable<ReturnType<ZooTestApi['riderLook']>>[];
+  /** Con el parque nuevo: cada visitante, su grupo, dónde está y qué dibujo lleva; y los dos cuidadores. */
+  visitors3d(): ReturnType<WorldScene['visitors3d']>;
+  staff3d(): ReturnType<WorldScene['staff3d']>;
+  /** Ese visitante, con los suyos, va a sentarse a un banco. */
+  sendVisitorToBench(who: string): boolean;
   aquariumLocked(): boolean;
   openAquarium(): void;
   /** Dentro del acuario: dónde tocar el cristal y la puerta. */
@@ -532,6 +537,9 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     visitorRideHorses: () => game.scene.getScene<WorldScene>('World').visitorRideHorses(),
     visitorRidesNow: () => game.scene.getScene<WorldScene>('World').visitorRidesNow(),
     visitorRideLooks: () => game.scene.getScene<WorldScene>('World').visitorRideLooks(),
+    visitors3d: () => activeScene<WorldScene>('World')?.visitors3d() ?? [],
+    staff3d: () => activeScene<WorldScene>('World')?.staff3d() ?? [],
+    sendVisitorToBench: (who) => activeScene<WorldScene>('World')?.sendVisitorToBench(who) ?? false,
     riderSeated: () => game.scene.getScene<WorldScene>('World').riderSeated(),
     rideHorse: () => game.scene.getScene<WorldScene>('World').rideHorse(),
     keeperVisible: () => game.scene.getScene<WorldScene>('World').keeperVisible(),

@@ -46,6 +46,18 @@ describe('cuidadora en 3D', () => {
     expect(seen).toContain('parpadeo1');
   });
 
+  it('si la saludan parada, lo devuelve enseguida; andando o con el tutorial, no', () => {
+    const life = new KeeperLife(seeded(7));
+    run(1000, (d) => life.update(d, false, 'down'));
+    life.greet();
+    expect(life.update(16, false, 'down').name).toMatch(/^saluda/);
+    life.greet();
+    expect(life.update(16, true, 'down').name).toMatch(/^anda-/);
+    expect(life.update(16, false, 'down').name).not.toMatch(/^saluda/);
+    life.greet();
+    expect(life.update(16, false, 'down', true).name).not.toMatch(/^saluda/);
+  });
+
   it('si nadie la toca, hace todas las travesuras', () => {
     const life = new KeeperLife(seeded(7));
     const seen = new Set(run(400_000, (d) => life.update(d, false, 'down')));

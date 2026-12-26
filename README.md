@@ -113,7 +113,7 @@ El juego se ha hecho por hitos: spec de diseño → plan → ejecución.
 
 🎨 **La 2.14.0 sale con todo nuevo** (decidido por David el 2026-12-26; objetivo, este fin de semana): los gráficos en 3D para todos y nada del diseño antiguo a la vista. Qué falta, cada pieza definida y el orden, en [2.14.0 con todo nuevo](docs/superpowers/specs/2026-12-26-todo-nuevo-design.md).
 
-- [ ] **1. Preparar:** guiones de Blender y código de cada parte. Visitantes, tienda, clínica y acuario por dentro, delfines, Luna, pavos y ardillas, comidas, baño, medicinas, monedas y señales.
+- [ ] **1. Preparar:** guiones de Blender y código de cada parte. Visitantes, tienda, clínica y acuario por dentro, delfines, Luna, pavos y ardillas, comidas, baño, medicinas, monedas y señales. Código de los visitantes y los dos cuidadores, hecho (2026-12-26).
 - [ ] **2. Blender:** sacar los dibujos, una parte detrás de otra, y ponerlos en el juego. Repaso de bocas y Churro.
 - [ ] **3. Juntar** con los arreglos de la 2.14.0 y encender la vista nueva y el zoo grande.
 - [ ] **4. Pruebas:** todas las unitarias, las de juego, «nada antiguo a la vista», partidas viejas y el móvil de David.

@@ -54,10 +54,13 @@ export function dress(
   const find = (name: string): { key: string; index: number; info: Sheet3d } | null => {
     const known = found.get(name);
     if (known && scene.textures.exists(known.key)) return known;
+    // `mano|anda-lado0`: el de la hoja `…-mano`, aunque otra tenga uno que se llama igual.
+    const cut = name.indexOf('|');
     for (const sheet of typeof sheets === 'string' ? [sheets] : sheets) {
+      if (cut > 0 && !sheet.endsWith(`-${name.slice(0, cut)}`)) continue;
       const info = getArt()?.dibujos3d[sheet];
       const key = key3d(sheet);
-      const index = info?.frames.indexOf(name) ?? -1;
+      const index = info?.frames.indexOf(name.slice(cut + 1)) ?? -1;
       if (!info || index < 0 || !scene.textures.exists(key)) continue;
       smoothOnce(scene.textures.get(key), Phaser.Textures.FilterMode.LINEAR);
       const at = { key, index, info };

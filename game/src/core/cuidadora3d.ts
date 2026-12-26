@@ -63,6 +63,11 @@ export class KeeperLife {
     this.wait = this.pause(FIRST_MS);
   }
 
+  /** Le han saludado: lo devuelve ya, si no está haciendo otra cosa. */
+  greet(): void {
+    this.antic ??= new Strip(ANTICS.saluda);
+  }
+
   /** `calm`: no es momento de travesuras (el tutorial está enseñando algo). */
   update(delta: number, walking: boolean, facing: Facing8, calm = false, gait: Gait | null = null): LionFrame {
     this.clock += delta;

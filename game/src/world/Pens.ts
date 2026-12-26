@@ -27,8 +27,9 @@ import { frame3d } from './Leon3d';
 import { PandaToys, SWING_PIECE } from './PandaToys';
 import { parkPiece } from './Park3d';
 import { perchedUp3d, setPerched3d } from './perched';
-import { isBusy3d, isDrinking3d, isTutorial, isWallowing3d, setAfloat3d, setCalled3d, setDirty3d, setFresh3d, setPetted3d, setShore3d, setSliding3d, setSick3d, setWallow3d, stock3d } from './Animal3d';
+import { drop3d, hold3d, isBusy3d, isDrinking3d, isTutorial, isWallowing3d, setAfloat3d, setCalled3d, setDirty3d, setFresh3d, setPetted3d, setShore3d, setSliding3d, setSick3d, setWallow3d, stock3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
+import { canStroll3d, strollSheets } from './Monta3d';
 import { Mount } from './Mount';
 import { placeSign } from './placeSigns';
 import { layFlat, ratioOf, standUp } from './standing';
@@ -268,6 +269,8 @@ export class Pens {
   heartsShown = 0;
   /** Paseos a caballo de visitantes en marcha, y los caballos que han montado (para pruebas). */
   private readonly rides: VisitorRide[] = [];
+  /** Caballos que esperan a las hojas de quien va a subirse. */
+  private readonly boarding = new Set<Wanderer>();
   readonly visitorRideHorses: string[] = [];
   private readonly puddles: Puddle[] = [];
   private care: CareState = emptyCare();
@@ -351,6 +354,10 @@ export class Pens {
       pen.wallowRest = Math.max(0, pen.wallowRest - delta);
       for (const w of all) {
         if (w.lent) continue;
+        if (this.boarding.has(w)) {
+          w.walker.stop();
+          continue;
+        }
         if (w.residentId !== null && w.residentId === this.held) {
           if (!this.climbing(pen, w, all, delta) && !this.leaveWater(pen, w, all, delta, CALLED_SPEED)) w.walker.stop();
           continue;
@@ -430,20 +437,46 @@ export class Pens {
     for (const visitor of people.standing) {
       if (!rectContains(pen.rect, visitor)) continue;
       // El caballo libre más cercano (no la gallina de al lado).
-      const free = pen.animals.filter((w) => !w.lent && w.species === 'caballo' && w.residentId !== null && w.residentId !== this.held && w.rideRest <= 0);
+      const free = pen.animals.filter((w) => !w.lent && w.species === 'caballo' && w.residentId !== null && w.residentId !== this.held && w.rideRest <= 0 && !this.boarding.has(w));
       const horse = nearestWithin(free.map((w) => Object.assign({ x: w.walker.x, y: w.walker.y }, { w })), visitor, HEART_RADIUS)?.w;
       if (!horse) continue;
       const seated = people.seat(visitor, 2);
       if (!seated) continue;
       const look = PENS[pen.id].residents.find((r) => r.id === horse.residentId)?.look ?? 'caballo';
+      if (seated.who) {
+        if (canStroll3d(look, seated.who)) this.board(pen, horse, look, seated, seated.who);
+        else seated.release({ x: seated.walker.x, y: seated.walker.y });
+        return;
+      }
       this.lend(horse.residentId!);
       // Con el dibujo de David de ese visitante en ese caballo si lo hay; si no, por capas.
       const mount = new Mount(this.scene, seated.walker, look, horse.walker.x, horse.walker.y, true, visitorMountedPiece(seated.look, look));
-      const stops = spreadPositions(pen.space, 3, Math.random, 8, 16);
-      this.rides.push({ pen, horse, mount, seated, stops, leftMs: VISITOR_RIDE_MS, smileMs: 300 });
-      this.visitorRideHorses.push(horse.residentId!);
+      this.setOff(pen, horse, mount, seated);
       return;
     }
+  }
+
+  private setOff(pen: Pen, horse: Wanderer, mount: Mount, seated: Seated): void {
+    const stops = spreadPositions(pen.space, 3, Math.random, 8, 16);
+    this.rides.push({ pen, horse, mount, seated, stops, leftMs: VISITOR_RIDE_MS, smileMs: 300 });
+    this.visitorRideHorses.push(horse.residentId!);
+  }
+
+  /** Un visitante en 3D: los dos esperan parados a que lleguen sus hojas, y entonces se sube. Si no llegan, no sube: sigue de paseo. */
+  private board(pen: Pen, horse: Wanderer, look: string, seated: Seated, who: string): void {
+    const { object } = seated.walker;
+    const at = { x: seated.walker.x, y: seated.walker.y };
+    const sheets = strollSheets(look, who);
+    this.boarding.add(horse);
+    void hold3d(this.scene, object, sheets).then((ok) => {
+      this.boarding.delete(horse);
+      if (!(object.scene as Phaser.Scene | undefined)) return;
+      // Mientras tanto se lo ha podido llevar la cuidadora.
+      if (ok && !horse.lent && horse.walker.object.visible && this.lend(horse.residentId!)) this.setOff(pen, horse, new Mount(this.scene, seated.walker, look, horse.walker.x, horse.walker.y, true, null, who), seated);
+      else seated.release(at);
+      // Desde aquí las hojas son del caballo montado.
+      drop3d(this.scene, object, sheets);
+    });
   }
 
   /** Paseos de visitantes en marcha (para pruebas). */
@@ -1192,6 +1225,11 @@ export class Pens {
     return this.pens
       .filter((p) => p.petting && isPenOpen(state, p.id))
       .map((pen) => ({ penId: pen.id, area: pen.rect, spots: () => pen.animals.filter((w) => !w.lent).map((w) => ({ x: w.walker.x, y: w.walker.y })) }));
+  }
+
+  /** Dónde está cada animal de los que se ven. */
+  beasts(): Vec[] {
+    return this.pens.filter((p) => p.shown).flatMap((p) => p.animals.filter((w) => !w.lent).map((w) => ({ x: w.walker.x, y: w.walker.y })));
   }
 
   rectOf(penId: PenId): Rect {

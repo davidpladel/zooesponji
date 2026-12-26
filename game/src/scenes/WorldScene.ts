@@ -39,7 +39,7 @@ import { LESSON_SKIP_WAIT_MS, LESSON_START_MS, pendingLessonOffers } from '../co
 import type { TutorialOfferSceneData } from './TutorialOfferScene';
 import { computeZoom } from '../systems/viewport';
 import { createKeeper, createPet, type Walker } from '../world/Actors';
-import { canRun3d, dressKeeper, setGait3d } from '../world/Cuidadora3d';
+import { canRun3d, dressKeeper, greet3d, setGait3d } from '../world/Cuidadora3d';
 import { frame3d } from '../world/Leon3d';
 import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
@@ -55,6 +55,8 @@ import { Decor, getWalkPieces } from '../world/Decor';
 import { Park3d, parkPiece } from '../world/Park3d';
 import { TerrainArt } from '../world/TerrainArt';
 import { PawTrail } from '../world/PawTrail';
+import { Crowd3d } from '../world/Crowd3d';
+import { StaffCrew } from '../world/StaffCrew';
 import { VisitorCrowd } from '../world/VisitorCrowd';
 import { ParkLife } from '../world/ParkLife';
 import { blockedAreas, parkGrid, parkTrees } from '../core/park';
@@ -148,7 +150,11 @@ export class WorldScene extends Phaser.Scene {
   private clinic: ClinicBuilding | null = null;
   private aquarium: AquariumBuilding | null = null;
   private board: Board | null = null;
-  private visitors!: VisitorCrowd;
+  /** Con el parque nuevo, los de Blender y los dos niños cuidadores; con el de siempre, los de siempre. */
+  private visitors!: VisitorCrowd | Crowd3d;
+  private staff: StaffCrew | null = null;
+  /** Dónde estaba la cuidadora en el fotograma anterior. */
+  private keeperWas: Vec = { x: 0, y: 0 };
   /** Ardillas y pavos reales (2.13.0); el pavo al que va la cuidadora a echar grano. */
   private parkLife!: ParkLife;
   private peacockTarget: number | null = null;
@@ -208,8 +214,6 @@ export class WorldScene extends Phaser.Scene {
     this.aquarium = aquariumInfo ? new AquariumBuilding(this, aquariumInfo, state, computeZoom(this.scale.width, this.scale.height)) : null;
     const boardInfo = readBoard(mapData);
     this.board = boardInfo ? new Board(this, boardInfo) : null;
-    this.visitors = new VisitorCrowd(this, this.pathGrid);
-    this.syncVisitors(state);
     const parkBlocked = blockedAreas(mapData);
     this.parkLife = new ParkLife(this, this.pathGrid, parkGrid(mapData.width, mapData.height, TILE_SIZE, parkBlocked), parkTrees(readProps(mapData), parkBlocked));
     this.peacockTarget = null;
@@ -221,6 +225,12 @@ export class WorldScene extends Phaser.Scene {
     dressKeeper(this, this.keeper.object);
     this.onFoot = this.keeper;
     this.mounted = null;
+    // Antes de crear a la gente, la cámara: con la vista tumbada, lo que anda cada uno depende de ella.
+    this.applyZoom();
+    const drawn = newLook();
+    this.visitors = drawn ? new Crowd3d(this, mapData, () => this.keeperPosition(), () => this.tutorialRunning(), () => this.pens.beasts()) : new VisitorCrowd(this, this.pathGrid);
+    this.staff = drawn ? new StaffCrew(this, mapData) : null;
+    this.syncVisitors(state);
     this.ride = null;
     this.mounting = false;
     // Al cambiar de idioma el mundo se rehace: sin esto, un caballo que esperaba dejaba la montura siguiente al paso.
@@ -315,6 +325,7 @@ export class WorldScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     this.visitors.update(delta);
+    this.updateStaff(delta);
     this.pens.update(time, delta, this.cameras.main.worldView, { keeper: this.keeperPosition(), ...this.visitors.people(), seat: (at, r) => this.visitors.seat(at, r) });
     this.tickCare(delta);
     this.watchRide();
@@ -713,6 +724,27 @@ export class WorldScene extends Phaser.Scene {
   private syncVisitors(state: GameState): void {
     this.visitors.setGrid(withPenInteriors(this.pathGrid, this.pens.visitorSpaces(state), TILE_SIZE));
     this.visitors.setPetting(this.pens.pettings(state));
+  }
+
+  private updateStaff(delta: number): void {
+    const at = this.keeperPosition();
+    const still = at.x === this.keeperWas.x && at.y === this.keeperWas.y;
+    this.keeperWas = { x: at.x, y: at.y };
+    this.staff?.update(delta, { at, free: still && !this.mounted }, this.tutorialRunning(), () => greet3d(this.onFoot.object));
+  }
+
+  /** Para pruebas: los visitantes del parque nuevo y los dos cuidadores (vacío con los de siempre). */
+  visitors3d(): ReturnType<Crowd3d['report']> {
+    return this.visitors instanceof Crowd3d ? this.visitors.report() : [];
+  }
+
+  staff3d(): ReturnType<StaffCrew['report']> {
+    return this.staff?.report() ?? [];
+  }
+
+  /** Para pruebas: ese visitante, y los suyos, a un banco. */
+  sendVisitorToBench(who: string): boolean {
+    return this.visitors instanceof Crowd3d && this.visitors.sendToBench(who);
   }
 
   visitorsInPen(penId: PenId): number {
@@ -1178,6 +1210,7 @@ export class WorldScene extends Phaser.Scene {
     if (data?.from === 'shop') this.leaveShop();
     if (data?.from === 'clinic') this.leaveClinic();
     if (data?.from === 'aquarium') this.leaveAquarium();
+    this.staff?.settle();
     this.refresh();
     this.remount();
     // Lo visto en el tablón apaga la estrellita.

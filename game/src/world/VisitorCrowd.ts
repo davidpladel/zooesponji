@@ -44,6 +44,8 @@ export interface Seated {
   walker: Walker;
   /** Su dibujo (0–7): con él se elige su hoja montada. */
   look: number;
+  /** Quién es, si va en 3D: su hoja de jinete es `monta-<quien>`. */
+  who?: string;
   release(at: Vec): void;
 }
 

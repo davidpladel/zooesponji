@@ -126,10 +126,10 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
   - [ ] Muy visual: muchos niños no leen. Texto, solo de adorno y nunca necesario.
 - [ ] **Delfines y acuario:** hablarlo con David antes de empezar.
 - [x] **Monta en 3D de la cuidadora** (David la pide el 2026-12-25; hecha el 2026-12-26, `2026-12-25-monta-3d-design.md`): el caballo montado es el mismo que suelto. Falta que David la vea.
-- [ ] **Visitantes montados en 3D,** cuando estén sus hojas. Hasta entonces, sobre el caballo de siempre.
+- [x] **Visitantes montados en 3D** (2026-12-26), con la vista nueva. Con la de siempre siguen sobre el caballo de siempre.
 - [ ] Ardillas y pavos reales del parque: siguen con el dibujo de siempre; preguntar a David si pasan a 3D.
 - [ ] Atardecer y luciérnagas.
-- [ ] **Visitantes en 3D:** David pide el 2026-12-25 empezarlos ya. Spec escrita: [visitantes](../specs/2026-12-25-visitantes-3d-design.md), con el reparto por ver; los dibujos, cuando les toque Blender.
+- [ ] **Visitantes en 3D:** David pide el 2026-12-25 empezarlos ya. Spec: [visitantes](../specs/2026-12-25-visitantes-3d-design.md). El código está hecho (2026-12-26). Faltan: rehacer los dibujos con las cejas y las pestañas que pide David, su visto bueno y lanzar `visitantes3d.spec.ts` en la tanda final.
 
 ## Para las pruebas finales
 

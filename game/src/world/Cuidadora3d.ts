@@ -15,9 +15,12 @@ const FEET = 4;
 const RUN_SHEET = 'cuidadora-corre';
 const GAIT = 'paso3d';
 const RUNS = 'corre3d';
+const GREET = 'saluda3d';
 
 /** Cómo va: corriendo, frenando, saltando al caballo o nada de eso (andando o parada). */
 export const setGait3d = (base: Phaser.GameObjects.GameObject, gait: 'corre' | 'frena' | 'salta' | null): void => void base.setData(GAIT, gait);
+/** Que devuelva el saludo de un cuidador. */
+export const greet3d = (base: Phaser.GameObjects.GameObject): void => void base.setData(GREET, true);
 /** ¿Tiene ya los dibujos de correr? Sin ellos no corre: anda, como siempre. */
 export const canRun3d = (base: Phaser.GameObjects.GameObject): boolean => base.getData(RUNS) === true && base.scene.textures.exists(key3d(RUN_SHEET));
 
@@ -39,7 +42,11 @@ export function dressKeeper(scene: Phaser.Scene, base: Phaser.GameObjects.GameOb
     base,
     ['cuidadora-parque', RUN_SHEET],
     KEEPER_FRAMES,
-    (delta) => life.update(delta, base.anims.isPlaying, heading(), !base.visible || scene.scene.isActive('Tutorial'), gaitNow()),
+    (delta) => {
+      if (base.getData(GREET)) life.greet();
+      base.setData(GREET, false);
+      return life.update(delta, base.anims.isPlaying, heading(), !base.visible || scene.scene.isActive('Tutorial'), gaitNow());
+    },
     (skin) => {
       const scale = SIZE / skin.width;
       skin.setOrigin(0.5, GROUND).setPosition(base.x, base.y + FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale);

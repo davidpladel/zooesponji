@@ -125,6 +125,15 @@ export class Crowd {
     this.pettings = pettings;
   }
 
+  pettingOf(penId: PenId): Petting | null {
+    return this.pettings.find((p) => p.penId === penId) ?? null;
+  }
+
+  /** Los bancos con un camino a mano, y desde dónde se llega. */
+  get usableBenches(): readonly { bench: Bench; at: Vec }[] {
+    return this.doorsteps;
+  }
+
   get members(): Member[] {
     return this.parties.flatMap((p) => [...p.members]);
   }

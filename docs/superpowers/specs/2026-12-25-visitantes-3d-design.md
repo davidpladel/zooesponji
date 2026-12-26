@@ -1,6 +1,6 @@
 # Visitantes y cuidadores del parque en 3D (spec)
 
-**Estado (2026-12-26): primera tanda dibujada y revisada por David; se rehace con sus cambios. Sin código en el juego.** David ha pedido empezar los visitantes ya. El reparto, los gestos y los números son **propuestas**
+**Estado (2026-12-26): el código está hecho y se ve con la vista nueva, que sigue apagada (`?vista=b`). Los dibujos funcionan, pero David ha pedido corregir cejas, pestañas y nacimiento del pelo: se rehacen. Lo hecho y lo que cambia respecto a lo escrito aquí, en «Cómo quedó».** David ha pedido empezar los visitantes ya. El reparto, los gestos y los números son **propuestas**
 hasta que los vea; lo decidido por él va marcado. Sigue las normas de `../plans/2026-12-25-animales-3d-noche.md` y el estilo aprobado del parque.
 
 ## Qué se quiere y por qué
@@ -407,6 +407,18 @@ Cuando le toque Blender, y por partes que funcionan solas:
 7. Los dos cuidadores: andar y trabajar, saludos y gracias. Commit.
 8. Bancos, cuando estén los del parque. Commit.
 9. Medir memoria y fluidez con el zoo completo, y poner al día esta spec, los pendientes y los dos README.
+
+## Cómo quedó el código (2026-12-26)
+
+- **Con la vista de siempre no cambia nada:** `VisitorCrowd` y sus 14 visitantes siguen igual, y sus pruebas también. Con la vista nueva, `WorldScene` crea en su lugar `world/Crowd3d.ts` (los 26) y `world/StaffCrew.ts` (los dos cuidadores).
+- **Sin «dibujo de siempre 0–7» en la ficha:** se descarta por la regla 3 de `2026-12-26-todo-nuevo-design.md`. Quien no tiene sus hojas no se ve; de un grupo, o salen todos o ninguno. Sin dibujos (GitHub) y con la vista nueva, no hay nadie.
+- **Piezas sin Phaser:** `data/visitors3d.ts` (fichas y grupos), `core/visitor3d.ts` (gestos), `core/group.ts` (ir juntos y de la mano), `core/benches.ts`, `core/crowd3d.ts` (a qué va cada grupo), `core/parkMap.ts` y `core/staff.ts` (cuidadores).
+- **Cada grupo anda alrededor de un punto invisible** que hace el camino; cada uno tiene su sitio y en los pasos estrechos van en fila. Quien se sale del camino vuelve en línea recta.
+- **Las hojas** se piden a menos de 120 px de la pantalla y se sueltan a más de 220. Si falla la carga, se reintenta a los 10 s. La de la mano se pide solo cuando esa pareja va a dársela.
+- **Los bancos** salen del nombre de la pieza en el parque dibujado, sin datos nuevos.
+- **A caballo:** el visitante y el caballo esperan quietos a que lleguen las hojas, y se sube ya en 3D, al paso. Si no llegan, no monta. `iker` y `wen` no montan nunca (`rides: false`).
+- **La cuidadora devuelve el saludo** solo si está quieta y a pie.
+- **Comprobado:** tipos, todas las unitarias, y visto en el juego en el PC: grupo de cuatro, banco, de la mano, a caballo y saludo. **Falta:** lanzar `visitantes3d.spec.ts` (cuatro casos, escrita y sin lanzar: va en la tanda final) y medir memoria y fluidez en el móvil.
 
 ## Dudas para David
 

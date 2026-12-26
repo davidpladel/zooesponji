@@ -5,7 +5,7 @@ import { facingFromDelta, type Facing } from '../core/facing';
 import { createAnimal, type Walker } from './Actors';
 import { setGait3d } from './Cuidadora3d';
 import { frame3d } from './Leon3d';
-import { canMount3d, MountSkin } from './Monta3d';
+import { canMount3d, canStroll3d, MountSkin } from './Monta3d';
 import { ratioOf, standUp } from './standing';
 
 /** La persona se sienta tan por encima del punto del caballo (px del mundo). */
@@ -59,7 +59,7 @@ export class Mount implements Walker {
     seated = true,
     /** Su dibujo montada en este caballo (`caballos.<pieza>` del arte); sin él, o sin arte, por capas. */
     piece: string | null = null,
-    /** Quién monta, si tiene hoja de jinete en 3D (`monta-<quien>`); se decide en `prepared`. */
+    /** Quién monta, si tiene hoja de jinete en 3D (`monta-<quien>`); se decide en `prepared`. Ya sentado, un visitante: sus hojas tienen que estar cargadas. */
     who: string | null = null,
   ) {
     this.horse = createAnimal(scene, 'caballo', x, y, look, null);
@@ -69,6 +69,10 @@ export class Mount implements Walker {
       scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.stopSync);
     }
     if (who && !seated && this.horse.object instanceof Phaser.GameObjects.Sprite && canMount3d(look, who)) this.skin = new MountSkin(scene, this.horse.object, look, who);
+    if (who && seated && this.horse.object instanceof Phaser.GameObjects.Sprite && canStroll3d(look, who)) {
+      this.skin = new MountSkin(scene, this.horse.object, look, who, true);
+      this.threeD = true;
+    }
     this.parked = !seated;
     if (seated) this.seat();
   }

@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { getArt } from '../art/art';
 import type { Sheet3d } from '../art/manifest';
-import { toRight, VIEW, type LionFrame } from '../core/leon3d';
+import { toRight, VIEW, WALK_VIEWS, type LionFrame } from '../core/leon3d';
 import { Stride, TROT_STRIDE } from '../core/pace';
 import { seenDistance } from '../core/vista';
 import { HEIGHT_3D } from '../data/looks3d';
@@ -31,6 +31,18 @@ const RETRY_MS = 500;
 
 const riderSheet = (who: string): string => `monta-${who}`;
 export const mountSheets = (look: string, who: string): string[] => [`${look}-paseo`, `${look}-trote`, riderSheet(who)];
+/** Un visitante va al paso: no hace falta la de trote, y su hoja trae un dibujo sentado por vista. */
+export const strollSheets = (look: string, who: string): string[] => [`${look}-paseo`, riderSheet(who)];
+const SEATED = WALK_VIEWS.map((v) => `pie-${v}0`);
+/** Lo que sube y baja al paso, en px del mundo. */
+const SWAY = 0.6;
+
+/** ¿Puede ese visitante montar ese caballo en 3D? */
+export function canStroll3d(look: string, who: string): boolean {
+  const art = getArt()?.dibujos3d;
+  const [walk, rider] = strollSheets(look, who).map((name) => art?.[name]);
+  return walk !== undefined && rider !== undefined && HEIGHT_3D[look] !== undefined && SEATED.every((name) => rider.frames.includes(name));
+}
 
 /** ¿Están las tres en el arte y son de fiar? (Los nombres de la jinete tienen que ser los del trote.) */
 export function canMount3d(look: string, who: string): boolean {
@@ -56,6 +68,8 @@ export class MountSkin {
     private readonly base: Phaser.GameObjects.Sprite,
     private readonly look: string,
     private readonly who: string,
+    /** Un visitante, al paso. */
+    private readonly slow = false,
   ) {
     // El caballo de siempre manda, pero no se ve nunca: ni antes de que llegue la primera hoja.
     base.willRender = () => false;
@@ -65,6 +79,10 @@ export class MountSkin {
     this.settled = this.load();
   }
 
+  private get sheets(): string[] {
+    return this.slow ? strollSheets(this.look, this.who) : mountSheets(this.look, this.who);
+  }
+
   private get alive(): boolean {
     return !this.gone && (this.base.scene as Phaser.Scene | undefined) !== undefined;
   }
@@ -72,7 +90,7 @@ export class MountSkin {
   private async load(): Promise<void> {
     for (let i = 0; i < TRIES && this.alive; i++) {
       if (i > 0) await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
-      if (!this.alive || !(await hold3d(this.scene, this.base, mountSheets(this.look, this.who))) || !this.alive) continue;
+      if (!this.alive || !(await hold3d(this.scene, this.base, this.sheets)) || !this.alive) continue;
       this.ready = this.dressHorse() && this.dressRider();
       return;
     }
@@ -97,10 +115,11 @@ export class MountSkin {
   giveUp(): void {
     this.gone = true;
     this.ready = false;
-    if (this.base.scene as Phaser.Scene | undefined) drop3d(this.scene, this.base, mountSheets(this.look, this.who));
+    if (this.base.scene as Phaser.Scene | undefined) drop3d(this.scene, this.base, this.sheets);
   }
 
   private riderName(): string {
+    if (this.slow) return this.frame.name.replace(/^[a-z]+-([a-z]+)\d$/, 'pie-$10');
     return this.pose === 'silla' ? this.frame.name.replace(/^[a-z]+-([a-z]+)\d$/, 'silla-$10') : this.frame.name;
   }
 
@@ -109,6 +128,12 @@ export class MountSkin {
 
   private breath(): number {
     return this.frame.name.startsWith('pie-') ? 1 + BREATH * Math.sin((this.clock / BREATH_MS) * Math.PI * 2) : 1;
+  }
+
+  /** El vaivén del visitante: dos subidas por vuelta, con el paso del caballo. */
+  private sway(): number {
+    const step = /^anda-[a-z]+(\d)$/.exec(this.frame.name);
+    return this.slow && step ? SWAY * Math.sin((Number(step[1]) / 8) * Math.PI * 4) : 0;
   }
 
   private dressHorse(): boolean {
@@ -124,7 +149,7 @@ export class MountSkin {
       const px = seenDistance(base.x - at.x, base.y - at.y, ratioOf(scene));
       at = { x: base.x, y: base.y };
       const step = stride.advance(px);
-      this.frame = { name: px > STILL || base.anims.isPlaying ? `${this.ready ? 'trota' : 'anda'}-${VIEW[facing]}${step}` : `pie-${VIEW[facing]}0`, flip: toRight(facing) };
+      this.frame = { name: px > STILL || base.anims.isPlaying ? `${this.ready && !this.slow ? 'trota' : 'anda'}-${VIEW[facing]}${step}` : `pie-${VIEW[facing]}0`, flip: toRight(facing) };
       return this.gone ? { name: '', flip: false } : this.frame;
     };
     this.horseOn = dress(scene, base, [`${look}-trote`, `${look}-paseo`], ['anda-lado0', 'pie-abajo0'], next, (skin, info) => {
@@ -138,13 +163,13 @@ export class MountSkin {
   private dressRider(): boolean {
     const { scene, base, look } = this;
     const height = HEIGHT_3D[look]!;
-    return dress(scene, base, riderSheet(this.who), ['trota-lado0', 'pie-abajo0'], () => ({ name: this.gone || this.pose === 'nadie' ? '' : this.riderName(), flip: this.frame.flip }), (skin) => {
+    return dress(scene, base, riderSheet(this.who), this.slow ? SEATED : ['trota-lado0', 'pie-abajo0'], () => ({ name: this.gone || this.pose === 'nadie' ? '' : this.riderName(), flip: this.frame.flip }), (skin) => {
       const { horse } = this;
       if (!horse) return;
       const scale = scaleFor(horse, height);
       const ground = ((horse.suelo ?? 1) - 0.5) * horse.frameHeight + RIDER_UP;
       // El origen, en el suelo del caballo: así estiran a la vez al respirar.
-      skin.setOrigin(0.5, 0.5 + ground / skin.height).setPosition(base.x, base.y + FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale * this.breath()).setDepth(base.depth + 0.01);
+      skin.setOrigin(0.5, 0.5 + ground / skin.height).setPosition(base.x, base.y + FEET * base.scaleY - this.sway()).setScale(base.scaleX * scale, base.scaleY * scale * this.breath()).setDepth(base.depth + 0.01);
     });
   }
 }

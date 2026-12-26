@@ -129,7 +129,9 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **El baño:** si la hoja `cuidado` trae `bano-frente`, `bano-lado` y `bano-culete`, los mismos con `-barro` (misma postura exacta) y `bano-risa0-1`, `CleanScene` la usa sola:
   `bathLook` (`core/bath3d.ts`) dice qué cara toca y cuánto barro queda. Sin ellos, el dibujo de siempre.
 - **Tocar y señalar a los altos:** en 3D cuenta todo su alto (`HEIGHT_3D`), cara incluida, y si el dedo cae encima de varios gana el de delante (`tappedBody`, `core/interaction.ts`);
-  la carita de malito y los corazones salen junto a su cabeza. **Montados por un visitante** (`Mount.ts`), los caballos van con el dibujo de siempre: `createAnimal` con `skin` a null no viste en 3D.
+  la carita de malito y los corazones salen junto a su cabeza. **Montados por un visitante** (`Mount.ts`), los caballos van con el dibujo de siempre: `createAnimal` con `skin` a null no viste en 3D. Si el visitante es de los nuevos (`who`), van los dos en 3D.
+- **Visitantes y cuidadores en 3D** (vista nueva): fichas en `data/visitors3d.ts`; qué hacen, en `core/crowd3d.ts`, `group.ts`, `visitor3d.ts` y `staff.ts`; se visten en `world/Crowd3d.ts`,
+  `StaffCrew.ts` y `Visitor3d.ts`. Sin su hoja no se ven: nunca sale el dibujo de siempre. Para mirarlos: `?vista=b&mapa=grande`. Detalles en la [spec](../docs/superpowers/specs/2026-12-25-visitantes-3d-design.md), «Cómo quedó».
 - **La cuidadora corre y trota** (`core/pace.ts`, sin dibujo; spec `2026-12-25-correr-y-trotar-design.md`): corre si el camino llega al 20 % del borde de lo que se ve o si lleva 5 s seguidos con el mando (`STICK_RUN_AFTER_MS`). Dentro
   de las jaulas y en el tutorial, anda. Los pasos van con la distancia (`Stride`), no con el reloj. Montada (`Monta3d.ts`), caballo y jinete son dos dibujos con el mismo nombre (`caballo-*-trote` y `monta-cuidadora`). Se decide al subirse:
   si una hoja no llega, no hay paseo (el caballo de siempre no se ve nunca); solo sin el arte 3D importado va con el dibujo y la velocidad de siempre.
