@@ -1,7 +1,7 @@
 # Luna en 3D
 
-**Estado (2026-12-26): las cuatro imágenes están hechas; falta que David diga si se parece.** Solo imágenes quietas; no hay hojas de animación ni nada en el juego hasta que David
-diga que se parece. Viene del [paquete D](2026-12-26-todo-nuevo-design.md). Cómo es ella no se describe aquí.
+**Estado (2026-12-26): aprobada por David («Luna perfecta»).** Su forma, color, brillo y tamaño (18 px) ya no se cambian. Los guiones de los
+movimientos y de los dos retratos están escritos; faltan sus dibujos, con el turno de Blender, y ponerla en el juego. Viene del [paquete D](2026-12-26-todo-nuevo-design.md). Cómo es ella no se describe aquí.
 
 ## Lo primero: cuatro imágenes
 
@@ -19,17 +19,25 @@ En el repo privado, `art-work/luna-3d/` (pasos en su `LEEME.md`):
 
 Hechas en Blender el 2026-12-26, con dos correcciones tras mirar las muestras. El `.blend` está guardado y revisado (se abre entero).
 
-## Para que David lo revise
+## Movimientos
 
-Lámina: `art-work/luna-3d/luna-lamina.png`, en el repo privado. Tres preguntas: si se parece, si 18 px le vale y si prefiere el pelo más o menos brillante.
-Se corrigen en `luna_forma.py` y salen otra vez en unos diez minutos.
+Salen del modelo aprobado: comprobado que, sin postura, las piezas quedan exactamente donde estaban.
+
+| Hoja | Dibujos | Qué lleva |
+|---|---|---|
+| `luna-paseo` | 51 | `anda-<vista>0..5` y `pie-<vista>0` en cinco vistas; `quieto0..3`; `sienta0` y `sentada0..2`; `tumbada0`, `tumbada1`, `duerme0`, `duerme1`; `contenta0..3` |
+| `luna-corre` | 31 | `corre-<vista>0..5` en cinco vistas, al galope, y `pie-lado0` para medir |
+| `retratos/` | 2 | Libro: sentada y mirando al niño. Tienda: de pie, con una pata levantada |
+
+Todas miran a la izquierda, como las demás especies. Son las del paquete D más las cinco de pie, que son norma en todas. El peluche lo hace la tienda.
+
+Comprobado sin Blender: bocetos de cada movimiento y el guion con un Blender de mentira. **Sin comprobar:** cómo quedan dibujados y en marcha.
 
 ## Lo que falta
 
-1. **David dice si se parece** y si el alto le vale.
-2. Con su sí: andar y correr en cinco vistas, quieta, sentarse, dormitar y contenta, más retratos y peluche (tabla del paquete D). Son posturas nuevas en
-   `cuerpo()`, no otro modelo; faltan por escribir las de andar, correr y sentarse.
-3. Ponerla en el juego con sus pruebas.
+1. Con el turno de Blender: muestra de cada movimiento, las hojas, la tira y los dos retratos.
+2. Ponerla en el juego con sus pruebas (hoy usa la hoja 2D de mascotas: `createPet` y `petPortrait` en `Actors.ts`).
+3. Que David la vea moverse.
 
 ## Estadísticas
 
