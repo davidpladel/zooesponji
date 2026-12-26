@@ -6,6 +6,7 @@ import { Heading, type Facing, type Facing8 } from '../core/facing';
 import { LION_FRAMES, LionLife, LionMeal, smoothOnce, type FoodLook, type LionFrame, type LionKind, type LionSheet } from '../core/leon3d';
 import type { Reaction } from '../data/animals';
 import { LION_3D } from '../data/looks3d';
+import { perchedUp3d } from './perched';
 import { ratioOf, standUp } from './standing';
 
 /**
@@ -137,11 +138,11 @@ export function dressPenLion(scene: Phaser.Scene, base: Phaser.GameObjects.Sprit
   dress(scene, base, ...sheetsOf(kind, 'paseo'), next, (skin, info) => {
     if (info === getArt()?.dibujos3d[`${kind}-cuidado`]) {
       const seated = scaleFor(info, PEN_SEATED[kind]);
-      skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y + (PEN_FEET + PEN_SEATED_DROP) * base.scaleY).setScale(base.scaleX * seated, base.scaleY * seated);
+      skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y + (PEN_FEET + PEN_SEATED_DROP) * base.scaleY - perchedUp3d(base)).setScale(base.scaleX * seated, base.scaleY * seated);
       return;
     }
     const scale = PEN_SIZE[kind] / skin.width;
-    skin.setOrigin(0.5, PEN_GROUND).setPosition(base.x, base.y + PEN_FEET * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale);
+    skin.setOrigin(0.5, PEN_GROUND).setPosition(base.x, base.y + PEN_FEET * base.scaleY - perchedUp3d(base)).setScale(base.scaleX * scale, base.scaleY * scale);
   });
 }
 

@@ -69,3 +69,19 @@ Ningún evento nuevo: el niño no toca nada distinto y no se compra nada. Dar de
 ## Dudas para David
 
 - **¿Que suban también si el niño toca la montaña o el columpio?** Propuesta: primero solos. Si gusta, se añade después, con su evento.
+
+## Estado (2026-12-26)
+
+**Hecho, en el zoo grande (apagado):** montaña, cueva y tronco de las cabras; tarimas y tronco de los pandas; y la roca de los leones, que se añadió
+porque David la pidió («cueva o roca alta a la que subirse a tumbarse»). Láminas en el repo privado: `laminas/propuestas/trepar-{cabras,leon,panda}.png`.
+
+**Falta:** el columpio y la pelota (sus piezas, en Blender).
+
+**Cambios sobre lo escrito arriba:**
+- Las ganas de subir van con su propio reloj (de 12 a 37 segundos desde que baja), no «una vez de cada tres».
+- Quien baja y encuentra a otro en su camino hace que se levante y baje él primero. Nadie se da la vuelta por el otro lado.
+- Si se llama a uno a mitad de una rampa, se gira ahí mismo; a mitad de un salto, lo acaba. Tarda algo más de 2 segundos en el peor caso.
+- El león se sienta en la losa y la cabra descansa de pie en la cueva: tumbados no hay dibujo. Serían hojas nuevas.
+
+**Pruebas:** `perch.test.ts` (una por caso y una hora simulada por jaula) y `trepar.spec.ts` (cabra que baja a comer, león y panda).
+Sin prueba de juego propia: curar o bañar a quien está arriba (usa la misma llamada que darle de comer).

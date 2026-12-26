@@ -71,6 +71,8 @@ const cabra: Species3d = {
     'cabra-chispa': times(5, loop('propio', [0, 1, 2, 3], 105)),
   },
   lift: { 'cabra-galleta': { propio1: 0.3, propio2: 0.8 } },
+  // En una repisa, nada de topetazos ni brincos: se saldrían.
+  perches: { gestures: ['guina', 'rasca', 'bosteza', 'rumia', 'labio'], leap: range('brinco', 4) },
   reactions: STOOP,
   sheets: {
     paseo: [
@@ -145,6 +147,7 @@ const panda: Species3d = {
     // Jose quiere hacer lo mismo: patalea, no llega, se cae de culete… y le da la risa.
     'panda-jose': [['propio0', 450], ...times(4, loop('propio', [1, 0], 130)), ['propio2', 200], ['propio3', 220], ['propio4', 900], ['propio5', 1100]],
   },
+  perches: { gestures: ['guina', 'bosteza', 'estornuda'] },
   drinks: { steps: [['bebe0', 400], ...times(6, loop('bebe', [1, 2], 230)), ['bebe0', 450], ...times(4, loop('bebe', [1, 2], 230)), ['bebe3', 1100]], every: 40_000, reach: 5, snout: 15, room: 21 },
   reactions: {
     come: [['coge0', 160], ['coge1', 240], ...times(3, MUNCH), ...loop('relame', [0, 1, 2, 1], 110), ...CHEER],

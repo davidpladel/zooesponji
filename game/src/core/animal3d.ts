@@ -61,6 +61,8 @@ export interface Species3d {
   /** Los que andan por tierra, por aspecto: cuántas veces más rápido que los demás, y quién va siempre detrás de quién (los que nadan, en `swims`). */
   walk?: Readonly<Record<string, number>>;
   follows?: Readonly<Record<string, string>>;
+  /** Los que se suben a las piezas de su jaula (`core/perch.ts`): los gestos que caben en una repisa, y los dibujos del salto, si los tienen. */
+  perches?: { gestures: readonly string[]; leap?: readonly string[] };
   reactions: Readonly<Record<Reaction, readonly Step[]>>;
   /** Quien come algo a su manera, por aspecto y comida; sus dibujos van solo en su hoja de comida. */
   treats?: Readonly<Record<string, Partial<Record<FoodId, readonly Step[]>>>>;
@@ -208,10 +210,17 @@ export class PenLife {
   private done = false;
   /** Va de barriga: resbala en vez de andar. Malito, nunca. */
   sliding = false;
+  /** Subido a algo: solo los gestos que caben ahí. */
+  perched = false;
+  /** Por dónde va de un salto, de 0 a 1; null si no salta. */
+  leap: number | null = null;
+  private readonly high: Gestures | null;
   constructor(private readonly def: Species3d, look: string, rng: Rng = Math.random) {
     const own = def.own[look];
     this.ailing = new Ailing(rng);
     this.gestures = new Gestures(own ? { ...def.gestures, propio: own } : def.gestures, rng, PEN_FIRST, PEN_BETWEEN, own ? 'propio' : null);
+    const { perches } = def;
+    this.high = perches ? new Gestures(Object.fromEntries(perches.gestures.map((id) => [id, def.gestures[id]!])), rng, PEN_FIRST, PEN_BETWEEN) : null;
     this.grime = def.soiled ? new Gestures(def.soiled, rng, PEN_FIRST, PEN_BETWEEN) : null;
     const { swims } = def;
     const wet = swims?.own[look];
@@ -220,7 +229,7 @@ export class PenLife {
 
   /** ¿A mitad de un gesto? El recinto espera a que lo acabe antes de llevarlo a otro sitio. */
   get busy(): boolean {
-    return this.gestures.busy || this.splashes?.busy === true || this.sip !== null || this.cuddle !== null || this.wallow !== null || this.grime?.busy === true;
+    return this.gestures.busy || this.splashes?.busy === true || this.sip !== null || this.cuddle !== null || this.wallow !== null || this.grime?.busy === true || this.high?.busy === true;
   }
 
   /** La acarician: en cuanto esté parada, cara de gusto. */
@@ -243,6 +252,14 @@ export class PenLife {
    * el agua a ese lado. `afloat`: está nadando. `mud`: sucio, o en el charco para revolcarse.
    */
   update(delta: number, walking: boolean, facing: Facing8, sick: boolean, calm = false, shore: 'left' | 'right' | null = null, afloat = false, mud: Mud3d = {}): LionFrame {
+    if (this.leap !== null && this.def.perches?.leap) {
+      for (const g of [this.gestures, this.high]) g?.cut();
+      const { leap } = this.def.perches;
+      this.clock += delta;
+      this.stopped = 0;
+      return { name: leap[Math.min(leap.length - 1, Math.floor(this.leap * leap.length))]!, flip: toRight(facing) };
+    }
+    (this.perched ? this.gestures : this.high)?.cut();
     const dirty = mud.dirty === true && !sick && this.grime !== null;
     if (dirty !== this.dirty) {
       this.dirty = dirty;
@@ -262,7 +279,7 @@ export class PenLife {
       this.done = true;
       delta = 0;
     }
-    if (!dirty) return this.live(delta, this.gestures, walking, facing, sick, calm, shore, afloat);
+    if (!dirty) return this.live(delta, (this.perched && this.high) || this.gestures, walking, facing, sick, calm, shore, afloat);
     // Sucio no bebe ni pone cara de gusto: no hay dibujos de eso con barro.
     this.cuddleWait = 0;
     const { name, flip } = this.live(delta, this.grime!, walking, facing, false, calm, null, false);

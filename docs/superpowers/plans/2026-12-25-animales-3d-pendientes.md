@@ -37,7 +37,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       - [ ] Tablero del mapa: cuatro manchas de color. Que se reconozca el zoo.
       - [ ] Muchos patos y elefantes de adorno: variar con otros animales.
       - [x] Nidos de los pingüinos: parecen botones. Leones: una cueva o roca alta para tumbarse. Hecho para el zoo grande; falta que David lo vea.
-            Que el león suba a la roca es código: con la spec de trepar y jugar.
+            El león ya sube a su roca (`trepar.spec.ts`); arriba se sienta: tumbado no hay dibujo.
       - [ ] Silla de montar de la valla del establo: sigue en píxeles. Cartel del establo: gallina puesta en el del zoo grande, y sitio de la silla libre.
       - [x] Postes con flechas y dibujos en los cruces del zoo grande, y claros con sus rincones (casa del árbol, campamento, tobogán, molino). Tres cruces se quedan sin poste: no cabe. Falta que David lo vea.
       - [ ] Botones de tienda y mapa: siguen en píxeles.
@@ -56,7 +56,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
 - [ ] **Ojos de los elefantes** (David): elige los A, pequeños y dulces. Falta rehacer las hojas de los cuatro y el cartel.
 - [ ] **Cabras** (David): relieve de montaña para que suban, mirando cómo es en los zoos, y una cueva que parezca una cueva.
-      Dibujadas y montadas en su jaula. Falta el código para que suban: spec `2026-12-25-trepar-y-jugar-design.md`.
+      Dibujadas y montadas en su jaula. Ya suben (zoo grande, apagado): spec `2026-12-25-trepar-y-jugar-design.md`. Faltan el columpio y la pelota.
 - [ ] **Pandas** (David): bambú y cosas para jugar y subirse, mirando cómo son sus jaulas en los zoos.
       Dibujadas y montadas en su jaula. Falta el código para que jueguen, con los gestos que ya hay; columpio y pelota que se muevan, en Blender. Misma spec.
 - [ ] **Cascadas de panteras y pingüinos** (David): quedan feas; mejor agua. La de las panteras acaba en un río, no en un charquito; la de los pingüinos empieza raro por arriba.

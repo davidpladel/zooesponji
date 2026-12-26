@@ -11,6 +11,7 @@ import type { AnimalId, Reaction } from '../data/animals';
 import type { FoodId } from '../data/foods';
 import { atStart3d, HEIGHT_3D, SIZE_3D, species3d } from '../data/looks3d';
 import { openImage } from './openImage';
+import { isPerched3d, leapOf3d, perchedUp3d } from './perched';
 import { dress, frame3d, headingOf, scaleFor, undressFrom } from './Leon3d';
 
 /**
@@ -85,7 +86,7 @@ const drop3d = (scene: Phaser.Scene, base: Phaser.GameObjects.GameObject, sheets
 /** ¿Sigue en pantalla? Mientras se cargaba la hoja se ha podido cerrar la ventana. */
 const alive = (base: Phaser.GameObjects.GameObject): boolean => (base.scene as Phaser.Scene | undefined) !== undefined;
 const sheetName = (look: string, kind: Sheet3dKind): string => `${look}-${kind}`;
-const isTutorial = (scene: Phaser.Scene): boolean => scene.scene.isActive('Tutorial');
+export const isTutorial = (scene: Phaser.Scene): boolean => scene.scene.isActive('Tutorial');
 
 /** Las hojas de este animal, listas y enteras; null si hay que dejar el dibujo de siempre. */
 async function ready(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string, kinds: readonly Sheet3dKind[]): Promise<Species3d | null> {
@@ -239,6 +240,8 @@ function dressWalker(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, speci
         life.petted();
       }
       life.sliding = base.getData(SLIDING) === true;
+      life.perched = isPerched3d(base);
+      life.leap = leapOf3d(base);
       // Sin verse (un caballo que alguien monta), nada de gestos: al volver no aparece a medias de uno.
       const frame = life.update(delta, base.anims.isPlaying, heading(), isSick(), base.getData(CALLED) === true || !base.visible || isTutorial(scene), shore, base.getData(AFLOAT) === true, { dirty: hasMud() && base.getData(DIRTY) === true, wallow: base.getData(WALLOW) as Mud3d['wallow'] });
       if (life.sated) setShore3d(base, null);
@@ -250,7 +253,7 @@ function dressWalker(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, speci
     },
     (skin, info) => {
       const scale = scaleFor(alto ? { ...info, alto } : info, height * size);
-      skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y + (PEN_FEET - lift * height) * base.scaleY).setScale(base.scaleX * scale, base.scaleY * scale);
+      skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y + (PEN_FEET - lift * height) * base.scaleY - perchedUp3d(base)).setScale(base.scaleX * scale, base.scaleY * scale);
     },
   );
 }

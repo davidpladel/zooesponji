@@ -6,7 +6,8 @@ import { emptyCare, insidePuddle, isDirty, isMudPen, isSick, puddleArt, puddleSp
 import { penCount, isPenOpen, type GameState } from '../core/economy';
 import { behindTarget, BODY_RADIUS, fleeTarget, followTarget, herdTarget, isBehind, keepsNear, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
 import { isAfloat, isAshore, landing, padInFront, poolOf, slidesTo, stepSwimmer, type Pool } from '../core/swim';
-import { FLAT_DEPTH } from '../core/depth';
+import { depthForY, FLAT_DEPTH } from '../core/depth';
+import { Climber, climbsIn, pickClimb, type Climb, type Way } from '../core/perch';
 import { gateAtDoorstep, nearestWithin, rectContains, rectsDistance, rectsOverlap, tappedBody, type Rect } from '../core/interaction';
 import { MIN_GAP } from '../core/obstacles';
 import type { Vec } from '../core/movement';
@@ -15,12 +16,14 @@ import type { EnclosureInfo, GateInfo, PropInfo, WaterInfo } from '../core/tiled
 import { ANIMALS, type AnimalId, type Reaction } from '../data/animals';
 import { PENS, isPenId, residentsIn, type PenId, type ResidentDef } from '../data/pens';
 import { HEIGHT_3D, look3d, species3d } from '../data/looks3d';
+import { PERCHES } from '../data/perches';
 import { shopItemForPen } from '../data/shop';
 import { t } from '../data/strings';
 import { addPillButton } from '../ui/widgets';
 import { createAnimal, createCompanion, type Walker } from './Actors';
 import { frame3d } from './Leon3d';
-import { isBusy3d, isDrinking3d, isWallowing3d, setAfloat3d, setCalled3d, setDirty3d, setFresh3d, setPetted3d, setShore3d, setSliding3d, setSick3d, setWallow3d, stock3d } from './Animal3d';
+import { perchedUp3d, setPerched3d } from './perched';
+import { isBusy3d, isDrinking3d, isTutorial, isWallowing3d, setAfloat3d, setCalled3d, setDirty3d, setFresh3d, setPetted3d, setShore3d, setSliding3d, setSick3d, setWallow3d, stock3d } from './Animal3d';
 import type { Petting, Seated } from './VisitorCrowd';
 import { Mount } from './Mount';
 import { layFlat, ratioOf, standUp } from './standing';
@@ -63,6 +66,10 @@ interface Wanderer {
   /** Va de barriga (`slides`) hasta donde iba. */
   sliding: boolean;
   landing: Vec | null;
+  /** Ms hasta que le apetezca subirse a algo, a qué va (de camino) y si ya está subido. */
+  whim: number;
+  climbTo: { climb: Climb; way: Way; goal: number } | null;
+  climber: Climber | null;
 }
 
 /** Ms de más que descansa un animal en 3D cada vez que se para. */
@@ -87,12 +94,17 @@ function nextItch(species: AnimalId | null, look: string | null): number {
   return wallows ? (wallows.every * (1 + Math.random())) / (wallows.eager[look ?? ''] ?? 1) : 0;
 }
 
+/** Ms entre que baja de un sitio y le apetece subirse a otro. */
+const nextWhim = (): number => 12_000 + Math.random() * 25_000;
+
 interface Pen {
   id: PenId;
   rect: Rect;
   space: PenSpace;
   /** Su agua, para los que nadan; null si no hay. */
   pool: Pool | null;
+  /** Las piezas a las que se suben sus animales. */
+  climbs: Climb[];
   gate: Point;
   home: Vec;
   /** Animales del recinto (el primero existe siempre; si está cerrado, se ve en fantasma). */
@@ -212,6 +224,9 @@ const wanderer = (walker: Walker, residentId: string | null, species: AnimalId |
   swimming: false,
   sliding: false,
   landing: null,
+  whim: nextWhim(),
+  climbTo: null,
+  climber: null,
 });
 
 /** A qué altura salen los corazones (px sobre los pies), y qué parte de su alto en 3D cuenta como la cabeza. */
@@ -295,7 +310,7 @@ export class Pens {
       for (const w of [...animals, ...(companion ? [companion] : [])]) w.walker.object.setAlpha(unlocked ? 1 : LOCKED_ALPHA);
 
       if (isMudPen(id)) this.addPuddle(id, space);
-      this.pens.push({ id, rect, space, pool: poolOf(rect, props, TILE_SIZE, waters), gate: gate.tile, home, animals, companion, lock, lockAt: { x: home.x, y: home.y + 14 }, lockPrice: price, petting: def.visitors === true, keeperInside: false, followLeft: 0, wallowRest: 0, shown: unlocked });
+      this.pens.push({ id, rect, space, pool: poolOf(rect, props, TILE_SIZE, waters), climbs: climbsIn(rect, props, PERCHES[id] ?? {}), gate: gate.tile, home, animals, companion, lock, lockAt: { x: home.x, y: home.y + 14 }, lockPrice: price, petting: def.visitors === true, keeperInside: false, followLeft: 0, wallowRest: 0, shown: unlocked });
     }
   }
 
@@ -316,7 +331,7 @@ export class Pens {
       for (const w of all) {
         if (w.lent) continue;
         if (w.residentId !== null && w.residentId === this.held) {
-          if (!this.leaveWater(pen, w, all, delta, CALLED_SPEED)) w.walker.stop();
+          if (!this.climbing(w, all, delta) && !this.leaveWater(pen, w, all, delta, CALLED_SPEED)) w.walker.stop();
           continue;
         }
         if (art) this.roam(pen, w, all, delta);
@@ -761,12 +776,15 @@ export class Pens {
 
   /** ¿Está saliendo del agua para que lo vean de cerca? La cuidadora espera a que llegue a la orilla. */
   isComing(residentId: string): boolean {
+    if (this.find(residentId)?.climber) return true;
     const at = this.swimmerIn(residentId);
     return at !== null && (at.w.landing !== null || !isAshore(at.pool, at.w.roam.pos));
   }
 
   /** Dónde se va a encontrar la cuidadora con él: donde está o, si nada, la orilla por la que va a salir. */
   meetingPoint(residentId: string): Vec | null {
+    const up = this.find(residentId)?.climber;
+    if (up) return { ...up.landing };
     const at = this.swimmerIn(residentId);
     if (at && this.isComing(residentId)) return { ...this.landingOf(at.pool, at.w, this.members(at.pen)) };
     return this.positionOf(residentId);
@@ -824,7 +842,64 @@ export class Pens {
     return next;
   }
 
+  /** Está subido a algo: un paso más. False si está en el suelo. Mientras, para los demás está donde va a bajar, y ese sitio se lo guardan. */
+  private climbing(w: Wanderer, all: readonly Wanderer[], delta: number): boolean {
+    const { climber } = w;
+    if (!climber) return false;
+    const object = w.walker.object;
+    if (w.residentId !== null && (w.residentId === this.held || isSick(this.care, w.residentId))) climber.leave(true);
+    const others = all.flatMap((o) => (o !== w && o.climber?.climb === climber.climb ? [o.climber] : []));
+    const pose = climber.step(delta, others, isBusy3d(object));
+    const { x, y } = climber.landing;
+    w.roam = { ...w.roam, pos: { x, y }, target: null, rest: 1000 };
+    w.walker.moveTo(pose?.x ?? x, pose?.y ?? y);
+    if (!pose?.moving) w.walker.stop();
+    setPerched3d(object, pose?.up ?? null, pose?.leap ?? null);
+    if (pose) object.setDepth(depthForY(Math.max(pose.y, climber.climb.ledges[0]!.y)) + 0.6 - pose.back / 1000);
+    else {
+      w.climber = null;
+      w.whim = nextWhim();
+    }
+    return true;
+  }
+
+  /** De vez en cuando va a subirse a algo de su jaula. Solo con sus dibujos en 3D, sano, y nunca en el tutorial. */
+  private climb(pen: Pen, w: Wanderer, all: readonly Wanderer[], delta: number): boolean {
+    if (pen.climbs.length === 0) return false;
+    if (this.climbing(w, all, delta)) return true;
+    const object = w.walker.object;
+    const may = pen.shown && frame3d(object) !== null && !w.shore && !(w.residentId !== null && isSick(this.care, w.residentId)) && !isTutorial(this.scene);
+    if (w.climbTo && !may) w.climbTo = null;
+    if (!may || w.roam.target !== null) return false;
+    const up = all.flatMap((o) => o.climber ?? []);
+    if (w.climbTo) {
+      const { climb, way, goal } = w.climbTo;
+      w.climbTo = null;
+      w.whim = THIRST_RETRY;
+      // Le han cortado el paso, o se lo han quitado mientras llegaba.
+      const there = w.roam.pos.x === way.from.x && w.roam.pos.y === way.from.y;
+      if (!there || up.filter((c) => c.climb === climb).length >= climb.atMost) return false;
+      w.climber = new Climber(climb, way, goal, Math.random);
+      return this.climbing(w, all, delta);
+    }
+    w.whim -= delta;
+    if (w.whim > 0 || isBusy3d(object)) return false;
+    // Siempre se queda alguien en el suelo, si hay más de uno.
+    const aloft = all.filter((o) => o.climber || o.climbTo).length;
+    const going = all.flatMap((o) => (o.climbTo ? [o.climbTo.climb] : []));
+    const free = pen.climbs.filter((c) => !going.includes(c));
+    const pick = all.length > 1 && aloft >= all.length - 1 ? null : pickClimb(free, w.roam.pos, up, pen.space.obstacles, Math.random);
+    if (!pick) {
+      w.whim = THIRST_RETRY;
+      return false;
+    }
+    w.climbTo = pick;
+    w.roam = { ...w.roam, target: { ...pick.way.from }, rest: 0 };
+    return false;
+  }
+
   private roam(pen: Pen, w: Wanderer, all: Wanderer[], delta: number): void {
+    if (this.climb(pen, w, all, delta)) return;
     if (this.swim(pen, w, all, delta)) return;
     if (this.rollInMud(pen, w, all, delta) || this.drink(pen, w, all, delta)) {
       w.walker.stop();
@@ -869,7 +944,7 @@ export class Pens {
     const bodies = this.pens
       .filter((pen) => isPenOpen(state, pen.id))
       .flatMap((pen) =>
-        this.members(pen).flatMap((w) => (w.residentId === null || w.lent ? [] : [{ x: w.walker.x, y: w.walker.y, radius: w.radius, tall: this.tallOf(w), penId: pen.id, residentId: w.residentId }])),
+        this.members(pen).flatMap((w) => (w.residentId === null || w.lent ? [] : [{ x: w.walker.x, y: w.walker.y, radius: w.radius, tall: this.tallOf(w), up: perchedUp3d(w.walker.object), penId: pen.id, residentId: w.residentId }])),
       );
     const hit = tappedBody(bodies, point, radius, ratioOf(this.scene));
     return hit && { penId: hit.penId, residentId: hit.residentId, footY: hit.y };
@@ -979,7 +1054,7 @@ export class Pens {
   /** Punto sobre la cabeza del animal, donde irán los iconos de estado (hambre, enfermo). */
   anchorOf(residentId: string): Vec | null {
     const w = this.find(residentId);
-    return w ? { x: w.walker.x, y: w.walker.y - this.topOf(w, 16 + (w.radius - BODY_RADIUS) * 2) } : null;
+    return w ? { x: w.walker.x, y: w.walker.y - perchedUp3d(w.walker.object) - this.topOf(w, 16 + (w.radius - BODY_RADIUS) * 2) } : null;
   }
 
   /** Prueba: el dibujo 3D que se ve de este animal, o null si va con el de siempre (para pruebas). */
@@ -992,7 +1067,11 @@ export class Pens {
     this.release();
     this.held = residentId;
     const w = this.find(residentId);
-    if (w) setCalled3d(w.walker.object, true);
+    if (!w) return;
+    setCalled3d(w.walker.object, true);
+    // Subido a algo: ya sabe por dónde baja, y la cuidadora va allí.
+    w.climber?.leave(true);
+    w.climbTo = null;
   }
 
   release(): void {

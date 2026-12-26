@@ -86,6 +86,8 @@ export function tapDistance(feet: Vec, radius: number, point: Vec, base = 7): nu
 export interface TapBody extends Vec {
   radius: number;
   tall?: number;
+  /** Subido a algo: cuánto se le ve por encima de sus pies (px). */
+  up?: number;
 }
 /** De la cabeza hacia abajo, lo que ya cubre el margen del dedo (px). */
 const TAP_HEAD = 12;
@@ -104,8 +106,12 @@ export function tapBodyDistance(body: TapBody, point: Vec): number {
  * del suelo, y los animales están de pie.
  */
 export function tappedBody<T extends TapBody>(bodies: readonly T[], finger: Vec, reach: number, ratio = 1): T | null {
-  const covers = (b: T): boolean => {
+  const beside = (b: T): Vec => {
     const point = besideStanding(finger, b.y, ratio);
+    return { x: point.x, y: point.y + (b.up ?? 0) };
+  };
+  const covers = (b: T): boolean => {
+    const point = beside(b);
     return Math.abs(b.x - point.x) <= b.radius && point.y <= b.y + 4 && point.y >= b.y - (b.tall ?? b.radius * 2);
   };
   const tall = bodies.some((b) => b.tall !== undefined);
@@ -114,7 +120,7 @@ export function tappedBody<T extends TapBody>(bodies: readonly T[], finger: Vec,
   let best: T | null = null;
   let bestDistance = reach;
   for (const body of bodies) {
-    const distance = tapBodyDistance(body, besideStanding(finger, body.y, ratio));
+    const distance = tapBodyDistance(body, beside(body));
     if (distance <= bestDistance) {
       best = body;
       bestDistance = distance;
