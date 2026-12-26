@@ -267,6 +267,13 @@ Primero se hacen la 2 y la 3: si las caras no se reconocen en pequeño, se cambi
 
 Cada sala, en su sesión. De cada pieza se guardan el script y el `.blend` en el repo privado, y se suben solo con permiso de David.
 
+## Estado de la tienda (2026-12-26)
+
+Preparada sin Blender en el repo privado, `art-work/interiores-3d/tienda/` (su `LEEME.md` tiene la lista cerrada, qué se ve en cada momento, las pruebas y los pasos). Láminas 2 y 3, en
+borrador. Falta: pasar los guiones por Blender y montarla en el juego. Valen las seis recomendaciones de abajo.
+
+**Cambia sobre lo escrito arriba:** los pósters miden 15×19 y la fila va del x 82 al 285, para que en 568×320 no los tapen el contador ni la ✖. Se quitan también las plantas y las flores.
+
 ## Dudas para David
 
 1. **¿Un póster por recinto o uno por animal?** Recomiendo **por recinto (13)**: caben grandes y se entienden. Con más de cincuenta serían sellos.
