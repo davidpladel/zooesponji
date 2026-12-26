@@ -192,6 +192,13 @@ Las cuatro imágenes de Luna se pueden adelantar a cualquier hueco: son cortas y
 
 ## Para cerrarla
 
+**Quién y cuándo** (David, 2026-12-26):
+
+1. **Este fin de semana, Claude:** todo hecho y todo probado. A David no se le da a probar nada a medias.
+2. **Después, David con los niños:** una copia para jugar con el zoo grande y partida con monedas, y la app de prueba aparte en su móvil, con anuncios de prueba. Lo que encuentren se arregla antes
+   de seguir, cada fallo con su prueba.
+3. **Lunes 28:** fichas, capturas y notas de versión, y se sube a producción, todo en un solo envío. El envío lleva su permiso ese día, con la app ya comprobada.
+
 - [ ] Juntar la 2.14.0 con el 3D, en local, y resolver los choques.
 - [ ] Encender la vista nueva y el zoo grande para todos (`GROUND_RATIO` y el mapa).
 - [ ] **Prueba «nada antiguo a la vista»:** con los dibujos importados y el zoo grande, recorre todas las pantallas y falla si se ve una textura de la lista de antiguas o un emoji que hace de dibujo.
