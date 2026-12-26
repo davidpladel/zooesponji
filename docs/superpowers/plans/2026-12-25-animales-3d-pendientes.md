@@ -50,12 +50,15 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Acuario por fuera, con forma de cúpula** (David, 2026-12-25): a una niña le pareció feo; hoy es una caja larga con tejado a rayas. Gran cúpula de cristal con el agua y los peces dentro, en el estilo del juego.
       Primero, dos propuestas para que David elija. Los edificios reales son solo referencia: ni copiarlos ni poner sus marcas.
       Más grande que las tiendas y con mucho más volumen, con efecto WOW (David, 2026-12-26): el edificio más grande del zoo, aunque haya que darle más sitio en el mapa.
-      Hechas las dos (2026-12-26): cúpula con un tiburón ballena dentro, puesta en el zoo grande, y un pulpo gigante que abraza el cristal. **Elige David**; rutas en la spec del parque, «Para que David lo revise».
-      - [x] Retoques (2026-12-26): la ballena y el delfín, dentro del foso y medio hundidos; la cola del tiburón ballena, dentro del cristal. Montado en el repo privado; falta pasarlo al juego (`art:import`) y mirarlo allí.
+      Hechas las dos (2026-12-26): cúpula con un tiburón ballena dentro, puesta en el zoo grande, y un pulpo gigante que abraza el cristal. **Elegida la cúpula** (David, 2026-12-26: «mejor así grande, genial»), a ese tamaño.
+      - [x] Retoques (2026-12-26): la ballena y el delfín, dentro del foso y medio hundidos; la cola del tiburón ballena, dentro del cristal. Ya no valen: esos animales se cambian por delfines.
+      - [ ] **Delfines en vez de la ballena, el tiburón ballena y los peces** (David, 2026-12-26): por fuera solo se enseña lo que hay dentro de verdad. Van aparte del edificio, para añadir otros el día
+            que haya más animales. Falta dibujarlos en Blender, montarlos y mirarlos en el juego.
+      - [ ] El edificio del mapa de hoy (vista nueva, apagada) aún enseña peces en las ventanas redondas: se quitan si ese mapa llega a encenderse con la vista nueva.
 - [x] **Una segunda cúpula en el zoo grande:** era un banderín azul que al ondear se dibujaba como el acuario. Arreglado el 2026-12-26, con su prueba (`parque3d.spec.ts`).
 - [x] **Franja azul oscura a la derecha del puente de la entrada:** cambiada por una sombra suave en `suelo_grande.py` (repo privado), con el parque vuelto a montar.
 - [ ] **Cambios de David a las jaulas grandes** (2026-12-26). Leones y patos, aprobados.
-      Hechas y puestas en el zoo grande (2026-12-26). **Falta que David las vea:** `laminas/propuestas/jaula-grande-*.png`.
+      Hechas y puestas en el zoo grande (2026-12-26). **Aprobadas por David** (2026-12-26): `laminas/propuestas/jaula-grande-*.png`.
       - [x] Sabana: menos simétrica, y acacias más altas que las jirafas para que coman de ellas.
       - [ ] Jirafas: el gesto de comer de lo alto (coger hojas con la lengua y masticar con la cabeza arriba). Dónde cuelgan las ramas, en `repisas.json` → `ramas`.
       - [x] Elefantes: la charca a la izquierda en una jaula y a la derecha en la otra, con formas distintas.
