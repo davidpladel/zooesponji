@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+import type { Facing8 } from '../../src/core/facing';
+import { HAND, HAND_FRAMES, strideOf, VISITOR_FRAMES, VisitorLife, type VisitorNow } from '../../src/core/visitor3d';
+import { PARTIES, partiesFor, STAFF, VISITORS_MAX } from '../../src/data/visitors3d';
+
+const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const still: VisitorNow = { walking: false, facing: 'down', px: 0, pose: 'libre' };
+const run = (life: VisitorLife, ms: number, now: VisitorNow): string[] => Array.from({ length: Math.ceil(ms / 16) }, () => life.update(16, now).name);
+const kinds = (names: string[]): string[] => names.map((n) => n.replace(/\d$/, '')).filter((n, i, all) => n !== all[i - 1]);
+
+describe('fichas', () => {
+  const people = PARTIES.flatMap((p) => p.rows.flat());
+  it('son 26 y dos cuidadores, sin repetir', () => {
+    expect(people).toHaveLength(26);
+    expect(new Set([...people, ...STAFF].map((p) => p.who)).size).toBe(28);
+  });
+  it.each([[26, 26], [17, 17], [14, 14]])('con tope %i salen %i, y ningún grupo se parte', (max, total) => {
+    const out = partiesFor(max);
+    expect(out.flatMap((p) => p.rows.flat())).toHaveLength(total);
+    for (const p of out) expect(PARTIES).toContain(p);
+    expect(out.filter((p) => p.rows.flat().length > 1)).toHaveLength(5);
+    expect(out[0]!.rows.flat()).toHaveLength(1);
+  });
+  it('solo el de la silla y el del bastón no montan', () => {
+    expect(people.filter((p) => p.rides === false).map((p) => p.who).sort()).toEqual(['iker', 'wen']);
+  });
+  it('los que se dan la mano son siempre los dos adultos', () => {
+    for (const p of PARTIES) if (p.couple !== undefined) expect(p.rows[p.couple]!.map((c) => c.child ?? false)).toEqual([false, false]);
+    expect(VISITORS_MAX).toBe(26);
+  });
+});
+
+describe('qué dibujo toca', () => {
+  it.each([
+    ['down', 'abajo', false], ['up', 'arriba', false], ['left', 'lado', false], ['right', 'lado', true],
+    ['down-left', 'bajando', false], ['down-right', 'bajando', true], ['up-left', 'subiendo', false], ['up-right', 'subiendo', true],
+  ] as const)('anda hacia %s con su vista y sus seis pasos', (facing: Facing8, view, flip) => {
+    const life = new VisitorLife(37, false, seeded(3));
+    const now = { ...still, walking: true, facing, px: 0.45 };
+    expect(new Set(run(life, 800, now))).toEqual(new Set([0, 1, 2, 3, 4, 5].map((i) => `anda-${view}${i}`)));
+    expect(life.update(16, now).flip).toBe(flip);
+  });
+  it('el paso va con lo que anda, no con el reloj', () => {
+    const life = new VisitorLife(37, false, seeded(3));
+    expect(new Set(run(life, 2000, { ...still, walking: true, px: 0 })).size).toBe(1);
+    const steps = Array.from({ length: 6 }, () => life.update(16, { ...still, walking: true, px: strideOf(37) / 6 }).name);
+    expect(new Set(steps).size).toBe(6);
+  });
+  it('las ruedas de la silla van hacia delante, también a la derecha, y paradas no giran', () => {
+    const life = new VisitorLife(26, true, seeded(3));
+    for (const facing of ['left', 'right'] as const) {
+      const at = Array.from({ length: 13 }, () => Number(life.update(16, { ...still, walking: true, facing, px: strideOf(26, true) / 6 + 1e-6 }).name.slice(-1)));
+      for (let i = 1; i < at.length; i++) expect(at[i]).toBe((at[i - 1]! + 1) % 6);
+    }
+    expect(new Set(run(life, 600, { ...still, facing: 'right' }))).toEqual(new Set(['pie-lado0']));
+  });
+  it('al pararse mira un momento hacia donde iba, se vuelve y parpadea', () => {
+    const life = new VisitorLife(37, false, () => 0.99);
+    life.update(16, { ...still, walking: true, facing: 'up', px: 1 });
+    expect(life.update(16, { ...still, facing: 'up' }).name).toBe('pie-arriba0');
+    const names = run(life, 6000, { ...still, facing: 'up' });
+    expect(kinds(names)).toEqual(expect.arrayContaining(['pie-abajo', 'parpadea']));
+    expect(names.at(-1)).not.toMatch(/arriba/);
+  });
+  it('ante una jaula señala hacia ella y luego ríe; quien acompaña, solo ríe', () => {
+    const life = new VisitorLife(37, false, seeded(3));
+    const seen = Array.from({ length: 400 }, () => life.update(16, { ...still, facing: 'up', pose: 'mira', cue: 'senala', aim: true }));
+    expect(kinds(seen.map((f) => f.name)).filter((n) => !n.startsWith('pie'))).toEqual(['senala', 'rie']);
+    expect(seen.filter((f) => f.name.startsWith('senala')).every((f) => f.flip)).toBe(true);
+    expect(seen.filter((f) => f.name.startsWith('rie')).some((f) => f.flip)).toBe(false);
+    expect(seen.at(-1)!.name).toBe('pie-arriba0');
+    expect(kinds(run(new VisitorLife(37, false, seeded(3)), 6000, { ...still, facing: 'up', pose: 'mira', cue: 'rie' }))).toEqual(['pie-arriba', 'rie', 'pie-arriba']);
+  });
+  it('acaricia hacia el animal y ríe', () => {
+    const names = run(new VisitorLife(37, false, seeded(3)), 6000, { ...still, facing: 'left', pose: 'acaricia' });
+    expect(kinds(names).slice(0, 4)).toEqual(['pie-lado', 'acaricia', 'rie', 'pie-lado']);
+  });
+  it('saluda a la cuidadora que pasa, una vez por minuto', () => {
+    const life = new VisitorLife(37, false, () => 0.99);
+    const near = { ...still, keeperNear: true };
+    expect(kinds(run(life, 25_000, near)).filter((n) => n === 'saluda')).toHaveLength(1);
+    run(life, 40_000, still);
+    expect(kinds(run(life, 5000, near)).filter((n) => n === 'saluda')).toHaveLength(1);
+  });
+  it('echa a andar a mitad de un gesto: lo deja al instante', () => {
+    const life = new VisitorLife(37, false, seeded(3));
+    run(life, 900, { ...still, pose: 'mira' });
+    expect(life.update(16, { ...still, pose: 'mira' }).name).toMatch(/^senala/);
+    expect(life.update(16, { ...still, walking: true, px: 1 }).name).toMatch(/^anda-/);
+    expect(life.update(16, still).name).toBe('pie-abajo0');
+  });
+  it('su gesto propio, cada 15 a 30 s y solo si le dejan', () => {
+    expect(run(new VisitorLife(37, false, seeded(5)), 14_000, still).some((n) => n.startsWith('propio'))).toBe(false);
+    expect(run(new VisitorLife(37, false, seeded(5)), 31_000, still).some((n) => n.startsWith('propio'))).toBe(true);
+    expect(run(new VisitorLife(37, false, seeded(5), () => false), 60_000, still).some((n) => n.startsWith('propio'))).toBe(false);
+  });
+  it('en el tutorial solo anda y se para', () => {
+    const life = new VisitorLife(37, false, seeded(3));
+    for (const pose of ['libre', 'mira', 'acaricia'] as const) for (const n of run(life, 40_000, { ...still, pose, keeperNear: true, calm: true })) expect(n).toMatch(/^(pie-|parpadea)/);
+  });
+  it.each([['down', /^sienta-abajo/], ['left', /^sienta-lado/], ['right', /^sienta-lado/], ['up', /^sienta-arriba0$/]] as const)('sentado mirando a %s', (facing, name) => {
+    const life = new VisitorLife(37, false, seeded(3));
+    for (const n of run(life, 8000, { ...still, facing, pose: 'sentado', keeperNear: true })) expect(n).toMatch(name);
+    expect(life.update(16, { ...still, facing, pose: 'sentado' }).flip).toBe(facing === 'right');
+  });
+  it('de la mano, con los dibujos de la otra hoja y el paso de los dos', () => {
+    const life = new VisitorLife(37, false, seeded(3));
+    const f = life.update(16, { ...still, walking: true, facing: 'right', px: 1, hand: 4 });
+    expect(f).toEqual({ name: `${HAND}anda-lado4`, flip: true });
+    expect(HAND_FRAMES).toContain('anda-lado4');
+  });
+  it('todo lo que se pide está en su hoja', () => {
+    const life = new VisitorLife(37, false, seeded(9));
+    const asked = new Set<string>();
+    for (const pose of ['libre', 'mira', 'acaricia', 'sentado', 'espera'] as const) for (const facing of ['up', 'left', 'down'] as const) run(life, 40_000, { ...still, pose, facing, keeperNear: true }).forEach((n) => asked.add(n));
+    for (const n of asked) expect(VISITOR_FRAMES).toContain(n);
+    expect(new Set(VISITOR_FRAMES).size).toBe(54);
+  });
+});
