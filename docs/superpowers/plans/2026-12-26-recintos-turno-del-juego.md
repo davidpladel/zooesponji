@@ -10,18 +10,19 @@ Las reglas de `core/park.ts` no cambian: cuántos hay, velocidades, moneda y dos
 - [x] **Lo primero, los árboles.** (`parkTrees3d` en `core/park.ts`.) En el zoo grande, `parkTrees` solo conoce seis: los cerezos del mapa (`cherry-tree`). Los otros 201 (`arbol`, `arbol_alto` y cinco cerezos más) son piezas del parque y no salen en el
       mapa. Sin tocarlo, solo habría ardillas junto a los cerezos. Con la vista nueva se sacan de `puestos` (`arbol`, `arbol_alto`, `cerezo`), quitando los de dentro de recintos, edificios y agua como hoy.
       Prueba: en cualquier trozo de camino con árboles a la vista sale una ardilla.
-- [ ] **Vestirlos con su hoja** (`dress` de `Leon3d.ts`, como la cuidadora). Alto: pavo 20; ardillas 12, con la cola (9 hasta las orejas).
-- [ ] **Sin dibujo antiguo de reserva:** hasta que llega la hoja no se ven, no se pueden tocar y no suenan. Si falla, se vuelve a pedir. La hoja de la ardilla roja se pide solo cuando toca una roja.
-- [ ] **Pavo:** `anda`, `pie` y `quieto` según esté; al comer, `pica` 0-1-2-1-2-3 hacia el lado del grano, y se quita el movimiento de agacharse por código. La cola se abre con los seis dibujos, tiembla y se cierra al revés.
+- [x] **Vestirlos con su hoja** (`world/ParkBeast.ts`). Alto: pavo 20; ardillas 12, con la cola (9 hasta las orejas).
+- [x] **Sin dibujo antiguo de reserva:** hasta que llega la hoja no se ven, no se pueden tocar y no suenan. Si falla, se vuelve a pedir. La hoja de la ardilla roja se pide solo cuando toca una roja.
+- [x] **Pavo:** `anda`, `pie` y `quieto` según esté; al comer, `pica` 0-1-2-1-2-3 hacia el lado del grano, y se quita el movimiento de agacharse por código. La cola se abre con los seis dibujos, tiembla y se cierra al revés.
       Con «reducir movimiento», abierta y sin temblar.
-- [ ] **Ardilla que trepa detrás de la copa.** Hoy sube 14 px y se desvanece. En los árboles nuevos la copa empieza a 20 px del pie (`arbol`), 18 (`cerezo`) y 23 (`arbol_alto`): sube eso más su alto, y se recorta por la línea de la copa
+- [x] **Ardilla que trepa detrás de la copa.** Hoy sube 14 px y se desvanece. En los árboles nuevos la copa empieza a 20 px del pie (`arbol`), 18 (`cerezo`) y 23 (`arbol_alto`): sube eso más su alto, y se recorta por la línea de la copa
       en vez de desvanecerse. No vale ponerla detrás del árbol: el tronco y la copa son un solo dibujo y tampoco se la vería en el tronco. La línea, en una tabla por pieza, con su prueba.
-- [ ] **La ardilla que come:** la spec trae tres dibujos de sentada, pero hoy ninguna se para nunca. **Decidido el 2026-12-26 por la sesión principal:** 1,2 s comiendo al pie del árbol antes de echar a correr; si la tocan, huye en el acto. No da nada ni cambia cada cuánto salen. Con su prueba, también la de tocarla mientras come.
+- [x] **La ardilla que come:** la spec trae tres dibujos de sentada, pero hoy ninguna se para nunca. **Decidido el 2026-12-26 por la sesión principal:** 1,2 s comiendo al pie del árbol antes de echar a correr; si la tocan, huye en el acto. No da nada ni cambia cada cuánto salen. Con su prueba, también la de tocarla mientras come.
 - [ ] El maíz y la moneda que sube son de los paquetes A y B: aquí solo se cambia de dónde se cogen.
 
 **Estadísticas:** ninguna nueva; `squirrel-tapped` y `peacock-tapped` siguen igual.
 **Pruebas:** unitarias de árboles, alto de la copa y orden de los dibujos; de juego, dar grano (normal, antes de dos minutos y yéndose a mitad), tocar una ardilla, verla subir, hoja que tarda y pantalla baja apaisada. `parque.spec.ts` y
-`revision-213.spec.ts` miran los dibujos de hoy: habrá que cambiarlas para mirar los nuevos, explicándolo antes.
+`revision-213.spec.ts` miran los dibujos de hoy, con la vista de siempre, y siguen igual: cuando se encienda la vista nueva habrá que cambiarlas, explicándolo antes.
+Las nuevas, en `pavos-ardillas-3d.spec.ts`: **escritas y sin lanzar**; hasta que salgan los dibujos de Blender, solo puede pasar la de «sin sus hojas».
 
 ## 2. Ovejas que suben a la loma y a los fardos
 

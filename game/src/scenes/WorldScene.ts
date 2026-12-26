@@ -224,7 +224,7 @@ export class WorldScene extends Phaser.Scene {
     const parkBlocked = blockedAreas(mapData);
     const spots = this.park && park3d()?.puestos;
     const trees = spots ? parkTrees3d(spots, parkBlocked) : parkTrees(readProps(mapData), parkBlocked);
-    this.parkLife = new ParkLife(this, this.pathGrid, parkGrid(mapData.width, mapData.height, TILE_SIZE, parkBlocked), trees);
+    this.parkLife = new ParkLife(this, this.pathGrid, parkGrid(mapData.width, mapData.height, TILE_SIZE, parkBlocked), trees, newLook());
     this.peacockTarget = null;
     this.trail = new PawTrail(this, TILE_SIZE);
 

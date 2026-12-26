@@ -9,6 +9,21 @@ import { depthForY } from '../core/depth';
  */
 const peacockDepth = (y: number): number => depthForY(y) - 0.5;
 import type { Rect } from '../core/interaction';
+import {
+  climbed,
+  FAN_MS,
+  hiddenRows,
+  NIBBLE_MS,
+  PEACOCK_FRAMES,
+  PEACOCK_STANDS,
+  PeacockLife,
+  PECK_MS,
+  SQUIRREL_FRAMES,
+  SQUIRREL_STANDS,
+  SquirrelLife,
+  type PeacockState,
+  type SquirrelState,
+} from '../core/parkBeasts3d';
 import { stepAlongPath, tileCenter, worldToTile, type Vec } from '../core/movement';
 import {
   MAX_SQUIRRELS,
@@ -21,6 +36,7 @@ import {
   nextSquirrelMs,
   peacockTap,
   squirrelRun,
+  type Tree,
 } from '../core/park';
 import { findPath, type Point, type WalkGrid } from '../core/pathfinding';
 import { pickRandom, planWander, walkableTiles, type Rng } from '../core/wander';
@@ -29,21 +45,29 @@ import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import { PlainWalker, SpriteWalker, type Walker } from './Actors';
 import { besideStanding } from '../core/vista';
-import { ratioOf, standUp } from './standing';
+import { fromView } from './Crowd3d';
+import { wantsStill } from './ParkAlive';
+import { ParkBeast } from './ParkBeast';
+import { layFlat, ratioOf, standUp } from './standing';
+import { hasSheet, Wardrobe } from './Visitor3d';
 import { WORLD_RES, cosa, cosaTexture, spinCoin } from '../ui/cosas';
 import { toyTexture } from './tankArt';
 
 /** Fila de la cola abierta en la hoja del pavo (las 4 de antes son las de andar). */
 const FAN_FRAMES = [12, 13, 14] as const;
-/** Cuánto pica el grano y cuánto dura la cola abierta (ms). */
-const PECK_MS = 1200;
-const FAN_MS = 2400;
 /** Los pavos abren la cola solos cada 20–40 s si están parados. [decisión mía] */
 const SHOW_OFF_MIN_MS = 20_000;
 const SHOW_OFF_MAX_MS = 40_000;
 /** Si la cuidadora no llega al pavo en este rato, el pavo sigue a lo suyo. */
 const HOLD_MS = 15_000;
-/** Lo que sube la ardilla por el tronco antes de perderse en la copa (px) y cuánto tarda (ms). */
+/** Las hojas nuevas. La de la ardilla roja solo se pide cuando toca una roja. */
+const PEACOCK_SHEET = 'pavo-paseo';
+const SQUIRREL_SHEETS = { gris: 'ardilla-paseo', roja: 'ardilla-roja-paseo' } as const;
+/** Si aún no ha llegado su hoja, la ardilla lo vuelve a intentar al rato. */
+const SHEET_RETRY_MS = 1000;
+/** Dónde come: a un lado del tronco y delante de él (px del mapa). */
+const NIBBLE_AT = { x: 8, y: 4 };
+/** Lo que sube la ardilla (con el dibujo de siempre) por el tronco antes de perderse en la copa (px) y cuánto tarda (ms). */
 const CLIMB_PX = 14;
 const CLIMB_MS = 400;
 /** Asustada corre más. */
@@ -53,12 +77,13 @@ const STROLL_TILES = 8;
 /** Margen alrededor de la cámara en el que todavía se anima (px). */
 const VIEW_MARGIN = 32;
 
-type PeacockState = 'anda' | 'quieto' | 'espera' | 'come' | 'cola';
-type SquirrelState = 'corre' | 'huye' | 'trepa';
-
 interface Peacock {
   walker: Walker;
   sprite: Phaser.GameObjects.Sprite | null;
+  /** En 3D; null con el dibujo de siempre. */
+  beast: ParkBeast | null;
+  /** A qué lado le cae el grano. */
+  grain: 'left' | 'right';
   state: PeacockState;
   route: Vec[];
   wait: number;
@@ -72,8 +97,10 @@ export interface Squirrel {
   walker: Walker;
   state: SquirrelState;
   route: Vec[];
-  tree: Vec;
-  climbed: number;
+  tree: Tree;
+  /** Ms que lleva comiendo o trepando. */
+  since: number;
+  beast: ParkBeast | null;
 }
 
 /**
@@ -87,32 +114,47 @@ export class ParkLife {
   private readonly peacocks: Peacock[] = [];
   private squirrels: Squirrel[] = [];
   private readonly pathTiles: Point[];
+  /** Las hojas de las ardillas, que se piden antes de que salgan; null con los dibujos de siempre. */
+  private readonly nests: { gris: Wardrobe; roja: Wardrobe } | null = null;
+  private nextRed = false;
   private grain: Phaser.GameObjects.Image | Phaser.GameObjects.Text | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly paths: WalkGrid,
     private readonly park: WalkGrid,
-    private readonly trees: readonly Vec[],
+    private readonly trees: readonly Tree[],
+    /** Con la vista nueva: en 3D y, si faltan sus hojas, sin ellos. Los dibujos de siempre no salen. */
+    private readonly drawn = false,
     private readonly rng: Rng = Math.random,
   ) {
+    if (drawn) {
+      const owner = (): Phaser.GameObjects.Zone => layFlat(scene.add.zone(0, 0, 1, 1));
+      this.nests = { gris: new Wardrobe(scene, owner(), [SQUIRREL_SHEETS.gris]), roja: new Wardrobe(scene, owner(), [SQUIRREL_SHEETS.roja]) };
+      this.nextRed = this.drawRed();
+    }
     this.nextSquirrel = nextSquirrelMs(rng);
     this.pathTiles = walkableTiles(paths);
     for (let i = 0; i < PEACOCK_COUNT; i++) {
       const start = pickRandom(this.pathTiles, rng);
       if (!start) break;
       const pos = tileCenter(start, TILE_SIZE);
-      const { walker, sprite } = this.makePeacock(pos);
-      this.peacocks.push({ walker, sprite, state: 'quieto', route: [], wait: rng() * 3000, showOff: this.showOffDelay(), until: 0, lastFed: null });
+      const { walker, sprite, beast } = drawn ? this.makePeacock3d(i, pos) : { ...this.makePeacock(pos), beast: null };
+      this.peacocks.push({ walker, sprite, beast, grain: 'left', state: 'quieto', route: [], wait: rng() * 3000, showOff: this.showOffDelay(), until: 0, lastFed: null });
     }
   }
 
   update(delta: number, view: Rect): void {
     this.clock += delta;
+    if (this.nests) {
+      this.nests.gris.update(hasSheet(SQUIRREL_SHEETS.gris, SQUIRREL_FRAMES));
+      this.nests.roja.update(this.nextRed, this.nextRed || this.squirrels.length > 0);
+    }
     for (const p of this.peacocks) this.updatePeacock(p, delta, view);
     for (const s of [...this.squirrels]) this.updateSquirrel(s, delta, view);
     if (this.clock >= this.nextSquirrel) {
-      this.nextSquirrel = this.clock + nextSquirrelMs(this.rng);
+      const late = this.nests !== null && !this.nests.gris.ready;
+      this.nextSquirrel = this.clock + (late ? SHEET_RETRY_MS : nextSquirrelMs(this.rng));
       this.spawnSquirrel(view);
     }
   }
@@ -125,14 +167,22 @@ export class ParkLife {
 
   // --- Ardilla ---
 
-  /** Sale una ardilla de un árbol a la vista hacia otro. False si ya hay las que caben o no hay árbol a la vista. */
+  /** Sale una ardilla de un árbol a la vista hacia otro. False si ya hay las que caben, no hay árbol a la vista o aún no está su dibujo. */
   spawnSquirrel(view: Rect): boolean {
     if (this.squirrels.length >= MAX_SQUIRRELS) return false;
     const run = squirrelRun(this.park, this.trees, view, this.rng, TILE_SIZE);
     if (!run) return false;
-    const red = this.rng() < RED_SQUIRREL_CHANCE;
-    const walker = this.makeSquirrel(run.from, red);
-    this.squirrels.push({ walker, state: 'corre', route: run.path.slice(1).map((t) => tileCenter(t, TILE_SIZE)).concat([run.to]), tree: run.to, climbed: 0 });
+    const route = run.path.slice(1).map((t) => tileCenter(t, TILE_SIZE)).concat([run.to]);
+    if (this.nests) {
+      if (!this.nests.gris.ready) return false;
+      // Si a la roja no le ha llegado su hoja, sale la gris y la roja espera a la siguiente.
+      const red = this.nextRed && this.nests.roja.ready;
+      if (red || !this.nextRed) this.nextRed = this.drawRed();
+      this.addSquirrel3d(run.from, run.to, route, red);
+      return true;
+    }
+    const walker = this.makeSquirrel(run.from, this.rng() < RED_SQUIRREL_CHANCE);
+    this.squirrels.push({ walker, beast: null, state: 'corre', route, tree: run.to, since: 0 });
     return true;
   }
 
@@ -141,7 +191,7 @@ export class ParkLife {
     let best: Squirrel | null = null;
     let bestD = reach;
     for (const s of this.squirrels) {
-      if (s.state === 'trepa') continue;
+      if (s.state === 'trepa' || (s.beast && !s.beast.ready)) continue;
       const at = besideStanding(world, s.walker.y, ratioOf(this.scene));
       const d = Math.hypot(s.walker.x - at.x, s.walker.y - at.y);
       if (d <= bestD) {
@@ -160,6 +210,7 @@ export class ParkLife {
     s.route = (path ?? []).slice(1).map((t) => tileCenter(t, TILE_SIZE)).concat([tree]);
     s.tree = tree;
     s.state = 'huye';
+    s.since = 0;
     bus.emit('squirrel-tapped', {});
   }
 
@@ -170,15 +221,24 @@ export class ParkLife {
   }
 
   private updateSquirrel(s: Squirrel, delta: number, view: Rect): void {
-    this.animateIfSeen(s.walker, view, s.state !== 'trepa');
+    this.animateIfSeen(s.walker, view, s.state !== 'trepa', s.beast);
+    if (s.state === 'come') {
+      s.since += delta;
+      if (s.since >= NIBBLE_MS) s.state = 'corre';
+      return;
+    }
+    if (s.state === 'trepa' && s.beast) {
+      s.since += delta;
+      const { up, gone } = climbed(s.since, s.tree.crown ?? CLIMB_PX);
+      s.beast.object.setPosition(s.tree.x, s.tree.y - up);
+      if (gone) this.removeSquirrel(s);
+      return;
+    }
     if (s.state === 'trepa') {
-      s.climbed += delta;
-      const k = Math.min(1, s.climbed / CLIMB_MS);
+      s.since += delta;
+      const k = Math.min(1, s.since / CLIMB_MS);
       s.walker.object.setPosition(s.tree.x, s.tree.y - CLIMB_PX * k).setAlpha(1 - k);
-      if (k >= 1) {
-        s.walker.object.destroy();
-        this.squirrels = this.squirrels.filter((x) => x !== s);
-      }
+      if (k >= 1) this.removeSquirrel(s);
       return;
     }
     const speed = SQUIRREL_SPEED * (s.state === 'huye' ? SCARED_FACTOR : 1);
@@ -188,10 +248,40 @@ export class ParkLife {
     if (s.route.length === 0) {
       // Trepa: de espaldas, delante del tronco.
       s.walker.face('up');
-      standUp(s.walker.object, s.tree.y).setDepth(depthForY(s.tree.y) + 1);
+      standUp(s.walker.object, s.tree.y).setDepth(depthForY(s.tree.y) + 2);
       s.state = 'trepa';
-      s.climbed = 0;
+      s.since = 0;
     }
+  }
+
+  private removeSquirrel(s: Squirrel): void {
+    s.walker.object.destroy();
+    this.squirrels = this.squirrels.filter((x) => x !== s);
+  }
+
+  /** En 3D: primero come un poco junto al tronco, hacia el lado al que va a correr, y luego sale. */
+  private addSquirrel3d(from: Vec, tree: Tree, route: Vec[], red: boolean): void {
+    const side = tree.x < from.x ? -1 : 1;
+    const life = new SquirrelLife();
+    const beast = new ParkBeast(this.scene, from.x + side * NIBBLE_AT.x, from.y + NIBBLE_AT.y, {
+      sheet: red ? SQUIRREL_SHEETS.roja : SQUIRREL_SHEETS.gris,
+      frames: SQUIRREL_FRAMES,
+      stands: SQUIRREL_STANDS,
+      next: (_delta, moved, facing) => life.update(s.state, { moved, facing, since: s.since }),
+      touch: (skin, info) => {
+        if (s.state !== 'trepa') return;
+        // Se mete en la copa: lo que pasa de esa línea no se ve. El árbol es un solo dibujo y ella va delante.
+        const rows = hiddenRows(s.tree.y - s.walker.y, s.tree.crown ?? CLIMB_PX, (info.suelo ?? 1) * info.frameHeight, skin.scaleY);
+        skin.setCrop(0, rows, info.frameWidth, Math.max(0, info.frameHeight - rows));
+      },
+    });
+    const s: Squirrel = { walker: beast, beast, state: 'come', route, tree, since: 0 };
+    beast.face(side < 0 ? 'left' : 'right');
+    this.squirrels.push(s);
+  }
+
+  private drawRed(): boolean {
+    return this.rng() < RED_SQUIRREL_CHANCE && hasSheet(SQUIRREL_SHEETS.roja, SQUIRREL_FRAMES);
   }
 
   // --- Pavos ---
@@ -201,6 +291,7 @@ export class ParkLife {
     let best: number | null = null;
     let bestD = reach;
     this.peacocks.forEach((p, i) => {
+      if (p.beast && !p.beast.ready) return;
       // Se toca el cuerpo: algo por encima de las patas.
       const at = besideStanding(world, p.walker.y, ratioOf(this.scene));
       const d = Math.hypot(p.walker.x - at.x, p.walker.y - 6 - at.y);
@@ -255,8 +346,9 @@ export class ParkLife {
     // A un lado de las patas, para que la cuidadora (que llega de frente) no lo tape.
     const side = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) || 1 : 1;
     this.dropGrain({ x: p.walker.x + side * 10, y: p.walker.y + 1 });
-    // Picotea: se agacha y se levanta.
-    this.scene.tweens.add({ targets: p.walker.object, y: p.walker.y + 2, duration: 150, yoyo: true, repeat: 3 });
+    p.grain = side < 0 ? 'left' : 'right';
+    // Picotea: en 3D tiene sus dibujos; con el de siempre, se agacha y se levanta.
+    if (!p.beast) this.scene.tweens.add({ targets: p.walker.object, y: p.walker.y + 2, duration: 150, yoyo: true, repeat: 3 });
   }
 
   /** Solo la cola (antes de 2 minutos): sin grano ni monedas. */
@@ -297,7 +389,8 @@ export class ParkLife {
   }
 
   private updatePeacock(p: Peacock, delta: number, view: Rect): void {
-    this.animateIfSeen(p.walker, view, p.state === 'anda');
+    p.beast?.load(fromView(this.scene, p.walker));
+    this.animateIfSeen(p.walker, view, p.state === 'anda', p.beast);
     switch (p.state) {
       case 'espera':
         if (this.clock >= p.until) this.rest(p);
@@ -359,6 +452,7 @@ export class ParkLife {
     p.state = 'cola';
     p.until = this.clock + FAN_MS;
     if (sound) sfx.play('pavo');
+    if (p.beast) return;
     const sprite = p.sprite;
     if (!sprite) {
       this.scene.tweens.add({ targets: p.walker.object, scale: 1.4, duration: 200, yoyo: true, hold: FAN_MS - 500 });
@@ -395,10 +489,11 @@ export class ParkLife {
   }
 
   /** Fuera de la cámara no se anima (ni se dibuja). Al volver, solo mueve las patas si sigue andando (`walking`). */
-  private animateIfSeen(walker: Walker, view: Rect, walking: boolean): void {
+  private animateIfSeen(walker: Walker, view: Rect, walking: boolean, beast: ParkBeast | null = null): void {
     // Hacia abajo, lo que asoma de alguien de pie ocupa más mapa cuanto más tumbada es la vista.
     const marginY = VIEW_MARGIN / ratioOf(this.scene);
-    const seen = walker.x >= view.x - VIEW_MARGIN && walker.x <= view.x + view.width + VIEW_MARGIN && walker.y >= view.y - marginY && walker.y <= view.y + view.height + marginY;
+    if (beast && !beast.ready) beast.load(fromView(this.scene, beast));
+    const seen = (beast?.ready ?? true) && walker.x >= view.x - VIEW_MARGIN && walker.x <= view.x + view.width + VIEW_MARGIN && walker.y >= view.y - marginY && walker.y <= view.y + view.height + marginY;
     const object = walker.object;
     if (object.visible === seen) return;
     object.setVisible(seen);
@@ -406,6 +501,23 @@ export class ParkLife {
       if (!seen) object.anims.pause();
       else if (walking) object.anims.resume();
     }
+  }
+
+  private makePeacock3d(i: number, pos: Vec): { walker: Walker; sprite: null; beast: ParkBeast } {
+    const life = new PeacockLife();
+    const beast = new ParkBeast(this.scene, pos.x, pos.y, {
+      sheet: PEACOCK_SHEET,
+      frames: PEACOCK_FRAMES,
+      stands: PEACOCK_STANDS,
+      depthOf: peacockDepth,
+      next: (delta, moved, facing) => {
+        const p = this.peacocks[i];
+        if (!p) return life.update(delta, 'quieto', { moved, facing, since: 0 });
+        const lasts = p.state === 'come' ? PECK_MS : FAN_MS;
+        return life.update(delta, p.state, { moved, facing, since: lasts - (p.until - this.clock) }, p.grain, wantsStill());
+      },
+    });
+    return { walker: beast, sprite: null, beast };
   }
 
   private makePeacock(pos: Vec): { walker: Walker; sprite: Phaser.GameObjects.Sprite | null } {
