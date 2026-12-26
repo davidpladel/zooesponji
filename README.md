@@ -111,6 +111,14 @@ El juego se ha hecho por hitos: spec de diseño → plan → ejecución.
 6. ✅ 6a Pulido: agua, extras, menú, sonido, móvil, errores → **2.0.0**, publicada en la web
 7. ✅ 6b Publicación en Google Play: privacidad, ficha, firma, prueba cerrada y producción (en la tienda desde la 2.6.0, 2026-10-17)
 
+🎨 **La 2.14.0 sale con todo nuevo** (decidido por David el 2026-12-26; objetivo, este fin de semana): los gráficos en 3D para todos y nada del diseño antiguo a la vista. Qué falta, cada pieza definida y el orden, en [2.14.0 con todo nuevo](docs/superpowers/specs/2026-12-26-todo-nuevo-design.md).
+
+- [ ] **1. Preparar:** guiones de Blender y código de cada parte. Visitantes, tienda, clínica y acuario por dentro, delfines, Luna, pavos y ardillas, comidas, baño, medicinas, monedas y señales.
+- [ ] **2. Blender:** sacar los dibujos, una parte detrás de otra, y ponerlos en el juego. Repaso de bocas y Churro.
+- [ ] **3. Juntar** con los arreglos de la 2.14.0 y encender la vista nueva y el zoo grande.
+- [ ] **4. Pruebas:** todas las unitarias, las de juego, «nada antiguo a la vista», partidas viejas y el móvil de David.
+- [ ] **5. Sacarla:** visto bueno de David, capturas y notas de versión, y su permiso para Play.
+
 ⏳ **Siguiente versión, 2.14.0** (rama `feat/release-2.14.0`, será el versionCode 18): plan abierto en `docs/superpowers/plans/2026-12-23-version-2-14.md`, con lo que entra y las candidatas. Ya apuntado: cambiar el año del copyright a «© 2026-2027» si sale ya en 2027. Está escrito a mano: `credits.copyright` en los 18 idiomas de `game/src/data/strings/` (portada y menú ⚙️), la privacidad (`game/public/privacidad*.html`) y las páginas de `web/paginas/`.
 
 🧪 **Menús y libro de madera y papel** (prueba, misma rama, solo con `?vista=b`; [spec](docs/superpowers/specs/2026-12-26-menus-y-libro-design.md)): portada, botones, libro, mapa (que se abre solo al comprar), ajustes, avisos y tablón. Faltan las comidas, el jabón y las medicinas en 3D.

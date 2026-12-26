@@ -164,6 +164,15 @@ Valen la [spec de interiores](2026-12-25-interiores-3d-design.md), sus medidas y
 
 ## Orden
 
+**Se adelanta todo menos Blender y las pruebas, que van al final** (David, 2026-12-26). Tres fases:
+
+1. **Preparar, ya:** cada sesión escribe sus guiones de Blender y, en su turno del juego, **su código completo**, listo para cuando lleguen los dibujos, y sus pruebas escritas. Al
+   entregar el turno, los tipos en verde y guardado en local. Las pruebas de juego no se lanzan todavía.
+2. **Blender:** los dibujos, uno detrás de otro. Al acabar los suyos, cada sesión los importa y los mira en el juego.
+3. **Pruebas:** unitarias enteras primero y, después, las de juego por partes.
+
+Turno del código en la fase 1: caballos (acabando) → visitantes → menús → tienda → clínica → acuario → recintos → Luna. La tabla vale para Blender y para el orden en que se ponen y se miran los dibujos.
+
 Un solo Blender, y el juego de una sesión en una. Mientras no toca, cada sesión **prepara lo suyo sin Blender y sin pruebas de juego**: guion de Blender escrito, medidas, lista de dibujos y dudas resueltas.
 
 | | Blender | El juego |
