@@ -7,6 +7,8 @@ import { sfx } from '../systems/audio';
 import { getCommunity } from '../systems/community';
 import { bus } from '../systems/events';
 import { getLanguage } from '../systems/language';
+import { newLook } from '../ui/look';
+import { stampTexture } from '../ui/wood';
 import { addEmoji, addUiText, fitText } from '../ui/text';
 import { UI, textStyle } from '../ui/theme';
 import { addCloseBadge, addPanel, addPillButton, addRibbonTitle, addTile, addVeil, restartOnResize } from '../ui/widgets';
@@ -94,7 +96,8 @@ export class BoardScene extends Phaser.Scene {
     const top = panel.y + ribbonH * 0.7;
     const bottom = panel.bottom - panelH * 0.05;
     const tabH = Math.min(Phaser.Math.Clamp(height * 0.15, 48, 84), (bottom - top) / 3.4);
-    const tabW = tabH * 1.25;
+    // Con los menús nuevos, rodajas.
+    const tabW = tabH * (newLook() ? 1 : 1.25);
     const tabX = panel.x + panelW * 0.03 + tabW / 2;
     const gap = ((bottom - top) - tabH * 3) / 2;
     const zones: [BoardZone, string][] = [['poll', '🙋'], ['wall', '⭐'], ['idea', '💡']];
@@ -300,8 +303,11 @@ export class BoardScene extends Phaser.Scene {
       this.drawing(entry.dibujo, b.x + pic / 2, y, pic);
       // Etiqueta plana (no es un botón), igual de ancha en todas las filas.
       const done = entry.estado === 'hecha';
-      const stampText = addUiText(this, stampX, y, done ? t('board.done') : t('board.chosen'), { ...stampStyle, fontSize: `${stampSize}px` }).setOrigin(0.5).setDepth(1);
-      this.add.image(stampX, y, this.flatPill(stampW, stampText.height + rowH * 0.08, done ? '#43a047' : '#1e88e5'));
+      if (newLook()) this.add.image(stampX, y, stampTexture(this, rowH * 0.72, done));
+      else {
+        const stampText = addUiText(this, stampX, y, done ? t('board.done') : t('board.chosen'), { ...stampStyle, fontSize: `${stampSize}px` }).setOrigin(0.5).setDepth(1);
+        this.add.image(stampX, y, this.flatPill(stampW, stampText.height + rowH * 0.08, done ? '#43a047' : '#1e88e5'));
+      }
       const title = addUiText(this, textX, y, t('board.titleLine', { title: localized(entry.titulo, lang) }), titleStyle(lineSize)).setOrigin(0, 0.5);
       if (entry.ideaDe) markText(addUiText(this, textX + title.width + gap, y, t('board.ideaLine', { name: entry.ideaDe }), whoStyle(lineSize)).setOrigin(0, 0.5), { small: true });
     });

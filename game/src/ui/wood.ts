@@ -112,6 +112,42 @@ export function tableTexture(scene: Phaser.Scene): string {
   return ensure(scene, 'madera-mesa', 512, 160, (ctx) => grain(ctx, 512, 160, 40));
 }
 
+/** Sello redondo: ✓ blanco sobre verde (hecho) o estrella blanca sobre amarillo (elegido). */
+export function stampTexture(scene: Phaser.Scene, diameter: number, done: boolean): string {
+  const D = Math.round(diameter);
+  return ensure(scene, `madera-sello-${done ? 'hecho' : 'elegido'}-${D}`, D, D, (ctx) => {
+    const c = D / 2;
+    const disc = (r: number, color: string): void => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(c, c, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    disc(c, WOOD.edge);
+    disc(c * 0.9, done ? WOOD_FILL.verde.bottom : WOOD_FILL.amarillo.bottom);
+    ctx.beginPath();
+    if (done) {
+      ctx.moveTo(D * 0.27, D * 0.53);
+      ctx.lineTo(D * 0.44, D * 0.69);
+      ctx.lineTo(D * 0.74, D * 0.34);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = D * 0.13;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      return;
+    }
+    for (let i = 0; i < 10; i++) {
+      const r = c * (i % 2 ? 0.3 : 0.68);
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      ctx.lineTo(c + Math.cos(a) * r, c * 1.03 + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  });
+}
+
 /** Tablilla de madera: títulos y avisos, con letra blanca encima. */
 export function plaqueTexture(scene: Phaser.Scene, w: number, h: number): string {
   const W = Math.round(w);

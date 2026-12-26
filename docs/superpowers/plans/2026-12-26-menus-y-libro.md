@@ -136,7 +136,7 @@ y toalla) · 4 de curar (pastilla, tirita, jarabe y termómetro) · la mano que 
 
 **Ficheros:** `BoardScene.ts`.
 
-- [ ] Pestañas en rodaja y sellos ✅ ⭐ dibujados, si «sin leer» no los ha puesto ya. Repetir `board.spec.ts`. Commit `feat(tablon): marco y sellos nuevos`.
+- [x] Pestañas en rodaja y sellos ✅ ⭐ dibujados, si «sin leer» no los ha puesto ya. Repetir `board.spec.ts`. Commit `feat(tablon): marco y sellos nuevos`.
 
 ### Cierre
 
