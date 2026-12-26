@@ -51,7 +51,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       Primero, dos propuestas para que David elija. Los edificios reales son solo referencia: ni copiarlos ni poner sus marcas.
       Más grande que las tiendas y con mucho más volumen, con efecto WOW (David, 2026-12-26): el edificio más grande del zoo, aunque haya que darle más sitio en el mapa.
       Hechas las dos (2026-12-26): cúpula con un tiburón ballena dentro, puesta en el zoo grande, y un pulpo gigante que abraza el cristal. **Elige David**; rutas en la spec del parque, «Para que David lo revise».
-      - [ ] Retoques, con el próximo turno de Blender: la ballena y el delfín, dentro del foso y medio hundidos; la cola del tiburón ballena, dentro del cristal.
+      - [x] Retoques (2026-12-26): la ballena y el delfín, dentro del foso y medio hundidos; la cola del tiburón ballena, dentro del cristal. Montado en el repo privado; falta pasarlo al juego (`art:import`) y mirarlo allí.
 - [x] **Una segunda cúpula en el zoo grande:** era un banderín azul que al ondear se dibujaba como el acuario. Arreglado el 2026-12-26, con su prueba (`parque3d.spec.ts`).
 - [x] **Franja azul oscura a la derecha del puente de la entrada:** cambiada por una sombra suave en `suelo_grande.py` (repo privado), con el parque vuelto a montar.
 - [ ] **Cambios de David a las jaulas grandes** (2026-12-26). Leones y patos, aprobados.
