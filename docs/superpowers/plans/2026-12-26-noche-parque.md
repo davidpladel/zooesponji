@@ -77,3 +77,16 @@ commit por cada parte que funcione sola.
 
 La tanda completa de pruebas de juego, medir memoria y fluidez en el móvil de David, su visto bueno a lo visual, unir esta rama con la 2.14.0,
 las notas de versión revisadas por él y su permiso para enviar a Play.
+
+## Por dónde seguir (parada del 2026-12-26 a las 16:16, por el límite semanal)
+
+**En el juego y en GitHub** (`ff7d7a8`): visitantes y cuidadores, comidas, caritas y señales, tienda, clínica, acuario, Luna, pavos, ardillas, ovejas que trepan y jirafas. Las dos ramas, juntas.
+
+**Blender, solo:** `visitantes-3d/tanda.py todo` y, detrás, `bocas/bocas.py todo --cola` (repo privado). Si se cortan, se lanzan igual y siguen. Registros: `visitantes-3d/fotogramas/registro.txt` y `bocas/registro.txt`.
+
+**Al volver, en este orden:**
+- [ ] Mirar los visitantes nuevos, importar sus dibujos y guardarlos en el privado.
+- [ ] Mirar las láminas de bocas (`bocas/laminas/`), arreglar lo que se salga y, después, Churro.
+- [ ] Textos de Burbuja y Ola, con el sí de David (`textos_libro.py`).
+- [ ] Repaso «nada antiguo a la vista», quitar los dibujos sin uso y encender la vista y el zoo grande.
+- [ ] Tanda entera de pruebas de juego, con las apuntadas por cada sesión, y el resto de «Para cerrarla» de `2026-12-26-todo-nuevo-design.md`.
