@@ -5,7 +5,7 @@ import { parseManifest } from '../art/manifest';
 import { withVersion } from '../core/cacheBust';
 import { MAPS } from '../config';
 import { phaserBackend, queueAudio, sfx } from '../systems/audio';
-import { createStore } from '../systems/createStore';
+import { createCopyStore, createStore } from '../systems/createStore';
 import { installAds } from '../systems/adsInstall';
 import { installCommunity } from '../systems/communityInstall';
 import { installReview } from '../systems/reviewInstall';
@@ -95,13 +95,14 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   private async startSession(): Promise<void> {
-    const session = await Session.load(createStore());
+    const session = await Session.load(createStore(), bus, createCopyStore());
     setSession(session);
     await giveTestGift(session);
     // El idioma elegido en Ajustes; si no hay ninguno, el del móvil.
     setLanguage(resolveLanguage(session.settings.language, deviceLanguages()));
     // Antes del título, para que su pantalla ya se cuente.
     await installAnalytics(this.game);
+    session.reportSaveTroubles();
     // Después de las estadísticas: los avisos de la publicidad ya tienen quien los escuche.
     await installAds(this.game);
     // Después de las estadísticas: los avisos del tablón ya tienen quien los escuche. No espera a la red.

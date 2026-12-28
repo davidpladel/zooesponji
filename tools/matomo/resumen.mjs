@@ -251,5 +251,11 @@ out.push('## Valoración en Play', '', 'Solo Android, desde la 2.11.0. «Solicit
   ['Intento', 'Solicitadas', 'Fallos'],
   ['1', '2'].map((attempt) => [attempt, n('valoracion-solicitada', attempt), n('valoracion-fallo', attempt)]),
 ), '');
+// Guardado de la partida (2.14.0, spec 2026-12-29-guardado-seguro). Una vez por motivo y sesión.
+const SAVE_TROUBLES = { copia: 'Se abrió la segunda copia', arreglada: 'Se salvó una partida dañada', perdida: 'No se pudo aprovechar nada', 'sin-leer': 'El móvil no dejó leer', 'sin-guardar': 'Un guardado falló (se reintenta)' };
+out.push('## Partidas guardadas', '', 'Desde la 2.14.0. Sesiones en las que pasó algo con el guardado. Lo normal es que salga casi todo a cero; «No se pudo aprovechar nada» es un niño que ha perdido su partida.', '', table(
+  ['Qué pasó', 'Sesiones'],
+  Object.entries(SAVE_TROUBLES).map(([kind, label]) => [label, n('guardado-fallo', kind)]),
+), '');
 writeFileSync(join(DATA, 'resumen.md'), `${out.join('\n')}\n`);
 console.log('Resumen escrito en tools/matomo/data/resumen.md');

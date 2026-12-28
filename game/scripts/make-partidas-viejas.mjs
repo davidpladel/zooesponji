@@ -1,9 +1,10 @@
 // Partidas guardadas DE VERDAD de cada versión publicada, para tests/unit/partidas-viejas.test.ts.
-// Las escribe el propio código de cada versión (sacado de su etiqueta de git): vacía, a medias, a mitad del tutorial y con todo.
+// Las escribe el propio código de cada versión (sacado de su etiqueta de git): vacía, a medias, a mitad del tutorial, con todo,
+// recién comprado (con las compras de esa versión) y con páginas de verdad del libro. `animales`: quién hay en cada jaula, por orden.
 //   node scripts/make-partidas-viejas.mjs        -> tests/unit/data/partidas-viejas.json
 // Al publicar una versión que cambie core/save.ts, se añade su etiqueta a ETIQUETAS. Las que ya están no se tocan.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -21,8 +22,16 @@ try {
     const tar = execFileSync('git', ['archive', etiqueta, 'game/src/core', 'game/src/data', 'game/src/systems'], { cwd: raiz, maxBuffer: 1 << 28 });
     execFileSync('tar', ['-xf', '-'], { cwd: base, input: tar });
     const salida = join(base, 'dist', 'save.mjs');
-    await build({ configFile: false, root: base, logLevel: 'error', build: { ssr: join(base, 'game/src/core/save.ts'), outDir: join(base, 'dist'), rollupOptions: { output: { entryFileNames: 'save.mjs' } } } });
-    const { defaultSave, parseSave, writeSave, SAVE_KEY } = await import(pathToFileURL(salida).href);
+    const modulos = ['core/save', 'core/saveKeeper', 'core/economy', 'data/pens'].filter((m) => existsSync(join(base, 'game/src', `${m}.ts`)));
+    writeFileSync(join(base, 'entrada.ts'), modulos.map((m) => `export * from './game/src/${m}';`).join('\n'));
+    await build({ configFile: false, root: base, logLevel: 'error', build: { ssr: join(base, 'entrada.ts'), outDir: join(base, 'dist'), rollupOptions: { output: { entryFileNames: 'save.mjs' } } } });
+    const version = await import(pathToFileURL(salida).href);
+    const { defaultSave, parseSave, purchase, PENS, SAVE_KEY } = version;
+    // Desde la 2.14.0 guarda `SaveKeeper` (con su sello).
+    const writeSave = version.writeSave ?? (async (store, data) => (await version.SaveKeeper.open(store)).write(data));
+    const quienes = (counts) => (PENS ? Object.fromEntries(Object.entries(counts).map(([id, n]) => [id, PENS[id].residents.slice(0, n).map((r) => r.id)])) : null);
+    // Compra con las reglas y los precios de esa versión; lo que aún no vendía, se salta.
+    const comprando = (state, ...cosas) => cosas.reduce((s, cosa) => { const r = purchase(s, cosa); return r.ok ? r.state : s; }, state);
     const vacia = defaultSave();
     const jaulas = Object.keys(vacia.state.counts);
     const con = (n) => Object.fromEntries(jaulas.map((id, i) => [id, n(i)]));
@@ -37,11 +46,21 @@ try {
         care: { dirty: ['morrito'], sick: ['kali'], muddy: ['cerdos', 'elefantes-africanos'] }, horses: { saddleHinted: true }, plan: { opened: true },
       },
     };
+    cambios['recien-comprado'] = { state: comprando({ ...vacia.state, coins: 3000, shopUnlocked: true }, 'extra-cabra', 'extra-cabra', 'pantera', 'panda', 'extra-panda', 'cerdos', 'extra-cerdos', 'luna', 'clinic'), shop: { visits: 1 } };
+    if (PENS) {
+      const paginas = jaulas.flatMap((id) => PENS[id].residents.map((r) => r.id));
+      cambios['con-paginas'] = {
+        state: { ...vacia.state, coins: 77, counts: con((i) => (i % 3) + 1), shopUnlocked: true, clinic: true }, shop: { visits: 3 }, book: { seen: ['cover', ...paginas.slice(0, 20)], hinted: true, page: paginas[19], opened: true },
+        settings: { ...vacia.settings, stats: false }, care: { dirty: ['rosita', 'morrito'], sick: ['gordi', 'tembo'], muddy: ['cerdos'] },
+      };
+    }
     for (const [caso, cambio] of Object.entries(cambios)) {
       let escrito = null;
       await writeSave({ get: async () => null, set: async (k, v) => { if (k === SAVE_KEY) escrito = v; } }, parseSave({ ...vacia, ...cambio }));
       if (escrito === null) throw new Error(`${etiqueta} ${caso}: no se ha guardado nada`);
-      partidas.push({ version: etiqueta, caso, guardado: JSON.parse(escrito) });
+      const guardado = JSON.parse(escrito);
+      const animales = quienes(guardado.state.counts);
+      partidas.push({ version: etiqueta, caso, guardado, ...(animales ? { animales } : {}) });
     }
   }
 } finally {

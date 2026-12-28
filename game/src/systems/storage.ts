@@ -27,22 +27,19 @@ function browserLocalStorage(): WebStorageLike | null {
   }
 }
 
-/** Store sobre localStorage. Si el navegador lo bloquea, nunca lanza errores. */
+/** Store sobre localStorage. Sin él (`null`), en memoria. Un fallo al leer o escribir se dice: `null` es solo «no hay nada». */
 export function createWebStore(storage: WebStorageLike | null = browserLocalStorage()): KeyValueStore {
   if (!storage) return createMemoryStore();
   return {
     async get(key) {
-      try {
-        return storage.getItem(key);
-      } catch {
-        return null;
-      }
+      return storage.getItem(key);
     },
     async set(key, value) {
       try {
         storage.setItem(key, value);
       } catch (error) {
         console.error('[storage] no se pudo guardar', key, error);
+        throw error;
       }
     },
   };
@@ -53,21 +50,40 @@ export interface PreferencesLike {
   set(options: { key: string; value: string }): Promise<void>;
 }
 
-/** Store sobre @capacitor/preferences (almacenamiento nativo; Android no lo borra como el del WebView). */
+/** Lo que se espera a que conteste Android. Con una respuesta ya pendiente, poco: nada de esto puede parar el juego. */
+const ANSWER_MS = 3000;
+const STUCK_ANSWER_MS = 300;
+
+/**
+ * Store sobre @capacitor/preferences (almacenamiento nativo; Android no lo borra como el del WebView). Un fallo se dice,
+ * y no contestar es un fallo. Guardar «bien» es que Android lo ha aceptado: lo pasa al disco después (`apply()`).
+ */
 export function createCapacitorStore(preferences: PreferencesLike): KeyValueStore {
+  let unanswered = 0;
+  const ask = <T>(answer: Promise<T>): Promise<T> =>
+    new Promise((resolve, reject) => {
+      let late = false;
+      const timer = setTimeout(() => {
+        late = true;
+        unanswered++;
+        reject(new Error('el almacén no contesta'));
+      }, unanswered > 0 ? STUCK_ANSWER_MS : ANSWER_MS);
+      const settle = (): void => {
+        clearTimeout(timer);
+        if (late) unanswered--;
+      };
+      answer.then((value) => (settle(), resolve(value)), (error: unknown) => (settle(), reject(error)));
+    });
   return {
     async get(key) {
-      try {
-        return (await preferences.get({ key })).value;
-      } catch {
-        return null;
-      }
+      return (await ask(preferences.get({ key }))).value;
     },
     async set(key, value) {
       try {
-        await preferences.set({ key, value });
+        await ask(preferences.set({ key, value }));
       } catch (error) {
         console.error('[storage] no se pudo guardar (nativo)', key, error);
+        throw error;
       }
     },
   };

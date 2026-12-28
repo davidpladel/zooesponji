@@ -63,7 +63,8 @@ export function addCoins(state: GameState, amount: number): GameState {
   if (!Number.isInteger(amount) || amount < 0) {
     throw new Error(`Cantidad de monedas no válida: ${amount}`);
   }
-  const coins = state.coins + amount;
+  // Más allá, JavaScript ya no distingue una moneda más o menos.
+  const coins = Math.min(Number.MAX_SAFE_INTEGER, state.coins + amount);
   return { ...state, coins, shopUnlocked: state.shopUnlocked || coins >= SHOP_UNLOCK_COINS };
 }
 

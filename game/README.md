@@ -298,6 +298,18 @@ Protocolo (revisado el 2026-11-09 con los cuidados). Cada novedad que el niño p
 vuelve sin que la app se cierre, se borra; si se cerró, `tienda-fin`, `libro-fin` y `plano-cierra` salen al abrir el juego otra vez, con
 esa fecha. Con las estadísticas apagadas, se tira. Comer, limpiar y curar siguen sin contarse en ese caso.
 
+## Guardado de la partida
+
+`core/save.ts` lee una partida de cualquier versión y salva dato a dato (`readSave` dice además qué estaba mal). `core/saveKeeper.ts` es el guardián: dos copias en dos sitios
+distintos del móvil, la principal en Preferences (`zooesponji_v3_save`, la de siempre) y la copia en el `localStorage` del WebView (`zooesponji_v3_save_copia`). Detalle y porqués en la spec
+`2026-12-29-guardado-seguro-design.md`. Lo que hay que respetar:
+
+- **`null` es solo «no hay nada».** Un almacén que falla o no contesta rechaza la promesa (`systems/storage.ts`): quien lee o escribe tiene que contar con ello.
+- **Donde no se ha podido leer no se escribe,** y una partida que no se volvería a leer igual (`isSound`) no se guarda.
+- **Un dato nuevo del guardado** lleva su valor por defecto en `readSave`, que además tiene que marcar en `bad` si viene roto. Si es algo que se compra o se gana, también en `VALUABLE` y en `isSound`.
+- El campo `stamp` (número y suma) no es de la partida: no se toca a mano. Una prueba que edite lo guardado lo borra, como si la hubiera escrito una versión anterior.
+- El juego no espera al disco: la `Session` cambia al momento y guarda por detrás.
+
 ## Jugadores con IA
 
 Niños simulados (5 años sin leer y 10 años que lee) juegan a la versión construida solo con capturas, tocando,

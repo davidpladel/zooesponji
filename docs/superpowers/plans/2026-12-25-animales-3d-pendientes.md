@@ -227,17 +227,18 @@ Aprobado, pero no se empieza hasta que el juego entero esté bien. Cada cosa, co
 - [ ] **Tobogán y columpio** para la cuidadora.
 - [ ] **Carrito** que regala un helado de adorno; decidirlo junto con la heladería de la votación.
 
-## Guardado de partidas (revisión de Astra, 2026-12-28)
+## Guardado de partidas (revisión de Astra, 2026-12-28; arreglado el 2026-12-29)
 
-El zoo grande y los dibujos nuevos no borran nada: `save.ts`, `storage.ts` y `session.ts` son iguales que en la 2.13.0 y los dos mapas tienen las mismas jaulas. Estos fallos ya
-estaban en la 2.13.0; comprobados por Claude leyendo el código, sin reproducir todavía. **Falta el sí de David para arreglarlos en la 2.14.0.** Cada uno, primero con su prueba unitaria.
+Pedido por David el 29: «lo vital es no perder la partida anterior guardada o perder monedas o avances». Cómo quedó, en la [spec](../specs/2026-12-29-guardado-seguro-design.md); los tres fallos estaban ya en la 2.13.0.
 
-- [ ] **Si falla la lectura al abrir, se empieza de cero y se guarda encima** (`storage.ts`, `get` devuelve `null` también al fallar; `loadSave`). Distinguir «no hay partida» de «no se ha podido leer», reintentar y no escribir encima.
-- [ ] **Un solo dato malo tira la partida entera** (`parseSave`: monedas o `counts`). Salvar lo que esté bien, y que la copia de seguridad se pueda recuperar y no se pise.
-- [ ] **Si no se puede guardar, nadie se entera** (`storage.ts`, `set`): reintentar.
-- [ ] **Cura y limpieza se guardan en dos pasos** (`session.ts`): si se cierra en medio, se pierde el premio. Un solo guardado.
-- [ ] Menores: premio de un anuncio si se cierra la app antes de cerrarlo, y contador de monedas descomunal. Volver a una versión vieja no se arregla: Play no lo permite de normal.
-- [ ] Pruebas que faltan: guardar y reabrir en el zoo grande (`mapa-grande.spec.ts` solo abre), y páginas reales del libro en `partidas-viejas.json`.
+- [x] **Si falla la lectura al abrir** ya no se guarda encima: se reintenta, se sigue con la copia y donde no se ha podido leer no se escribe.
+- [x] **Un solo dato malo** ya no tira la partida: se usa la copia o se salva dato a dato. Lo dañado se guarda aparte y no se pisa.
+- [x] **Si no se puede guardar,** se reintenta solo, y hay dos copias en dos sitios del móvil.
+- [x] Contador de monedas descomunal, y pruebas con páginas reales del libro, compras recién hechas y cada cantidad de animales.
+- [ ] Lanzar `guardado.spec.ts` (guardar y reabrir, también en el zoo grande) en la tanda final.
+- [ ] Probarlo en el A52: [pasos](2026-12-29-guardado-seguro.md).
+- [ ] **David decide:** la copia automática de Google está encendida y la página de privacidad dice que la partida solo está en el móvil y se borra al desinstalar. Recomendado: dejarla y decirlo en la página.
+- No se arregla, por decisión de David (29): el premio de una cura, un baño o un anuncio si se cierra justo en medio.
 
 ## Ideas para más adelante (David elige)
 

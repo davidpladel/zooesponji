@@ -67,6 +67,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 ### Pruebas de juego que faltan
 
 - **Escritas y sin lanzar:** `visitantes3d`, `cosas3d`, `tienda3d`, `acuario3d`, `luna3d`, `pavos-ardillas-3d` y lo nuevo de `trepar`.
+- **Guardado seguro (29), sin lanzar:** `guardado` (nueva: guardar, cerrar y reabrir, también en el zoo grande) y la de la partida de la 2.12.0 en `acuario`.
 - **Cortadas sin resultado el 26:** `cuidados`, `leon3d-malito`, `sasha-malita` y `cruz-enfermo`.
 - **Repetir:** `clinica3d` (pasó con los dibujos de muestra), `cuidadora3d` (el mando falló una vez con el PC cargado) y `cerdos3d` (Churro).
 - **Por las bocas nuevas (28), sin lanzar:** `cebras3d`, `jirafas3d`, `monta3d` (el trote tiene dibujos nuevos) y `cerdos3d`. Con los dibujos nuevos ya pasaron `cabras3d` (10), `ovejas3d` (3) y `caballos3d` (3), antes de que David pidiera dejarlas para el final.
@@ -104,6 +105,14 @@ Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de
 - [ ] A caballo: si marea, la velocidad del trote y los 5 segundos de mando.
 - [ ] Carteles y árboles que se transparentan al tapar a la cuidadora, a Luna o a un animal; saludos de los cuidadores y visitantes en los bancos.
 - [ ] Que un niño pequeño acierte al tocar el tablón, los carteles y los animales que se paran.
+
+### Guardado de partidas: hecho el 2026-12-29
+
+Los tres fallos graves que encontró Astra (ya estaban en la 2.13.0) están arreglados: hay dos copias de la partida en dos sitios del móvil, un dato malo no tira lo demás y, si no se puede leer, no se escribe encima.
+[Spec](superpowers/specs/2026-12-29-guardado-seguro-design.md) y [plan](superpowers/plans/2026-12-29-guardado-seguro.md).
+
+- [ ] Probarlo en el A52 (actualizar desde la 2.13.0, matar la app mientras guarda…): ocho pasos, en el plan.
+- [ ] **David decide:** la copia automática de Google del móvil está encendida y la página de privacidad dice lo contrario. Recomendado: dejarla y decirlo.
 
 ## Cambios pedidos por David al validar
 

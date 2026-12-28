@@ -581,6 +581,15 @@ describe('GameTracker: tablón', () => {
   });
 });
 
+describe('GameTracker: fallos al guardar la partida', () => {
+  it('cuenta el motivo, sin nada de la partida', async () => {
+    const t = setup();
+    await t.tracker.start();
+    for (const kind of ['copia', 'arreglada', 'perdida', 'sin-leer', 'sin-guardar'] as const) t.events.emit('save-trouble', { kind });
+    expect(t.sent).toEqual(['copia', 'arreglada', 'perdida', 'sin-leer', 'sin-guardar'].map((kind) => `calidad | guardado-fallo | ${kind}`));
+  });
+});
+
 describe('GameTracker: aviso de actualizar', () => {
   it('ofrece, acepta, luego (con las veces aplazadas), obliga y fallo; el tipo va en el nombre', async () => {
     const t = setup();

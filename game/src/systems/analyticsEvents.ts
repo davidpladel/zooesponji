@@ -310,6 +310,9 @@ export class GameTracker implements AnalyticsHooks {
     on('board-zone', ({ zone }) => this.send('tablon', 'tablon-pestana', zone));
     on('board-page', ({ page }) => this.send('tablon', 'tablon-pagina', undefined, page));
 
+    // Guardado de la partida: solo el motivo.
+    on('save-trouble', ({ kind }) => this.send('calidad', 'guardado-fallo', kind));
+
     // Aviso de actualizar: el tipo (pequena, grande o rota) en el nombre; en «luego», las veces aplazadas ya.
     on('update-offered', ({ kind }) => this.send('actualizacion', 'actualizacion-ofrece', kind));
     on('update-accepted', ({ kind }) => this.send('actualizacion', 'actualizacion-acepta', kind));

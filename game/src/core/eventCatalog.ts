@@ -44,7 +44,7 @@ export const CATALOG = {
     'vida-especial',
   ],
   embudo: STEPS,
-  calidad: ['perdidos', 'pendientes'],
+  calidad: ['perdidos', 'pendientes', 'guardado-fallo'],
   error: ['no-controlado'],
 } as const;
 

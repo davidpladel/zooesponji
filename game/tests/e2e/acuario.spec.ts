@@ -236,6 +236,7 @@ test('partida de la 2.12.0 (sin acuario guardado): carga sin él y con el edific
     const data = JSON.parse(localStorage.getItem(key) ?? 'null');
     if (!data?.state?.counts) return false;
     delete data.state.counts.acuario;
+    delete data.stamp; // la 2.12.0 no llevaba sello
     localStorage.setItem(key, JSON.stringify(data));
     return true;
   });

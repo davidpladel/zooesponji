@@ -1,6 +1,7 @@
 import type { RideEnd, RideVia } from '../core/riding';
 import type { AdSlot } from '../core/adPacing';
 import type { Settings } from '../core/save';
+import type { SaveTrouble } from '../core/saveKeeper';
 import type { LessonId } from '../core/tutorial';
 import type { UpdateKind } from '../core/updatePolicy';
 import type { Reaction } from '../data/animals';
@@ -149,6 +150,8 @@ export interface GameEvents {
   /** El libro se ha abierto por otra página. */
   'book-page': { pageId: string };
   'settings-changed': { settings: Settings };
+  /** El guardado de la partida ha fallado o se ha tenido que recuperar (2.14.0). Una vez por motivo y sesión. */
+  'save-trouble': { kind: SaveTrouble };
   /** Publicidad con premio (solo Android). `balance`: las monedas que tenía el niño al saltar el panel. */
   'ad-offered': { slot: AdSlot; coins: number; balance: number };
   /** Tocó el botón verde, o la cuenta atrás llegó a cero. */

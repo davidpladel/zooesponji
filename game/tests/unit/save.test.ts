@@ -7,15 +7,20 @@ import {
   SAVE_KEY,
   SAVE_VERSION,
   defaultSave,
-  loadSave,
   migrateLegacy,
   parseSave,
   clinicVisited,
   shopVisited,
-  writeSave,
+  readSave,
+  type SaveData,
 } from '../../src/core/save';
+import { SaveKeeper } from '../../src/core/saveKeeper';
 import { createMemoryStore } from '../../src/systems/storage';
 import { LANGUAGES } from '../../src/systems/language';
+import type { KeyValueStore } from '../../src/core/save';
+
+const loadSave = async (store: KeyValueStore): Promise<SaveData> => (await SaveKeeper.open(store)).data;
+const writeSave = async (store: KeyValueStore, data: SaveData): Promise<void> => (await SaveKeeper.open(store)).write(data);
 
 describe('parseSave', () => {
   it('acepta una partida válida', () => {
@@ -24,14 +29,68 @@ describe('parseSave', () => {
   });
 
   it.each([
-    ['null', null],
-    ['versión desconocida', { ...defaultSave(), version: 99 }],
-    ['monedas negativas', { ...defaultSave(), state: { ...defaultSave().state, coins: -3 } }],
-    ['monedas con decimales', { ...defaultSave(), state: { ...defaultSave().state, coins: 1.5 } }],
-    ['v1 sin lista de desbloqueados', { version: 1, state: { coins: 1 }, settings: {} }],
-    ['v2 sin conteos', { version: 2, state: { coins: 1 }, settings: {} }],
-  ])('rechaza: %s', (_label, value) => {
-    expect(parseSave(value)).toBeNull();
+    ['null', null], ['un número', 7], ['una lista', [1]], ['un texto', 'hola'], ['un objeto vacío', {}], ['otra cosa', { version: 2, cosa: {} }],
+  ])('rechaza lo que no se parece a una partida: %s', (_label, value) => {
+    expect(readSave(value)).toBeNull();
+  });
+
+  // Hasta la 2.13.0 cualquiera de estos tiraba la partida entera (David, 2026-12-29): ahora se dice qué está mal y se salva el resto.
+  const rica = {
+    ...defaultSave(),
+    state: { coins: 1234, counts: { ...initialCounts(), cabra: 4, panda: 3, cerdos: 5 }, shopUnlocked: true, luna: true, clinic: true },
+    settings: { music: false, sfx: true, joystick: true, stats: false },
+    book: { seen: ['gordi', 'mochi'], hinted: true, page: 'mochi', opened: true },
+    shop: { visits: 4 },
+  };
+  const estado = (cambio: object) => ({ ...rica, state: { ...rica.state, ...cambio } });
+  it.each([
+    ['monedas negativas', { coins: -3 }, 'coins', { coins: 0 }],
+    ['monedas con decimales', { coins: 1.5 }, 'coins', { coins: 1 }],
+    ['monedas en texto', { coins: '1234' }, 'coins', {}],
+    ['monedas ilegibles', { coins: 'muchas' }, 'coins', { coins: 0 }],
+    ['sin monedas', { coins: undefined }, 'coins', { coins: 0 }],
+    ['monedas nulas', { coins: null }, 'coins', { coins: 0 }],
+    ['monedas fuera de precisión', { coins: 2 ** 60 }, 'coins', { coins: Number.MAX_SAFE_INTEGER }],
+    ['pandas en texto', { counts: { ...rica.state.counts, panda: '3' } }, 'counts', {}],
+    ['pandas ilegibles', { counts: { ...rica.state.counts, panda: 'tres' } }, 'counts', { counts: { ...rica.state.counts, panda: 0 } }],
+    ['más pandas de los que caben', { counts: { ...rica.state.counts, panda: 40 } }, 'counts', {}],
+    ['sin animales', { counts: undefined }, 'counts', { counts: initialCounts() }],
+    ['Luna rota', { luna: 1 }, 'luna', { luna: false }],
+    ['clínica rota', { clinic: 'si' }, 'clinic', { clinic: false }],
+  ])('un dato malo no tira los demás: %s', (_label, roto, aviso, queda) => {
+    const read = readSave(estado(roto))!;
+    expect(read.bad).toEqual([aviso]);
+    expect(read.data).toEqual({ ...rica, state: { ...rica.state, ...queda } });
+  });
+
+  it.each([
+    ['settings', { settings: 3 }], ['book', { book: 'x' }], ['tutorial', { tutorial: 1 }], ['shop', { shop: [] }], ['clinic', { clinic: 'x' }],
+    ['care', { care: 9 }], ['horses', { horses: null }], ['plan', { plan: 'x' }],
+  ])('un apartado roto (%s) no toca monedas, animales, Luna ni clínica', (_label, roto) => {
+    const read = readSave({ ...rica, ...roto })!;
+    expect(read.data.state).toEqual(rica.state);
+    expect(read.bad).toHaveLength(1);
+  });
+
+  it('sin el apartado de lo conseguido, se salvan los ajustes y el libro', () => {
+    const { state: _fuera, ...resto } = rica;
+    const read = readSave(resto)!;
+    expect(read.bad).toEqual(['state']);
+    expect(read.data.state).toEqual(defaultSave().state);
+    expect(read.data.settings).toEqual(rica.settings);
+    expect(read.data.book).toEqual(rica.book);
+  });
+
+  it('v1 sin lista de desbloqueados: se quedan las monedas', () => {
+    const read = readSave({ version: 1, state: { coins: 7 }, settings: {} })!;
+    expect(read.bad).toEqual(['counts']);
+    expect(read.data.state).toEqual({ ...defaultSave().state, coins: 7 });
+  });
+
+  it.each([[99], ['2'], [undefined]])('de una versión que no se conoce (%s) se lee todo lo que se entiende', (version) => {
+    const read = readSave({ ...rica, version, cosaNueva: { a: 1 } })!;
+    expect(read.bad).toEqual(['version']);
+    expect(read.data).toEqual(rica);
   });
 
   it('una partida de la 2.2 (solo 4 recintos) se lee sin perder nada y con los recintos nuevos cerrados', () => {
@@ -157,9 +216,9 @@ describe('loadSave / writeSave', () => {
     expect(await loadSave(store)).toEqual(data);
   });
 
-  it('partida corrupta: hace copia de seguridad y empieza de cero', async () => {
+  it('partida ilegible: la guarda aparte y empieza de cero, con las estadísticas apagadas (no se sabe si lo estaban)', async () => {
     const store = createMemoryStore({ [SAVE_KEY]: '{esto no es json' });
-    expect(await loadSave(store)).toEqual(defaultSave());
+    expect(await loadSave(store)).toEqual({ ...defaultSave(), settings: { ...defaultSave().settings, stats: false } });
     expect(await store.get(BACKUP_KEY)).toBe('{esto no es json');
   });
 
@@ -231,8 +290,8 @@ describe('ajuste de estadísticas', () => {
     expect(parseSave(withStats(false))?.settings.stats).toBe(false);
   });
 
-  it('un valor que no es sí o no cuenta como encendido', () => {
-    expect(parseSave(withStats('no'))?.settings.stats).toBe(true);
+  it.each([['no'], [0], [null]])('un valor roto (%s) cuenta como apagado: no se sabe si lo estaban', (stats) => {
+    expect(parseSave(withStats(stats))?.settings.stats).toBe(false);
   });
 });
 
