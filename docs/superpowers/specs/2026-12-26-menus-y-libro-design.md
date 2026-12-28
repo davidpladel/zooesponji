@@ -171,7 +171,7 @@ Al abrirse solo no cuenta en `plano-abre`; `plano-va` y `plano-cierra` siguen ig
 
 ## Para que David lo revise
 
-Se sigue con lo recomendado y cambiarlo después es fácil.
+**Visto en el juego y aprobado por David el 2026-12-28:** los puntos 1 a 4, tal como se recomendaban, y también «¿Salir?» y el mapa. Se cambian dos cosas: la mano (ya pedida) y los bordes a escalones de la cruz de la clínica.
 
 1. **Portada:** arco con animales y solo ▶ (recomendado), o conservar el título grande y la palabra «Jugar».
 2. **Índice del libro:** sin nombres (recomendado), o con el nombre pequeño debajo.

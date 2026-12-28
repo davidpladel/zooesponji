@@ -47,7 +47,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Animales que suben, juegan y comen de lo alto; elefantes en barro y agua | Sí | Sí | Aprobados el 28 |
 | Cascadas, viento, fuentes, tableros, nidos, carritos | Sí | Sí | Aprobados el 28; de los postes de flechas, quitar uno (bloque 4) |
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Aprobados el 28, con seis cambios (bloque 3) |
-| Menús, mapa y libro de madera y papel | Sí | Sí | Por ver |
+| Menús, mapa y libro de madera y papel | Sí | Sí | Aprobados el 28; falta suavizar la cruz verde |
 | 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Caras, cejas y cómo andan, aprobadas el 28; cambios: cuatro bocas y el velo |
 | Repaso de bocas de 13 especies | 16 láminas miradas por Claude el 28: la boca se sale en caballos, cebras, cabras y jirafas; leve en ovejas y cerdos | — | «Arreglar todos, quedan muy mal» (28) |
 
@@ -75,9 +75,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 
 ## Lo que tiene que decir David
 
-- Si le gustan los recintos y el parque.
 - Los textos de Burbuja y Ola.
-- **Menús:** si vale la portada solo con ▶, el índice del libro sin nombres, las lecciones sin frase y los ajustes con nombres.
 - El plan de mejoras para quien no lee, los carteles que abren el libro y el orden de versiones (`2026-12-25-*.md`).
 - Nueva fecha para sacar la versión.
 - En qué móvil lo va a probar.
@@ -116,7 +114,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 ### Visto por Claude al preparar las láminas (2026-12-28), para el bloque que toque
 
 - **La página se cerró sola una vez** en el Chrome de pruebas, tras saltar por siete zonas seguidas, con la imagen al doble. Al entrar de nuevo y mirar solo dos zonas no pasó. Causa sin saber; puede ser la memoria: mirarlo al medir en el móvil.
-- **La cruz de la clínica tiene los bordes a escalones** en el aviso de aprender (se pinta con líneas, `ui/clinicCross.ts`), junto a dibujos suaves. Suavizarla en todos los sitios donde sale.
+- **La cruz de la clínica** (David dijo que sí a suavizarla, 28) **tiene los bordes a escalones** en el aviso de aprender (se pinta con líneas, `ui/clinicCross.ts`), junto a dibujos suaves. Suavizarla en todos los sitios donde sale.
 
 ## Decidido por David (no volver a preguntarlo)
 
@@ -130,6 +128,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - **Que los animales suban al tocar** la montaña o el columpio: sí, pero en una versión posterior (28). En la 2.14.0 suben solos.
 - **Tamaños de los animales** (pandas, Jose, Pío y panteras) y sus colores: se quedan como están, menos Miga y Kiko (28).
 - **Cosas del parque que hacen algo al tocarlas y sonidos de los animales**, el canto de Kiko incluido: sí, pero cuando todo lo demás esté hecho y el juego esté bien (28).
+- **Menús:** portada solo con ▶, índice del libro sin nombres, avisos de aprender sin frase, Ajustes con nombres, «¿Salir?» con dibujos y el mapa, como están (28).
 - Luna no cambia de forma, color, brillo ni tamaño.
 - **Visitantes:** cejas sobre la piel, nunca sobre pelo, velo o gorro; parejas de la mano; quien va en silla de ruedas y el abuelo del bastón no montan. Los dos cuidadores llevan el
   uniforme de la cuidadora y son graciosos, pero no tontos; saludan de varias maneras y no siempre.
