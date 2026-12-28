@@ -105,6 +105,12 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Candado abierto: no parece bien hecho; rehacerlo.
 - Pavo con la cola abierta: ojos abiertos al empezar, no cerrados todo el rato.
 
+### Visto por Claude al preparar las láminas (2026-12-28), para el bloque que toque
+
+- **Animales antiguos mientras cargan los nuevos:** al llegar de golpe a una jaula salen unos segundos los de píxeles (sabana y pingüinos). Va contra «nada antiguo a la vista»: punto 4 de «Por dónde seguir».
+- **La página se cerró sola una vez** en el Chrome de pruebas, tras saltar por siete zonas seguidas, con la imagen al doble. Al entrar de nuevo y mirar solo dos zonas no pasó. Causa sin saber; puede ser la memoria: mirarlo al medir en el móvil.
+- **Dos postes de flechas casi pegados** en el cruce de encima de los leones (casillas 45,33 y 47,32): parecen repetidos. A la espera de lo que diga David.
+
 ## Decidido por David (no volver a preguntarlo)
 
 - **Todo nuevo:** en la 2.14.0 no se ve nada del diseño antiguo, ni emojis que hagan de dibujo, ni un dibujo viejo de reserva mientras carga otro. Las pruebas cambian en coherencia, sin exigir menos.
