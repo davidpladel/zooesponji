@@ -86,8 +86,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Repaso de bocas de todos los animales** (David, 2026-12-25), al acabar los elefantes: mirar ampliados, en las 13 especies que quedan además de las gacelas,
       todos los gestos con la boca abierta (saltar, bostezar, estornudar, comer, asco, contento, malito, gesto propio), de lado, en diagonal y de frente. Que la
       quijada, la lengua o los dientes no se salgan de la cara. Una lámina por especie para David, y arreglar lo que salga.
-  - [x] Sacadas las 16 láminas ampliadas el 2026-12-26 (repo privado, `art-work/bocas/laminas/`). **Nadie las ha mirado todavía.**
+  - [x] Sacadas las 16 láminas ampliadas el 2026-12-26 (repo privado, `art-work/bocas/laminas/`). Miradas por Claude el 2026-12-28; falta que David diga si se arreglan.
   - [ ] **Caballos y cebras, ya visto que les pasa:** al relinchar y al ladrar, casi de perfil, el rojo de la boca y la lengua se adelantan un poco al morro.
+  - [ ] **Visto el 2026-12-28:** lo mismo al comer y al bostezar (caballos y cebras), en las cabras (la boca es un recorte que asoma por debajo de la barbilla) y en las jirafas al comer; leve en ovejas y cerdos. Bien: leones, panteras, elefantes, pandas, patos, pingüinos, gallinas y gallo.
 - [x] **Memoria:** medir con el zoo completo y soltar las hojas que no se usan. Programado el 2026-12-25: de 409 a 173 MB parado y de 409 a 234 recorriendo el zoo (punto 5 del plan de detalle).
   - [x] Sus pruebas de juego: pasan las de todos los animales menos la de Churro en el baño, que ya fallaba antes (apuntada abajo).
   - [ ] Soltar también las de comer de los leones (30 MB): hoy se cargan al arrancar.
@@ -139,7 +140,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] **Visitantes montados en 3D** (2026-12-26), con la vista nueva. Con la de siempre siguen sobre el caballo de siempre.
 - [x] Ardillas y pavos reales del parque, en 3D (2026-12-26). Falta que David diga si le gustan y pasar `pavos-ardillas-3d` en la tanda final.
 - [ ] Atardecer y luciérnagas.
-- [ ] **Visitantes en 3D:** David pide el 2026-12-25 empezarlos ya. Spec: [visitantes](../specs/2026-12-25-visitantes-3d-design.md). El código está hecho (2026-12-26). Dibujos rehechos el 2026-12-26 con las cejas y las pestañas que pidió David, guardados y sin importar. Faltan: mirarlos en el juego, su visto bueno y lanzar `visitantes3d.spec.ts` en la tanda final.
+- [ ] **Visitantes en 3D:** David pide el 2026-12-25 empezarlos ya. Spec: [visitantes](../specs/2026-12-25-visitantes-3d-design.md). El código está hecho (2026-12-26). Dibujos rehechos el 2026-12-26 con las cejas y las pestañas que pidió David, importados y mirados en el juego el 2026-12-28 (cejas de la niña del gorro de oso, bien; a la mujer del velo le asoma la oreja por detrás del borde, solo se nota ampliado). Faltan: el visto bueno de David y lanzar `visitantes3d.spec.ts` en la tanda final.
 
 ## Para las pruebas finales
 

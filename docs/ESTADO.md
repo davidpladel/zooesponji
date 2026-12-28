@@ -46,8 +46,8 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Pavos, ardillas, ovejas que suben y jirafas que comen de lo alto | Sí | Sí | Enseñados, sin respuesta |
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Enseñados, sin respuesta |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Por ver |
-| 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Código sí; **los dibujos corregidos, sin importar** | Lámina de caras enseñada; pidió seguir con las tandas largas, sin opinar de las caras |
-| Repaso de bocas de 13 especies | 16 láminas sacadas, sin fallos al dibujar | — | **Sin mirar por nadie** |
+| 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Lámina de caras enseñada; pidió seguir con las tandas largas, sin opinar de las caras |
+| Repaso de bocas de 13 especies | 16 láminas miradas por Claude el 28: la boca se sale en caballos, cebras, cabras y jirafas; leve en ovejas y cerdos | — | Se le pregunta el 28 |
 
 Última cuenta de pruebas unitarias, según la sesión que las pasó el 26: 9.927 bien.
 
