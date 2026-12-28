@@ -9,7 +9,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 
 - [x] **Jirafas:** cuello más largo en el recinto, al comer, en la clínica y en la cura. Hecho el 2026-12-25 y enseñado a David; falta verlo en su móvil.
 - [x] **Gacelas:** al saltar, la quijada se sale de la cara; repasar todos los gestos con la boca abierta. Hecho; **David lo da por bueno** el 2026-12-25.
-- [x] (2026-12-25, falta que David lo vea) **Elefantes:** ver en vídeos cómo se meten en las charcas y el lodo y cómo se rebozan, y hacerlo a su manera, no como los cerdos.
+- [x] (2026-12-25, Aprobado por David el 28.) **Elefantes:** ver en vídeos cómo se meten en las charcas y el lodo y cómo se rebozan, y hacerlo a su manera, no como los cerdos.
 - [x] (2026-12-25, falta que David lo vea) **Mali:** que pele el plátano también cuando se lo dan para comer (ahora solo cuando pasea).
 - [ ] **Jaulas más grandes** (David, 2026-12-25, tras ver las doce láminas; sustituye a «solo crece la de los pingüinos»): sobre todo las de más de dos animales, «quedan muy muy pequeñas».
       David da permiso para agrandar el zoo entero lo que haga falta. La de las jirafas, cebras y gacelas, mucho más grande. El agua donde nadan los animales, más grande todavía.
@@ -23,24 +23,24 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       Encontrados y arreglados tres fallos en la carga del suelo, cada uno con su prueba: si el parque empezaba otra vez a media carga, el viejo pintaba trozos que nadie quitaba; lo que
       llegaba con el parque en pausa no se pintaba nunca; y un trozo que fallaba no se volvía a pedir. **La imagen exacta que se vio no se ha conseguido repetir:** volver a mirarlo en la próxima copia.
 - [x] **Fuentes de elefante de los caminos, sin agua en movimiento** (David, jugando, 2026-12-25): que echen agua y se mueva.
-      Hecho: chorro por la trompa, gotas y ondas. Falta que David lo vea.
+      Hecho: chorro por la trompa, gotas y ondas. Aprobado por David el 28.
 - [x] **Carteles del juego y la cuidadora** (David, jugando): los de comprar o abrir (la clínica, por ejemplo) le tapan la cabeza al pasar.
       Los objetos del parque sí pueden taparla; los avisos y mensajes del juego, no. Revisarlos todos.
       Visto en el código: precios y nombres de tienda, clínica, acuario y jaulas van en la capa de arriba del todo (10000), también en la vista de siempre, la de Play.
       Hecho el 2026-12-26 con una sola regla para todos (`world/placeSigns.ts`): si tapan a la cuidadora, a Luna o a un animal, se transparentan mientras está detrás. Cambia también lo de siempre. Falta que David lo vea.
 - [ ] **Viento más espectacular** (David, jugando): se ve bien en algunos árboles; añadir banderines u otras cosas que se muevan.
-      Hechos: banderines, estandartes que ondean, molinillos, y árboles y flores que se doblan más. Puestos también en el zoo grande. Falta que David lo vea.
+      Hechos: banderines, estandartes que ondean, molinillos, y árboles y flores que se doblan más. Puestos también en el zoo grande. Aprobado por David el 28.
 - [x] **Pato en la barca de la entrada** (David, 2026-12-25): a su hijo no le gusta. Quitarlo de la barca; los patos, nadando.
       Hecho en el zoo grande: barca vacía en el río y patos nadando.
 - [ ] **Repaso del parque del 2026-12-25** (lo pidió David; visto en las capturas del exterior):
       - [x] Ballena tumbada en la hierba junto al acuario: ahora en el estanque del acuario, despierta y con chorro. Falta que David la vea.
       - [x] Mirador de la cascada: tejado de teja roja, dibujado. En el zoo grande no está puesto: delante de la cascada no va nada alto.
       - [x] Puentecito de troncos sin agua debajo: fuera del zoo grande.
-      - [x] Piedras de la cascada grande: dos repisas pegadas a la roca y una piedra que asoma de la espuma, con el agua abriéndose. Falta que David las vea.
+      - [x] Piedras de la cascada grande: dos repisas pegadas a la roca y una piedra que asoma de la espuma, con el agua abriéndose. Aprobado por David el 28.
       - [x] Bancos y papeleras de lado: en el zoo grande, solo de frente o de espaldas.
-      - [x] Tablero del mapa: lleva el mismo mapa que sale con el botón, en pequeño. Falta que David lo vea.
+      - [x] Tablero del mapa: lleva el mismo mapa que sale con el botón, en pequeño. Aprobado por David el 28.
       - [x] Muchos patos y elefantes de adorno: en el zoo grande, macetas de león y panda y bancos de león, y menos fuentes de elefante. La de la plaza, igual.
-      - [x] Nidos de los pingüinos: parecen botones. Leones: una cueva o roca alta para tumbarse. Hecho para el zoo grande; falta que David lo vea.
+      - [x] Nidos de los pingüinos: parecen botones. Leones: una cueva o roca alta para tumbarse. Hecho para el zoo grande; Aprobado por David el 28.
             El león ya sube a su roca (`trepar.spec.ts`); arriba se sienta: tumbado no hay dibujo.
       - [x] Silla de montar del establo: en 3D en el zoo grande (la de píxeles, en el mapa de hoy). Cartel del establo: gallina puesta en el del zoo grande.
       - [x] Postes con flechas y dibujos en los cruces del zoo grande, y claros con sus rincones (casa del árbol, campamento, tobogán, molino). Tres cruces se quedan sin poste: no cabe. Falta que David lo vea.
@@ -158,6 +158,13 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 
 - [ ] Conejo vivo y animado, tirita sin venda, caritas sin borde perdido, las dos manos y el candado abierto. Spec: `2026-12-26-todo-nuevo-design.md` › «Cambios de David al ver las piezas».
 - [ ] Pavo con la cola abierta: ojos abiertos al empezar.
+
+## Cambios del parque (David, 2026-12-28)
+
+- [ ] Los animales antiguos no salen en ningún momento, tampoco mientras cargan los nuevos.
+- [ ] Un solo poste de flechas en el cruce de encima de los leones.
+- [ ] Más adelante, no en la 2.14.0: que los animales suban también al tocar la montaña o el columpio.
+- [x] Aprobados: animales que suben y comen de lo alto, elefantes en barro y agua, cascadas, viento, fuentes, tableros, nidos y carritos.
 
 ## Gustos que David todavía no ha dicho
 

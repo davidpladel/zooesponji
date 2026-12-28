@@ -44,7 +44,8 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Acuario por dentro y los cuatro delfines | Sí | Sí | Visto el 28: la sala, como las otras dos; delfines y pecera, con retoques (bloque 2) |
 | Luna | Sí | Sí | «Perfecta» quieta; los movimientos, aprobados el 28 |
 | Pavos y ardillas | Sí | Sí | Aprobados el 28, con un cambio en los ojos del pavo (bloque 3) |
-| Ovejas que suben y jirafas que comen de lo alto | Sí | Sí | Enseñadas, sin respuesta |
+| Animales que suben, juegan y comen de lo alto; elefantes en barro y agua | Sí | Sí | Aprobados el 28 |
+| Cascadas, viento, fuentes, tableros, nidos, carritos | Sí | Sí | Aprobados el 28; de los postes de flechas, quitar uno (bloque 4) |
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Aprobados el 28, con seis cambios (bloque 3) |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Por ver |
 | 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Caras, cejas y cómo andan, aprobadas el 28; cambios: cuatro bocas y el velo |
@@ -105,11 +106,14 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Candado abierto: no parece bien hecho; rehacerlo.
 - Pavo con la cola abierta: ojos abiertos al empezar, no cerrados todo el rato.
 
+**Bloque 4 · Parque** (2026-12-28)
+- **Los animales antiguos no salen en ningún momento** (David). Hoy, al llegar de golpe a una jaula, se ven unos segundos los de píxeles mientras cargan los nuevos (visto en la sabana y con los pingüinos).
+  Que no se vea nada antiguo nunca: ni al cargar, ni si un dibujo falla, ni al volver a una jaula. Con una prueba que falle hoy, de cada caso.
+- **Un solo poste de flechas** en el cruce de encima de los leones: hay dos casi pegados (casillas 45,33 y 47,32).
+
 ### Visto por Claude al preparar las láminas (2026-12-28), para el bloque que toque
 
-- **Animales antiguos mientras cargan los nuevos:** al llegar de golpe a una jaula salen unos segundos los de píxeles (sabana y pingüinos). Va contra «nada antiguo a la vista»: punto 4 de «Por dónde seguir».
 - **La página se cerró sola una vez** en el Chrome de pruebas, tras saltar por siete zonas seguidas, con la imagen al doble. Al entrar de nuevo y mirar solo dos zonas no pasó. Causa sin saber; puede ser la memoria: mirarlo al medir en el móvil.
-- **Dos postes de flechas casi pegados** en el cruce de encima de los leones (casillas 45,33 y 47,32): parecen repetidos. A la espera de lo que diga David.
 
 ## Decidido por David (no volver a preguntarlo)
 
@@ -120,6 +124,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Los avisos del juego no tapan a la cuidadora; los objetos del parque sí pueden. Tableros con el mismo mapa del botón, sin «estás aquí».
 - Cruz de la clínica verde con huella. Ojos A de los elefantes. Cuello largo de las jirafas.
 - En el acuario solo se enseñan los animales que hay dentro: delfines. Por ahora, los delfines no se ponen malitos (28; ya es así y tiene su prueba en `acuario.test.ts`).
+- **Que los animales suban al tocar** la montaña o el columpio: sí, pero en una versión posterior (28). En la 2.14.0 suben solos.
 - Luna no cambia de forma, color, brillo ni tamaño.
 - **Visitantes:** cejas sobre la piel, nunca sobre pelo, velo o gorro; parejas de la mano; quien va en silla de ruedas y el abuelo del bastón no montan. Los dos cuidadores llevan el
   uniforme de la cuidadora y son graciosos, pero no tontos; saludan de varias maneras y no siempre.

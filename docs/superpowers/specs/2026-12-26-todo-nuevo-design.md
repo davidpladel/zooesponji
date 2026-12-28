@@ -15,6 +15,8 @@ no puede haber ya NADA de diseño, ni figuras, ni del juego que sean de la antig
 5. **Los avances de los niños no se tocan:** una partida vieja se abre igual, con sus monedas, animales y jaulas.
 6. **Los emojis también son antiguos** cuando hacen de dibujo del juego: cambian de aspecto en cada móvil y desentonan. Se quedan solo dentro de una frase escrita.
 
+**David, 2026-12-28:** «los animales viejos ya no tienen que salir en ningún momento». Vale también para los segundos en que cargan los nuevos.
+
 ## Lo que queda antiguo, sitio por sitio
 
 Mirado en el código el 2026-12-26: dibujos que se cargan, dibujos a píxeles hechos por código y emojis que se pintan en pantalla.

@@ -68,7 +68,7 @@ Ningún evento nuevo: el niño no toca nada distinto y no se compra nada. Dar de
 
 ## Dudas para David
 
-- **¿Que suban también si el niño toca la montaña o el columpio?** Propuesta: primero solos. Si gusta, se añade después, con su evento.
+- **¿Que suban también si el niño toca la montaña o el columpio?** Contestado (David, 2026-12-28): sí, en una versión posterior, con su evento. Aprobado cómo suben y juegan ahora.
 
 ## Estado (2026-12-26)
 
