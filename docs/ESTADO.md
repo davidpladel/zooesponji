@@ -19,7 +19,7 @@ la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-ani
 | Arreglos de la 2.14.0 sueltos | Rama `feat/release-2.14.0` | 23 guardados solo en el PC; su contenido ya está en la rama 3D |
 | Dibujos, láminas y originales de Blender | Repo privado, `art-work/` | En GitHub hasta `abdadc9` |
 | Los 28 visitantes con las caras corregidas | Repo privado, `0724324` | Guardados **solo en el PC** |
-| Láminas de bocas y nueve `.blend` de visitantes | Repo privado, `art-work/bocas/laminas/` y `art-work/visitantes-3d/modelo/` | En el PC, **sin guardar en git** |
+| Láminas de bocas y `.blend` de visitantes | Repo privado, `art-work/bocas/` y `art-work/visitantes-3d/modelo/` | En GitHub (28) |
 | Copia local anterior a la limpieza de textos | `refs/respaldo/antes-de-limpiar` | Solo en el PC. **No se sube nunca** |
 
 La versión sigue siendo 2.13.0 (17) en `package.json` y en Android: se cambia al sacarla.
@@ -49,14 +49,14 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Aprobados el 28, con seis cambios (bloque 3) |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Aprobados el 28; falta suavizar la cruz verde |
 | 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Caras, cejas y cómo andan, aprobadas el 28; cambios: cuatro bocas y el velo |
-| Repaso de bocas de 13 especies | 16 láminas miradas por Claude el 28: la boca se sale en caballos, cebras, cabras y jirafas; leve en ovejas y cerdos | — | «Arreglar todos, quedan muy mal» (28) |
+| Repaso de bocas de 13 especies | Las seis que se salían, corregidas el 28 (cabras, cerdos, ovejas, caballos, cebras y jirafas); láminas nuevas | Sí, importadas el 28; en el móvil, sin ver | «Arreglar todos, quedan muy mal» (28). **Falta que vea las láminas nuevas** |
 
 Última cuenta de pruebas unitarias, según la sesión que las pasó el 26: 9.927 bien.
 
 ## Por dónde seguir, en orden
 
 1. **Visitantes:** mirar los dibujos nuevos, importarlos y verlos en el juego. Comprobar las cejas de la niña del gorro de oso y el borde del velo.
-2. **Bocas:** mirar las 16 láminas, arreglar lo que se salga de la cara (a caballos y cebras ya se les había visto) y enseñárselas a David. Después, la risa de Churro en el baño.
+2. **Bocas:** corregidas las seis especies el 28; falta el visto bueno de David con las láminas nuevas. Después, la risa de Churro en el baño.
 3. **Delfines en el libro:** los textos se quedan como están («gris azulada» y «gris oscura»). Lo que cambia es el dibujo, a grises (David, 28; bloque 2). `textos_libro.py` ya no se aplica.
 4. **Nada antiguo a la vista:** la prueba que recorre todas las pantallas, quitar los dibujos sin uso (también `pet-luna.png`) y medir cuánto pesa la app.
 5. **Encender** la vista nueva y el zoo grande para todos.
@@ -69,6 +69,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 - **Escritas y sin lanzar:** `visitantes3d`, `cosas3d`, `tienda3d`, `acuario3d`, `luna3d`, `pavos-ardillas-3d` y lo nuevo de `trepar`.
 - **Cortadas sin resultado el 26:** `cuidados`, `leon3d-malito`, `sasha-malita` y `cruz-enfermo`.
 - **Repetir:** `clinica3d` (pasó con los dibujos de muestra), `cuidadora3d` (el mando falló una vez con el PC cargado) y `cerdos3d` (Churro).
+- **Por las bocas nuevas (28), sin lanzar:** `cebras3d`, `jirafas3d`, `monta3d` (el trote tiene dibujos nuevos) y `cerdos3d`. Con los dibujos nuevos ya pasaron `cabras3d` (10), `ovejas3d` (3) y `caballos3d` (3), antes de que David pidiera dejarlas para el final.
 - **De siempre, con lo nuevo:** `luna`, `shop`, `caballos`, `acuario`, `zoo-grande`, `ovejas3d`, `repaso-213`, `retoques-213` y `revision-213`; `textos-caben`, con la vista nueva.
 - **Sin ver en pantalla:** las gracias y el choque de manos de los cuidadores, Luna detrás del caballo y esperando en la puerta de un recinto, el tablón y el aviso de votar (piden servidor).
 
@@ -79,7 +80,7 @@ cuatro delfines grises, Miga y Kiko, el conejo, las manos, el candado, la tirita
 
 **Orden (David, 28): lo primero, las tandas de Blender que más duren.** De una en una, que el PC no da para más:
 
-1. **Bocas de las seis especies** (bloque 1). Es la más larga: sumando lo que tardó cada especie la primera vez, unas dos horas y media (cabras 50 min, cerdos 32, ovejas 20, caballos 19, cebras 13, jirafas 13). Antes de cada especie, mirar de cerca la boca corregida en todos sus gestos; no lanzar la tanda con una muestra mala.
+1. ~~**Bocas de las seis especies** (bloque 1).~~ Hecha el 28. Fueron 899 dibujos y una hora y media de Blender; falta que David vea las láminas.
 2. **Interiores y delfines grises** (bloque 2): muestra para David y, con su sí, la tanda.
 3. **Visitantes:** los cambios del bloque 1 y los dos niños nuevos, juntos (unos 10 minutos todos).
 4. **Cosas pequeñas, pavo, Miga y Kiko** (bloque 3): muestra y tanda.
@@ -112,7 +113,12 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Cuatro muñecos tienen solo una raya por boca (`boca="cerrada"` en `visitantes_juego.py`): `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`. Ponerles la misma que al resto de niños y hombres (`"sonrisa"`), y volver a sacar todas sus hojas, también de la mano y a caballo.
 - **Dos niños visitantes más, que van juntos por el zoo** (David, 28): pasan de 26 a 28. Mismo estilo que los demás, boca incluida; lámina para David antes de ponerlos. Repasar la memoria, las pruebas que cuentan 26 y la spec de visitantes.
 - `laila`: que no asome piel por detrás del borde del velo; de paso, quitar las motitas oscuras de debajo de la barbilla.
-- Bocas abiertas que se salen de la cara, en las seis especies: caballos, cebras, cabras, jirafas, ovejas y cerdos. En todos los gestos (comer, bostezar, relinchar, ladrar, balar, estornudar, revolcarse) y en todos los animales de cada especie. Después, láminas nuevas para que David las vea.
+- ~~Bocas abiertas que se salen de la cara, en las seis especies.~~ **Hechas el 2026-12-28; falta que David vea las láminas** (repo privado, `art-work/bocas/`: `laminas-antes/`, `laminas/` y las ampliadas `laminas/…-cerca.png`). Cómo quedó cada una:
+  - **La causa, igual en todas:** la boca era una lámina roja pegada delante de la barbilla, con una quijada suelta. Ahora se abre la propia cara y lo rojo va hacia dentro: no puede asomar.
+  - **Cabras (5):** 171 dibujos. Además, al masticar ya tienen boca: antes la raya quedaba escondida dentro del morro.
+  - **Cerdos (5):** 155 dibujos. **Ovejas (5):** 133; al balar ya no cuelga la lengua.
+  - **Caballos (4):** 288 dibujos, trote de los paseos incluido. **Cebras (2):** 77. **Jirafas (2):** 75; la lengua larga de sus gestos sigue igual, es así a propósito. En las tres, también se quitó el bulto suelto de la mejilla y la barbilla suelta al masticar y al cabecear.
+  - Las hojas miden lo mismo y los animales no cambian de tamaño ni de sitio. Las gacelas, que comparten código con los caballos, salen igual que antes (comprobado). No se tocaron los carrillos de masticar de cerdos y ovejas, que no se salen.
 
 **Bloque 2 · Interiores: tienda, clínica y acuario** (2026-12-28). Detalle en la [spec de interiores](superpowers/specs/2026-12-25-interiores-3d-design.md) › «Cambios de David al verlos en el juego».
 - Las tres salas parecen 2D: que tengan la misma perspectiva que el resto del zoo. Se revisan todos los interiores.

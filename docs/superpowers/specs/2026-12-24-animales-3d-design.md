@@ -442,6 +442,15 @@ Contestadas el 2026-12-28, en el apartado de arriba. Se dejan para saber qué se
   pasada y pasada, así que con el PC lento se la pierde. La de los elefantes mira sin parar y pasa. Cambiar la de los cerdos lo decide David.
 - **Estadísticas:** ninguna nueva. Beben, juegan y se rebozan solos, sin que el niño toque nada; ensuciarse en el barro avisa como siempre (`animal-soiled`), y dar de comer, bañar y curar ya tenían las suyas. Pelar el plátano es solo el dibujo de comer.
 
+### Bocas de seis especies, corregidas (2026-12-28)
+
+David, al validar: «arreglar todos, quedan muy mal». En cabras, cerdos, ovejas, caballos, cebras y jirafas la boca abierta era una pieza roja delante de la barbilla y se salía de la cara.
+
+- **Ahora la boca se abre en la propia cara** (`abre_boca`, en `comun-3d/piel.py` del repo privado): se corta la piel por los labios, baja la barbilla y lo rojo va hacia dentro. Al masticar se mueve la misma piel (`masca_piel`).
+- 899 dibujos otra vez, en 23 animales, con todos sus gestos. Mismas medidas de hoja, tamaño y suelo: en el código del juego no cambia nada.
+- Sin eventos de Matomo: solo cambian dibujos.
+- **Pendiente:** el visto bueno de David con las láminas y verlo en el móvil.
+
 ### Diagonales de la cuidadora (2026-12-24)
 
 - Lo pidió David después de verlas en cabras y leones. Mira en ocho direcciones con el joystick y el teclado, y al parar se queda

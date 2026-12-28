@@ -87,8 +87,10 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       todos los gestos con la boca abierta (saltar, bostezar, estornudar, comer, asco, contento, malito, gesto propio), de lado, en diagonal y de frente. Que la
       quijada, la lengua o los dientes no se salgan de la cara. Una lámina por especie para David, y arreglar lo que salga.
   - [x] Sacadas las 16 láminas ampliadas el 2026-12-26 (repo privado, `art-work/bocas/laminas/`). Miradas por Claude el 2026-12-28; David, el mismo día: «arreglar todos, quedan muy mal». Va en el bloque 1 de «Cambios pedidos» de `docs/ESTADO.md`.
-  - [ ] **Caballos y cebras, ya visto que les pasa:** al relinchar y al ladrar, casi de perfil, el rojo de la boca y la lengua se adelantan un poco al morro.
-  - [ ] **Visto el 2026-12-28:** lo mismo al comer y al bostezar (caballos y cebras), en las cabras (la boca es un recorte que asoma por debajo de la barbilla) y en las jirafas al comer; leve en ovejas y cerdos. Bien: leones, panteras, elefantes, pandas, patos, pingüinos, gallinas y gallo.
+  - [x] **Caballos y cebras, ya visto que les pasa:** al relinchar y al ladrar, casi de perfil, el rojo de la boca y la lengua se adelantan un poco al morro.
+  - [x] **Visto el 2026-12-28:** lo mismo al comer y al bostezar (caballos y cebras), en las cabras (la boca es un recorte que asoma por debajo de la barbilla) y en las jirafas al comer; leve en ovejas y cerdos. Bien: leones, panteras, elefantes, pandas, patos, pingüinos, gallinas y gallo.
+  - [x] **Corregidas las seis especies el 2026-12-28:** cabras (171 dibujos), cerdos (155), ovejas (133), caballos (288, trote incluido), cebras (77) y jirafas (75). La boca se abre en la propia cara. Cómo quedó cada una, en `docs/ESTADO.md`, bloque 1.
+  - [ ] Que David vea las láminas nuevas y diga si valen.
 - [x] **Memoria:** medir con el zoo completo y soltar las hojas que no se usan. Programado el 2026-12-25: de 409 a 173 MB parado y de 409 a 234 recorriendo el zoo (punto 5 del plan de detalle).
   - [x] Sus pruebas de juego: pasan las de todos los animales menos la de Churro en el baño, que ya fallaba antes (apuntada abajo).
   - [ ] Soltar también las de comer de los leones (30 MB): hoy se cargan al arrancar.
