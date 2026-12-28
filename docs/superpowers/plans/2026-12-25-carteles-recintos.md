@@ -2,7 +2,7 @@
 
 > **Para quien lo ejecute:** usa superpowers:executing-plans, todo en la propia sesión y sin subagentes (`CLAUDE.md`). Casillas para marcar.
 
-**Estado:** pendiente del visto bueno de David. No construir antes.
+**Estado:** aprobado por David el 2026-12-28, para la 2.14.0. Sin empezar.
 **Spec:** [2026-12-25-carteles-recintos-design.md](../specs/2026-12-25-carteles-recintos-design.md)
 
 **Objetivo:** tocar un cartel redondo o de zona abre sus páginas del libro con el recuento de cada tipo; el acuario gana su cartel.

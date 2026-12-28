@@ -120,6 +120,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 ### Visto por Claude al preparar las láminas (2026-12-28), para el bloque que toque
 
 - **La página se cerró sola una vez** en el Chrome de pruebas, tras saltar por siete zonas seguidas, con la imagen al doble. Al entrar de nuevo y mirar solo dos zonas no pasó. Causa sin saber; puede ser la memoria: mirarlo al medir en el móvil.
+- **Mapa tras comprar:** con otra cabra y un panda comprados en la misma visita (desde un guion, no a mano), solo parpadeó el panda. Mirar si es a propósito, por estar las cabras al lado de la tienda, o un fallo.
 - **La cruz de la clínica** (David dijo que sí a suavizarla, 28) **tiene los bordes a escalones** en el aviso de aprender (se pinta con líneas, `ui/clinicCross.ts`), junto a dibujos suaves. Suavizarla en todos los sitios donde sale.
 
 ## Decidido por David (no volver a preguntarlo)
