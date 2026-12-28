@@ -7,6 +7,8 @@ Lo que ha pedido David: cambiar la decoración de todas las tiendas, hecha con B
 y sus carteles; pósters de los animales que ya hay en el zoo, para que la tienda crezca poco a poco; animaciones dentro; y todo muy
 visual, porque muchos niños no saben leer.
 
+> **Cambiado por David el 2026-12-28:** las salas vistas de frente parecen 2D. Lo que sigue en este párrafo ya no vale; manda «Cambios de David al verlos en el juego», al final.
+
 **La vista B del parque no cambia nada aquí** (elegida por David el 2026-12-25). Cada sala es una pantalla propia, vista de frente y con sus medidas; el suelo aplastado al 68 % es solo de la cámara del parque.
 Lo que se comparte es la luz y el estilo.
 
@@ -324,6 +326,29 @@ Montado con `?vista=b`, con los dibujos buenos. Falta que David lo vea.
   - Medir la memoria en el móvil. Calculado: 29,5 MB con sala, pecera y los cuatro.
   - En el zoo pequeño, el medallón del acuario en el libro es la caja a rayas: la cúpula solo está en la lámina del zoo grande.
   - Las pruebas de `acuario.spec.ts` miran la vista de siempre: decidir qué se hace con ellas cuando la nueva sea la única.
+
+## Cambios de David al verlos en el juego (2026-12-28)
+
+Mandan sobre todo lo anterior. Sin empezar: es el bloque 2 de [ESTADO](../../ESTADO.md).
+
+**Las tres salas.** «Los interiores parecen 2D, no tiene la misma perspectiva que el resto del zoo. Hay que revisar todos los interiores.» La causa: se montaron de frente, con la pared plana
+y las baldosas cuadradas. Propuesta de Claude: la misma cámara que el parque (24° y el suelo tumbado al 68 %), con grosor en paredes, muebles y ventanas. Antes de rehacer las tres, **una muestra para David**.
+
+**Clínica**
+- Las camillas y la báscula son muy pequeñas para, por ejemplo, un elefante. A la medida del animal más grande que pueda ponerse malito, y con sitio alrededor.
+- La estantería de peluches del fondo se cambia por un cuadro o póster de los animales del zoo.
+
+**Tienda**
+- Los pedestales, igual: más grandes, ampliando el espacio que ocupan ahora. Ya no vale el «no se mueven» de las peanas; al moverlas cambian también lo que se toca y sus pruebas.
+- Las ventanas parecen de mentira: que parezcan de verdad.
+- Pósters: solo de los primeros animales y alguno muy caro. Sustituye a los 13, uno por recinto (dudas 1 y 3). Falta concretar cuáles.
+- Peluches: aparece el de cada jaula al conseguir su primer animal, como si se vendiera porque ese animal ya está en el zoo.
+- Más cosas de adorno que no se compran, como en las tiendas de los zoos de verdad.
+
+**Acuario**
+- Sala: aprobados los retoques. Los visitantes de espaldas, más claros; disimular la raya donde se repiten suelo y pared a los lados.
+- Pecera: Burbuja más claro y Ola más fuerte, para distinguirlos. Importante, algas y corales: «tiene que parecer un mar vivo».
+- Los delfines, por ahora, no se pueden poner malitos. Ya es así (`sickCandidates` en `core/care.ts`), con su prueba en `acuario.test.ts`.
 
 ## Dudas para David
 

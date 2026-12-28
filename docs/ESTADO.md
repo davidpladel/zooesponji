@@ -39,9 +39,9 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Parque y zoo grande, jaulas | Sí | Sí | Estilo, plano y jaulas aprobados |
 | Correr, trotar y montar | Sí | Sí | Por ver |
 | Acuario por fuera, en cúpula con delfines | Sí | Sí | Cúpula aprobada; delfines enseñados, sin respuesta |
-| Tienda, con libro secreto y luces | Sí | Sí | «Muy bonita»; el libro y las luces, enseñados después |
-| Clínica | Sí | Sí | Lámina enseñada, sin respuesta |
-| Acuario por dentro y los cuatro delfines | Sí | Sí | Láminas enseñadas, sin respuesta |
+| Tienda, con libro secreto y luces | Sí | Sí | Vista el 28: parece 2D; se rehace la sala (bloque 2) |
+| Clínica | Sí | Sí | Vista el 28: parece 2D; se rehace la sala (bloque 2) |
+| Acuario por dentro y los cuatro delfines | Sí | Sí | Visto el 28: la sala, como las otras dos; delfines y pecera, con retoques (bloque 2) |
 | Luna | Sí | Sí | «Perfecta» quieta; los movimientos, enseñados |
 | Pavos, ardillas, ovejas que suben y jirafas que comen de lo alto | Sí | Sí | Enseñados, sin respuesta |
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Enseñados, sin respuesta |
@@ -73,7 +73,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 
 ## Lo que tiene que decir David
 
-- Si le gustan la clínica, el acuario por dentro, los movimientos de Luna, los recintos y las comidas y señales.
+- Si le gustan los movimientos de Luna, los recintos y las comidas y señales.
 - Los textos de Burbuja y Ola.
 - **Menús:** si vale la portada solo con ▶, el índice del libro sin nombres, las lecciones sin frase y los ajustes con nombres.
 - El plan de mejoras para quien no lee, los carteles que abren el libro y el orden de versiones (`2026-12-25-*.md`).
@@ -89,6 +89,13 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - `laila`: que no asome piel por detrás del borde del velo; de paso, quitar las motitas oscuras de debajo de la barbilla.
 - Bocas abiertas que se salen de la cara, en las seis especies: caballos, cebras, cabras, jirafas, ovejas y cerdos. En todos los gestos (comer, bostezar, relinchar, ladrar, balar, estornudar, revolcarse) y en todos los animales de cada especie. Después, láminas nuevas para que David las vea.
 
+**Bloque 2 · Interiores: tienda, clínica y acuario** (2026-12-28). Detalle en la [spec de interiores](superpowers/specs/2026-12-25-interiores-3d-design.md) › «Cambios de David al verlos en el juego».
+- Las tres salas parecen 2D: que tengan la misma perspectiva que el resto del zoo. Se revisan todos los interiores.
+- Clínica: camillas y báscula a la medida de los animales grandes (un elefante); un cuadro o póster de los animales del zoo en vez de la estantería de peluches.
+- Tienda: pedestales más grandes, ventanas que parezcan de verdad, menos pósters, peluches según se consigue el primer animal de cada jaula y más cosas de adorno.
+- Acuario: visitantes más claros, sin raya a los lados, algas y corales que parezcan un mar vivo; Burbuja más claro y Ola más fuerte.
+- Primero, una muestra para David; después, las tres salas.
+
 ## Decidido por David (no volver a preguntarlo)
 
 - **Todo nuevo:** en la 2.14.0 no se ve nada del diseño antiguo, ni emojis que hagan de dibujo, ni un dibujo viejo de reserva mientras carga otro. Las pruebas cambian en coherencia, sin exigir menos.
@@ -97,7 +104,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Bancos, carritos y papeleras, junto al camino y mirando hacia él. Río, viento y cascada con vida; el viento, en el mismo sentido para todo. Sin pato en la barca.
 - Los avisos del juego no tapan a la cuidadora; los objetos del parque sí pueden. Tableros con el mismo mapa del botón, sin «estás aquí».
 - Cruz de la clínica verde con huella. Ojos A de los elefantes. Cuello largo de las jirafas.
-- En el acuario solo se enseñan los animales que hay dentro: delfines.
+- En el acuario solo se enseñan los animales que hay dentro: delfines. Por ahora, los delfines no se ponen malitos (28; ya es así y tiene su prueba en `acuario.test.ts`).
 - Luna no cambia de forma, color, brillo ni tamaño.
 - **Visitantes:** cejas sobre la piel, nunca sobre pelo, velo o gorro; parejas de la mano; quien va en silla de ruedas y el abuelo del bastón no montan. Los dos cuidadores llevan el
   uniforme de la cuidadora y son graciosos, pero no tontos; saludan de varias maneras y no siempre.

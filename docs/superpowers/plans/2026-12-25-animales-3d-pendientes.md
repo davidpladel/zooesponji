@@ -123,10 +123,12 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] **Luna, la perrita, en 3D** (2026-12-26): aprobada por David y puesta en el juego ([spec](../specs/2026-12-26-luna-3d-design.md)).
   - [ ] Pasar `luna3d` y `luna` en la tanda final de pruebas de juego, y que David la vea en el móvil.
 - [ ] **Interiores:** tienda, clínica y acuario, cada uno en su sesión. Decoración nueva, toda con Blender (David, 2026-12-25). Spec: `2026-12-25-interiores-3d-design.md`.
-  - Spec escrita (2026-12-25): [interiores](../specs/2026-12-25-interiores-3d-design.md). Valen sus seis recomendaciones.
+  - Spec escrita (2026-12-25): [interiores](../specs/2026-12-25-interiores-3d-design.md). Valen sus seis recomendaciones, salvo lo que cambia David el 28.
+  - [ ] **Rehacer las tres salas** (David, 2026-12-28): parecen 2D; misma perspectiva que el parque, con una muestra antes. Camillas, báscula y pedestales más grandes, ventanas de verdad,
+    otros pósters y peluches, y pecera como un mar vivo. Lista completa en la spec › «Cambios de David al verlos en el juego».
   - [x] **Tienda** (2026-12-26): dibujos aprobados por David y código montado, con `?vista=b`. Falta lanzar sus pruebas de juego y que David la vea en el móvil.
     Luna, también en 3D desde el 2026-12-26. El delfín ya tiene retrato para su peana.
-  - [ ] **Clínica** (2026-12-26): código montado con `?vista=b`, dibujos buenos puestos y sus tres pruebas de juego pasadas (con los de muestra). Falta que David la vea.
+  - [ ] **Clínica** (2026-12-26): código montado con `?vista=b`, dibujos buenos puestos y sus tres pruebas de juego pasadas (con los de muestra). Vista por David el 28, con cambios.
   - [ ] **Acuario** (2026-12-26): sala, pecera, juguetes y los cuatro delfines montados con `?vista=b`; delfines también en el libro y la tienda.
     Falta que David lo vea, lanzar `acuario3d.spec.ts`, su sí a los textos de Burbuja y Ola, y medir la memoria en el móvil.
     En el zoo pequeño, el medallón del libro sigue con el edificio antiguo.
