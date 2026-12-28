@@ -227,6 +227,18 @@ Aprobado, pero no se empieza hasta que el juego entero esté bien. Cada cosa, co
 - [ ] **Tobogán y columpio** para la cuidadora.
 - [ ] **Carrito** que regala un helado de adorno; decidirlo junto con la heladería de la votación.
 
+## Guardado de partidas (revisión de Astra, 2026-12-28)
+
+El zoo grande y los dibujos nuevos no borran nada: `save.ts`, `storage.ts` y `session.ts` son iguales que en la 2.13.0 y los dos mapas tienen las mismas jaulas. Estos fallos ya
+estaban en la 2.13.0; comprobados por Claude leyendo el código, sin reproducir todavía. **Falta el sí de David para arreglarlos en la 2.14.0.** Cada uno, primero con su prueba unitaria.
+
+- [ ] **Si falla la lectura al abrir, se empieza de cero y se guarda encima** (`storage.ts`, `get` devuelve `null` también al fallar; `loadSave`). Distinguir «no hay partida» de «no se ha podido leer», reintentar y no escribir encima.
+- [ ] **Un solo dato malo tira la partida entera** (`parseSave`: monedas o `counts`). Salvar lo que esté bien, y que la copia de seguridad se pueda recuperar y no se pise.
+- [ ] **Si no se puede guardar, nadie se entera** (`storage.ts`, `set`): reintentar.
+- [ ] **Cura y limpieza se guardan en dos pasos** (`session.ts`): si se cierra en medio, se pierde el premio. Un solo guardado.
+- [ ] Menores: premio de un anuncio si se cierra la app antes de cerrarlo, y contador de monedas descomunal. Volver a una versión vieja no se arregla: Play no lo permite de normal.
+- [ ] Pruebas que faltan: guardar y reabrir en el zoo grande (`mapa-grande.spec.ts` solo abre), y páginas reales del libro en `partidas-viejas.json`.
+
 ## Ideas para más adelante (David elige)
 
 - [ ] Animales que se escapan (votación, idea de Jose).
