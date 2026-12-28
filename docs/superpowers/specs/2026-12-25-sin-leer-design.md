@@ -1,6 +1,6 @@
 # Siete mejoras para quien no lee
 
-Fecha: 2026-12-25 · Versión: 2.14.0 (la 2, después de juntar el 3D) · Estado: **escrita, pendiente del visto bueno de David** · Plan:
+Fecha: 2026-12-25 · Versión: 2.14.0 (la 2, después de juntar el 3D) · Estado: **aprobada por David el 2026-12-28, para la 2.14.0; falta su sí al reparto de la tienda (§3)** · Plan:
 [2026-12-25-sin-leer.md](../plans/2026-12-25-sin-leer.md)
 
 Salen de las partidas de los jugadores con IA del 2026-12-23 («Manejo» en la [lista de la 2.14.0](../plans/2026-12-23-version-2-14.md)).
@@ -71,8 +71,8 @@ jaulas nuevas tiene que comprar de relleno: 31 veces hasta llegar al acuario. La
 - El bocadillo de la tienda del borde **no cuenta como botón** (`HudScene.coversPoint`). Al tocarlo, el toque cae al mapa que hay
   debajo, y ahí puede estar el tablón.
 
-**Propuesta.** Se abre solo si se ha tocado el tablón o si la cuidadora **se para** en su casilla (así sigue valiendo con joystick y teclado).
-Pasar por encima no lo abre. Y tocar el bocadillo del borde hace lo mismo que el botón de la tienda.
+**Decidido por David (2026-12-28):** se abre **solo al tocarlo**, ni al pasar por encima ni al pararse delante, y con una **zona de toque amplia**, para que los pequeños acierten.
+Con joystick también se toca con el dedo. La zona no pisa la puerta de la tienda ni los botones; propuesta: al menos 64 px de pantalla de lado, también a 568×320. Y tocar el bocadillo del borde hace lo mismo que el botón de la tienda.
 
 **Por qué no se entiende.** Casi todo son letras: el muro, los nombres y las etiquetas. **Propuesta:** en esta versión, solo que no se abra sin
 querer, y las etiquetas «hecha» y «elegida» del muro con su dibujo delante (✅ y ⭐). El resto del tablón es para niños que leen y para adultos;
@@ -133,6 +133,7 @@ cuenta en `plano-abre`, para no mezclarlo con el botón; `plano-va` y `plano-cie
 ## Lo que elige David
 
 1. **Acuario en la tienda (3):** ya no A, B o C, sino las siete peanas (idea de David, 2026-12-28). Falta su sí al reparto.
-2. **Cuál se para (2):** solo el más cercano, o todos los que estén cerca. Recomendado: el más cercano; con todos, el recinto parece congelado.
+2. ✅ **Cuál se para (2):** solo el más cercano (David, 2026-12-28).
 3. **Lo comprado (6):** el mapa parpadeando, idea de David del 2026-12-25. Falta que confirme los detalles de arriba.
-4. **El tablón (4):** solo arreglar que se abra sin querer y dos dibujos, o rehacerlo sin letras. Recomendado: lo primero.
+4. ✅ **El tablón (4):** solo al tocarlo, con zona amplia. No se rehace sin letras en esta versión (David, 2026-12-28).
+5. ✅ **Entran en la 2.14.0** las cinco que faltan: tienda, animales que se paran, tablón, huellitas y mano del tutorial (David, 2026-12-28). El fondo de las monedas y el mapa al comprar ya están.

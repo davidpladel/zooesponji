@@ -74,7 +74,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 
 ## Lo que tiene que decir David
 
-- El plan de mejoras para quien no lee (`2026-12-25-sin-leer.md`). Para la tienda, el reparto de **siete peanas** ([spec](superpowers/specs/2026-12-25-sin-leer-design.md), §3), que sale de una idea suya del 28.
+- Para la tienda, el reparto de **siete peanas** ([spec](superpowers/specs/2026-12-25-sin-leer-design.md), §3), que sale de una idea suya del 28.
 - Nueva fecha para sacar la versión.
 - En qué móvil lo va a probar.
 
@@ -117,6 +117,13 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
   Los puntitos no son números y se quedan (lectura de Claude, dicha a David). El «3 de 5» del recuento de animales también se queda.
 - **Carteles que abren sus páginas:** plan aprobado y dentro de la 2.14.0 ([spec](superpowers/specs/2026-12-25-carteles-recintos-design.md)). El de una jaula, solo sus animales, los que se tienen y los que faltan; el de zona («Granja»), todas sus jaulas y especies.
 - **Cartel del acuario,** en el sitio A: junto a la puerta, a la derecha del camino. En el zoo grande la puerta está en la casilla (19, 86) y el cartel va hacia la (22, 88); ajustarlo sin pisar el arbusto ni el precio. Enseñar a David el dibujo definitivo.
+
+**Bloque 6 · Para quien no lee** (2026-12-28). Aprobado para la 2.14.0; detalle en la [spec](superpowers/specs/2026-12-25-sin-leer-design.md).
+- **Animales que se paran:** solo el más cercano a la cuidadora.
+- **Tablón:** se abre solo al tocarlo, con una zona amplia para los pequeños. Ni al pasar ni al pararse delante.
+- **Huellitas** en la tienda en vez de «Tienes 1 de 5».
+- **La mano del tutorial** señala las huellas del suelo cuando ya las hay, no el botón.
+- **Tienda:** más pedestales, con el reparto que apruebe David; se hace con el bloque 2.
 
 ### Visto por Claude al preparar las láminas (2026-12-28), para el bloque que toque
 
