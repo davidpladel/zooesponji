@@ -37,14 +37,15 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 |---|---|---|---|
 | Animales (14 especies) y cuidadora | Sí | Sí | Buenas las cabras y los pandas; el resto, por ver jugando |
 | Parque y zoo grande, jaulas | Sí | Sí | Estilo, plano y jaulas aprobados |
-| Correr, trotar y montar | Sí | Sí | Por ver |
+| Correr, trotar y montar | Sí | Sí | Aprobado el 28; la velocidad del trote se confirma en el móvil |
 | Acuario por fuera, en cúpula con delfines | Sí | Sí | Cúpula aprobada; delfines enseñados, sin respuesta |
 | Tienda, con libro secreto y luces | Sí | Sí | Vista el 28: parece 2D; se rehace la sala (bloque 2) |
 | Clínica | Sí | Sí | Vista el 28: parece 2D; se rehace la sala (bloque 2) |
 | Acuario por dentro y los cuatro delfines | Sí | Sí | Visto el 28: la sala, como las otras dos; delfines y pecera, con retoques (bloque 2) |
-| Luna | Sí | Sí | «Perfecta» quieta; los movimientos, enseñados |
-| Pavos, ardillas, ovejas que suben y jirafas que comen de lo alto | Sí | Sí | Enseñados, sin respuesta |
-| Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Enseñados, sin respuesta |
+| Luna | Sí | Sí | «Perfecta» quieta; los movimientos, aprobados el 28 |
+| Pavos y ardillas | Sí | Sí | Aprobados el 28, con un cambio en los ojos del pavo (bloque 3) |
+| Ovejas que suben y jirafas que comen de lo alto | Sí | Sí | Enseñadas, sin respuesta |
+| Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Aprobados el 28, con seis cambios (bloque 3) |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Por ver |
 | 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Caras, cejas y cómo andan, aprobadas el 28; cambios: cuatro bocas y el velo |
 | Repaso de bocas de 13 especies | 16 láminas miradas por Claude el 28: la boca se sale en caballos, cebras, cabras y jirafas; leve en ovejas y cerdos | — | «Arreglar todos, quedan muy mal» (28) |
@@ -73,7 +74,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 
 ## Lo que tiene que decir David
 
-- Si le gustan los movimientos de Luna, los recintos y las comidas y señales.
+- Si le gustan los recintos y el parque.
 - Los textos de Burbuja y Ola.
 - **Menús:** si vale la portada solo con ▶, el índice del libro sin nombres, las lecciones sin frase y los ajustes con nombres.
 - El plan de mejoras para quien no lee, los carteles que abren el libro y el orden de versiones (`2026-12-25-*.md`).
@@ -95,6 +96,14 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Tienda: pedestales más grandes, ventanas que parezcan de verdad, menos pósters, peluches según se consigue el primer animal de cada jaula y más cosas de adorno.
 - Acuario: visitantes más claros, sin raya a los lados, algas y corales que parezcan un mar vivo; Burbuja más claro y Ola más fuerte.
 - Primero, una muestra para David; después, las tres salas.
+
+**Bloque 3 · Cosas pequeñas y pavo, con Blender** (2026-12-28). Detalle en la [spec de todo nuevo](superpowers/specs/2026-12-26-todo-nuevo-design.md) › «Cambios de David al ver las piezas».
+- Conejo: parece un peluche y es un animal; que esté vivo y con algo de movimiento cuando sale de amigo con los animales contentos.
+- Vendaje: fuera la venda; solo la tirita, y que se entienda.
+- Caritas amarillas: que no se pierda el borde de arriba a la derecha sobre fondo claro.
+- Manos: a la que saluda le faltan dedos; la del dedo levantado no gusta. Rehacer las dos, con muestra para David.
+- Candado abierto: no parece bien hecho; rehacerlo.
+- Pavo con la cola abierta: ojos abiertos al empezar, no cerrados todo el rato.
 
 ## Decidido por David (no volver a preguntarlo)
 

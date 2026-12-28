@@ -16,7 +16,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Plano del zoo grande, aprobado por David** (2026-12-25): 175×109 casillas, cada jaula en su zona. Medidas en la spec del parque, «El zoo grande»; mapa puesto en el juego, apagado (`?vista=b&mapa=grande`), con su parque dibujado (2026-12-26). Falta que David lo vea.
       Al trazarlo con caminos y río en curva, paseo hasta la cascada, y tienda y clínica sin tapar a las cabras, queda en 184×111 casillas.
 - [x] **La cuidadora corre cuando va lejos** (David), con su movimiento de correr. Lejos es tocar cerca de los bordes de lo que se ve, o elegir en el mapa un sitio fuera de la pantalla.
-      A caballo, mucho más rápido y trotando. Hecho el 2026-12-26 (también con el mando, a los 5 segundos); falta que David lo vea: `2026-12-25-correr-y-trotar-design.md`, «Para que David lo revise».
+      A caballo, mucho más rápido y trotando. Hecho el 2026-12-26 (también con el mando, a los 5 segundos); aprobado por David el 28: `2026-12-25-correr-y-trotar-design.md`, «Para que David lo revise».
 - [ ] **Que la cascada grande se vea andando por el parque** (David, 2026-12-25): «parece espectacular», pero hoy queda muy lejos del camino y la cuidadora no la ve.
       En el mapa grande hay un paseo hasta ella; la cámara se aleja delante de ella para que quepa entera, también en móvil apaisado. Falta verla con su dibujo.
 - [ ] **Suelo equivocado al entrar** (visto en la copia de prueba el 2026-12-25): una de dos veces, la entrada salió con el suelo de otra zona, sin río ni puente. Buscar la causa.
@@ -138,9 +138,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
   - [ ] Animaciones pequeñas dentro.
   - [ ] Muy visual: muchos niños no leen. Texto, solo de adorno y nunca necesario.
 - [x] **Delfines y acuario:** decidido por David el 2026-12-26: mismos cuatro y mismo juego, con dibujos nuevos.
-- [x] **Monta en 3D de la cuidadora** (David la pide el 2026-12-25; hecha el 2026-12-26, `2026-12-25-monta-3d-design.md`): el caballo montado es el mismo que suelto. Falta que David la vea.
+- [x] **Monta en 3D de la cuidadora** (David la pide el 2026-12-25; hecha el 2026-12-26, `2026-12-25-monta-3d-design.md`): el caballo montado es el mismo que suelto. Aprobada por David el 28.
 - [x] **Visitantes montados en 3D** (2026-12-26), con la vista nueva. Con la de siempre siguen sobre el caballo de siempre.
-- [x] Ardillas y pavos reales del parque, en 3D (2026-12-26). Falta que David diga si le gustan y pasar `pavos-ardillas-3d` en la tanda final.
+- [x] Ardillas y pavos reales del parque, en 3D (2026-12-26). Aprobados por David el 28, salvo los ojos del pavo. Falta pasar `pavos-ardillas-3d` en la tanda final.
 - [ ] Atardecer y luciérnagas.
 - [ ] **Visitantes en 3D:** David pide el 2026-12-25 empezarlos ya. Spec: [visitantes](../specs/2026-12-25-visitantes-3d-design.md). El código está hecho (2026-12-26). Dibujos rehechos el 2026-12-26 con las cejas y las pestañas que pidió David, importados y mirados en el juego el 2026-12-28 (cejas de la niña del gorro de oso, bien; a la mujer del velo le asoma la oreja por detrás del borde, solo se nota ampliado). David aprueba el 2026-12-28 las caras, las cejas y cómo andan. Pide boca como la del resto para `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`, y ajustar el velo de `laila`. Faltan: esos cambios y lanzar `visitantes3d.spec.ts` en la tanda final.
 
@@ -153,6 +153,11 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] (2026-12-25) Elefantes: zona de toque y carita con el tamaño nuevo. Bien las dos.
 - [ ] Baño en pantallas muy bajas: el letrero del cacahuete roza las orejas.
 - [ ] En el móvil de David: memoria y fluidez, que las rayas de las cebras no parpadeen y que las jirafas se vean nítidas.
+
+## Cambios de las piezas pequeñas (David, 2026-12-28)
+
+- [ ] Conejo vivo y animado, tirita sin venda, caritas sin borde perdido, las dos manos y el candado abierto. Spec: `2026-12-26-todo-nuevo-design.md` › «Cambios de David al ver las piezas».
+- [ ] Pavo con la cola abierta: ojos abiertos al empezar.
 
 ## Gustos que David todavía no ha dicho
 

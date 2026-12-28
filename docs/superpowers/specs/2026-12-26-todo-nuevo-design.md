@@ -111,6 +111,20 @@ Lo del tablón que son letras no entra aquí: rehacerlo sin leer es otro bloque.
 - Lo plano se pinta sin Blender y va en la misma hoja: polvo, burbuja, brillo, huellas, bocadillo y destino.
 - La cruz verde de la clínica sigue por código. Qué pieza va en cada pantalla y con qué prueba: [plan de los menús, parte 6](../plans/2026-12-26-menus-y-libro.md).
 
+### Cambios de David al ver las piezas (2026-12-28)
+
+Mandan sobre las tablas de los paquetes A, B y C. Lo que no sale aquí está aprobado. Sin empezar: es el bloque 3 de [ESTADO](../../ESTADO.md).
+
+- **Conejo:** «es un animal, no un peluche, que es lo que parece». Rehacerlo como los demás animales del juego y animarlo un poco para cuando sale con los animales que se ponen contentos
+  (propuesta: respirar, parpadear, mover orejas y un saltito).
+- **Vendaje:** la tirita queda rara y no se entiende. Quitar la venda y dejar solo la tirita, grande y clara. Sigue sin cruz roja.
+- **Caritas:** sobre fondo claro se pierde el borde de arriba a la derecha. Bajar ese brillo en todas las amarillas y mirarlas sobre crema y sobre verde.
+- **Mano que saluda:** le faltan dedos. Con los cinco.
+- **Mano que señala y mano que aprieta:** «el dedo con uno levantado es raro, no nos gusta». Ya no valen los «cuatro dedos gordos» de la tabla. Es la que enseña dónde tocar a quien no lee: rehacerla
+  con aspecto de mano de verdad y enseñarle a David dos o tres maneras antes de ponerla.
+- **Candado abierto:** no parece bien hecho. Propuesta: el mismo candado cerrado, con el aro levantado y girado, enganchado todavía por un lado.
+- **Pavo con la cola abierta:** los ojos están cerrados todo el rato. Abiertos al empezar a abrirla; como mucho, un momento cerrados de contento.
+
 ## Paquete C · Pavos y ardillas
 
 Las reglas del juego no cambian: hacen lo mismo que hoy, con otro dibujo.

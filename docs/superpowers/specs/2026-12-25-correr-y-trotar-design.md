@@ -177,7 +177,7 @@ cientos por partida sin decir nada nuevo.
 
 ## Dudas para David
 
-- ¿Le gusta 144 a caballo o lo quiere aún más rápido? Se ve en el móvil y se cambia en un número.
+- ~~¿Le gusta 144 a caballo o lo quiere aún más rápido?~~ Aprobados la carrera y el trote a 144 (David, 2026-12-28). Se confirma en el móvil; se cambia en un número.
 - ¿Que dentro de las jaulas ande siempre?
 
 ## Cómo quedó (2026-12-26)
