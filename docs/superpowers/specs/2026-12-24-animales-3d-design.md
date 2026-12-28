@@ -117,9 +117,19 @@ salen grandes, como ahora. Los delfines viven en su pecera y se miden al llegar 
 - Si la semana de uso llega al 90 %, o un bloque pasa de 3 horas: se apunta lo que queda y se avisa.
 - El peso del arte 3D no pasa de 40 MB en total; si va camino de pasarse, se avisa antes de seguir.
 
+## Cambios de David al ver los animales juntos (2026-12-28)
+
+Tamaños y colores, bien. Dos no: «no parecen de verdad».
+
+- [ ] **Miga:** que sea una gallina sedosa. Lo que se ve hoy (lectura de Claude): bolas de algodón pegadas y un gorro de bolas en la cabeza. Propuesta: cuerpo de una pieza con plumón fino, copete suelto, ala y cola que se distingan.
+- [ ] **Kiko:** que sea un gallo. Lo que se ve hoy (lectura de Claude): cuerpo liso, como de plástico, con los colores a bloques y la cola de tiras planas. Propuesta: plumas en el cuello, el pecho y el ala, y cola de plumas curvas con volumen.
+- [ ] Mirar fotos de los dos antes, y una muestra para David antes de sacar todas las hojas: recinto, comer, clínica, cura y retrato del libro. Que Pepa y Clo sigan pareciendo de la misma familia.
+
+El canto de Kiko y los demás sonidos, al final de todo.
+
 ## Dudas para David
 
-Se deciden sobre la marcha y las revisa él al final.
+Contestadas el 2026-12-28, en el apartado de arriba. Se dejan para saber qué se preguntó.
 
 - **Pandas (2026-12-25):** más pequeños, como pidió: al comer y curarse, los adultos al 85 % y Jose al 60 %; sentados, 27, 29 y 20 px. ¿Le valen esos tamaños?
 - **Patos (2026-12-25):** Remo es un pato corredor, alto y canela: el libro solo dice que es rápido y la raza se eligió aquí. ¿Le gusta?

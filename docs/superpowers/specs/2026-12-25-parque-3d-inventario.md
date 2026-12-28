@@ -405,7 +405,7 @@ La sabana y no los leones porque enseña más: tres especies de alturas muy dist
 
 ## Ideas de tocar, para que David elija
 
-Ninguna se hace sin su sí. Cada una llevaría sus estadísticas y sus pruebas. De más a menos recomendada:
+**Sí de David a las cinco (2026-12-28), pero cuando todo lo demás esté hecho y el juego esté bien.** Cada una llevaría sus estadísticas y sus pruebas. De más a menos recomendada:
 
 1. **Papelera tragona:** al tocarla mastica, eructa bajito y sonríe.
 2. **Prismáticos:** la cámara vuela un momento hasta un animal y vuelve.

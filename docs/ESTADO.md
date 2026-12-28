@@ -105,11 +105,13 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Manos: a la que saluda le faltan dedos; la del dedo levantado no gusta. Rehacer las dos, con muestra para David.
 - Candado abierto: no parece bien hecho; rehacerlo.
 - Pavo con la cola abierta: ojos abiertos al empezar, no cerrados todo el rato.
+- **Miga y Kiko no parecen de verdad** (David). Rehacerlos en todas sus hojas y en el retrato del libro, con muestra antes para David. Detalle en la [spec de animales](superpowers/specs/2026-12-24-animales-3d-design.md) › «Cambios de David al ver los animales juntos».
 
 **Bloque 4 · Parque** (2026-12-28)
 - **Los animales antiguos no salen en ningún momento** (David). Hoy, al llegar de golpe a una jaula, se ven unos segundos los de píxeles mientras cargan los nuevos (visto en la sabana y con los pingüinos).
   Que no se vea nada antiguo nunca: ni al cargar, ni si un dibujo falla, ni al volver a una jaula. Con una prueba que falle hoy, de cada caso.
 - **Un solo poste de flechas** en el cruce de encima de los leones: hay dos casi pegados (casillas 45,33 y 47,32).
+- **Cartel de la sabana** con jirafa, cebra y gacela, en vez de solo la jirafa.
 
 ### Visto por Claude al preparar las láminas (2026-12-28), para el bloque que toque
 
@@ -125,6 +127,8 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Cruz de la clínica verde con huella. Ojos A de los elefantes. Cuello largo de las jirafas.
 - En el acuario solo se enseñan los animales que hay dentro: delfines. Por ahora, los delfines no se ponen malitos (28; ya es así y tiene su prueba en `acuario.test.ts`).
 - **Que los animales suban al tocar** la montaña o el columpio: sí, pero en una versión posterior (28). En la 2.14.0 suben solos.
+- **Tamaños de los animales** (pandas, Jose, Pío y panteras) y sus colores: se quedan como están, menos Miga y Kiko (28).
+- **Cosas del parque que hacen algo al tocarlas y sonidos de los animales**, el canto de Kiko incluido: sí, pero cuando todo lo demás esté hecho y el juego esté bien (28).
 - Luna no cambia de forma, color, brillo ni tamaño.
 - **Visitantes:** cejas sobre la piel, nunca sobre pelo, velo o gorro; parejas de la mano; quien va en silla de ruedas y el abuelo del bastón no montan. Los dos cuidadores llevan el
   uniforme de la cuidadora y son graciosos, pero no tontos; saludan de varias maneras y no siempre.

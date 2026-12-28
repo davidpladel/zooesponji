@@ -419,7 +419,7 @@ esconde (`buildFenceSaddle`): por eso no está en el mapa. Los charcos para revo
 
 ## Dudas para David
 
-- **Cartel de la sabana:** hoy sale solo una jirafa. ¿Con jirafa, cebra y gacela? Propuesta: sí; en pequeño la gacela se ve menos que las otras dos.
+- ~~**Cartel de la sabana:** ¿con jirafa, cebra y gacela?~~ Sí, los tres (David, 2026-12-28). En pequeño la gacela se ve menos que las otras dos.
 - **Andar hacia arriba y hacia abajo:** la cuidadora irá igual de rápido en pantalla en todas las direcciones. Como el suelo se ve más corto, cruzar el zoo de arriba abajo durará un tercio menos que hoy.
   Propuesta: así, para que no parezca lenta.
 - **Si un árbol o un tejado tapa a la cuidadora,** ¿se vuelve medio transparente? Propuesta: primero recolocar, y transparente solo si aún pasa.

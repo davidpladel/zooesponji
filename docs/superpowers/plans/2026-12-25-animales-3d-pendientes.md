@@ -117,7 +117,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Parque nuevo, recintos:** todas las jaulas con el mismo estilo. En el establo, que los caballos no tapen a las gallinas en la puerta.
   - [x] Dibujadas y montadas las doce por dentro (2026-12-25), fuera del juego. Falta que David las vea.
   - [ ] Elefantes: que se bañen en la charca grande, de uno en uno. Chapotear y revolcarse ya están dibujados; falta que usen esa charca y el agua de delante que les tape las patas.
-  - [ ] Cartel de la sabana con jirafa, cebra y gacela (propuesta; falta el sí de David).
+  - [ ] Cartel de la sabana con jirafa, cebra y gacela (sí de David, 2026-12-28).
   - [ ] Ponerlas en el juego, después de la vista B («Los recintos por dentro» en `2026-12-25-parque-3d-design.md`).
 - [ ] Foto del zoo entero para el histórico del mapa, al acabar el parque.
 - [x] **Luna, la perrita, en 3D** (2026-12-26): aprobada por David y puesta en el juego ([spec](../specs/2026-12-26-luna-3d-design.md)).
@@ -158,6 +158,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 
 - [ ] Conejo vivo y animado, tirita sin venda, caritas sin borde perdido, las dos manos y el candado abierto. Spec: `2026-12-26-todo-nuevo-design.md` › «Cambios de David al ver las piezas».
 - [ ] Pavo con la cola abierta: ojos abiertos al empezar.
+- [ ] Miga y Kiko no parecen de verdad: rehacerlos, con muestra antes para David. Spec: `2026-12-24-animales-3d-design.md` › «Cambios de David al ver los animales juntos».
 
 ## Cambios del parque (David, 2026-12-28)
 
@@ -168,9 +169,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 
 ## Gustos que David todavía no ha dicho
 
-- [ ] Kiko: ¿que se oiga su canto?
+- [x] Kiko: su canto, con los sonidos de los animales, al final de todo (David, 2026-12-28).
 - [x] Caballos: ¿vale que se vean encoger al montarlos hasta hacer la monta en 3D? Ya no encogen con la cuidadora; con los visitantes, sí.
-- [ ] Colores y detalles inventados, y tamaños de pandas, Pío y panteras: en la spec.
+- [x] Colores y detalles inventados, y tamaños de pandas, Pío y panteras: bien, menos Miga y Kiko (David, 2026-12-28).
 - [x] Parque: David contestó el 2026-12-25. Curvas suaves, setos y árboles en vez de muro, mucha más vegetación, río y cascada solo para mirar, «Zoo Esponji» en el arco
       igual en todos los idiomas y bichitos que no se tocan (spec `2026-12-25-parque-3d-design.md`).
 - [ ] En qué móvil lo va a probar, y si hay a mano uno viejo o barato.
@@ -207,6 +208,17 @@ En marcha desde el 2026-12-25, en su propia sesión: specs y planes de carteles 
 - [ ] El contador de monedas se confunde con lo que tiene detrás.
 
 **Para sacarla:** los pasos están en su lista. Decidir antes si el 3D entra en la 2.14.0 o en otra versión.
+
+## Cuando todo lo demás esté hecho (David, 2026-12-28)
+
+Aprobado, pero no se empieza hasta que el juego entero esté bien. Cada cosa, con su spec, sus estadísticas y sus pruebas.
+
+- [ ] **Sonidos de los animales**, el canto de Kiko incluido. Propuesta: bajitos, solo cerca de la cuidadora y callados con el sonido quitado. Antes, mirar cuáles suenan ya.
+- [ ] **Papelera** que mastica y eructa bajito.
+- [ ] **Prismáticos** que llevan la vista hasta un animal y vuelven.
+- [ ] **Fuente** donde Luna bebe.
+- [ ] **Tobogán y columpio** para la cuidadora.
+- [ ] **Carrito** que regala un helado de adorno; decidirlo junto con la heladería de la votación.
 
 ## Ideas para más adelante (David elige)
 
