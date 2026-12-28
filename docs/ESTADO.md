@@ -74,7 +74,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 
 ## Lo que tiene que decir David
 
-- El plan de mejoras para quien no lee (`2026-12-25-sin-leer.md`).
+- El plan de mejoras para quien no lee (`2026-12-25-sin-leer.md`). Para la tienda, el reparto de **siete peanas** ([spec](superpowers/specs/2026-12-25-sin-leer-design.md), §3), que sale de una idea suya del 28.
 - Nueva fecha para sacar la versión.
 - En qué móvil lo va a probar.
 
@@ -90,7 +90,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 **Bloque 2 · Interiores: tienda, clínica y acuario** (2026-12-28). Detalle en la [spec de interiores](superpowers/specs/2026-12-25-interiores-3d-design.md) › «Cambios de David al verlos en el juego».
 - Las tres salas parecen 2D: que tengan la misma perspectiva que el resto del zoo. Se revisan todos los interiores.
 - Clínica: camillas y báscula a la medida de los animales grandes (un elefante); un cuadro o póster de los animales del zoo en vez de la estantería de peluches.
-- Tienda: pedestales más grandes, ventanas que parezcan de verdad, menos pósters, peluches según se consigue el primer animal de cada jaula y más cosas de adorno.
+- Tienda: pedestales más grandes, ventanas que parezcan de verdad, menos pósters, peluches según se consigue el primer animal de cada jaula y más cosas de adorno. Contar con siete pedestales, no cinco, si David aprueba el reparto.
 - Acuario: visitantes más claros, sin raya a los lados, algas y corales que parezcan un mar vivo.
 - **Delfines grises, «más como los de verdad»** (David, 28; manda sobre «Burbuja más claro y Ola más fuerte»). Burbuja, gris azulado y tripa blanca; Ola, gris oscuro, con su muesca: lo que ya dice el libro, y que se distingan de un vistazo dentro del agua.
   Perla se queda casi blanca. Propuesta de Claude, a enseñar en la muestra: Sam, gris con sus manchitas en vez de turquesa. En todas sus hojas: pecera, cristal, saltos, libro y tienda; y a juego, el delfín de la fuente del acuario y su cartel.

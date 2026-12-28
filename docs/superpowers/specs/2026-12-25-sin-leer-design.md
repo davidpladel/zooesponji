@@ -39,6 +39,30 @@ quedan como mucho 4 más baratas, aunque el niño tenga las monedas. Son 32 comp
 | B. La última peana es siempre para lo más caro de todo | Se ve la meta desde el principio | Los pequeños ven siempre algo que no pueden comprar, y pierden una peana |
 | C. Dejarlo como está | Nada que hacer | El letrero del acuario dice que se compra en la tienda y no está |
 
+### Propuesta nueva: siete peanas (2026-12-28) — pendiente del sí de David
+
+**Sustituye a las opciones A, B y C.** David: muchos niños querrán al menos un animal de cada especie; más animales a la venta, para que siempre se pueda (1) comprar más de la última especie, (2) abrir al menos dos
+jaulas nuevas y (3) comprar a la perrita desde el principio, porque es solo una y cuesta poco.
+
+**Comprobado con la regla de hoy** (`shopStock`, simulado): quien solo compra jaulas nuevas abre pantera, panda y estanque, y ya no ve **ninguna** nueva. Los segundos animales, más baratos, ocupan las peanas. Para volver a ver
+jaulas nuevas tiene que comprar de relleno: 31 veces hasta llegar al acuario. Las estadísticas dicen que lo que más se desea y se toca son las jaulas cerradas (cifras, en las notas privadas).
+
+| Peana | Qué lleva | Cuando no hay |
+|---|---|---|
+| 1 | **Luna,** desde la primera visita hasta que se compra | La siguiente más barata |
+| 2 y 3 | **Las dos jaulas cerradas más baratas,** aunque no lleguen las monedas: son la meta | Si solo queda una, la siguiente más barata |
+| 4 | **Otro animal de la última jaula en la que se compró** | Si está completa, la siguiente más barata |
+| 5 | **Premio a quien ahorra:** lo más caro que ya se puede pagar y no está en otra peana, entre jaulas cerradas y la clínica | La siguiente más barata |
+| 6 y 7 | **Lo más barato de lo demás** | Jaulas completas, con su AGOTADO, como hoy |
+
+- No se repite nada, y dentro de la tienda no cambian de sitio al comprar, como hoy.
+- Las jaulas nuevas, juntas y detrás; los segundos animales, delante: se distinguen sin leer.
+- «Última jaula» pide un dato nuevo en el guardado, con su valor por defecto y su prueba. En una partida vieja: la jaula abierta más cara sin completar.
+- Precios, sin tocar.
+- **Va con el bloque 2 de `docs/ESTADO.md`** (la tienda se rehace con peanas más grandes): la muestra tiene que llevar ya siete, y caber a 568×320.
+- Estadísticas: sin acciones nuevas; se comparan `mira`, `compra`, `sin-monedas` y `tienda-sin-compra` antes y después.
+- Pruebas: quien solo compra jaulas nuevas ve siempre dos hasta que quede una; quien completa cada jaula; ahorrar para el acuario; Luna comprada o no; partida vieja; zoo completo.
+
 ## 4. El tablón
 
 **Por qué se abre sin querer.** Dos causas:
@@ -108,7 +132,7 @@ cuenta en `plano-abre`, para no mezclarlo con el botón; `plano-va` y `plano-cie
 
 ## Lo que elige David
 
-1. **Acuario en la tienda (3):** A, B o C. Recomendado: A.
+1. **Acuario en la tienda (3):** ya no A, B o C, sino las siete peanas (idea de David, 2026-12-28). Falta su sí al reparto.
 2. **Cuál se para (2):** solo el más cercano, o todos los que estén cerca. Recomendado: el más cercano; con todos, el recinto parece congelado.
 3. **Lo comprado (6):** el mapa parpadeando, idea de David del 2026-12-25. Falta que confirme los detalles de arriba.
 4. **El tablón (4):** solo arreglar que se abra sin querer y dos dibujos, o rehacerlo sin letras. Recomendado: lo primero.
