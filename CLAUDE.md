@@ -84,6 +84,9 @@ dominio y correo.
    ha tocado: las nuevas y las de las pantallas que el cambio toca directamente. Las unitarias (`npm test`, rápidas)
    y `typecheck`, enteras. La tanda entera de pruebas de juego (`textos-caben` incluida), una sola vez, cuando estén
    todos los bloques de la versión y antes de sacarla. Si un bloque pasa de 3 horas, se para y se resume lo que queda.
+   **Mientras duren los bloques de la 2.14.0** (David, 2026-12-28; manda sobre lo de arriba): en cada cambio, solo `typecheck` y las unitarias
+   directamente relacionadas (`npx vitest related --run <ficheros>`). Las pruebas de juego nuevas se escriben, pero **ninguna de juego se lanza hasta que
+   estén todos los cambios**; entonces, la tanda entera. Cada bloque deja apuntadas en `docs/ESTADO.md` las suyas sin lanzar.
 6. **Lo visual lo valida David** jugando o con capturas: no se da por terminado sin su prueba.
 7. **Documentación al día al cerrar cada bloque:** README raíz (estado y hoja de ruta), `game/README.md`, el apartado
    «Cómo quedó» o «Estado» de la spec y las casillas del plan.
