@@ -111,6 +111,15 @@ dominio y correo.
   `git log -1 --stat` para comprobar que el commit es el tuyo.
 - Mensajes de commit en español con prefijo (`feat(tutorial): …`, `docs: …`, `fix: …`).
 
+## T3 Code (desde el 2026-12-28)
+
+- David trabaja en T3 Code. Cada bloque va en su propio hilo, en la carpeta donde ya está la rama abierta («New thread in this worktree»),
+  **de uno en uno**. El hilo principal lo lanza, recibe el aviso al acabar, revisa y abre el siguiente. Siguen sin usarse subagentes.
+- No se usa «New worktree»: la copia nace sin los dibujos importados ni `prohibido.local`. La limpieza automática de worktrees, apagada: puede
+  borrar esos ficheros, que git ignora.
+- Los botones del proyecto (jugar, pruebas rápidas, tanda entera) están en los ajustes de T3 Code, no en el repo.
+- Los identificadores `local_…` de planes viejos son de la app anterior y ya no sirven: los hilos se buscan por su título.
+
 ## Hablar con David
 
 - En español llano, sin jerga de git ni de programación sin explicar.
