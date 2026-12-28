@@ -110,7 +110,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 
 **Bloque 1 · Bocas y velo, con Blender** (2026-12-28)
 - Cuatro muñecos tienen solo una raya por boca (`boca="cerrada"` en `visitantes_juego.py`): `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`. Ponerles la misma que al resto de niños y hombres (`"sonrisa"`), y volver a sacar todas sus hojas, también de la mano y a caballo.
-- **Dos niños visitantes más** (David, 28): pasan de 26 a 28. Mismo estilo que los demás, boca incluida; lámina para David antes de ponerlos. Repasar la memoria, las pruebas que cuentan 26 y la spec de visitantes.
+- **Dos niños visitantes más, que van juntos por el zoo** (David, 28): pasan de 26 a 28. Mismo estilo que los demás, boca incluida; lámina para David antes de ponerlos. Repasar la memoria, las pruebas que cuentan 26 y la spec de visitantes.
 - `laila`: que no asome piel por detrás del borde del velo; de paso, quitar las motitas oscuras de debajo de la barbilla.
 - Bocas abiertas que se salen de la cara, en las seis especies: caballos, cebras, cabras, jirafas, ovejas y cerdos. En todos los gestos (comer, bostezar, relinchar, ladrar, balar, estornudar, revolcarse) y en todos los animales de cada especie. Después, láminas nuevas para que David las vea.
 
