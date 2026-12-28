@@ -205,6 +205,8 @@ Un solo Blender, y el juego de una sesión en una. Mientras no toca, cada sesió
 
 ## Para cerrarla
 
+**Parado el 2026-12-28 a petición de David, sin nueva fecha.** Lo de abajo del fin de semana y el lunes no se cumplió: falta desde «nada antiguo a la vista». Ver [estado](../../ESTADO.md).
+
 **Quién y cuándo** (David, 2026-12-26):
 
 1. **Este fin de semana, Claude:** todo hecho y todo probado. A David no se le da a probar nada a medias.
@@ -212,7 +214,7 @@ Un solo Blender, y el juego de una sesión en una. Mientras no toca, cada sesió
    de seguir, cada fallo con su prueba.
 3. **Lunes 28:** fichas, capturas y notas de versión, y se sube a producción, todo en un solo envío. El envío lleva su permiso ese día, con la app ya comprobada.
 
-- [ ] Juntar la 2.14.0 con el 3D, en local, y resolver los choques.
+- [x] Juntar la 2.14.0 con el 3D y resolver los choques (2026-12-26, en GitHub).
 - [ ] Encender la vista nueva y el zoo grande para todos (`GROUND_RATIO` y el mapa).
 - [ ] **Prueba «nada antiguo a la vista»:** con los dibujos importados y el zoo grande, recorre todas las pantallas y falla si se ve una textura de la lista de antiguas o un emoji que hace de dibujo.
 - [ ] Quitar del paquete los dibujos que ya no se usan y medir cuánto pesa la app.

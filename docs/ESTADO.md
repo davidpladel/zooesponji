@@ -1,0 +1,112 @@
+# Estado del proyecto
+
+Fecha: 2026-12-28 · **Todo parado a petición de David.** No hay Blender, pruebas, sesiones ni avisos programados en marcha. No se reanuda nada hasta que él lo diga.
+
+Punto de entrada para quien retome el trabajo. El detalle está en los documentos enlazados. Manda la spec [2.14.0 con todo nuevo](superpowers/specs/2026-12-26-todo-nuevo-design.md);
+la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-animales-3d-pendientes.md).
+
+## En dos líneas
+
+- **Publicado en Google Play:** la 2.13.0 (versionCode 17), desde el 2026-12-23. No ha cambiado nada de lo publicado.
+- **En marcha:** la 2.14.0 (será el versionCode 18), con todos los gráficos nuevos sacados de Blender. Está casi todo dibujado y programado, **sin la tanda final de pruebas, sin ver en el
+  móvil y apagado**. La subida prevista para el lunes 28 no se ha hecho.
+
+## Dónde está cada cosa
+
+| Qué | Dónde | Estado |
+|---|---|---|
+| Código y documentos de la 2.14.0 con todo nuevo | Rama `claude/3d-animals-game-fd2eec` | En GitHub. Lleva ya dentro los arreglos de `feat/release-2.14.0` (unión `9b67e77`) |
+| Arreglos de la 2.14.0 sueltos | Rama `feat/release-2.14.0` | 23 guardados solo en el PC; su contenido ya está en la rama 3D |
+| Dibujos, láminas y originales de Blender | Repo privado, `art-work/` | En GitHub hasta `abdadc9` |
+| Los 28 visitantes con las caras corregidas | Repo privado, `0724324` | Guardados **solo en el PC** |
+| Láminas de bocas y nueve `.blend` de visitantes | Repo privado, `art-work/bocas/laminas/` y `art-work/visitantes-3d/modelo/` | En el PC, **sin guardar en git** |
+| Copia local anterior a la limpieza de textos | `refs/respaldo/antes-de-limpiar` | Solo en el PC. **No se sube nunca** |
+
+La versión sigue siendo 2.13.0 (17) en `package.json` y en Android: se cambia al sacarla.
+
+## Cómo se ve lo nuevo
+
+Apagado para todos. En desarrollo, `npm run dev` y `?vista=b&mapa=grande`. Para encenderlo hay que cambiar a la vez dos cosas de `game/src/core/vista.ts`: `GROUND_RATIO` y `zooMapFile`.
+Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale. En GitHub no hay dibujos.
+
+## Qué está hecho
+
+«Visto» es mirado por Claude en el navegador del PC o en una lámina. Nada de esto se ha visto en un móvil.
+
+| Parte | Dibujos | En el juego | David |
+|---|---|---|---|
+| Animales (14 especies) y cuidadora | Sí | Sí | Buenas las cabras y los pandas; el resto, por ver jugando |
+| Parque y zoo grande, jaulas | Sí | Sí | Estilo, plano y jaulas aprobados |
+| Correr, trotar y montar | Sí | Sí | Por ver |
+| Acuario por fuera, en cúpula con delfines | Sí | Sí | Cúpula aprobada; delfines enseñados, sin respuesta |
+| Tienda, con libro secreto y luces | Sí | Sí | «Muy bonita»; el libro y las luces, enseñados después |
+| Clínica | Sí | Sí | Lámina enseñada, sin respuesta |
+| Acuario por dentro y los cuatro delfines | Sí | Sí | Láminas enseñadas, sin respuesta |
+| Luna | Sí | Sí | «Perfecta» quieta; los movimientos, enseñados |
+| Pavos, ardillas, ovejas que suben y jirafas que comen de lo alto | Sí | Sí | Enseñados, sin respuesta |
+| Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Enseñados, sin respuesta |
+| Menús, mapa y libro de madera y papel | Sí | Sí | Por ver |
+| 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Código sí; **los dibujos corregidos, sin importar** | Lámina de caras enseñada; pidió seguir con las tandas largas, sin opinar de las caras |
+| Repaso de bocas de 13 especies | 16 láminas sacadas, sin fallos al dibujar | — | **Sin mirar por nadie** |
+
+Última cuenta de pruebas unitarias, según la sesión que las pasó el 26: 9.927 bien.
+
+## Por dónde seguir, en orden
+
+1. **Visitantes:** mirar los dibujos nuevos, importarlos y verlos en el juego. Comprobar las cejas de la niña del gorro de oso y el borde del velo.
+2. **Bocas:** mirar las 16 láminas, arreglar lo que se salga de la cara (a caballos y cebras ya se les había visto) y enseñárselas a David. Después, la risa de Churro en el baño.
+3. **Delfines en el libro:** Burbuja «de color azul claro» y Ola «de color azul fuerte». Preparado en los 18 idiomas (`textos_libro.py`, repo privado), **sin aplicar hasta el sí de David**.
+   Las traducciones no las ha revisado un nativo; falta ver que la de Ola cabe en polaco.
+4. **Nada antiguo a la vista:** la prueba que recorre todas las pantallas, quitar los dibujos sin uso (también `pet-luna.png`) y medir cuánto pesa la app.
+5. **Encender** la vista nueva y el zoo grande para todos.
+6. **Pruebas de juego**, por partes y de una en una. Abajo, las que se sabe que faltan.
+7. **Una copia para que David juegue con los niños** y la app de prueba en su móvil, con anuncios de prueba. Medir memoria y fluidez.
+8. **Sacarla:** lista «Para cerrarla» de la spec: revisión en una sesión nueva, foto del zoo para el histórico, capturas y ficha, notas revisadas por David y su permiso para Play.
+
+### Pruebas de juego que faltan
+
+- **Escritas y sin lanzar:** `visitantes3d`, `cosas3d`, `tienda3d`, `acuario3d`, `luna3d`, `pavos-ardillas-3d` y lo nuevo de `trepar`.
+- **Cortadas sin resultado el 26:** `cuidados`, `leon3d-malito`, `sasha-malita` y `cruz-enfermo`.
+- **Repetir:** `clinica3d` (pasó con los dibujos de muestra), `cuidadora3d` (el mando falló una vez con el PC cargado) y `cerdos3d` (Churro).
+- **De siempre, con lo nuevo:** `luna`, `shop`, `caballos`, `acuario`, `zoo-grande`, `ovejas3d`, `repaso-213`, `retoques-213` y `revision-213`; `textos-caben`, con la vista nueva.
+- **Sin ver en pantalla:** las gracias y el choque de manos de los cuidadores, Luna detrás del caballo y esperando en la puerta de un recinto, el tablón y el aviso de votar (piden servidor).
+
+## Lo que tiene que decir David
+
+- Si le gustan las caras corregidas, la clínica, el acuario por dentro, los movimientos de Luna, los recintos y las comidas y señales.
+- Los textos de Burbuja y Ola.
+- **Menús:** si vale la portada solo con ▶, el índice del libro sin nombres, las lecciones sin frase y los ajustes con nombres.
+- El plan de mejoras para quien no lee, los carteles que abren el libro y el orden de versiones (`2026-12-25-*.md`).
+- Nueva fecha para sacar la versión.
+- En qué móvil lo va a probar.
+
+## Decidido por David (no volver a preguntarlo)
+
+- **Todo nuevo:** en la 2.14.0 no se ve nada del diseño antiguo, ni emojis que hagan de dibujo, ni un dibujo viejo de reserva mientras carga otro. Las pruebas cambian en coherencia, sin exigir menos.
+- **Los niños no pierden sus avances** al crecer el zoo.
+- Vista B, la más tumbada. Estilo de las láminas aprobadas para todo el parque. «Zoo Esponji» en el arco, igual en todos los idiomas.
+- Bancos, carritos y papeleras, junto al camino y mirando hacia él. Río, viento y cascada con vida; el viento, en el mismo sentido para todo. Sin pato en la barca.
+- Los avisos del juego no tapan a la cuidadora; los objetos del parque sí pueden. Tableros con el mismo mapa del botón, sin «estás aquí».
+- Cruz de la clínica verde con huella. Ojos A de los elefantes. Cuello largo de las jirafas.
+- En el acuario solo se enseñan los animales que hay dentro: delfines.
+- Luna no cambia de forma, color, brillo ni tamaño.
+- **Visitantes:** cejas sobre la piel, nunca sobre pelo, velo o gorro; parejas de la mano; quien va en silla de ruedas y el abuelo del bastón no montan. Los dos cuidadores llevan el
+  uniforme de la cuidadora y son graciosos, pero no tontos; saludan de varias maneras y no siempre.
+- La cuidadora corre si el destino está lejos o en el borde, o tras unos 5 segundos de mando; a caballo va más deprisa.
+
+## Cómo se trabaja
+
+- **Un solo Blender y una sola sesión en `game/src`** a la vez. Nada pesado en paralelo. Pruebas de juego con `--workers=1`, al final.
+- Cada parte va en su propia sesión; la principal coordina, revisa y sube. Los identificadores están en [el plan de la noche](superpowers/plans/2026-12-26-noche-parque.md).
+- Blender no gasta límite mientras dibuja. Las tandas largas se retoman solas: `visitantes-3d/tanda.py` y `bocas/bocas.py`, con su registro. De cada pieza se guardan el guion y el `.blend`.
+- **GitHub:** código y documentos aquí; dibujos, láminas y Blender, solo en el privado. Antes de subir se mira todo lo pendiente, también los guardados intermedios. `main` y Play piden permiso cada vez.
+- Un arreglo, dos intentos como mucho. Cada fallo, con su prueba. Lo visual lo valida David.
+- Las normas completas están en [`CLAUDE.md`](../CLAUDE.md) y [`game/README.md`](../game/README.md).
+
+## Fuera del 3D
+
+- **AdMob, cambio de cuenta:** el primer paso es de David, preguntar al soporte.
+- **Web:** el año del copyright está cambiado en el código y sin publicar. Los tráileres de la web y del kit de prensa son de la 2.6.0.
+- **Al publicar la 2.14.0:** subir `ultima` en el servidor (aviso para actualizar), poner al día el muro del tablón y hacer la foto del zoo para el histórico.
+- **Comunidad:** la votación de diciembre está cerrada y no hay otra abierta. Quedaron como ideas los animales que se escapan y la heladería.
+- **Más adelante:** taquilla de entrada, día y noche, atardecer y luciérnagas, Capacitor 9 con AGP 9, e imágenes más ligeras.

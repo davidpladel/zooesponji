@@ -82,6 +82,9 @@ las notas de versión revisadas por él y su permiso para enviar a Play.
 
 **En el juego y en GitHub** (`ff7d7a8`): visitantes y cuidadores, comidas, caritas y señales, tienda, clínica, acuario, Luna, pavos, ardillas, ovejas que trepan y jirafas. Las dos ramas, juntas.
 
+**Actualizado el 2026-12-28:** las dos tandas de Blender acabaron bien el 26 (visitantes a las 16:32 y bocas a las 18:37). Todo está parado a petición de David; manda el
+[estado del proyecto](../../ESTADO.md).
+
 **Blender, solo:** `visitantes-3d/tanda.py todo` y, detrás, `bocas/bocas.py todo --cola` (repo privado). Si se cortan, se lanzan igual y siguen. Registros: `visitantes-3d/fotogramas/registro.txt` y `bocas/registro.txt`.
 
 **Al volver, en este orden:**

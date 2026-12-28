@@ -1,5 +1,7 @@
 # Lista de pendientes de Zoo Esponji
 
+**Parado desde el 2026-12-28 a petición de David.** Resumen y por dónde seguir: [estado del proyecto](../../ESTADO.md).
+
 Todo lo que David ha pedido o hay que mirar, en un solo sitio, para que no se pase nada. Se marca al acabarlo. Lo decidido y las dudas
 de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dudas para David»).
 
@@ -84,6 +86,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Repaso de bocas de todos los animales** (David, 2026-12-25), al acabar los elefantes: mirar ampliados, en las 13 especies que quedan además de las gacelas,
       todos los gestos con la boca abierta (saltar, bostezar, estornudar, comer, asco, contento, malito, gesto propio), de lado, en diagonal y de frente. Que la
       quijada, la lengua o los dientes no se salgan de la cara. Una lámina por especie para David, y arreglar lo que salga.
+  - [x] Sacadas las 16 láminas ampliadas el 2026-12-26 (repo privado, `art-work/bocas/laminas/`). **Nadie las ha mirado todavía.**
   - [ ] **Caballos y cebras, ya visto que les pasa:** al relinchar y al ladrar, casi de perfil, el rojo de la boca y la lengua se adelantan un poco al morro.
 - [x] **Memoria:** medir con el zoo completo y soltar las hojas que no se usan. Programado el 2026-12-25: de 409 a 173 MB parado y de 409 a 234 recorriendo el zoo (punto 5 del plan de detalle).
   - [x] Sus pruebas de juego: pasan las de todos los animales menos la de Churro en el baño, que ya fallaba antes (apuntada abajo).
@@ -134,9 +137,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] **Delfines y acuario:** decidido por David el 2026-12-26: mismos cuatro y mismo juego, con dibujos nuevos.
 - [x] **Monta en 3D de la cuidadora** (David la pide el 2026-12-25; hecha el 2026-12-26, `2026-12-25-monta-3d-design.md`): el caballo montado es el mismo que suelto. Falta que David la vea.
 - [x] **Visitantes montados en 3D** (2026-12-26), con la vista nueva. Con la de siempre siguen sobre el caballo de siempre.
-- [ ] Ardillas y pavos reales del parque: siguen con el dibujo de siempre; preguntar a David si pasan a 3D.
+- [x] Ardillas y pavos reales del parque, en 3D (2026-12-26). Falta que David diga si le gustan y pasar `pavos-ardillas-3d` en la tanda final.
 - [ ] Atardecer y luciérnagas.
-- [ ] **Visitantes en 3D:** David pide el 2026-12-25 empezarlos ya. Spec: [visitantes](../specs/2026-12-25-visitantes-3d-design.md). El código está hecho (2026-12-26). Faltan: rehacer los dibujos con las cejas y las pestañas que pide David, su visto bueno y lanzar `visitantes3d.spec.ts` en la tanda final.
+- [ ] **Visitantes en 3D:** David pide el 2026-12-25 empezarlos ya. Spec: [visitantes](../specs/2026-12-25-visitantes-3d-design.md). El código está hecho (2026-12-26). Dibujos rehechos el 2026-12-26 con las cejas y las pestañas que pidió David, guardados y sin importar. Faltan: mirarlos en el juego, su visto bueno y lanzar `visitantes3d.spec.ts` en la tanda final.
 
 ## Para las pruebas finales
 
@@ -165,7 +168,7 @@ En marcha desde el 2026-12-25, en su propia sesión: specs y planes de carteles 
 
 **Con prisa**
 - [ ] **Cambiar la cuenta de AdMob:** Google revisa la cuenta y la app antes de servir todos los anuncios. El primer paso es de David: preguntar al soporte.
-- [ ] **Año del copyright:** «© 2026-2027» en los 18 idiomas, la privacidad y la web.
+- [x] (2026-12-25; la web, sin publicar) **Año del copyright:** «© 2026-2027» en los 18 idiomas, la privacidad y la web.
 - [ ] Visto bueno de David al plan de los arreglos.
 
 **Novedad**
