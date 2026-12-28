@@ -422,6 +422,6 @@ Cuando le toque Blender, y por partes que funcionan solas:
 
 ## Dudas para David
 
-- ¿Le gustan los nuevos y que sean 26?
+- ~~¿Le gustan los nuevos y que sean 26?~~ Sí a las caras, las cejas y cómo andan (David, 2026-12-28). Cambios: boca como la del resto para `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`, que solo tienen una raya; y en `laila`, que no asome piel tras el borde del velo.
 - ¿Le gustan las dos formas de saludar de cada cuidador, y que saluden una de cada dos veces?
 - ¿Se sientan bastante, o quiere los bancos más llenos?

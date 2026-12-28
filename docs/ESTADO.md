@@ -46,8 +46,8 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Pavos, ardillas, ovejas que suben y jirafas que comen de lo alto | Sí | Sí | Enseñados, sin respuesta |
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Enseñados, sin respuesta |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Por ver |
-| 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Lámina de caras enseñada; pidió seguir con las tandas largas, sin opinar de las caras |
-| Repaso de bocas de 13 especies | 16 láminas miradas por Claude el 28: la boca se sale en caballos, cebras, cabras y jirafas; leve en ovejas y cerdos | — | Se le pregunta el 28 |
+| 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Caras, cejas y cómo andan, aprobadas el 28; cambios: cuatro bocas y el velo |
+| Repaso de bocas de 13 especies | 16 láminas miradas por Claude el 28: la boca se sale en caballos, cebras, cabras y jirafas; leve en ovejas y cerdos | — | «Arreglar todos, quedan muy mal» (28) |
 
 Última cuenta de pruebas unitarias, según la sesión que las pasó el 26: 9.927 bien.
 
@@ -73,12 +73,21 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 
 ## Lo que tiene que decir David
 
-- Si le gustan las caras corregidas, la clínica, el acuario por dentro, los movimientos de Luna, los recintos y las comidas y señales.
+- Si le gustan la clínica, el acuario por dentro, los movimientos de Luna, los recintos y las comidas y señales.
 - Los textos de Burbuja y Ola.
 - **Menús:** si vale la portada solo con ▶, el índice del libro sin nombres, las lecciones sin frase y los ajustes con nombres.
 - El plan de mejoras para quien no lee, los carteles que abren el libro y el orden de versiones (`2026-12-25-*.md`).
 - Nueva fecha para sacar la versión.
 - En qué móvil lo va a probar.
+
+## Cambios pedidos por David al validar
+
+Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca nada.
+
+**Bloque 1 · Bocas y velo, con Blender** (2026-12-28)
+- Cuatro muñecos tienen solo una raya por boca (`boca="cerrada"` en `visitantes_juego.py`): `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`. Ponerles la misma que al resto de niños y hombres (`"sonrisa"`), y volver a sacar todas sus hojas, también de la mano y a caballo.
+- `laila`: que no asome piel por detrás del borde del velo; de paso, quitar las motitas oscuras de debajo de la barbilla.
+- Bocas abiertas que se salen de la cara, en las seis especies: caballos, cebras, cabras, jirafas, ovejas y cerdos. En todos los gestos (comer, bostezar, relinchar, ladrar, balar, estornudar, revolcarse) y en todos los animales de cada especie. Después, láminas nuevas para que David las vea.
 
 ## Decidido por David (no volver a preguntarlo)
 
