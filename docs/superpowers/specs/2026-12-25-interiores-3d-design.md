@@ -351,6 +351,21 @@ y las baldosas cuadradas. Propuesta de Claude: la misma cámara que el parque (2
 - Pecera. Importante, algas y corales: «tiene que parecer un mar vivo».
 - Los delfines, por ahora, no se pueden poner malitos. Ya es así (`sickCandidates` en `core/care.ts`), con su prueba en `acuario.test.ts`.
 
+## Muestra del bloque 2 (2026-12-29): enseñada, a falta de la respuesta de David
+
+Solo láminas, en el repo privado (`art-work/interiores-3d/muestra-sala/`, con su `LEEME.md`). Nada en el juego. Lo que se propone:
+
+- **Las tres salas,** con la cámara del parque: paredes con tapa y grosor, las de los lados abiertas hacia fuera, y muebles a los que se les ve la parte de arriba. La sala pasa de 320×192 a 344×192.
+  En 568×320 se ve al mismo tamaño que hoy; en móviles más anchos, por fuera de la pared se ve el césped. Así no hay nada que repetir a los lados y la raya desaparece.
+- **Tienda:** siete pedestales de 46 px (hoy, 28), tres detrás y cuatro delante, y los animales a la medida de la cuidadora: caben el elefante y la jirafa. A 568×320 cada uno se toca en 85×82 puntos y ninguna zona pisa a otra.
+  Ventanas con hueco, alféizar, cortinas y el parque detrás. Tres pósters: león, cabra y elefante. Adornos nuevos: postales, gorras, piruletas, globos y una jirafa grande de peluche.
+- **Clínica:** camilla baja y acolchada, con rampa, y báscula de plataforma, las dos para un elefante. En la pared, un cuadro con los animales del zoo.
+- **Acuario:** cristal hundido en la pared, arrecife con más clases de coral, algas con hojas, peces y una tortuga de adorno; visitantes con sus colores, sin teñir de azul.
+- **Delfines:** Burbuja, gris azulado; Ola, gris muy oscuro con su muesca; Perla, casi blanca; Sam, gris cálido con pintas. El lomo, algo más oscuro que el costado.
+
+**Con el sí, falta:** sacar por piezas las tres salas y todas las hojas de los delfines (también libro, tienda, fuente y cartel), cambiar los sitios en `sala.json` y en los mapas, el reparto de los siete pedestales y sus pruebas.
+La tienda deja de medir 320×192: revisar `interiorLayout`, `Room3d` y las pruebas que cuentan cinco peanas.
+
 ## Dudas para David
 
 1. **¿Un póster por recinto o uno por animal?** Recomiendo **por recinto (13)**: caben grandes y se entienden. Con más de cincuenta serían sellos.
