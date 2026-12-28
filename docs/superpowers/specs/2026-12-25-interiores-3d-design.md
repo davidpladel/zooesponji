@@ -322,7 +322,7 @@ Montado con `?vista=b`, con los dibujos buenos. Falta que David lo vea.
 - **Pruebas:** `dolphinPose.test.ts`, `tankPlan.test.ts` y `tests/e2e/acuario3d.spec.ts` (tres casos, **escrita y sin lanzar**).
   `bookArt.test.ts` decía que los delfines no tienen retrato; ahora lo tienen, y por eso esa línea ha cambiado.
 - **Pendiente:**
-  - Burbuja y Ola: el libro dice colores que ya no son los del dibujo. Los textos nuevos esperan el sí de David.
+  - Burbuja y Ola: el libro dice colores que ya no son los del dibujo. Los textos nuevos, aprobados por David el 2026-12-28; falta aplicarlos.
   - Medir la memoria en el móvil. Calculado: 29,5 MB con sala, pecera y los cuatro.
   - En el zoo pequeño, el medallón del acuario en el libro es la caja a rayas: la cúpula solo está en la lámina del zoo grande.
   - Las pruebas de `acuario.spec.ts` miran la vista de siempre: decidir qué se hace con ellas cuando la nueva sea la única.

@@ -57,7 +57,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 
 1. **Visitantes:** mirar los dibujos nuevos, importarlos y verlos en el juego. Comprobar las cejas de la niña del gorro de oso y el borde del velo.
 2. **Bocas:** mirar las 16 láminas, arreglar lo que se salga de la cara (a caballos y cebras ya se les había visto) y enseñárselas a David. Después, la risa de Churro en el baño.
-3. **Delfines en el libro:** Burbuja «de color azul claro» y Ola «de color azul fuerte». Preparado en los 18 idiomas (`textos_libro.py`, repo privado), **sin aplicar hasta el sí de David**.
+3. **Delfines en el libro:** Burbuja «de color azul claro» y Ola «de color azul fuerte». Preparado en los 18 idiomas (`textos_libro.py`, repo privado), **aprobado por David el 28, falta aplicarlo** (bloque 5).
    Las traducciones no las ha revisado un nativo; falta ver que la de Ola cabe en polaco.
 4. **Nada antiguo a la vista:** la prueba que recorre todas las pantallas, quitar los dibujos sin uso (también `pet-luna.png`) y medir cuánto pesa la app.
 5. **Encender** la vista nueva y el zoo grande para todos.
@@ -75,8 +75,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 
 ## Lo que tiene que decir David
 
-- Los textos de Burbuja y Ola.
-- El plan de mejoras para quien no lee, los carteles que abren el libro y el orden de versiones (`2026-12-25-*.md`).
+- El plan de mejoras para quien no lee (`2026-12-25-sin-leer.md`).
 - Nueva fecha para sacar la versión.
 - En qué móvil lo va a probar.
 
@@ -110,6 +109,13 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
   Que no se vea nada antiguo nunca: ni al cargar, ni si un dibujo falla, ni al volver a una jaula. Con una prueba que falle hoy, de cada caso.
 - **Un solo poste de flechas** en el cruce de encima de los leones: hay dos casi pegados (casillas 45,33 y 47,32).
 - **Cartel de la sabana** con jirafa, cebra y gacela, en vez de solo la jirafa.
+
+**Bloque 5 · Libro y carteles** (2026-12-28)
+- **Textos de Burbuja y Ola:** aprobados. Aplicar en los 18 idiomas con `textos_libro.py … aplica` (repo privado) y ver que el de Ola cabe en polaco.
+- **Libro sin números de página,** en ningún sitio: ni en el de la tienda, ni en los carteles de jaula, ni en los de zona. Fuera el «3 de 18» de los capítulos largos y del libro de siempre.
+  Los puntitos no son números y se quedan (lectura de Claude, dicha a David). El «3 de 5» del recuento de animales también se queda.
+- **Carteles que abren sus páginas:** plan aprobado y dentro de la 2.14.0 ([spec](superpowers/specs/2026-12-25-carteles-recintos-design.md)). El de una jaula, solo sus animales, los que se tienen y los que faltan; el de zona («Granja»), todas sus jaulas y especies.
+- **Cartel del acuario,** en el sitio A: junto a la puerta, a la derecha del camino. En el zoo grande la puerta está en la casilla (19, 86) y el cartel va hacia la (22, 88); ajustarlo sin pisar el arbusto ni el precio. Enseñar a David el dibujo definitivo.
 
 ### Visto por Claude al preparar las láminas (2026-12-28), para el bloque que toque
 

@@ -1,6 +1,6 @@
 # Carteles que abren las páginas de sus animales
 
-Fecha: 2026-12-25 · Versión: 2.14.0 · Estado: **escrita, pendiente del visto bueno de David** · Plan:
+Fecha: 2026-12-25 · Versión: 2.14.0 · Estado: **aprobada por David el 2026-12-28, para la 2.14.0; sin programar** · Plan:
 [2026-12-25-carteles-recintos.md](../plans/2026-12-25-carteles-recintos.md)
 
 ## Qué es
@@ -117,9 +117,10 @@ el libro (tarea 3 del [plan de los arreglos](../plans/2026-12-23-arreglos-2-14.m
 
 ## Lo que elige David
 
-1. **Sitio del cartel del acuario.** Recomendado: A, junto a la puerta.
+1. ✅ **Sitio del cartel del acuario:** A, junto a la puerta (David, 2026-12-28, sobre una captura del zoo grande). La casilla (16, 58) es del mapa de antes: en el grande la puerta está en (19, 86) y el cartel va hacia la (22, 88).
 2. ✅ **Sasha cuenta en el recuento de los leones:** «2 de 2» (decidido por David, 2026-12-25).
-3. **El número de página del libro, ¿se quita en el cartel redondo?** Recomendado: sí; al lado del «3 de 5» confunde. En los de zona se queda.
+3. ✅ **Números de página:** se quitan en todas partes, también en los carteles de zona y en el libro de la tienda: «no hace mucha falta» (David, 2026-12-28).
+4. ✅ **Qué sale:** «Granja» agrupa muchas especies y jaulas; en la jaula de las cabras, solo las cabras que se tienen y las que faltan (David, 2026-12-28). Es lo que ya dice la tabla de arriba.
 
 ## Fuera
 

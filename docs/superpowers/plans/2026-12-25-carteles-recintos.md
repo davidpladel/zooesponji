@@ -104,7 +104,7 @@ export function signName(ref: SignRef): string; // 'recinto/cabra' | 'zona/granj
   (`shop.spec.ts`, `polish.spec.ts` y `zoo-grande.spec.ts` con `-g libro`, y `book.test.ts`) tienen que seguir en verde.
 - [ ] `SignScene extends BookScene`: `init({ sign, page?, resized? })`, hojas de `signPages`, esos tres métodos con los avisos `sign-*`, y
   `resume('World', { from: 'sign' })` al cerrar. `restartOnResize` pasa `{ sign, page, resized: true }` y no repite `sign-opened`.
-  Número de página: solo en los de zona.
+  Número de página: en ninguno, tampoco en el libro (David, 2026-12-28).
 - [ ] Hoja del recuento: nombre arriba; fila con los dibujos (`picture()`) a escala entera, silueta si falta; «3 de 5» grande con
   `t('book.count')`. En árabe, la fila se da la vuelta.
 - [ ] Ganchos: `openSign(kind, id)`, `signPos(kind, id)`, `signPage()` y `signCount()` (dibujos en color y en silueta, y cajas).
