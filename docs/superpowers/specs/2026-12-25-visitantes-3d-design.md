@@ -420,6 +420,33 @@ Cuando le toque Blender, y por partes que funcionan solas:
 - **La cuidadora devuelve el saludo** solo si está quieta y a pie.
 - **Comprobado:** tipos, todas las unitarias, y visto en el juego en el PC: grupo de cuatro, banco, de la mano, a caballo y saludo. **Falta:** lanzar `visitantes3d.spec.ts` (cuatro casos, escrita y sin lanzar: va en la tanda final) y medir memoria y fluidez en el móvil.
 
+## Cambios del 2026-12-29: cinco muñecos corregidos y dos niños nuevos
+
+Láminas en el repo privado, `art-work/visitantes-3d/cambios/` (1 a 8). **Nada de esto está importado en el juego todavía.**
+
+- **Boca sonriente** en `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`, la misma que el resto.
+- **`laila`:** el borde del velo va ahora fundido con la tela. Ni asoma piel por detrás ni hay motitas bajo la barbilla, que eran la costura de ese borde.
+- De los cinco, todas sus hojas nuevas: a pie; de la mano (`grupo-hombre` y `mayores-el`); gracias (`cuidador-bajo`); y a caballo (los cuatro visitantes).
+- A caballo ya sonreían todos (`montar.py` pone esa boca): ahí `grupo-hombre` y `mayores-el` quedan igual.
+- **Visto y sin tocar:** al andar, la rodilla de `laila` atraviesa el vestido y se ve una mancha más oscura. Ya pasaba antes. Arreglo propuesto: las medias, del color del vestido; se haría con las hojas de los dos niños, si David quiere.
+- **Dos niños que van juntos** (David, 28), con lámina y **a falta de su sí**; sus hojas y sus `.blend`, después:
+
+| Archivo | Quién | Por lo que se le reconoce de lejos | Gesto propio (propuesta) | Alto (px) |
+|---|---|---|---|---|
+| `duo3-nina` | La mayor; pelo castaño, **suelto** y con raya en medio (David) | **Anorak negro abierto** sobre sudadera lila con un corazón liso; pantalón negro de campana, zapatillas rosas y pendientes de colores | Se balancea con las manos en el corazón y ríe | 29 |
+| `duo3-nino` | El pequeño; pelo castaño claro (David), muy corto y con flequillo | **Abrigo largo verde oscuro** con capucha y cremallera; pantalón gris y zapatillas blancas con tiras negras | Mira de reojo a un lado y a otro, pillín, y salta con los brazos arriba | 23 |
+
+**Propuesta para los dos:**
+- **De la mano, sí,** con la regla de las parejas (uno de cada tres paseos). Las manos van más bajas que en los adultos (1,36 unidades en vez de 1,80), porque el niño no llega. La separación es la misma: `HAND_APART` no cambia.
+- **Montan los dos,** como los demás niños. Con las reglas de las parejas: el que no monta espera al lado.
+- El niño va primero en la pareja, por ser el más bajo: así no queda tapado.
+
+**Pendiente en el código, cuando David diga que sí y `game/src` esté libre:**
+- [ ] Importar los dibujos (`npm run art:import`): los cinco corregidos y, con el sí de David, los dos nuevos.
+- [ ] `data/visitors3d.ts`: `couple(kid('duo3-nino', 23), kid('duo3-nina', 29))` en `PARTIES`, detrás de los otros grupos, y `VISITORS_MAX` de 26 a 28. Poner al día los comentarios que dicen «26» y «cinco grupos».
+- [ ] Pruebas: `visitantes3d.spec.ts` (cuenta 26) y repasar `crowd3d.test.ts` y `visitor3d.test.ts`. Mirar que haya sitios de salida para 19 grupos.
+- [ ] Memoria: 28 a la vez son 70 MB (28 × 2,5) y, con los dos cuidadores, 79,2 MB si se cargara todo; la hoja de la mano suma 1,6 MB por persona mientras se la dan. Medirlo en el A52.
+
 ## Dudas para David
 
 - ~~¿Le gustan los nuevos y que sean 26?~~ Sí a las caras, las cejas y cómo andan (David, 2026-12-28). Cambios: boca como la del resto para `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`, que solo tienen una raya; y en `laila`, que no asome piel tras el borde del velo.

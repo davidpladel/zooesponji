@@ -48,7 +48,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Cascadas, viento, fuentes, tableros, nidos, carritos | Sí | Sí | Aprobados el 28; de los postes de flechas, quitar uno (bloque 4) |
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Aprobados el 28, con seis cambios (bloque 3) |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Aprobados el 28; falta suavizar la cruz verde |
-| 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Caras, cejas y cómo andan, aprobadas el 28; cambios: cuatro bocas y el velo |
+| 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Caras, cejas y cómo andan, aprobadas el 28; las cuatro bocas y el velo, corregidos el 29, sin importar; dos niños nuevos, a falta de su sí |
 | Repaso de bocas de 13 especies | Las seis que se salían, corregidas el 28 (cabras, cerdos, ovejas, caballos, cebras y jirafas); láminas nuevas | Sí, importadas el 28; en el móvil, sin ver | «Arreglar todos, quedan muy mal» (28). **Falta que vea las láminas nuevas** |
 
 Última cuenta de pruebas unitarias, según la sesión que las pasó el 26: 9.927 bien.
@@ -83,7 +83,7 @@ cuatro delfines grises, Miga y Kiko, el conejo, las manos, el candado, la tirita
 
 1. ~~**Bocas de las seis especies** (bloque 1).~~ Hecha el 28. Fueron 899 dibujos y una hora y media de Blender; falta que David vea las láminas.
 2. **Interiores y delfines grises** (bloque 2): muestra para David y, con su sí, la tanda.
-3. **Visitantes:** los cambios del bloque 1 y los dos niños nuevos, juntos (unos 10 minutos todos).
+3. **Visitantes:** los cambios del bloque 1, hechos el 29. De los dos niños nuevos, la lámina; sus hojas, con el sí de David.
 4. **Cosas pequeñas, pavo, Miga y Kiko** (bloque 3): muestra y tanda.
 
 Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de código. Al final, «Por dónde seguir», del punto 4 en adelante.
@@ -119,6 +119,7 @@ Los tres fallos graves que encontró Astra (ya estaban en la 2.13.0) están arre
 Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca nada.
 
 **Bloque 1 · Bocas y velo, con Blender** (2026-12-28)
+- **Hecho el 2026-12-29:** las cuatro bocas y el velo, con todas sus hojas, y la lámina de los dos niños (`duo3-nina` y `duo3-nino`). Láminas en el repo privado, `art-work/visitantes-3d/cambios/`. **Falta:** que David las vea, las hojas de los dos niños, **importar los dibujos al juego** y pasar de 26 a 28 en el código. Lista en la [spec de visitantes](superpowers/specs/2026-12-25-visitantes-3d-design.md) › «Cambios del 2026-12-29».
 - Cuatro muñecos tienen solo una raya por boca (`boca="cerrada"` en `visitantes_juego.py`): `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`. Ponerles la misma que al resto de niños y hombres (`"sonrisa"`), y volver a sacar todas sus hojas, también de la mano y a caballo.
 - **Dos niños visitantes más, que van juntos por el zoo** (David, 28): pasan de 26 a 28. Mismo estilo que los demás, boca incluida; lámina para David antes de ponerlos. Repasar la memoria, las pruebas que cuentan 26 y la spec de visitantes.
 - `laila`: que no asome piel por detrás del borde del velo; de paso, quitar las motitas oscuras de debajo de la barbilla.
