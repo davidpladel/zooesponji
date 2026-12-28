@@ -72,11 +72,30 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 - **De siempre, con lo nuevo:** `luna`, `shop`, `caballos`, `acuario`, `zoo-grande`, `ovejas3d`, `repaso-213`, `retoques-213` y `revision-213`; `textos-caben`, con la vista nueva.
 - **Sin ver en pantalla:** las gracias y el choque de manos de los cuidadores, Luna detrás del caballo y esperando en la puerta de un recinto, el tablón y el aviso de votar (piden servidor).
 
-## Lo que tiene que decir David
+## Validación de David (2026-12-28): terminada
 
-- Para la tienda, el reparto de **siete peanas** ([spec](superpowers/specs/2026-12-25-sin-leer-design.md), §3), que sale de una idea suya del 28.
-- Nueva fecha para sacar la versión.
-- En qué móvil lo va a probar.
+Visto por tandas y contestado todo lo que tocaba al juego. Lo aprobado y lo decidido está más abajo; los cambios, en seis bloques. Las muestras que él tiene que ver antes de sacar todas las hojas: la sala nueva con siete pedestales, los
+cuatro delfines grises, Miga y Kiko, el conejo, las manos, el candado, la tirita y el cartel del acuario.
+
+**Orden propuesto:** primero esas muestras; mientras las mira, los bloques 4, 5 y 6 (código); después, con su sí, los bloques 1, 3 y 2 enteros. Al final, «Por dónde seguir», del punto 4 en adelante.
+
+- **Fecha:** sin fijar. David: «a lo mejor esta semana» (28).
+- **Móvil de prueba:** un Samsung A52. No ha dicho si hay otro más viejo a mano.
+
+### Cuando David diga de compilar para producción
+
+- [ ] **Antes de compilar, recordarle la cuenta de AdMob.** Tiene pendiente revisarlo; mientras, se sigue con la de ahora (28). Pasos en la tarea 6 de los [arreglos](superpowers/plans/2026-12-23-arreglos-2-14.md).
+- [ ] Repasar los pendientes privados (`docs/privado/pendientes.md`, carpeta principal).
+
+### Por ver en el A52
+
+- [ ] Fluidez y memoria con todo a la vez: visitantes, acuario con los cuatro delfines y paseo largo por todo el zoo (en el PC la página se cerró sola una vez).
+- [ ] Que los visitantes se distingan, y las rayas de las cebras no parpadeen y las jirafas se vean nítidas.
+- [ ] Tamaños pequeños: ardillas, Pío y los carteles del mapa.
+- [ ] Luna andando y jugando.
+- [ ] A caballo: si marea, la velocidad del trote y los 5 segundos de mando.
+- [ ] Carteles y árboles que se transparentan al tapar a la cuidadora, a Luna o a un animal; saludos de los cuidadores y visitantes en los bancos.
+- [ ] Que un niño pequeño acierte al tocar el tablón, los carteles y los animales que se paran.
 
 ## Cambios pedidos por David al validar
 
@@ -90,7 +109,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 **Bloque 2 · Interiores: tienda, clínica y acuario** (2026-12-28). Detalle en la [spec de interiores](superpowers/specs/2026-12-25-interiores-3d-design.md) › «Cambios de David al verlos en el juego».
 - Las tres salas parecen 2D: que tengan la misma perspectiva que el resto del zoo. Se revisan todos los interiores.
 - Clínica: camillas y báscula a la medida de los animales grandes (un elefante); un cuadro o póster de los animales del zoo en vez de la estantería de peluches.
-- Tienda: pedestales más grandes, ventanas que parezcan de verdad, menos pósters, peluches según se consigue el primer animal de cada jaula y más cosas de adorno. Contar con siete pedestales, no cinco, si David aprueba el reparto.
+- Tienda: pedestales más grandes, ventanas que parezcan de verdad, menos pósters, peluches según se consigue el primer animal de cada jaula y más cosas de adorno. Son siete pedestales, no cinco (reparto en el bloque 6).
 - Acuario: visitantes más claros, sin raya a los lados, algas y corales que parezcan un mar vivo.
 - **Delfines grises, «más como los de verdad»** (David, 28; manda sobre «Burbuja más claro y Ola más fuerte»). Burbuja, gris azulado y tripa blanca; Ola, gris oscuro, con su muesca: lo que ya dice el libro, y que se distingan de un vistazo dentro del agua.
   Perla se queda casi blanca. Propuesta de Claude, a enseñar en la muestra: Sam, gris con sus manchitas en vez de turquesa. En todas sus hojas: pecera, cristal, saltos, libro y tienda; y a juego, el delfín de la fuente del acuario y su cartel.
@@ -123,7 +142,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - **Tablón:** se abre solo al tocarlo, con una zona amplia para los pequeños. Ni al pasar ni al pararse delante.
 - **Huellitas** en la tienda en vez de «Tienes 1 de 5».
 - **La mano del tutorial** señala las huellas del suelo cuando ya las hay, no el botón.
-- **Tienda:** más pedestales, con el reparto que apruebe David; se hace con el bloque 2.
+- **Tienda, siete pedestales:** reparto aprobado por David (28): Luna, dos jaulas nuevas, otro animal de la última jaula, premio al que ahorra y dos de lo más barato. Se hace con el bloque 2.
 
 ### Visto por Claude al preparar las láminas (2026-12-28), para el bloque que toque
 

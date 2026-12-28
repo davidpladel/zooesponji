@@ -174,7 +174,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [x] Colores y detalles inventados, y tamaños de pandas, Pío y panteras: bien, menos Miga y Kiko (David, 2026-12-28).
 - [x] Parque: David contestó el 2026-12-25. Curvas suaves, setos y árboles en vez de muro, mucha más vegetación, río y cascada solo para mirar, «Zoo Esponji» en el arco
       igual en todos los idiomas y bichitos que no se tocan (spec `2026-12-25-parque-3d-design.md`).
-- [ ] En qué móvil lo va a probar, y si hay a mano uno viejo o barato.
+- [x] Móvil de prueba: un Samsung A52 (David, 2026-12-28). Lo que hay que mirar en él, en `docs/ESTADO.md` › «Por ver en el A52».
 
 ## Versión 2.14.0 (apuntado antes del 3D)
 
@@ -183,7 +183,7 @@ El detalle de cada cosa está en `2026-12-23-version-2-14.md` y en `2026-12-23-a
 En marcha desde el 2026-12-25, en su propia sesión: specs y planes de carteles y mejoras para quien no lee, repaso de los arreglos y año del copyright.
 
 **Con prisa**
-- [ ] **Cambiar la cuenta de AdMob:** Google revisa la cuenta y la app antes de servir todos los anuncios. El primer paso es de David: preguntar al soporte.
+- [ ] **Cambiar la cuenta de AdMob:** Google revisa la cuenta y la app antes de servir todos los anuncios. El primer paso es de David: preguntar al soporte. **2026-12-28:** lo tiene pendiente; se sigue con la de ahora y se le recuerda cuando diga de compilar para producción.
 - [x] (2026-12-25; la web, sin publicar) **Año del copyright:** «© 2026-2027» en los 18 idiomas, la privacidad y la web.
 - [ ] Visto bueno de David al plan de los arreglos.
 

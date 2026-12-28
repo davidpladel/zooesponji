@@ -1,6 +1,6 @@
 # Siete mejoras para quien no lee
 
-Fecha: 2026-12-25 · Versión: 2.14.0 (la 2, después de juntar el 3D) · Estado: **aprobada por David el 2026-12-28, para la 2.14.0; falta su sí al reparto de la tienda (§3)** · Plan:
+Fecha: 2026-12-25 · Versión: 2.14.0 (la 2, después de juntar el 3D) · Estado: **aprobada por David el 2026-12-28, para la 2.14.0, con el reparto de la tienda (§3)** · Plan:
 [2026-12-25-sin-leer.md](../plans/2026-12-25-sin-leer.md)
 
 Salen de las partidas de los jugadores con IA del 2026-12-23 («Manejo» en la [lista de la 2.14.0](../plans/2026-12-23-version-2-14.md)).
@@ -39,7 +39,7 @@ quedan como mucho 4 más baratas, aunque el niño tenga las monedas. Son 32 comp
 | B. La última peana es siempre para lo más caro de todo | Se ve la meta desde el principio | Los pequeños ven siempre algo que no pueden comprar, y pierden una peana |
 | C. Dejarlo como está | Nada que hacer | El letrero del acuario dice que se compra en la tienda y no está |
 
-### Propuesta nueva: siete peanas (2026-12-28) — pendiente del sí de David
+### Siete peanas — aprobado por David el 2026-12-28
 
 **Sustituye a las opciones A, B y C.** David: muchos niños querrán al menos un animal de cada especie; más animales a la venta, para que siempre se pueda (1) comprar más de la última especie, (2) abrir al menos dos
 jaulas nuevas y (3) comprar a la perrita desde el principio, porque es solo una y cuesta poco.
@@ -132,7 +132,7 @@ cuenta en `plano-abre`, para no mezclarlo con el botón; `plano-va` y `plano-cie
 
 ## Lo que elige David
 
-1. **Acuario en la tienda (3):** ya no A, B o C, sino las siete peanas (idea de David, 2026-12-28). Falta su sí al reparto.
+1. **Acuario en la tienda (3):** ✅ ni A, ni B ni C: las siete peanas (idea y sí de David, 2026-12-28).
 2. ✅ **Cuál se para (2):** solo el más cercano (David, 2026-12-28).
 3. **Lo comprado (6):** el mapa parpadeando, idea de David del 2026-12-25. Falta que confirme los detalles de arriba.
 4. ✅ **El tablón (4):** solo al tocarlo, con zona amplia. No se rehace sin letras en esta versión (David, 2026-12-28).
