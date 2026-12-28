@@ -102,7 +102,9 @@ dominio y correo.
   no se saca.
 - GitHub no tiene los dibujos y se salta las pruebas que los necesitan (busca `test.skip` en `game/tests/e2e/`): esas se
   pasan en el PC, con el arte importado, antes de sacar versión.
-- Una revisión con `/code-review` en una sesión nueva, que no haya escrito el código. Solo se arregla lo que se confirme.
+- Revisión doble, al final y por partes (David, 2026-12-28): primero Astra 6.3 (Codex), en un hilo nuevo y sin tocar nada; después Opus 5.6 con
+  `/code-review`, en otro hilo que no haya escrito el código, que además comprueba los avisos de Astra. Solo se arregla lo que se confirme, cada
+  fallo con su prueba antes.
 
 ## Git
 

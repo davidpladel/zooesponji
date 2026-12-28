@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Fecha: 2026-12-28 · **Todo parado a petición de David.** No hay Blender, pruebas, sesiones ni avisos programados en marcha. No se reanuda nada hasta que él lo diga.
+Fecha: 2026-12-28 · **En marcha otra vez:** David quitó la pausa el mismo 28. Lo primero, un hilo con todo lo que él tiene que validar.
 
 Punto de entrada para quien retome el trabajo. El detalle está en los documentos enlazados. Manda la spec [2.14.0 con todo nuevo](superpowers/specs/2026-12-26-todo-nuevo-design.md);
 la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-animales-3d-pendientes.md).
@@ -61,7 +61,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 5. **Encender** la vista nueva y el zoo grande para todos.
 6. **Pruebas de juego**, por partes y de una en una. Abajo, las que se sabe que faltan.
 7. **Una copia para que David juegue con los niños** y la app de prueba en su móvil, con anuncios de prueba. Medir memoria y fluidez.
-8. **Sacarla:** lista «Para cerrarla» de la spec: revisión en una sesión nueva, foto del zoo para el histórico, capturas y ficha, notas revisadas por David y su permiso para Play.
+8. **Sacarla:** lista «Para cerrarla» de la spec: revisión doble (Astra 6.3 y después Opus 5.6), foto del zoo para el histórico, capturas y ficha, notas revisadas por David y su permiso para Play.
 
 ### Pruebas de juego que faltan
 
