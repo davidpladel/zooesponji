@@ -90,6 +90,6 @@ las notas de versión revisadas por él y su permiso para enviar a Play.
 **Al volver, en este orden:**
 - [ ] Mirar los visitantes nuevos, importar sus dibujos y guardarlos en el privado.
 - [ ] Mirar las láminas de bocas (`bocas/laminas/`), arreglar lo que se salga y, después, Churro.
-- [ ] Textos de Burbuja y Ola, con el sí de David (`textos_libro.py`).
+- [x] Textos de Burbuja y Ola: no se cambian; se cambia el dibujo, a grises (David, 2026-12-28).
 - [ ] Repaso «nada antiguo a la vista», quitar los dibujos sin uso y encender la vista y el zoo grande.
 - [ ] Tanda entera de pruebas de juego, con las apuntadas por cada sesión, y el resto de «Para cerrarla» de `2026-12-26-todo-nuevo-design.md`.

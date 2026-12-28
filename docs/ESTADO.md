@@ -57,8 +57,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 
 1. **Visitantes:** mirar los dibujos nuevos, importarlos y verlos en el juego. Comprobar las cejas de la niña del gorro de oso y el borde del velo.
 2. **Bocas:** mirar las 16 láminas, arreglar lo que se salga de la cara (a caballos y cebras ya se les había visto) y enseñárselas a David. Después, la risa de Churro en el baño.
-3. **Delfines en el libro:** Burbuja «de color azul claro» y Ola «de color azul fuerte». Preparado en los 18 idiomas (`textos_libro.py`, repo privado), **aprobado por David el 28, falta aplicarlo** (bloque 5).
-   Las traducciones no las ha revisado un nativo; falta ver que la de Ola cabe en polaco.
+3. **Delfines en el libro:** los textos se quedan como están («gris azulada» y «gris oscura»). Lo que cambia es el dibujo, a grises (David, 28; bloque 2). `textos_libro.py` ya no se aplica.
 4. **Nada antiguo a la vista:** la prueba que recorre todas las pantallas, quitar los dibujos sin uso (también `pet-luna.png`) y medir cuánto pesa la app.
 5. **Encender** la vista nueva y el zoo grande para todos.
 6. **Pruebas de juego**, por partes y de una en una. Abajo, las que se sabe que faltan.
@@ -92,7 +91,10 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Las tres salas parecen 2D: que tengan la misma perspectiva que el resto del zoo. Se revisan todos los interiores.
 - Clínica: camillas y báscula a la medida de los animales grandes (un elefante); un cuadro o póster de los animales del zoo en vez de la estantería de peluches.
 - Tienda: pedestales más grandes, ventanas que parezcan de verdad, menos pósters, peluches según se consigue el primer animal de cada jaula y más cosas de adorno.
-- Acuario: visitantes más claros, sin raya a los lados, algas y corales que parezcan un mar vivo; Burbuja más claro y Ola más fuerte.
+- Acuario: visitantes más claros, sin raya a los lados, algas y corales que parezcan un mar vivo.
+- **Delfines grises, «más como los de verdad»** (David, 28; manda sobre «Burbuja más claro y Ola más fuerte»). Burbuja, gris azulado y tripa blanca; Ola, gris oscuro, con su muesca: lo que ya dice el libro, y que se distingan de un vistazo dentro del agua.
+  Perla se queda casi blanca. Propuesta de Claude, a enseñar en la muestra: Sam, gris con sus manchitas en vez de turquesa. En todas sus hojas: pecera, cristal, saltos, libro y tienda; y a juego, el delfín de la fuente del acuario y su cartel.
+  Muestra de los cuatro juntos para David antes de sacarlas todas.
 - Primero, una muestra para David; después, las tres salas.
 
 **Bloque 3 · Cosas pequeñas y pavo, con Blender** (2026-12-28). Detalle en la [spec de todo nuevo](superpowers/specs/2026-12-26-todo-nuevo-design.md) › «Cambios de David al ver las piezas».
@@ -111,7 +113,6 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - **Cartel de la sabana** con jirafa, cebra y gacela, en vez de solo la jirafa.
 
 **Bloque 5 · Libro y carteles** (2026-12-28)
-- **Textos de Burbuja y Ola:** aprobados. Aplicar en los 18 idiomas con `textos_libro.py … aplica` (repo privado) y ver que el de Ola cabe en polaco.
 - **Libro sin números de página,** en ningún sitio: ni en el de la tienda, ni en los carteles de jaula, ni en los de zona. Fuera el «3 de 18» de los capítulos largos y del libro de siempre.
   Los puntitos no son números y se quedan (lectura de Claude, dicha a David). El «3 de 5» del recuento de animales también se queda.
 - **Carteles que abren sus páginas:** plan aprobado y dentro de la 2.14.0 ([spec](superpowers/specs/2026-12-25-carteles-recintos-design.md)). El de una jaula, solo sus animales, los que se tienen y los que faltan; el de zona («Granja»), todas sus jaulas y especies.

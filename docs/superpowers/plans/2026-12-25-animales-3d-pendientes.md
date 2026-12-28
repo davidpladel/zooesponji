@@ -130,7 +130,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
     Luna, también en 3D desde el 2026-12-26. El delfín ya tiene retrato para su peana.
   - [ ] **Clínica** (2026-12-26): código montado con `?vista=b`, dibujos buenos puestos y sus tres pruebas de juego pasadas (con los de muestra). Vista por David el 28, con cambios.
   - [ ] **Acuario** (2026-12-26): sala, pecera, juguetes y los cuatro delfines montados con `?vista=b`; delfines también en el libro y la tienda.
-    Falta que David lo vea, lanzar `acuario3d.spec.ts`, aplicar los textos de Burbuja y Ola (aprobados el 2026-12-28) y medir la memoria en el móvil.
+    Falta que David lo vea, lanzar `acuario3d.spec.ts`, pasar los delfines a grises (David, 2026-12-28; los textos no cambian) y medir la memoria en el móvil.
     En el zoo pequeño, el medallón del libro sigue con el edificio antiguo.
   - [x] Mirar cómo son las tiendas de verdad: recuerdos, estanterías y cartelería.
   - [x] **Cruz de la clínica por dentro:** verde con huella, en el farolillo de la pared (2026-12-26).
@@ -189,7 +189,7 @@ En marcha desde el 2026-12-25, en su propia sesión: specs y planes de carteles 
 
 **Novedad**
 - [ ] **Carteles de los recintos y de zona:** al tocarlos se abren las páginas del libro de sus animales, con su recuento. Falta también el cartel del acuario. **Aprobado el 2026-12-28:** el del acuario, junto a la puerta.
-- [ ] **Libro sin números de página** en ningún sitio, y textos nuevos de Burbuja y Ola aplicados en los 18 idiomas (David, 2026-12-28).
+- [ ] **Libro sin números de página** en ningún sitio (David, 2026-12-28).
 
 **Fallos**
 - [x] Sasha no se ponía malita nunca. Falta que David la vea.

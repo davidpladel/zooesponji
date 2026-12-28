@@ -322,7 +322,7 @@ Montado con `?vista=b`, con los dibujos buenos. Falta que David lo vea.
 - **Pruebas:** `dolphinPose.test.ts`, `tankPlan.test.ts` y `tests/e2e/acuario3d.spec.ts` (tres casos, **escrita y sin lanzar**).
   `bookArt.test.ts` decía que los delfines no tienen retrato; ahora lo tienen, y por eso esa línea ha cambiado.
 - **Pendiente:**
-  - Burbuja y Ola: el libro dice colores que ya no son los del dibujo. Los textos nuevos, aprobados por David el 2026-12-28; falta aplicarlos.
+  - Burbuja y Ola: el libro dice colores que ya no son los del dibujo. Se arregla en el dibujo, no en el texto (David, 2026-12-28).
   - Medir la memoria en el móvil. Calculado: 29,5 MB con sala, pecera y los cuatro.
   - En el zoo pequeño, el medallón del acuario en el libro es la caja a rayas: la cúpula solo está en la lámina del zoo grande.
   - Las pruebas de `acuario.spec.ts` miran la vista de siempre: decidir qué se hace con ellas cuando la nueva sea la única.
@@ -347,7 +347,8 @@ y las baldosas cuadradas. Propuesta de Claude: la misma cámara que el parque (2
 
 **Acuario**
 - Sala: aprobados los retoques. Los visitantes de espaldas, más claros; disimular la raya donde se repiten suelo y pared a los lados.
-- Pecera: Burbuja más claro y Ola más fuerte, para distinguirlos. Importante, algas y corales: «tiene que parecer un mar vivo».
+- **Delfines grises:** «cambiamos nuestros dibujos a grises, más como los de verdad». Burbuja, gris azulado con la tripa blanca; Ola, gris oscuro. Los textos del libro se quedan. Manda sobre lo anterior (Burbuja más claro y Ola más fuerte); que sigan distinguiéndose. Detalle en `docs/ESTADO.md`, bloque 2.
+- Pecera. Importante, algas y corales: «tiene que parecer un mar vivo».
 - Los delfines, por ahora, no se pueden poner malitos. Ya es así (`sickCandidates` en `core/care.ts`), con su prueba en `acuario.test.ts`.
 
 ## Dudas para David
