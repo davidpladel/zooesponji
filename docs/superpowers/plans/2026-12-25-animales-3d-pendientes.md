@@ -154,6 +154,10 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] Baño en pantallas muy bajas: el letrero del cacahuete roza las orejas.
 - [ ] En el móvil de David: memoria y fluidez, que las rayas de las cebras no parpadeen y que las jirafas se vean nítidas.
 
+## Visitantes (David, 2026-12-28)
+
+- [ ] Dos niños más: de 26 a 28. Detalle en `docs/ESTADO.md`, bloque 1.
+
 ## Cambios de las piezas pequeñas (David, 2026-12-28)
 
 - [ ] Conejo vivo y animado, tirita sin venda, caritas sin borde perdido, las dos manos y el candado abierto. Spec: `2026-12-26-todo-nuevo-design.md` › «Cambios de David al ver las piezas».

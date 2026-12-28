@@ -77,7 +77,14 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 Visto por tandas y contestado todo lo que tocaba al juego. Lo aprobado y lo decidido está más abajo; los cambios, en seis bloques. Las muestras que él tiene que ver antes de sacar todas las hojas: la sala nueva con siete pedestales, los
 cuatro delfines grises, Miga y Kiko, el conejo, las manos, el candado, la tirita y el cartel del acuario.
 
-**Orden propuesto:** primero esas muestras; mientras las mira, los bloques 4, 5 y 6 (código); después, con su sí, los bloques 1, 3 y 2 enteros. Al final, «Por dónde seguir», del punto 4 en adelante.
+**Orden (David, 28): lo primero, las tandas de Blender que más duren.** De una en una, que el PC no da para más:
+
+1. **Bocas de las seis especies** (bloque 1). Es la más larga: sumando lo que tardó cada especie la primera vez, unas dos horas y media (cabras 50 min, cerdos 32, ovejas 20, caballos 19, cebras 13, jirafas 13). Antes de cada especie, mirar de cerca la boca corregida en todos sus gestos; no lanzar la tanda con una muestra mala.
+2. **Interiores y delfines grises** (bloque 2): muestra para David y, con su sí, la tanda.
+3. **Visitantes:** los cambios del bloque 1 y los dos niños nuevos, juntos (unos 10 minutos todos).
+4. **Cosas pequeñas, pavo, Miga y Kiko** (bloque 3): muestra y tanda.
+
+Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de código. Al final, «Por dónde seguir», del punto 4 en adelante.
 
 - **Fecha:** sin fijar. David: «a lo mejor esta semana» (28).
 - **Móvil de prueba:** un Samsung A52. No ha dicho si hay otro más viejo a mano.
@@ -103,6 +110,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 
 **Bloque 1 · Bocas y velo, con Blender** (2026-12-28)
 - Cuatro muñecos tienen solo una raya por boca (`boca="cerrada"` en `visitantes_juego.py`): `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`. Ponerles la misma que al resto de niños y hombres (`"sonrisa"`), y volver a sacar todas sus hojas, también de la mano y a caballo.
+- **Dos niños visitantes más** (David, 28): pasan de 26 a 28. Mismo estilo que los demás, boca incluida; lámina para David antes de ponerlos. Repasar la memoria, las pruebas que cuentan 26 y la spec de visitantes.
 - `laila`: que no asome piel por detrás del borde del velo; de paso, quitar las motitas oscuras de debajo de la barbilla.
 - Bocas abiertas que se salen de la cara, en las seis especies: caballos, cebras, cabras, jirafas, ovejas y cerdos. En todos los gestos (comer, bostezar, relinchar, ladrar, balar, estornudar, revolcarse) y en todos los animales de cada especie. Después, láminas nuevas para que David las vea.
 
