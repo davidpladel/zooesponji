@@ -130,6 +130,31 @@ Las demás no llevan eventos nuevos: son cambios de dibujo o ya tienen con qué 
 compra; para la 4, cuántas veces se abre el tablón, que tendría que bajar. Cuando el mapa se abre solo no
 cuenta en `plano-abre`, para no mezclarlo con el botón; `plano-va` y `plano-cierra` siguen igual. En `resumen.mjs`, sus filas en «Mapa del zoo».
 
+**Bloque 6 de la 2.14.0 (2026-12-29).** De lo hecho, solo la 1 lleva algo nuevo: `otra-vez`. No llevan evento propio, y por qué:
+- **Animal que se para:** no lo toca el niño, le pasa solo al acercarse, y saldría sin parar. Lo que interesa es si se le acierta: `comer | toca-animal` ya lo cuenta.
+- **Tablón:** ya se cuenta cada vez que se abre. Tiene que bajar, porque antes sumaba las veces que se abría sin querer.
+- **Bocadillo del borde:** cuenta como el botón de la tienda (`mapa | boton-tienda`), que es lo que hace.
+- **Huellitas y cruz suavizada:** solo son dibujo.
+
+## Cómo quedó (bloque 6, 2026-12-29)
+
+Hechas las mejoras 1, 2, 4 y 5, y la cruz de la clínica. **Falta que David las vea jugando.** Las siete peanas (3) van con el bloque 2 de `docs/ESTADO.md`.
+
+- **La mano (1):** con huellas puestas señala la primera que se ve por delante de la cuidadora, nunca una tapada por un botón o pegada a la ✕. Si no se ve ninguna, vuelve al botón. En el
+  tutorial, otro toque las saca de nuevo desde donde esté ella. El globito esquiva la esquina de las monedas. En `core/pawTrail.ts` (`nextPrint`) y `core/guideArt.ts` (`dodgeHudCorner`).
+- **Animales que se paran (2):** `core/stopNear.ts` decide quién y `Pens.stopNearest` lo para. 64 px para pararse, 80 para volver a andar, 8 segundos como mucho. Cambia de uno a otro solo si el
+  segundo está claramente más cerca (12 px). Si ya se ha tocado a uno, espera solo ese. Vale también desde fuera de la valla y a caballo.
+- **Tablón (4):** `core/boardZone.ts`: 72 px de pantalla de lado como poco, y nunca menos que el dibujo con su nombre. Con joystick también, aunque caiga en su zona, si ese dedo no la llevaba andando.
+- **Huellitas (5):** `core/pawCount.ts` y `ui/paw.ts`. `shop.have` ya no se usa, pero sigue en los idiomas.
+- **Cruz de la clínica:** `ui/clinicCross.ts` la pinta como dibujo suavizado, y también el botón redondo de comer. Cambia sola en la tienda, el botón de arriba, los avisos de aprender y el cartel de la clínica.
+
+**Decidido por Claude, fácil de deshacer; que David lo confirme:**
+1. El tablón se abre al momento, desde donde esté la cuidadora, como los carteles del bloque 5. Antes ella iba andando y se abría al llegar.
+2. Elegir el tablón en el mapa del zoo la lleva delante, y no se abre hasta tocarlo.
+3. Durante el tutorial, tocar el tablón no lo abre (igual que los carteles): ella va hacia allí.
+
+**Pendiente, fuera de este bloque:** las etiquetas «hecha» y «elegida» del muro con su dibujo delante.
+
 ## Lo que elige David
 
 1. **Acuario en la tienda (3):** ✅ ni A, ni B ni C: las siete peanas (idea y sí de David, 2026-12-28).

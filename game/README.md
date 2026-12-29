@@ -250,7 +250,10 @@ recintos de al menos 14×9 por dentro con el paisaje de cada especie y farolas r
   (`shop.visits` del guardado; las partidas viejas con compras o con Luna cuentan como visitada) saca **huellas de
   Luna** por la ruta de la cuidadora hasta la puerta (`world/PawTrail.ts`): se apagan al pisarlas, al volver a tocar
   el botón, al entrar o a los 30 s. Después de la primera visita la cuidadora va andando sola.
-- **Bocadillo del borde:** si la puerta no se ve (con huellas o en el paso de la tienda del tutorial), un bocadillo
+- **En el tutorial (2.14.0),** con las huellas puestas la mano deja el botón y señala la siguiente que se vea; otro toque en el botón no las apaga: las saca otra vez desde donde esté ella.
+- **Animales que esperan (2.14.0):** el más cercano a la cuidadora, y solo ese, se queda quieto mirándola para que un pequeño acierte a tocarlo. Distancias y tiempo, en `core/stopNear.ts`.
+- **Huellitas en la tienda (2.14.0):** cuántos animales de un recinto se tienen, sin texto (`core/pawCount.ts`, `ui/paw.ts`).
+- **Bocadillo del borde:** (tocarlo hace lo mismo que el botón) si la puerta no se ve (con huellas o en el paso de la tienda del tutorial), un bocadillo
   crema con la tiendita sale en el borde con la colita hacia ella. No se gira: hay un dibujo por lado.
 - **Mano:** la de Lintnaya (CC0, `public/assets/ui/hand.png`, ×4). Tocar una comida sin arrastrarla hace que la
   mano la lleve dos veces a la boca del animal (salvo si el tutorial ya lo está enseñando). En el tutorial la mano
@@ -268,7 +271,7 @@ recintos de al menos 14×9 por dentro con el paisaje de cada especie y farolas r
   andando a su puerta (`WorldScene.walkToPlace`, también montada); la X, fuera o atrás lo cierran. Desde la segunda
   prueba de David, tocar cualquier casilla de camino lleva a esa casilla (`planDestination`, `planTileAt`; el césped
   y el agua no hacen nada) y el tablón sale con su icono (solo si está en el zoo, con la comunidad) y lleva delante de
-  él. Con el dibujo de David (`parque.icono-mapa`), el botón lo usa. Matomo: `plano | plano-abre / plano-va /
+  él (se abre al tocarlo). Con el dibujo de David (`parque.icono-mapa`), el botón lo usa. Matomo: `plano | plano-abre / plano-va /
   plano-cierra` (`plano-va` lleva el sitio, `camino` o `tablon`).
 - **Matomo:** `mapa | boton-tienda | huellas/apagar/andando` y `comer | pista-arrastrar | …` dicen si se usan estas
   ayudas; el resumen (`node tools/matomo/resumen.mjs`) tiene apartados de tutorial y de «ayudas sin palabras».
@@ -438,7 +441,7 @@ Anuncios con premio de AdMob, en modo infantil. Sin configuración no hay public
 
 ## Comunidad (tablón)
 
-El tablón de la plaza habla con el servidor de comunidad. Sin configuración no hay tablón: el juego es el de siempre.
+El tablón de la plaza habla con el servidor de comunidad. Sin configuración no hay tablón: el juego es el de siempre. Se abre solo al tocarlo, con una zona amplia (`core/boardZone.ts`): ni al pasar ni al pararse delante (2.14.0).
 
 - `game/.env.production.local` (no se sube): `VITE_COMMUNITY_URL`, la dirección del servidor (`https://api.zooesponji.com`).
 - `src/core/community.ts`: tipos y validación de lo que llega del servidor. `src/systems/community.ts`: consulta el estado, guarda el voto y construye la dirección de los dibujos (`dibujo.php?f=...`). `BoardScene` es el tablón y `PollNoticeScene`, el aviso de votación nueva.

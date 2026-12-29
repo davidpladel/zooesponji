@@ -70,6 +70,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 - **Parque, bloque 4 (29), sin lanzar:** `nada-antiguo` (nueva). Por tocar lo mismo, repetir `memoria3d`, `leon3d`, `clinica3d`, `cerdos3d`, `elefantes3d`, `monta3d`, `tienda3d` y `parque3d`.
 - **Libro y carteles, bloque 5 (29), sin lanzar:** `carteles-libro` (nueva) y el paso «carteles» de `textos-caben`. Por tocar lo mismo, repetir `mapa`, `caballos`, `shop`, `polish`, `zoo-grande` y `carteles`.
 - **Guardado seguro (29), sin lanzar:** `guardado` (nueva: guardar, cerrar y reabrir, también en el zoo grande) y la de la partida de la 2.12.0 en `acuario`.
+- **Para quien no lee, bloque 6 (29), sin lanzar:** `sin-leer` (nueva) y las cambiadas `board`, `mapa` y `tutorial`: el tablón ya no se abre al pisar su casilla, por decisión de David. Por tocar lo mismo, repetir `guia`, `shop`, `cuidados`, `caballos`, `ovejas3d`, `joystick`, `cruz-enfermo` y `lecciones`.
 - **Cortadas sin resultado el 26:** `cuidados`, `leon3d-malito`, `sasha-malita` y `cruz-enfermo`.
 - **Repetir:** `clinica3d` (pasó con los dibujos de muestra), `cuidadora3d` (el mando falló una vez con el PC cargado) y `cerdos3d` (Churro).
 - **Por las bocas nuevas (28), sin lanzar:** `cebras3d`, `jirafas3d`, `monta3d` (el trote tiene dibujos nuevos) y `cerdos3d`. Con los dibujos nuevos ya pasaron `cabras3d` (10), `ovejas3d` (3) y `caballos3d` (3), antes de que David pidiera dejarlas para el final.
@@ -174,6 +175,8 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - **Cartel del acuario,** en el sitio A: junto a la puerta, a la derecha del camino. En el zoo grande la puerta está en la casilla (19, 86) y el cartel va hacia la (22, 88); ajustarlo sin pisar el arbusto ni el precio. Enseñar a David el dibujo definitivo.
 
 **Bloque 6 · Para quien no lee** (2026-12-28). Aprobado para la 2.14.0; detalle en la [spec](superpowers/specs/2026-12-25-sin-leer-design.md).
+- **Hecho el 2026-12-29, menos los siete pedestales; falta que David lo vea jugando.** Detalle en la spec › «Cómo quedó».
+- [ ] **A confirmar por David** (decidido por Claude, fácil de deshacer): el tablón se abre al momento, desde donde esté la cuidadora; elegirlo en el mapa del zoo la lleva delante, pero no lo abre; durante el tutorial, tocarlo no lo abre.
 - **Animales que se paran:** solo el más cercano a la cuidadora.
 - **Tablón:** se abre solo al tocarlo, con una zona amplia para los pequeños. Ni al pasar ni al pararse delante.
 - **Huellitas** en la tienda en vez de «Tienes 1 de 5».
@@ -184,7 +187,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 
 - **La página se cerró sola una vez** en el Chrome de pruebas, tras saltar por siete zonas seguidas, con la imagen al doble. Al entrar de nuevo y mirar solo dos zonas no pasó. Causa sin saber; puede ser la memoria: mirarlo al medir en el móvil.
 - **Mapa tras comprar:** con otra cabra y un panda comprados en la misma visita (desde un guion, no a mano), solo parpadeó el panda. Mirar si es a propósito, por estar las cabras al lado de la tienda, o un fallo.
-- **La cruz de la clínica** (David dijo que sí a suavizarla, 28) **tiene los bordes a escalones** en el aviso de aprender (se pinta con líneas, `ui/clinicCross.ts`), junto a dibujos suaves. Suavizarla en todos los sitios donde sale.
+- **La cruz de la clínica** (David dijo que sí a suavizarla, 28) **tiene los bordes a escalones** en el aviso de aprender (se pinta con líneas, `ui/clinicCross.ts`), junto a dibujos suaves. Suavizarla en todos los sitios donde sale. **Hecho el 2026-12-29** (bloque 6).
 
 ## Decidido por David (no volver a preguntarlo)
 

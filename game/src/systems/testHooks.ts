@@ -105,6 +105,12 @@ export interface ZooTestApi {
   hudClinicButtonPos(): Vec | null;
   /** ¿Se ve el bocadillo del borde que señala la tienda? */
   hudShopEdgeVisible(): boolean;
+  /** El animal que se ha parado a esperar a la cuidadora (null si ninguno). */
+  stoppedAnimal(): string | null;
+  /** Huellitas de una peana de la tienda (rellenas o no) y lo que ocupan. Null si no lleva. */
+  shopPaws(itemId: string): { filled: boolean[]; rect: { x: number; y: number; width: number; height: number } } | null;
+  /** Dónde está el bocadillo del borde que señala la tienda (null si no se ve). */
+  hudShopEdgePos(): Vec | null;
   /** Aviso de arriba del HUD: texto y si lleva la tiendita. Null si no se ve. */
   hudToast(): { text: string; shopIcon: boolean } | null;
   /** Casillas con huellas de Luna hasta la tienda. */
@@ -515,6 +521,9 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       return hud?.shopButtonVisible() ? hud.shopButtonPos() : null;
     },
     hudClinicButtonPos: () => activeScene<HudScene>('Hud')?.clinicButtonPos() ?? null,
+    stoppedAnimal: () => activeScene<WorldScene>('World')?.stoppedAnimal() ?? null,
+    shopPaws: (itemId) => activeScene<ShopScene>('Shop')?.pawsOf(itemId) ?? null,
+    hudShopEdgePos: () => activeScene<HudScene>('Hud')?.shopEdgePos() ?? null,
     hudShopEdgeVisible: () => activeScene<HudScene>('Hud')?.shopEdgeVisible() ?? false,
     hudToast: () => activeScene<HudScene>('Hud')?.toastShown() ?? null,
     hudToastRect: () => activeScene<HudScene>('Hud')?.toastRect() ?? null,

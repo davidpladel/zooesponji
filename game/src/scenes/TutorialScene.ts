@@ -23,7 +23,7 @@ import {
 import { findResident } from '../data/pens';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
-import { edgeHint } from '../core/guideArt';
+import { dodgeHudCorner, edgeHint } from '../core/guideArt';
 import { addHand, pressHand } from '../ui/hand';
 import { addIcon } from '../ui/icons';
 import { cosa } from '../ui/cosas';
@@ -57,6 +57,9 @@ const TRAIL_AGAIN_MS = 3000;
  * aún no se vea), para no taparlo (David, 2026-11-10). Arriba a la derecha no: ahí está la ✕ de la tienda y la clínica.
  */
 export const CLOSE_AT: Vec = { x: HUD_CLINIC.x, y: HUD_CLINIC.y + (HUD_CLINIC.y - HUD_SHOP.y) - 10 };
+
+/** Una huella más cerca que esto de la ✕ no se señala: el niño la tocaría y cerraría el tutorial. */
+const CLOSE_CLEAR = 44;
 
 /**
  * Desde dónde se abre (el aviso o el botón Aprender del menú, para Matomo) y qué lecciones hace, seguidas y sin
@@ -344,9 +347,11 @@ export class TutorialScene extends Phaser.Scene {
         return { kind: 'tap', at: HUD_COIN, ui: true };
       case 'shop': {
         // Se señala el botón de la tienda: al tocarlo salen las huellas hasta la puerta (y el bocadillo del borde,
-        // si la puerta no se ve, lo pone el HUD).
+        // si la puerta no se ve, lo pone el HUD). Con las huellas puestas, la mano va delante, de huella en huella.
         const hud = this.scene.get<HudScene>('Hud');
-        return world && this.scene.isActive('Hud') && hud.shopButtonVisible() ? { kind: 'tap', at: hud.shopButtonPos(), ui: true } : null;
+        if (!world || !this.scene.isActive('Hud') || !hud.shopButtonVisible()) return null;
+        const free = (at: Vec): boolean => !hud.coversPoint(at.x, at.y) && Math.hypot(at.x - CLOSE_AT.x, at.y - CLOSE_AT.y) > CLOSE_CLEAR;
+        return { kind: 'tap', at: world.shopTrailAhead(free) ?? hud.shopButtonPos(), ui: true };
       }
     }
   }
@@ -447,8 +452,9 @@ export class TutorialScene extends Phaser.Scene {
     if (g.kind === 'tap') {
       let at = g.at;
       if (!g.ui) {
-        const hint = edgeHint(g.at, this.scale.width, this.scale.height, EDGE);
-        if (hint) {
+        const edge = edgeHint(g.at, this.scale.width, this.scale.height, EDGE);
+        if (edge) {
+          const hint = dodgeHudCorner(edge);
           // Fuera de la pantalla: el bocadillo en el borde, con la colita hacia el sitio, y la mano en él.
           setBubbleTail(this.bubble, hint.side);
           this.bubble.setVisible(true).setPosition(hint.x, hint.y);

@@ -176,9 +176,10 @@ describe('GameTracker: mapa', () => {
     await t.tracker.start();
     t.events.emit('shop-guide', { mode: 'huellas' });
     t.events.emit('shop-guide', { mode: 'andando' });
+    t.events.emit('shop-guide', { mode: 'otra-vez' });
     t.events.emit('drag-hint', { residentId: 'gordi', foodId: 'zanahoria' });
     expect(t.sent).toEqual(expect.arrayContaining([
-      'mapa | boton-tienda | huellas', 'mapa | boton-tienda | andando', 'comer | pista-arrastrar | cabra/gordi/zanahoria',
+      'mapa | boton-tienda | huellas', 'mapa | boton-tienda | andando', 'mapa | boton-tienda | otra-vez', 'comer | pista-arrastrar | cabra/gordi/zanahoria',
     ]));
   });
 });

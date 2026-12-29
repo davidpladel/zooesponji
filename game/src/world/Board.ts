@@ -2,8 +2,8 @@ import * as Phaser from 'phaser';
 import { TILE_SIZE } from '../config';
 import { depthForY } from '../core/depth';
 import type { Vec } from '../core/movement';
-import type { Point } from '../core/pathfinding';
-import { isBoardTile, type BoardInfo } from '../core/tiledmap';
+import { boardTouched } from '../core/boardZone';
+import type { BoardInfo } from '../core/tiledmap';
 import { t } from '../data/strings';
 import { getCommunity } from '../systems/community';
 import { besideStanding } from '../core/vista';
@@ -12,11 +12,8 @@ import { ratioOf, standUp } from './standing';
 import { WORLD_RES, cosa, type Cosa } from '../ui/cosas';
 import { placeLabel } from '../ui/theme';
 
-/** Alrededor del tablón, un toque cuenta como tocarlo (px de mundo). */
-const HIT = 14;
-
 /**
- * El tablón de anuncios de la plaza: se abre al pisar la casilla de delante, como la puerta de la tienda.
+ * El tablón de anuncios de la plaza: se abre solo al tocarlo (David, 2026-12-28), no al pasar ni al pararse delante.
  * Brilla una estrellita cuando hay algo sin ver. Los nombres de quién tuvo cada idea solo se ven en el tablón.
  * Sin tablón configurado no se ve nada.
  */
@@ -24,8 +21,8 @@ export class Board {
   private readonly group: Phaser.GameObjects.Container;
   private readonly star: Cosa;
   private readonly starTween: Phaser.Tweens.Tween;
-  private atBoard = false;
-  private readonly center: Vec;
+  /** Donde pisa. */
+  private readonly foot: Vec;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -33,7 +30,7 @@ export class Board {
   ) {
     const x = info.standTile.x * TILE_SIZE + TILE_SIZE / 2;
     const base = (info.standTile.y + 1) * TILE_SIZE;
-    this.center = { x, y: base - 10 };
+    this.foot = { x, y: base };
     const art = this.paint(scene);
     const label = scene.add.text(0, -30, t('board.label'), placeLabel()).setOrigin(0.5).setResolution(4);
     this.star = cosa(scene, 'estrella', 14, -30, 11, { res: WORLD_RES });
@@ -71,21 +68,9 @@ export class Board {
     else this.starTween.pause();
   }
 
-  /** `true` solo al llegar a la casilla de delante; no se repite hasta salir de ella. */
-  onKeeperTile(tile: Point): boolean {
-    if (!this.visible || !isBoardTile(this.info, tile)) {
-      this.atBoard = false;
-      return false;
-    }
-    if (this.atBoard) return false;
-    this.atBoard = true;
-    return true;
-  }
-
   /** ¿El toque ha caído sobre el tablón? */
   hit(world: Vec): boolean {
-    const at = besideStanding(world, this.group.y, ratioOf(this.scene));
-    return this.visible && Math.abs(at.x - this.center.x) <= HIT && Math.abs(at.y - this.center.y) <= HIT;
+    return this.visible && boardTouched(besideStanding(world, this.foot.y, ratioOf(this.scene)), this.foot, this.scene.cameras.main.zoomX);
   }
 
   sparkling(): boolean {

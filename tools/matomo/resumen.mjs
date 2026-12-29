@@ -140,6 +140,7 @@ out.push('## Tutorial', '', 'Por lección (inicio, limpieza, clínica, montar). 
 // Ayudas para llegar a la tienda y dar de comer sin leer (2026-11-08): si se usan.
 out.push('## Ayudas sin palabras', '', table(['Dato', 'Valor'], [
   ['Botón de la tienda: saca las huellas', n('boton-tienda', 'huellas')],
+  ['Botón de la tienda: vuelve a sacar las huellas (tutorial)', n('boton-tienda', 'otra-vez')],
   ['Botón de la tienda: apaga las huellas', n('boton-tienda', 'apagar')],
   ['Botón de la tienda: la cuidadora va andando', n('boton-tienda', 'andando')],
   ['Comida tocada sin arrastrar (la mano lo enseña), por ventana de comer', share(n('pista-arrastrar'), n('ventana'))],

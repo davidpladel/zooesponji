@@ -1,6 +1,6 @@
 import { placeClearAll, type Rect } from '../core/bubbleLayout';
 import * as Phaser from 'phaser';
-import { edgeHint } from '../core/guideArt';
+import { dodgeHudCorner, edgeHint } from '../core/guideArt';
 import { clinicButtonVisible, dismountButtonVisible, gearVisible, planButtonVisible } from '../core/hud';
 import { saddleIconTexture } from '../ui/saddle';
 import { JOYSTICK_RADIUS, inJoystickZone, joystickVector, knobOffset, stickLetsGo, walkScene, type WalkScene } from '../core/joystick';
@@ -32,8 +32,8 @@ import type { WorldScene } from './WorldScene';
 const GUIDE_SCALE = 2;
 /** Lo que se aparta del borde de la pantalla el bocadillo que señala la tienda. */
 const EDGE_MARGIN = 44;
-/** Esquina de las monedas, los botones de la tienda y la clínica y la ✕ del tutorial, que el bocadillo del borde no tapa. */
-const HUD_CORNER = { x: 190, y: 270 };
+/** Zona de toque del bocadillo del borde (px). */
+const BUBBLE_TOUCH = 64;
 /** Tiendita del aviso «Cómpralo en la tienda»: 14x11 a x3 (unos 33 px de alto, como el texto). */
 const TOAST_ICON_SCALE = 3;
 const TOAST_ICON_GAP = 10;
@@ -103,7 +103,9 @@ export class HudScene extends Phaser.Scene {
       : this.tweens.add({ targets: this.planButton, y: HUD_PLAN.y - 7, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.dismountButton = addHudButton(this, GUIDE_SCALE, saddleIconTexture(this), undefined, cosaTexture(this, 'silla', 40) ? cosa(this, 'silla', 0, 0, 40) : undefined).setVisible(false);
     makePressable(this.dismountButton, () => this.tapDismount());
-    this.shopEdge = addShopBubble(this, GUIDE_SCALE, 'up').setVisible(false);
+    // Tocarlo es como tocar el botón de la tienda: antes el toque caía en lo que hubiera debajo.
+    this.shopEdge = addShopBubble(this, GUIDE_SCALE, 'up').setSize(BUBBLE_TOUCH, BUBBLE_TOUCH).setVisible(false);
+    makePressable(this.shopEdge, () => this.tapShop());
     this.layout();
 
     this.stickBase = this.add.circle(0, 0, JOYSTICK_RADIUS, 0xffffff, 0.25).setVisible(false);
@@ -226,20 +228,16 @@ export class HudScene extends Phaser.Scene {
     const tutorial = this.scene.isActive('Tutorial') ? this.scene.get<TutorialScene>('Tutorial') : null;
     if (!world.shopTrailActive() && tutorial?.currentStep() !== 'shop') return;
     const door = world.shopDoorScreenPos();
-    const hint = door ? edgeHint(door, this.scale.width, this.scale.height, EDGE_MARGIN) : null;
-    if (!hint) return;
-    // Arriba a la izquierda están las monedas, los botones y la ✕ del tutorial: el bocadillo se aparta de ellos.
-    if (hint.x < HUD_CORNER.x && hint.y < HUD_CORNER.y) {
-      if (hint.side === 'up') hint.x = HUD_CORNER.x;
-      else hint.y = HUD_CORNER.y;
-    }
+    const edge = door ? edgeHint(door, this.scale.width, this.scale.height, EDGE_MARGIN) : null;
+    if (!edge) return;
+    const hint = dodgeHudCorner(edge);
     setBubbleTail(this.shopEdge, hint.side);
     this.shopEdge.setPosition(hint.x, hint.y).setVisible(true);
   }
 
   /** ¿El toque cae en un botón del HUD? Entonces el mapa no lo toma como «ve ahí». */
   coversPoint(x: number, y: number): boolean {
-    return [this.shopButton, this.clinicButton, this.planButton, this.dismountButton, this.gear].some((b) => b.visible && b.getBounds().contains(x, y));
+    return [this.shopButton, this.clinicButton, this.planButton, this.dismountButton, this.gear, this.shopEdge].some((b) => b.visible && b.getBounds().contains(x, y));
   }
 
   shopButtonPos(): { x: number; y: number } {
@@ -252,6 +250,10 @@ export class HudScene extends Phaser.Scene {
 
   clinicButtonPos(): { x: number; y: number } | null {
     return this.clinicButton.visible ? { x: this.clinicButton.x, y: this.clinicButton.y } : null;
+  }
+
+  shopEdgePos(): { x: number; y: number } | null {
+    return this.shopEdge.visible ? { x: this.shopEdge.x, y: this.shopEdge.y } : null;
   }
 
   shopEdgeVisible(): boolean {
@@ -356,11 +358,7 @@ export class HudScene extends Phaser.Scene {
     const where = walkScene(this.activeKeys());
     if (!where) return;
     const point = { x: pointer.x, y: pointer.y };
-    if (this.gear.visible && this.gear.getBounds().contains(point.x, point.y)) return; // la rueda no arranca el joystick
-    if (this.shopButton.visible && this.shopButton.getBounds().contains(point.x, point.y)) return;
-    if (this.clinicButton.visible && this.clinicButton.getBounds().contains(point.x, point.y)) return;
-    if (this.dismountButton.visible && this.dismountButton.getBounds().contains(point.x, point.y)) return;
-    if (this.planButton.visible && this.planButton.getBounds().contains(point.x, point.y)) return;
+    if (this.coversPoint(point.x, point.y)) return; // un botón no arranca el joystick
     if (!inJoystickZone(point, this.scale.width, this.scale.height)) return;
     this.stickPointerId = pointer.id;
     this.stickFrom = where;

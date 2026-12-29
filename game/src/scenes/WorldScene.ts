@@ -15,6 +15,7 @@ import { boughtAnimal, isPenOpen, type GameState } from '../core/economy';
 import { facingFromDelta } from '../core/facing';
 import { approachTile, rectContains } from '../core/interaction';
 import { inJoystickZone } from '../core/joystick';
+import { nextPrint } from '../core/pawTrail';
 import { MAX_STRIDE, stepAlongPath, tileCenter, walkBy, worldToTile, type Vec } from '../core/movement';
 import { lookoutView, readLookouts, type Lookout } from '../core/lookout';
 import { besideStanding, groundRatio, mapToScreen, stepOnMap } from '../core/vista';
@@ -96,6 +97,8 @@ const REVIEW_CHECK_MS = 5000;
 const PET_REST_MS = 200;
 /** Lo que duran las huellas hasta la tienda si nadie las sigue (ms). */
 const TRAIL_MS = 30_000;
+/** Una huella más cerca que esto del borde de la pantalla (px) no se señala: no se ve bien. */
+const TRAIL_EDGE = 40;
 /** Entre dos sonidos de barro o de malito, como poco (si se manchan varios a la vez, suena uno). */
 const CARE_SOUND_GAP_MS = 800;
 /** De vuelta al establo, el caballo va al galope (2 × andando): que dure poco el rato sin manejarla. */
@@ -373,7 +376,6 @@ export class WorldScene extends Phaser.Scene {
       bus.emit('shop-locked', { missing: Math.max(0, SHOP_UNLOCK_COINS - state.coins) });
       bus.emit('toast', { text: t('toast.shopLocked', { n: SHOP_UNLOCK_COINS }) });
     }
-    if (this.board?.onKeeperTile(tile)) this.openBoard();
     this.watchClinicDoor(tile, state);
     this.watchAquariumDoor(tile, state);
   }
@@ -627,9 +629,10 @@ export class WorldScene extends Phaser.Scene {
 
   /**
    * Botón de la tienda. Antes de la primera visita salen las huellas de Luna por el camino hasta la puerta (otro
-   * toque las apaga); después, la cuidadora va andando sola. Devuelve lo que ha hecho.
+   * toque las apaga o, mientras se aprende, las vuelve a sacar desde donde esté); después, la cuidadora va andando sola.
+   * Devuelve lo que ha hecho.
    */
-  guideToShop(): 'huellas' | 'apagar' | 'andando' | null {
+  guideToShop(): 'huellas' | 'otra-vez' | 'apagar' | 'andando' | null {
     const door = this.shopDoorTile();
     if (!door || this.busyRiding()) return null;
     if (shopVisited(getSession().shop)) {
@@ -637,7 +640,8 @@ export class WorldScene extends Phaser.Scene {
       this.trail.hide();
       return this.goToTile(door.x, door.y) ? 'andando' : null;
     }
-    if (this.trail.active && this.trailFor === 'shop') {
+    const again = this.trail.active && this.trailFor === 'shop';
+    if (again && !this.tutorialRunning()) {
       this.trail.fadeOut();
       return 'apagar';
     }
@@ -645,7 +649,15 @@ export class WorldScene extends Phaser.Scene {
     if (!path || path.length < 2) return null;
     this.trail.show(path, TRAIL_MS);
     this.trailFor = 'shop';
-    return 'huellas';
+    return again ? 'otra-vez' : 'huellas';
+  }
+
+  /** La siguiente huella hasta la tienda que se ve (o la puerta), en pantalla. `free`: si ahí no hay un botón encima. Null si no hay. */
+  shopTrailAhead(free: (at: Vec) => boolean): Vec | null {
+    if (!this.shopTrailActive()) return null;
+    const { width, height } = this.scale;
+    const seen = (at: Vec): boolean => at.x >= TRAIL_EDGE && at.y >= TRAIL_EDGE && at.x <= width - TRAIL_EDGE && at.y <= height - TRAIL_EDGE && free(at);
+    return nextPrint(this.trail.tiles().map((tile) => this.tileToScreen(tile)), this.worldToScreen(this.keeperPosition()), seen);
   }
 
   /**
@@ -737,6 +749,11 @@ export class WorldScene extends Phaser.Scene {
   /** Centro del tile en coordenadas relativas al canvas (para tests). */
   tileToScreen(tile: Point): Vec {
     return this.worldToScreen(tileCenter(tile, TILE_SIZE));
+  }
+
+  /** Para pruebas: el animal que se ha parado a esperarla. */
+  stoppedAnimal(): string | null {
+    return this.pens.stoppedAnimal();
   }
 
   animalsInPen(penId: PenId): number {
@@ -941,11 +958,15 @@ export class WorldScene extends Phaser.Scene {
     this.toSaddle = false;
     this.dropPeacockTarget();
     const down = { x: pointer.downX, y: pointer.downY };
-    if (getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height)) return;
     if (this.scene.isActive('Hud') && this.scene.get<HudScene>('Hud').coversPoint(down.x, down.y)) return;
 
     const point = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const world = { x: point.x, y: point.y };
+    if (getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height)) {
+      // Ahí el dedo es para andar, pero el tablón solo se abre tocándolo: si no la ha movido, vale.
+      if (!joystickState.pushed) this.tapBoard(world);
+      return;
+    }
     const state = getSession().state;
     this.usedControl('toque');
     const ratio = ratioOf(this);
@@ -990,12 +1011,7 @@ export class WorldScene extends Phaser.Scene {
       this.tapPeacock(peacock);
       return;
     }
-    if (this.board?.hit(world)) {
-      this.cancelFeedTarget();
-      const at = this.board.info.tile;
-      this.goToTile(at.x, at.y);
-      return;
-    }
+    if (this.tapBoard(world)) return;
     // Justo al lado de un cartel, si ahí no hay otra cosa: los dedos pequeños no aciertan siempre.
     const beside = signAt(signs, world, ratio, SIGN_MARGIN);
     if (beside) {
@@ -1013,6 +1029,14 @@ export class WorldScene extends Phaser.Scene {
       bus.emit('toast', { text: t('toast.needShop'), icon: 'shop' });
     }
     this.goTo(world);
+  }
+
+  /** Tocar el tablón lo abre, desde donde esté ella. Mientras se aprende a jugar, no: va hacia allí. */
+  private tapBoard(world: Vec): boolean {
+    if (this.tutorialRunning() || !this.board?.hit(world)) return false;
+    this.cancelFeedTarget();
+    this.openBoard();
+    return true;
   }
 
   /** La puerta del edificio cuya fachada se ha tocado: el tejado se ve encima de lo que hay detrás, pero es el edificio. */

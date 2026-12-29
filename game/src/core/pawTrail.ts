@@ -1,3 +1,4 @@
+import type { Vec } from './movement';
 import type { Point } from './pathfinding';
 
 export type PawFacing = 'up' | 'down' | 'left' | 'right';
@@ -35,6 +36,21 @@ export function pawSteps(path: readonly Point[], every = PAW_EVERY): PawStep[] {
     steps.push({ tile: path[last]!, facing: facingAt(last), side: steps.length % 2 === 0 ? -1 : 1 });
   }
   return steps;
+}
+
+/** Más cerca que esto de la cuidadora (px de pantalla), la mano la taparía a ella. */
+const AHEAD_PX = 56;
+
+/**
+ * La huella que toca señalar: la primera que se ve por delante de la cuidadora y, si ya solo queda la última (la puerta), esa. `prints` van en
+ * orden, de ella a la puerta, en pantalla. Null si no se ve ninguna.
+ */
+export function nextPrint(prints: readonly Vec[], keeper: Vec, seen: (at: Vec) => boolean): Vec | null {
+  const far = (p: Vec): number => Math.hypot(p.x - keeper.x, p.y - keeper.y);
+  // Las que se ha saltado por el camino quedan detrás: no cuentan.
+  const from = prints.reduce((best, p, i) => (far(p) < far(prints[best]!) ? i : best), 0);
+  const ahead = prints.slice(from).filter(seen);
+  return ahead.find((p) => far(p) >= AHEAD_PX) ?? ahead.at(-1) ?? null;
 }
 
 /** Gira un dibujo de filas 90° a la derecha (el pixel art girado de 90 en 90 no pierde nada). */

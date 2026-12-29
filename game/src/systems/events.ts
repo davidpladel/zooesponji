@@ -87,7 +87,7 @@ export interface GameEvents {
   'pen-near': { penId: PenId; locked: boolean };
   'locked-tap': { penId: PenId };
   /** Botón de la tienda del HUD: qué hizo (sacar las huellas, apagarlas o mandar a la cuidadora andando). */
-  'shop-guide': { mode: 'huellas' | 'apagar' | 'andando' };
+  'shop-guide': { mode: 'huellas' | 'otra-vez' | 'apagar' | 'andando' };
   /** El botón de la clínica (debajo del de la tienda): la cuidadora va andando a ella. */
   'clinic-guide': { mode: 'andando' };
   /** Se pisa la puerta de la clínica sin haberla comprado (sale «La clínica se compra en la tienda»). */

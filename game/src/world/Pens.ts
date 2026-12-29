@@ -7,6 +7,8 @@ import { penCount, isPenOpen, type GameState } from '../core/economy';
 import { behindTarget, BODY_RADIUS, fleeTarget, followTarget, herdTarget, isBehind, keepsNear, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
 import { isAfloat, isAshore, landing, padInFront, poolOf, slidesTo, stepSwimmer, type Pool } from '../core/swim';
 import { depthForY, FLAT_DEPTH } from '../core/depth';
+import { facingFromDelta } from '../core/facing';
+import { NOBODY, STOP_LEAVE_PX, stepStop, type StopBeast, type StopState } from '../core/stopNear';
 import { branchesIn, branchSpot, type Branch } from '../core/branches';
 import { BRANCHES } from '../data/branches';
 import { Climber, climbsIn, pickClimb, type Climb, type Way } from '../core/perch';
@@ -279,6 +281,8 @@ export class Pens {
   private atDoorstep: PenId | null = null;
   /** Residente al que va a dar de comer la cuidadora: se queda quieto esperándola. */
   private held: string | null = null;
+  /** El que espera a la cuidadora sin que lo hayan tocado, por ser el más cercano. */
+  private stop: StopState = NOBODY;
   /** Zoom de la cámara del mundo: la píldora del candado se pinta a tamaño de pantalla y se encoge 1/zoom. */
   private zoom: number;
   /** Veces que han salido corazones entre un visitante y un animal (para pruebas). */
@@ -358,6 +362,7 @@ export class Pens {
   update(time: number, delta: number, view: Rect, people: People): void {
     const art = getArt() !== null;
     this.stockSheets(delta, view);
+    this.stopNearest(delta, people.keeper);
     for (const pen of this.pens) {
       // Los visitantes se suben a los caballos también fuera de la cámara (es barato: un vistazo por visitante).
       if (art && pen.petting && pen.shown) this.startRides(pen, people);
@@ -379,6 +384,10 @@ export class Pens {
           if (!this.climbing(pen, w, all, delta) && !this.leaveWater(pen, w, all, delta, CALLED_SPEED)) w.walker.stop();
           continue;
         }
+        if (w.residentId !== null && w.residentId === this.stop.id) {
+          w.walker.face(facingFromDelta(people.keeper.x - w.walker.x, (people.keeper.y - w.walker.y) * ratioOf(this.scene), 'down'));
+          continue;
+        }
         if (art) this.roam(pen, w, all, delta);
         else
           w.walker.moveTo(
@@ -389,6 +398,38 @@ export class Pens {
     }
     this.stepRides(delta);
     this.followCare();
+  }
+
+  /** El animal más cercano a la cuidadora se queda quieto, para que un niño pequeño acierte a tocarlo. Con uno ya tocado, solo espera ese. */
+  private stopNearest(delta: number, keeper: Vec): void {
+    const was = this.stop.id;
+    if (this.held !== null) this.stop = { ...this.stop, id: null, ms: 0 };
+    else {
+      const beasts = this.pens
+        .filter((pen) => pen.shown && rectContains(pen.rect, keeper, STOP_LEAVE_PX))
+        .flatMap((pen) => this.members(pen).flatMap((w): StopBeast[] => (w.residentId === null || w.lent ? [] : [{ id: w.residentId, x: w.walker.x, y: w.walker.y, can: this.canStop(pen, w) }])));
+      this.stop = stepStop(this.stop, beasts, keeper, delta);
+    }
+    const { id } = this.stop;
+    if (id === was) return;
+    // Mientras espera no empieza ningún gesto; al soltarlo, vuelve a los suyos.
+    const before = was === null || was === this.held ? null : this.find(was);
+    if (before) setCalled3d(before.walker.object, false);
+    const now = id === null ? null : this.find(id);
+    if (now) setCalled3d(now.walker.object, true);
+  }
+
+  /** ¿Puede quedarse quieto donde está? No, si nada, bebe, se revuelca, está subido a algo o a medias de un gesto. */
+  private canStop(pen: Pen, w: Wanderer): boolean {
+    if (w.climber || w.sipping || w.sliding || w.wallow === 'in' || this.boarding.has(w)) return false;
+    if (w.residentId !== this.stop.id && isBusy3d(w.walker.object)) return false;
+    const pool = this.poolFor(pen, w);
+    return !pool || (w.landing === null && isAshore(pool, w.roam.pos));
+  }
+
+  /** El que está parado esperándola (para pruebas). */
+  stoppedAnimal(): string | null {
+    return this.stop.id;
   }
 
   /** Las hojas en 3D de los animales, según lo cerca que esté su recinto de la pantalla. */
@@ -1314,7 +1355,7 @@ export class Pens {
     const standing = people.standing.filter((p) => rectContains(pen.rect, p));
 
     for (const w of art ? pen.animals : []) {
-      if (w.residentId === this.held || w.lent || w.climber) continue;
+      if (w.residentId === this.held || w.residentId === this.stop.id || w.lent || w.climber) continue;
       const pos = w.roam.pos;
       const passer = nearestWithin(people.walking, pos, FLEE_RADIUS);
       // undefined: pasea a su aire. null: se queda donde está.

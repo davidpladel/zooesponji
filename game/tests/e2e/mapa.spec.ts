@@ -251,8 +251,13 @@ test('el tablón sale en el mapa con su icono y tocarlo lleva delante del tabló
   await tap(page, await page.evaluate(() => window.__ZOO__!.planPlacePos('tablon')));
   await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Plan'));
   expect(await log(page)).toContain('plan-go');
-  // Al llegar se abre el tablón (como al pisar su casilla andando).
-  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Board'), undefined, { timeout: 60_000 });
+  // Al llegar no se abre solo: desde la 2.14.0 hay que tocarlo (David, 2026-12-28).
+  const front = (await page.evaluate(() => window.__ZOO__!.boardTile()))!;
+  await arrives(page, front);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.__ZOO__!.activeScenes())).not.toContain('Board');
+  await tap(page, await page.evaluate(() => window.__ZOO__!.boardScreenPos()));
+  await page.waitForFunction(() => window.__ZOO__!.activeScenes().includes('Board'));
 });
 
 // Prueba de David (2026-12-21): el del mapa se veía más grande que el de la tienda (latía creciendo hasta abrirlo) y cada

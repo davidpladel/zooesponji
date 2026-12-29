@@ -40,7 +40,8 @@ import { addUiText } from '../ui/text';
 import { boughtPens } from '../core/newPens';
 import { addCloseBadge, addPillButton, restartOnResize } from '../ui/widgets';
 import type { AdOfferSceneData } from './AdOfferScene';
-import { markText } from '../ui/textBox';
+import { addPawCount } from '../ui/paw';
+import { getLanguage, isRtl } from '../systems/language';
 import { trackOwnTouches } from '../ui/ownTouch';
 
 /** Si el dedo se desplaza más que esto entre pulsar y soltar, no es un toque. */
@@ -58,6 +59,8 @@ const BOOK_APPROACH = (shelf: Vec): Vec => ({ x: shelf.x, y: shelf.y + 12 });
 /** Con el aspecto nuevo: la sala lisa, si no llegan los dibujos, y lo que mide el tendero (px de la sala). */
 const PLAIN = { wall: 0xf8ebcd, skirting: 0xe2b981, floor: 0xd9a96c } as const;
 const SHOPKEEPER_SKIN = { prefix: 'tendero-', height: 46 } as const;
+/** Ancho que tienen las huellitas de cada peana (px de la sala): las peanas van cada 40. */
+const PAWS_ROOM = 36;
 /** Lado del cuadro del retrato de un animal en su peana (px de la sala). */
 const PORTRAIT = 42;
 
@@ -88,6 +91,8 @@ export class ShopScene extends Phaser.Scene {
   /** ¿El dedo bajó aquí, y no en una ventana que se acaba de cerrar? */
   private ownTouch!: (pointer: Phaser.Input.Pointer) => boolean;
   private readonly products = new Map<string, Product>();
+  /** Las huellitas de cada peana (para pruebas). */
+  private readonly paws = new Map<string, Phaser.GameObjects.Container>();
   private interior!: ShopInterior;
   private shopkeeper!: Shopkeeper;
   private keeper!: ShopKeeperWalker;
@@ -477,6 +482,14 @@ export class ShopScene extends Phaser.Scene {
     return this.products.get(itemId)?.hit ?? null;
   }
 
+  /** Huellitas de una peana: cuáles van rellenas, en orden, y lo que ocupan en pantalla. Null si no lleva. */
+  pawsOf(itemId: string): { filled: boolean[]; rect: { x: number; y: number; width: number; height: number } } | null {
+    const paws = this.paws.get(itemId);
+    if (!paws) return null;
+    const { x, y, width, height } = paws.getBounds();
+    return { filled: (paws.list as Phaser.GameObjects.Image[]).map((p) => p.texture.key.endsWith('-llena')), rect: { x, y, width, height } };
+  }
+
   /** Estado de un producto (para pruebas): 'buy' | 'owned' | 'full'. */
   cardStatus(itemId: string): string | null {
     return this.products.get(itemId)?.entry.status ?? null;
@@ -596,6 +609,7 @@ export class ShopScene extends Phaser.Scene {
   private renderProducts(): void {
     for (const product of this.products.values()) for (const part of product.parts) part.destroy();
     this.products.clear();
+    this.paws.clear();
     const entries = shopEntries(getSession().state, this.stock);
     entries.forEach((entry, index) => this.addProduct(entry, pedestalFor(this.interior.spots, index, entries.length)));
     this.grid = shopWalkGrid(this.baseGrid, [...this.products.values()].map((p) => p.base));
@@ -636,12 +650,13 @@ export class ShopScene extends Phaser.Scene {
       parts.push(addUiText(this, pos.x, pos.y + (done ? 4 : 25) * s, t('shop.clinic.name'), textStyle(fontSize, '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500));
     }
     if (entry.kind === 'extra') {
-      // Cuántos tienes ya, en letra pequeña bajo el precio (o el sello): informa, no pide nada.
-      const have = t('shop.have', { n: entry.count ?? 0, max: entry.max ?? 0 });
+      // Cuántos tienes ya, en huellitas bajo el precio (o el sello): informa, no pide nada.
       // Debajo de la fila de precios, también con el sello: a la altura del precio pisaba el de al lado si tenía
       // 4 cifras (el acuario, 2000; inglés en pantalla baja, 2026-12-20).
       const haveY = pos.y + 12 * s + Math.round(Math.max(26, 11 * s)) + 1;
-      parts.push(markText(addUiText(this, pos.x, haveY, have, textStyle(Math.max(12, Math.round(fontSize * 0.7)), '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500), { small: true }));
+      const paws = addPawCount(this, pos.x, haveY, entry.count ?? 0, entry.max ?? 0, PAWS_ROOM * s, isRtl(getLanguage())).setDepth(1500);
+      this.paws.set(entry.id, paws);
+      parts.push(paws);
     }
 
     // Zona táctil generosa (peana + animal) para dedos pequeños.
