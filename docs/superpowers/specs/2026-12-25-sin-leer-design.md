@@ -148,6 +148,14 @@ Hechas las mejoras 1, 2, 4 y 5, y la cruz de la clínica. **Falta que David las 
 - **Huellitas (5):** `core/pawCount.ts` y `ui/paw.ts`. `shop.have` ya no se usa, pero sigue en los idiomas.
 - **Cruz de la clínica:** `ui/clinicCross.ts` la pinta como dibujo suavizado, y también el botón redondo de comer. Cambia sola en la tienda, el botón de arriba, los avisos de aprender y el cartel de la clínica.
 
+**Visto en pantalla por Claude (2026-12-29, vista nueva y zoo grande, 1280×720 y 568×320), sin errores en la consola:** huellitas, cruz, tablón, el animal que se para
+(quieto del todo, 8 segundos) y el tutorial, donde siguiendo solo la mano se llega a la tienda. Dos fallos encontrados y arreglados, con su prueba en `sinLeer.test.ts`:
+- El bocadillo de la tienda quedaba medio debajo de la ✕ del tutorial, y se podía cerrar sin querer. Ahora se aparta a la derecha.
+- Al saltarse una huella, la mano podía señalar hacia atrás. Ahora, al pisar una, se apagan también las anteriores.
+
+Apuntado, sin tocar: con la tienda abajo a la izquierda, el bocadillo roza el engranaje; en pantalla baja, la ✕ también lo roza. En árabe, los textos de varias líneas salen
+pegados a la derecha en vez de centrados: es así en todo el juego (Phaser no centra el texto de derecha a izquierda).
+
 **Decidido por Claude, fácil de deshacer; que David lo confirme:**
 1. El tablón se abre al momento, desde donde esté la cuidadora, como los carteles del bloque 5. Antes ella iba andando y se abría al llegar.
 2. Elegir el tablón en el mapa del zoo la lleva delante, y no se abre hasta tocarlo.

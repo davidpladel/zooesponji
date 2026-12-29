@@ -48,7 +48,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Cascadas, viento, fuentes, tableros, nidos, carritos | Sí | Sí | Aprobados el 28; el poste de flechas que sobraba, quitado el 29 (bloque 4) |
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Aprobados el 28, con seis cambios (bloque 3) |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Aprobados el 28; falta suavizar la cruz verde |
-| 28 visitantes y los dos cuidadores | Sí; el 29, cinco corregidos y dos niños nuevos | Sí, importados el 29; sin ver aún en el juego | Caras, cejas y cómo andan, aprobadas el 28; bocas, velo y los dos niños (de la mano y a caballo), aprobados el 29 |
+| 28 visitantes y los dos cuidadores | Sí; el 29, cinco corregidos y dos niños nuevos | Sí, importados el 29; vistos por Claude en el juego los dos niños de la mano, falta David | Caras, cejas y cómo andan, aprobadas el 28; bocas, velo y los dos niños (de la mano y a caballo), aprobados el 29 |
 | Repaso de bocas de 13 especies | Las seis que se salían, corregidas el 28 (cabras, cerdos, ovejas, caballos, cebras y jirafas); láminas nuevas | Sí, importadas el 28; en el móvil, sin ver | **Aprobadas el 29:** cabras, ovejas, caballos, cebras y jirafas. **Cerdos:** la lengua no se reconocía; rehecha el 29 y puesta para que David lo juegue, sin su visto bueno |
 
 Última cuenta de pruebas unitarias, según la sesión que las pasó el 26: 9.927 bien.
@@ -73,7 +73,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 - **Libro y carteles, bloque 5 (29), sin lanzar:** `carteles-libro` (nueva) y el paso «carteles» de `textos-caben`. Por tocar lo mismo, repetir `mapa`, `caballos`, `shop`, `polish`, `zoo-grande` y `carteles`.
 - **Bloque 3 (29), sin lanzar:** `conejo3d` (nueva; pide los dibujos importados). Cuando estén los dibujos nuevos, repetir `gallinas3d`, `cosas3d`, `pavos-ardillas-3d` y `cabras3d` (la del conejo).
 - **Guardado seguro (29), sin lanzar:** `guardado` (nueva: guardar, cerrar y reabrir, también en el zoo grande) y la de la partida de la 2.12.0 en `acuario`.
-- **Para quien no lee, bloque 6 (29), sin lanzar:** `sin-leer` (nueva) y las cambiadas `board`, `mapa` y `tutorial`: el tablón ya no se abre al pisar su casilla, por decisión de David. Por tocar lo mismo, repetir `guia`, `shop`, `cuidados`, `caballos`, `ovejas3d`, `joystick`, `cruz-enfermo` y `lecciones`.
+- **Para quien no lee, bloque 6 (29), sin lanzar:** `sin-leer` (nueva) y las cambiadas `board`, `mapa` y `tutorial`: el tablón ya no se abre al pisar su casilla, por decisión de David. Por tocar lo mismo, repetir `guia` (también por el bocadillo del borde, movido el 29 tras verlo en pantalla), `shop`, `cuidados`, `caballos`, `ovejas3d`, `joystick`, `cruz-enfermo` y `lecciones`.
 - **Cortadas sin resultado el 26:** `cuidados`, `leon3d-malito`, `sasha-malita` y `cruz-enfermo`.
 - **Repetir:** `clinica3d` (pasó con los dibujos de muestra), `cuidadora3d` (el mando falló una vez con el PC cargado) y `cerdos3d` (Churro).
 - **Por las bocas nuevas (28), sin lanzar:** `cebras3d`, `jirafas3d`, `monta3d` (el trote tiene dibujos nuevos) y `cerdos3d`. Con los dibujos nuevos ya pasaron `cabras3d` (10), `ovejas3d` (3) y `caballos3d` (3), antes de que David pidiera dejarlas para el final.

@@ -3,11 +3,12 @@ import { boardTouched } from '../../src/core/boardZone';
 import { HUD_CORNER, dodgeHudCorner, edgeHint } from '../../src/core/guideArt';
 import { nextPrint } from '../../src/core/pawTrail';
 import { HudScene } from '../../src/scenes/HudScene';
-import { TutorialScene } from '../../src/scenes/TutorialScene';
+import { CLOSE_AT, TutorialScene } from '../../src/scenes/TutorialScene';
 import { WorldScene } from '../../src/scenes/WorldScene';
 import { joystickState } from '../../src/systems/joystickState';
 import * as sessions from '../../src/systems/session';
 import { addClinicCross, addClinicCrossButton } from '../../src/ui/clinicCross';
+import { PawTrail } from '../../src/world/PawTrail';
 
 // Bloque 6 de la 2.14.0: para quien no lee. Lo que se ve, en `tests/e2e/sin-leer.spec.ts`.
 vi.mock('phaser', () => import('./phaserMock'));
@@ -104,6 +105,16 @@ describe('el globito no tapa las monedas ni los botones', () => {
       }
     }
   });
+  it('no queda debajo de la ✕ del tutorial, tampoco en pantalla baja (visto el 2026-12-29)', () => {
+    for (const [w, h] of [[568, 320], [1280, 720]] as const) {
+      for (let y = -100; y <= h + 100; y += 10) {
+        const edge = edgeHint({ x: -300, y }, w, h, 44)!;
+        const hint = dodgeHudCorner(edge);
+        expect(Math.hypot(hint.x - CLOSE_AT.x, hint.y - CLOSE_AT.y), `${w}×${h}, ${y}`).toBeGreaterThanOrEqual(52);
+        expect(hint.y <= h - 44, `${w}×${h}, ${y}`).toBe(true);
+      }
+    }
+  });
   it('fuera de la esquina se queda donde estaba', () => {
     const hint = { side: 'right' as const, x: 500, y: 60 };
     expect(dodgeHudCorner(hint)).toEqual(hint);
@@ -124,6 +135,27 @@ describe('la siguiente huella', () => {
   it('ninguna a la vista, o ninguna huella: nada', () => {
     expect(nextPrint(prints, { x: 0, y: 0 }, () => false)).toBeNull();
     expect(nextPrint([], { x: 0, y: 0 }, all)).toBeNull();
+  });
+});
+
+describe('pisar una huella', () => {
+  function trail(): any {
+    const t: any = Object.create(PawTrail.prototype);
+    const print = (x: number): any => ({ getData: () => ({ x, y: 0 }), destroy: () => {} });
+    Object.assign(t, { prints: [2, 4, 6, 8].map(print), timer: null, scene: { tweens: { killTweensOf: () => {}, add: () => {} } } });
+    return t;
+  }
+  it('apaga también las que se ha saltado: la mano no la manda hacia atrás (visto el 2026-12-29)', () => {
+    const t = trail();
+    t.stepOn({ x: 6, y: 0 });
+    expect(t.tiles()).toEqual([{ x: 8, y: 0 }]);
+  });
+  it('en una casilla sin huella no apaga nada; en la última, todas', () => {
+    const t = trail();
+    t.stepOn({ x: 3, y: 0 });
+    expect(t.tiles()).toHaveLength(4);
+    t.stepOn({ x: 8, y: 0 });
+    expect(t.tiles()).toEqual([]);
   });
 });
 

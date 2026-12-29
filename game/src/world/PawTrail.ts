@@ -66,16 +66,17 @@ export class PawTrail {
     this.timer = this.scene.time.delayedCall(lifeMs, () => this.fadeOut());
   }
 
-  /** La cuidadora pisa la casilla: la huella de ahí ya ha servido y se apaga. */
+  /** La cuidadora pisa la casilla: la huella de ahí ya ha servido y se apaga, con las que se haya saltado. */
   stepOn(tile: Point): void {
     const i = this.prints.findIndex((p) => {
       const at = p.getData('tile') as Point;
       return at.x === tile.x && at.y === tile.y;
     });
     if (i < 0) return;
-    const [print] = this.prints.splice(i, 1);
-    this.scene.tweens.killTweensOf(print!);
-    this.scene.tweens.add({ targets: print, alpha: 0, duration: 300, onComplete: () => print!.destroy() });
+    for (const print of this.prints.splice(0, i + 1)) {
+      this.scene.tweens.killTweensOf(print);
+      this.scene.tweens.add({ targets: print, alpha: 0, duration: 300, onComplete: () => print.destroy() });
+    }
     if (this.prints.length === 0) {
       this.timer?.remove();
       this.timer = null;

@@ -154,12 +154,12 @@ export function edgeHint(
 }
 
 /** Esquina de las monedas, los botones de la tienda y la clínica y la ✕ del tutorial, que los bocadillos del borde no tapan. */
-export const HUD_CORNER = { x: 190, y: 270 };
+export const HUD_CORNER = { x: 190, y: 290 };
 
-/** El bocadillo del borde, apartado de esa esquina si cae en ella. */
+/** El bocadillo del borde, a la derecha de esa esquina si cae en ella: debajo, en pantalla baja, no hay sitio. */
 export function dodgeHudCorner<T extends { side: BubbleSide; x: number; y: number }>(hint: T): T {
   if (hint.x >= HUD_CORNER.x || hint.y >= HUD_CORNER.y) return hint;
-  return hint.side === 'up' ? { ...hint, x: HUD_CORNER.x } : { ...hint, y: HUD_CORNER.y };
+  return { ...hint, x: HUD_CORNER.x };
 }
 
 /** Lado del círculo de los botones de arriba (tienda, clínica, mapa y silla): al doble, 56 px, como el engranaje. */
