@@ -90,8 +90,8 @@ export function roomComplete(name: string, plan: RoomPlan): boolean {
 
 export const tileOf = (p: Point): Point => ({ x: Math.floor(p.x / T), y: Math.floor(p.y / T) });
 
-/** Donde acaba el paseo de entrada: un paso más allá del felpudo. */
-export const entryOf = (door: Point): Point => ({ x: door.x, y: door.y - 16 });
+/** Donde acaba el paseo de entrada: justo pasado el felpudo, y sin llegar a tener una peana a mano. */
+export const entryOf = (door: Point): Point => ({ x: door.x, y: door.y - 13 });
 
 /** Aire que se deja con la pared, y lo que ocupa hacia el fondo un mueble que se apoya en el suelo. */
 const WALL_GAP = 8;

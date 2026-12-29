@@ -86,6 +86,28 @@ test('las siete peanas se pueden tocar, y la cuidadora llega a todas', async ({ 
   expect(errors).toEqual([]);
 });
 
+for (const [width, height] of [[568, 320], [844, 390]] as const) {
+  test(`al entrar se ven las siete, sin bocadillo; el de una de delante deja tocar a las de detrás (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const errors = await enter(page);
+    await openShop(page);
+    await page.waitForTimeout(2500);
+    expect(await page.evaluate(() => window.__ZOO__!.shopActiveItem())).toBeNull();
+    // Las huellitas de delante, enteras dentro de la pantalla.
+    const paws = (await page.evaluate(() => window.__ZOO__!.shopPaws('extra-cabra')))!.rect;
+    expect(paws.y + paws.height).toBeLessThanOrEqual(height);
+    const back = (await cards(page, FIRST.slice(0, 3))).map((c) => c!);
+    for (const id of FIRST.slice(3)) {
+      const at = (await cards(page, [id]))[0]!;
+      await page.mouse.click(at.x, at.y);
+      await page.waitForFunction((item) => window.__ZOO__!.shopActiveItem() === item && window.__ZOO__!.shopBuyBubbleRect() !== null, id, { timeout: 15_000 });
+      const { x, y, w, h } = (await page.evaluate(() => window.__ZOO__!.shopBuyBubbleRect()))!;
+      for (const c of back) expect(Math.abs(c.x - x) < w / 2 && Math.abs(c.y - y) < h / 2, `${id} tapa a la de detrás`).toBe(false);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
 test.describe('en árabe y pantalla baja', () => {
   test.use({ locale: 'ar-SA', viewport: { width: 568, height: 320 } });
   test('zoo completo de una partida vieja: todo puesto; la pared no se toca', async ({ page }) => {

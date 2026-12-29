@@ -42,6 +42,7 @@ import { boughtPens } from '../core/newPens';
 import { addCloseBadge, addPillButton, restartOnResize } from '../ui/widgets';
 import type { AdOfferSceneData } from './AdOfferScene';
 import { addPawCount } from '../ui/paw';
+import { pawRoom } from '../core/pawCount';
 import { getLanguage, isRtl } from '../systems/language';
 import { trackOwnTouches } from '../ui/ownTouch';
 
@@ -60,9 +61,6 @@ const BOOK_APPROACH = (shelf: Vec): Vec => ({ x: shelf.x, y: shelf.y + 12 });
 /** Con el aspecto nuevo: la sala lisa, si no llegan los dibujos, y lo que mide el tendero (px de la sala). */
 const PLAIN = { wall: 0xf8ebcd, skirting: 0xe2b981, floor: 0xd9a96c } as const;
 const SHOPKEEPER_SKIN = { prefix: 'tendero-', height: 46 } as const;
-/** Ancho que tienen las huellitas de cada peana (px de la sala): las peanas van cada 40 y, en la sala en 3D, cada 56. */
-const PAWS_ROOM = 36;
-const PAWS_ROOM_3D = 52;
 /**
  * Lado del cuadro del retrato de un animal en su peana (px de la sala). Con la sala en 3D, cada uno a su tamaño, como en la muestra que
  * aprobó David: los grandes asoman por encima y los pequeños dejan ver el resto.
@@ -73,6 +71,7 @@ const PORTRAIT_3D_REST = 32;
 const LUNA_3D = 38;
 /** En la sala en 3D: el centro del cartel del precio, desde la base de la peana, y su zona de tocar (px de la sala). Las de detrás y las de delante no se pisan. */
 const PRICE_3D = 16.5;
+const FACE_3D = 23;
 const TOUCH_3D = { w: 51, top: -28, bottom: 21.5 } as const;
 
 type WasdKeys = Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
@@ -673,15 +672,16 @@ export class ShopScene extends Phaser.Scene {
       // Cuántos tienes ya, en huellitas bajo el precio (o el sello): informa, no pide nada.
       // Debajo de la fila de precios, también con el sello: a la altura del precio pisaba el de al lado si tenía
       // 4 cifras (el acuario, 2000; inglés en pantalla baja, 2026-12-20).
-      const paws = addPawCount(this, pos.x, signEnd + 1, entry.count ?? 0, entry.max ?? 0, (foot ? PAWS_ROOM_3D : PAWS_ROOM) * s, isRtl(getLanguage())).setDepth(1500);
+      const paws = addPawCount(this, pos.x, signEnd + 1, entry.count ?? 0, entry.max ?? 0, pawRoom(entry.max ?? 0, foot !== undefined) * s, isRtl(getLanguage())).setDepth(1500);
       this.paws.set(entry.id, paws);
       parts.push(paws);
     }
 
     // Zona táctil generosa (peana + animal) para dedos pequeños.
     const touch = TOUCH_3D;
-    const hit = foot ? { x: floor.x, y: floor.y + ((touch.top + touch.bottom) / 2) * s } : { x: pos.x, y: pos.y - 10 * s };
-    const zone = this.add.zone(hit.x, hit.y, (foot ? touch.w : 38) * s, (foot ? touch.bottom - touch.top : 44) * s).setDepth(3000).setInteractive({ useHandCursor: true });
+    // Donde señala la mano: en la sala en 3D, la cara; más abajo la puede tapar el bocadillo de comprar de la peana de delante.
+    const hit = foot ? { x: floor.x, y: floor.y - FACE_3D * s } : { x: pos.x, y: pos.y - 10 * s };
+    const zone = this.add.zone(hit.x, foot ? floor.y + ((touch.top + touch.bottom) / 2) * s : hit.y, (foot ? touch.w : 38) * s, (foot ? touch.bottom - touch.top : 44) * s).setDepth(3000).setInteractive({ useHandCursor: true });
     zone.on('pointerup', (pointer: Phaser.Input.Pointer) => this.onProductTap(pointer, entry.id));
     parts.push(zone);
 
@@ -755,8 +755,10 @@ export class ShopScene extends Phaser.Scene {
     const affordable = getSession().state.coins >= entry.cost;
     const h = Math.round(Math.max(40, 15 * s));
     const w = h * 4.4;
-    const lift = entry.kind === 'extra' ? 12 * s : 0; // por encima de la chapita ➕ n/max
-    const y = Math.max(h / 2 + 4, product.animal.y - product.animal.displayHeight - 8 * s - h / 2 - lift);
+    // En la sala en 3D, pegado al animal: más arriba taparía las caras de la fila de detrás.
+    const roomy = this.interior.stands.length > 0;
+    const lift = entry.kind === 'extra' && !roomy ? 12 * s : 0;
+    const y = Math.max(h / 2 + 4, product.animal.y - product.animal.displayHeight - (roomy ? 3 : 8) * s - h / 2 - lift);
     const bubble = addPillButton(this, product.hit.x, y, w, h, {
       color: affordable ? 'green' : 'gray',
       label: t('shop.buy'),

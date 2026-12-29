@@ -60,6 +60,8 @@ describe('los sitios de las salas en 3D', () => {
     expect(isWalkable(grid, tileOf(entry).x, tileOf(entry).y)).toBe(true);
     // Al acabar de entrar no se está ya encima del felpudo: si no, saldría sola.
     expect(onDoorMat(entry, plan.puerta)).toBe(false);
+    // Ni al lado de una peana: se abriría «¡Comprar!» sin haber tocado nada, tapando los animales de detrás.
+    expect(productInReach(entry, stands)).toBeNull();
     stands.forEach((p, i) => {
       const at = approachPoint(grid, p)!;
       expect(Math.hypot(at.x - p.x, at.y - p.y), `peana ${i}`).toBeLessThanOrEqual(PEDESTAL_REACH);

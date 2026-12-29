@@ -14,6 +14,15 @@ export function pawCount(have: number, max: number, rtl: boolean): boolean[][] {
   return rows;
 }
 
+/**
+ * El ancho que tienen bajo una peana (px de la sala). Las de siempre van cada 40; en la sala en 3D (`roomy`), cada 56, pero la fila de detrás
+ * tiene delante las cabezas de los otros animales. Con dos filas, más pequeñas: si no, en pantalla baja se salen por abajo.
+ */
+export function pawRoom(max: number, roomy: boolean): number {
+  if (!roomy) return 36;
+  return max <= ONE_ROW ? 40 : 32;
+}
+
 /** Lo que mide cada huellita para que quepan en `room` px de ancho, lo que las separa y lo que ocupa la fila. */
 export function pawLayout(max: number, room: number): { size: number; gap: number; width: number } {
   const cols = columns(max);
