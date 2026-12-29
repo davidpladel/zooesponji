@@ -63,6 +63,9 @@ jaulas nuevas tiene que comprar de relleno: 31 veces hasta llegar al acuario. La
 - Estadísticas: sin acciones nuevas; se comparan `mira`, `compra`, `sin-monedas` y `tienda-sin-compra` antes y después.
 - Pruebas: quien solo compra jaulas nuevas ve siempre dos hasta que quede una; quien completa cada jaula; ahorrar para el acuario; Luna comprada o no; partida vieja; zoo completo.
 
+**Cómo quedó** (2026-12-29, en una copia aparte, a falta de juntarlo): `roomStock` en `core/shopEntries.ts`, solo con la sala en 3D; la de siempre sigue con sus cinco. La última jaula es `lastPen` del guardado, opcional: un valor
+raro se ignora y se lee como una partida de antes. Pruebas en `roomStock.test.ts`, con todos los casos de arriba, y en `save.test.ts`. El premio sale detrás, en el sitio de la tercera jaula; si no hay nada que premiar, ahí va la tercera más barata.
+
 ## 4. El tablón
 
 **Por qué se abre sin querer.** Dos causas:

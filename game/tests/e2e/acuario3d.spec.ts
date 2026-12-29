@@ -37,10 +37,12 @@ test('con un delfín, en pantalla baja: la sala nueva, y al tocar el cristal se 
   await page.setViewportSize({ width: 568, height: 320 });
   const errors = await enter(page, 0);
   const seen = (await room(page))!;
-  expect(seen.pieces).toEqual(expect.arrayContaining(['marco', 'medusa', 'banco_ola', 'felpudo_concha']));
-  expect(seen.moving).toBe(true);
+  expect(seen.pieces).toEqual(expect.arrayContaining(['marco', 'banco_ola', 'roca_coral']));
+  expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassAnimations())).toBeGreaterThan(0);
   expect(await page.evaluate(() => window.__ZOO__!.aquariumGlassDolphins())).toHaveLength(1);
   await openTank(page);
+  // El mar vivo: los peces de fondo.
+  expect(await page.evaluate(() => window.__ZOO__!.tankFish())).toBe(8);
   const [only, ...rest] = await frames(page);
   expect(rest).toEqual([]);
   expect(only).toMatch(/^(nada|gira|salta)\d$/);

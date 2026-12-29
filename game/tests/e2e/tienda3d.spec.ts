@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** La tienda por dentro en 3D (`?vista=b`): pósters que se desenrollan, partida vieja en árabe y sala lisa si no llegan los dibujos. */
+/** La tienda por dentro en 3D (`?vista=b`): las siete peanas, los peluches, partida vieja en árabe y sala lisa si no llegan los dibujos. */
 test.setTimeout(120_000);
 
 /** Entra en el parque. Sin la sala importada (GitHub no tiene los dibujos) no hay nada que mirar. */
@@ -32,49 +32,72 @@ async function buy(page: Page, item: string): Promise<void> {
 }
 const room = (page: Page) => page.evaluate(() => window.__ZOO__!.shopRoom());
 
-test('comprar un recinto desenrolla su póster; otro animal no lo repite, y al volver ya está puesto', async ({ page }) => {
+const FIRST = ['pantera', 'panda', 'estanque', 'luna', 'extra-cabra', 'ovejas', 'cerdos'];
+const cards = (page: Page, ids: string[]) => page.evaluate((list) => list.map((id) => window.__ZOO__!.shopCardScreenPos(id)), ids);
+
+test('la primera visita: siete peanas, tres detrás y cuatro delante; al comprar nada cambia de sitio y sale su peluche', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   const errors = await enter(page);
   await page.evaluate(() => window.__ZOO__!.addCoins(500));
+  // Con 510 monedas, el premio es el establo.
   await openShop(page);
-  expect((await room(page))!.posters.pantera).toBe('silueta');
+  const withPrize = ['pantera', 'panda', 'establo', 'luna', 'extra-cabra', 'estanque', 'ovejas'];
+  const before = await cards(page, withPrize);
+  expect(before.every((c) => c !== null)).toBe(true);
+  expect(Math.max(...before.slice(0, 3).map((c) => c!.y))).toBeLessThan(Math.min(...before.slice(3).map((c) => c!.y)));
+  expect((await room(page))!.shelves).not.toContain('peluche-pantera');
   await buy(page, 'pantera');
   await expect.poll(() => page.evaluate(() => window.__ZOO__!.shopCardStatus('extra-pantera'))).toBe('buy');
   // Con el bocadillo de comprar abierto, las luces y los adornos están quietos.
   expect((await room(page))!.moving).toBe(false);
-  // Se aparta: el bocadillo ya no tapa su sitio.
-  const mat = (await page.evaluate(() => window.__ZOO__!.shopDoorScreenPos()))!;
-  await page.mouse.click(mat.x + 120, mat.y - 20);
-  await expect.poll(async () => (await room(page))!.unrolled, { timeout: 15_000 }).toEqual(['pantera']);
-  const now = (await room(page))!;
-  expect(now.posters.pantera).toBe('madera');
-  expect(now.shelves).toContain('peluche-pantera');
-  expect(now.moving).toBe(true);
+  expect(await cards(page, ['extra-pantera', ...withPrize.slice(1)])).toEqual(before);
+  await expect.poll(async () => (await room(page))!.shelves, { timeout: 15_000 }).toContain('peluche-pantera');
 
   await buy(page, 'extra-pantera');
   await expect.poll(() => page.evaluate(() => window.__ZOO__!.shopCardStatus('extra-pantera'))).toBe('full');
-  await expect.poll(async () => (await room(page))!.posters.pantera, { timeout: 15_000 }).toBe('dorado');
-  expect((await room(page))!.unrolled).toEqual(['pantera']);
+  expect(errors).toEqual([]);
+});
 
+test('sin monedas para nada también se ven las dos jaulas más baratas, y Luna; comprada, no vuelve', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  const errors = await enter(page);
   await openShop(page);
-  await expect.poll(async () => (await room(page))?.unrolled).toEqual([]);
-  expect((await room(page))!.posters.pantera).toBe('dorado');
+  expect((await cards(page, FIRST)).every((c) => c !== null)).toBe(true);
+  await page.evaluate(() => window.__ZOO__!.addCoins(67));
+  await buy(page, 'luna');
+  await expect.poll(async () => (await room(page))!.shelves, { timeout: 15_000 }).toContain('peluche-luna');
+  await openShop(page);
+  await expect.poll(async () => (await cards(page, ['luna']))[0]).toBeNull();
+  expect((await cards(page, ['pantera', 'panda', 'extra-cabra'])).every((c) => c !== null)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('las siete peanas se pueden tocar, y la cuidadora llega a todas', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  const errors = await enter(page);
+  await openShop(page);
+  await page.waitForTimeout(2500);
+  for (const [i, id] of FIRST.entries()) {
+    const at = (await cards(page, [id]))[0]!;
+    await page.mouse.click(at.x, at.y);
+    await page.waitForFunction((item) => window.__ZOO__!.shopActiveItem() === item, id, { timeout: 15_000 });
+    expect(i).toBeLessThan(7);
+  }
   expect(errors).toEqual([]);
 });
 
 test.describe('en árabe y pantalla baja', () => {
   test.use({ locale: 'ar-SA', viewport: { width: 568, height: 320 } });
-  test('zoo completo de una partida vieja: todo puesto y sin animación; los pósters no se tocan', async ({ page }) => {
+  test('zoo completo de una partida vieja: todo puesto; la pared no se toca', async ({ page }) => {
     const errors = await enter(page);
     await page.evaluate(() =>
       window.__ZOO__!.setCounts({ leon: 1, cabra: 5, pantera: 2, panda: 3, estanque: 5, ovejas: 5, cerdos: 5, establo: 8, pinguinos: 5, sabana: 8, 'elefantes-africanos': 2, 'elefantes-asiaticos': 2, acuario: 4 }),
     );
     await openShop(page);
     const all = (await room(page))!;
-    expect(new Set(Object.values(all.posters))).toEqual(new Set(['dorado']));
-    expect(all.unrolled).toEqual([]);
-    expect(all.pieces).toEqual(expect.arrayContaining(['perchero', 'cesto', 'bombillas', 'globos']));
-    // El centro de la fila de pósters: no abre nada ni compra.
+    expect(all.shelves.filter((s) => s.startsWith('peluche-'))).toHaveLength(13);
+    expect(all.pieces).toEqual(expect.arrayContaining(['perchero', 'cesto', 'globos']));
+    // El centro de la pared: no abre nada ni compra.
     await page.mouse.click(284, 65);
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => window.__ZOO__!.activeScenes())).not.toContain('Book');

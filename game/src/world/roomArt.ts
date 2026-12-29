@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { artUrl, getArt } from '../art/art';
 import type { RoomArt } from '../art/manifest';
+import type { RoomPlan } from '../core/roomPlan';
 import { SheetUse } from '../core/sheetUse';
 import { newLook } from '../ui/look';
 import { closeTexture, openImage } from './openImage';
@@ -99,8 +100,8 @@ export function awaitDrawings(scene: Phaser.Scene, all: Promise<unknown>): void 
   scene.load.addFile(door(scene.load, Promise.race([all, new Promise((resolve) => setTimeout(resolve, DOOR_MS))])));
 }
 
-/** ¿Va esta sala con el aspecto nuevo? Sin arte importado, no: salen los muebles de prueba. */
-export const roomLook = (): boolean => newLook() && getArt() !== null;
+/** El plano de la sala con el aspecto nuevo, hayan llegado o no sus dibujos. Null (sin arte importado): los muebles de prueba. */
+export const roomPlan = (name: RoomName): RoomPlan | null => (newLook() ? (getArt()?.salas[name]?.plano ?? null) : null);
 
 /** Los dibujos de la sala si han llegado; null: sala lisa. */
 export function roomArt(scene: Phaser.Scene, name: RoomName): RoomArt | null {

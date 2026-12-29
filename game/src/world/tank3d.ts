@@ -60,7 +60,7 @@ export function holdGlass(scene: Phaser.Scene, looks: readonly string[]): Promis
 export function holdTank(scene: Phaser.Scene, looks: readonly string[]): Promise<boolean> {
   const art = tank3d();
   if (!art) return Promise.resolve(false);
-  return hold(scene, [...LAYERS.map((l) => art.capas[l].file), art.juguetes.file, ...looks.flatMap((l) => art.delfines[l]?.file ?? [])]);
+  return hold(scene, [...LAYERS.map((l) => art.capas[l].file), art.juguetes.file, art.peces.file, ...looks.flatMap((l) => art.delfines[l]?.file ?? [])]);
 }
 
 /** Una imagen suelta a `box` px de lado mayor, o null si no ha llegado. */
@@ -107,6 +107,13 @@ function fittedSheet(scene: Phaser.Scene, sheet: TankSheet, width: number): stri
   texture.refresh();
   texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
   return key;
+}
+
+/** Un pez de fondo a `width` px de ancho, o null si no ha llegado su hoja. */
+export function fishImage(scene: Phaser.Scene, name: string, width: number): Phaser.GameObjects.Image | null {
+  const sheet = tank3d()?.peces;
+  const key = sheet && fittedSheet(scene, sheet, width);
+  return key ? scene.add.image(0, 0, key, name) : null;
 }
 
 /** Un delfín en 3D: la escena le dice dónde está y qué hace; él elige el dibujo, se da la vuelta, se inclina y lleva el morro al juguete. */

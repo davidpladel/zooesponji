@@ -49,7 +49,7 @@ test('sin malitos: la sala nueva con sus adornos en marcha, y tocar una camilla 
   const errors = await enter(page);
   await openClinic(page, []);
   const seen = (await room(page))!;
-  expect(seen.pieces).toEqual(expect.arrayContaining(['mural', 'cruz', 'bascula', 'pecera', 'mostrador']));
+  expect(seen.pieces).toEqual(expect.arrayContaining(['bascula', 'aguja', 'pez', 'mostrador', 'rincon']));
   expect(seen.moving).toBe(true);
   expect(await beds(page)).toEqual([null, null]);
   const bed = (await page.evaluate(() => window.__ZOO__!.clinicBedPos(0)))!;

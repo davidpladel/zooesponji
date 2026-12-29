@@ -1,14 +1,16 @@
 import * as Phaser from 'phaser';
 import { getArt, interiorKey, propKey } from '../art/art';
 import { FALLBACK_SPOTS, interiorLayout, toScreen, type InteriorLayout } from '../core/interiorLayout';
-import type { Point } from '../core/pathfinding';
-import { readInteriorSpots, wallRows, type InteriorDeco, type InteriorSpots, type TiledMap } from '../core/tiledmap';
+import type { Point, WalkGrid } from '../core/pathfinding';
+import { entryOf, roomGrid, shopSpots, tileOf, clinicSpots, type Stand } from '../core/roomSpots';
+import { ENTRY_TARGET, openInteriorGrid } from '../core/shopWalk';
+import { buildWalkGrid, readInteriorSpots, wallRows, type InteriorDeco, type InteriorSpots, type TiledMap } from '../core/tiledmap';
 import { t } from '../data/strings';
 import { addClinicCross } from '../ui/clinicCross';
 import { cosa } from '../ui/cosas';
 import { textStyle } from '../ui/theme';
 import { Room3d, type RoomLook } from './Room3d';
-import { roomLook, type RoomName } from './roomArt';
+import { roomPlan, type RoomName } from './roomArt';
 
 const MAP_W = 320;
 const MAP_H = 192;
@@ -42,6 +44,9 @@ const PIECES: Record<string, { w: number; h: number; color: number; emoji?: stri
 /** Acuario: el suelo, la pared y los muebles del pack, a la luz azul y oscura de la sala. */
 const AQUARIUM_TINT = { floor: 0x3b5384, wall: 0x2a3654, deco: 0x8ea6d6 } as const;
 
+/** Quien no está en esta sala. */
+const AWAY: Point = { x: -100, y: -100 };
+
 /** Colores de los banderines: alegres y suaves. */
 const BUNTING = [0xf48fb1, 0xfff176, 0x80cbc4, 0x81d4fa, 0xce93d8, 0xffab91];
 
@@ -74,15 +79,39 @@ export class ShopInterior {
   readonly layout: InteriorLayout;
   /** La estantería donde se esconde el libro (base en px de interior), si la hay. */
   readonly bookShelf: Point | null;
+  /** Por dónde se anda. En la de siempre, sin contar las peanas, que cambian de sitio. */
+  readonly grid: WalkGrid;
+  /** Donde acaba el paseo de entrada. */
+  readonly entry: Point;
+  /** Con la sala en 3D, las peanas o las camillas: dónde pisa cada animal. */
+  readonly stands: readonly Stand[] = [];
   /** La sala en 3D; null: los muebles de siempre. */
   readonly room: Room3d | null = null;
   private readonly withArt: boolean;
+  private readonly drop: number = 0;
 
   constructor(
     private readonly scene: Phaser.Scene,
     map: TiledMap | null,
     private readonly options: InteriorOptions = {},
   ) {
+    const plan = options.sala ? roomPlan(options.sala.name) : null;
+    if (options.sala && plan) {
+      const shop = options.sala.name === 'tienda' ? shopSpots(plan) : null;
+      const clinic = options.sala.name === 'clinica' ? clinicSpots(plan) : null;
+      this.stands = shop?.stands ?? clinic?.stands ?? [];
+      this.drop = shop?.drop ?? 0;
+      this.spots = { shopkeeper: shop?.shopkeeper ?? clinic?.vets[0]!.at ?? AWAY, pedestals: [...this.stands], door: plan.puerta, doorTile: tileOf(plan.puerta), decos: [] };
+      this.layout = interiorLayout(scene.scale.width, scene.scale.height, ...plan.tam);
+      this.withArt = true;
+      this.bookShelf = shop?.book ?? null;
+      this.grid = roomGrid(plan, this.stands, plan.medidas[shop ? 'peana' : 'camilla']?.[0] ?? 0);
+      this.entry = entryOf(plan.puerta);
+      this.room = new Room3d(scene, options.sala.name, this.layout, plan, options.sala);
+      return;
+    }
+    this.grid = map ? buildWalkGrid(map) : openInteriorGrid();
+    this.entry = ENTRY_TARGET;
     const spots = options.spots ?? (map ? readInteriorSpots(map) : null);
     if (!spots) console.warn('tienda.tmj no disponible o incompleto: tienda con peanas en fila');
     this.spots = spots ?? FALLBACK_SPOTS;
@@ -90,10 +119,6 @@ export class ShopInterior {
     this.withArt = Boolean(getArt() && Object.keys(getArt()!.interior).length > 0);
     const shelf = this.spots.decos.find((d) => d.piece === 'shelf-b');
     this.bookShelf = shelf ? { x: shelf.x, y: shelf.y - shelf.z } : null;
-    if (options.sala && roomLook()) {
-      this.room = new Room3d(scene, options.sala.name, this.layout, options.sala);
-      return;
-    }
     this.drawRoom(map ? wallRows(map) : 4);
     for (const deco of this.spots.decos) this.addDeco(deco);
     this.addAmbience();
@@ -317,13 +342,9 @@ export class ShopInterior {
     const s = this.s;
     const c = this.screen(p);
     const depth = p.y - 1;
-    const drawn = this.room?.add('peana', p.x, p.y + 10, depth);
-    if (drawn) {
-      const under = this.scene.add.ellipse(c.x, c.y + 7 * s, 30 * s, 8 * s, 0x46281a, 0.22).setDepth(depth - 0.2);
-      const glow = this.room!.art!.plano.luces.find((l) => l.imagen === 'luz_peana');
-      const light = glow && this.room!.light({ ...glow, x: p.x, y: p.y + 2, orden: p.y - 0.5, fase: p.x / 200 });
-      return [under, drawn, ...(light ? [light] : [])];
-    }
+    // La de la sala en 3D ya está en el fondo, con su sombra y su luz: esta tapa a quien pase por detrás.
+    const drawn = this.room?.add('peana', p.x, p.y + this.drop, p.y);
+    if (drawn) return [drawn];
     const shadow = this.scene.add.ellipse(c.x, c.y + 6 * s, 30 * s, 8 * s, 0x000000, 0.25).setDepth(depth - 0.2);
     const body = this.scene.add.rectangle(c.x, c.y + 3 * s, 26 * s, 7 * s, 0x8d6e63).setDepth(depth - 0.1);
     const top = this.scene.add
@@ -343,7 +364,7 @@ export class ShopInterior {
       .setInteractive({ useHandCursor: true });
     mat.on('pointerup', onTap);
     // El felpudo dibujado ya lleva su huella; encima, solo la zona de tocar.
-    if (this.room?.art?.plano.sitios.some((spot) => spot.pieza.startsWith('felpudo'))) mat.setAlpha(0.001);
+    if (this.room?.art) mat.setAlpha(0.001);
     else {
       mat.setStrokeStyle(Math.max(1, s / 2), 0x33691e);
       this.scene.add.rectangle(c.x, c.y + 4 * s, 34 * s, 4 * s, 0x3e2723).setDepth(-451);

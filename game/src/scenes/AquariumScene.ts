@@ -7,8 +7,9 @@ import type { CosaName } from '../core/cosas';
 import { inJoystickZone } from '../core/joystick';
 import { tileCenter, type Vec } from '../core/movement';
 import { findPath, type Point, type WalkGrid } from '../core/pathfinding';
-import { ENTRY_TARGET, onDoorMat, openInteriorGrid, pickShopSpot, shopWalkGrid } from '../core/shopWalk';
-import { buildWalkGrid, getProperty, readAquariumInterior, type AquariumInterior, type InteriorSpots, type TiledMap } from '../core/tiledmap';
+import { aquariumInterior, aquariumSpots } from '../core/roomSpots';
+import { onDoorMat, pickShopSpot } from '../core/shopWalk';
+import { getProperty, readAquariumInterior, type AquariumInterior, type InteriorSpots, type TiledMap } from '../core/tiledmap';
 import { AQUARIUM_PEN, PENS } from '../data/pens';
 import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
@@ -18,7 +19,7 @@ import { cosa } from '../ui/cosas';
 import { addCloseBadge, restartOnResize } from '../ui/widgets';
 import { trackOwnTouches } from '../ui/ownTouch';
 import { RoomFigure, roomCards } from '../world/RoomFigure';
-import { awaitRoom } from '../world/roomArt';
+import { awaitRoom, roomPlan } from '../world/roomArt';
 import { ShopInterior } from '../world/ShopInterior';
 import { ShopKeeperWalker } from '../world/ShopKeeperWalker';
 import { ShopPet } from '../world/ShopPet';
@@ -31,8 +32,8 @@ import type { TankSceneData } from './TankScene';
 const TAP_MAX_DISTANCE = 12;
 /** A esta distancia (px del interior) del sitio del cristal, se abre la pecera. */
 const GLASS_REACH = 18;
-/** El cristal grande, en px del interior (pared de fondo, casillas 6 a 13). */
-const GLASS = { x: 96, y: 6, w: 128, h: 54 };
+/** El cristal grande de la sala de siempre, en px del interior (pared de fondo, casillas 6 a 13). El de la sala en 3D lo dice su plano. */
+const GLASS: { x: number; y: number; w: number; h: number } = { x: 96, y: 6, w: 128, h: 54 };
 /** Delfines del cristal: la mitad de su dibujo de la pecera (24×16 px de interior) y su velocidad (px de interior/s). */
 const GLASS_DOLPHIN_SCALE = 0.5;
 const GLASS_DOLPHIN_SPEED = 16;
@@ -45,12 +46,10 @@ const FACES: readonly CosaName[] = ['sorprendida', 'ojos_estrella', 'contenta', 
 /** La sala lisa, si no llegan sus dibujos. */
 const PLAIN = { wall: 0x17507a, skirting: 0x1b4a6b, floor: 0x1d3f5a };
 const PLAIN_WATER = 0x2c9ccb;
-/** Hasta aquí (px de la sala) no hay aros en el suelo: es lo que se repite a los lados en pantallas anchas. */
-const CLEAR = 60;
-/** En 3D: lo que mide un delfín del cristal (su cuadro, px de la sala), cuánto más grandes que en el parque salen los visitantes y su azul, a contraluz. */
-const GLASS_DOLPHIN_W = 26;
+/** En 3D: lo que mide un delfín del cristal (su cuadro, px de la sala), y cuánto más grandes que en el parque salen los visitantes. Van con sus colores. */
+const GLASS_DOLPHIN_W = 30;
 const PEOPLE_ZOOM = 38 / 35;
-const BACKLIGHT = 0x5f78b4;
+const OWN_COLORS = 0xffffff;
 /** Los visitantes de la sala andan a esta velocidad (px de la sala por segundo), como los del zoo. */
 const PERSON_SPEED = 30;
 
@@ -125,6 +124,8 @@ export class AquariumScene extends Phaser.Scene {
   private glassCenter: Vec = { x: 0, y: 0 };
   /** El cristal en pantalla (para los delfines). */
   private glassBox = { x: 0, y: 0, w: 0, h: 0 };
+  /** El cristal en px de la sala. */
+  private glass: typeof GLASS = GLASS;
   private dolphins: GlassDolphin[] = [];
   private jumpClock = 0;
   /** Visitantes delante del cristal (revisión de David): de 1 a 3, rotando. */
@@ -183,10 +184,12 @@ export class AquariumScene extends Phaser.Scene {
     this.backdrop = this.add.rectangle(0, 0, width, height, 0x070d18).setOrigin(0).setDepth(-2000).setInteractive();
     const cached = this.cache.tilemap.get(MAPS.aquarium) as { data?: TiledMap } | undefined;
     const map = cached?.data ?? null;
-    this.inside = (map ? readAquariumInterior(map) : null) ?? FALLBACK;
-    this.interior = new ShopInterior(this, map, { room: 'aquarium', spots: toInteriorSpots(map, this.inside), sala: { name: 'acuario', plain: PLAIN, clear: CLEAR } });
-    const base = map ? buildWalkGrid(map) : openInteriorGrid();
-    this.grid = shopWalkGrid(base, []);
+    const plan = roomPlan('acuario');
+    const spots = plan && aquariumSpots(plan);
+    this.inside = plan && spots ? aquariumInterior(plan, spots) : ((map ? readAquariumInterior(map) : null) ?? FALLBACK);
+    this.glass = spots?.glass ?? GLASS;
+    this.interior = new ShopInterior(this, map, { room: 'aquarium', spots: toInteriorSpots(map, this.inside), sala: { name: 'acuario', plain: PLAIN } });
+    this.grid = this.interior.grid;
     this.drawGlass();
     // En 3D los bancos vienen con la sala.
     if (!this.interior.room) for (const b of this.inside.benches) this.drawBench(b);
@@ -267,7 +270,7 @@ export class AquariumScene extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 0, 0, 0);
     sfx.play('campanita');
     const door = tileCenter(this.interior.spots.doorTile, 16);
-    this.keeper.walkIn({ x: door.x, y: door.y + 22 }, [door, { x: ENTRY_TARGET.x - 32, y: ENTRY_TARGET.y - 10 }]);
+    this.keeper.walkIn({ x: door.x, y: door.y + 22 }, [door, this.interior.room ? this.interior.entry : { x: this.interior.entry.x - 32, y: this.interior.entry.y - 10 }]);
     this.entering = true;
     bus.emit('aquarium-opened', { dolphins: getSession().state.counts[AQUARIUM_PEN] });
   }
@@ -305,16 +308,16 @@ export class AquariumScene extends Phaser.Scene {
    */
   private drawGlass(): void {
     const s = this.interior.layout.scale;
-    const tl = this.interior.screen({ x: GLASS.x, y: GLASS.y });
-    const w = GLASS.w * s;
-    const h = GLASS.h * s;
+    const tl = this.interior.screen(this.glass);
+    const w = this.glass.w * s;
+    const h = this.glass.h * s;
     this.glassBox = { x: tl.x, y: tl.y, w, h };
     if (this.interior.room) this.drawGlass3d(tl, w, h);
     else this.drawGlassFlat(tl, w, h);
     this.glassCenter = { x: tl.x + w / 2, y: tl.y + h / 2 };
     // Rayos de luz moviéndose.
     for (let i = 0; i < 3; i++) {
-      const ray = this.add.rectangle(tl.x + (20 + i * 40) * s, tl.y, 8 * s, h, 0xffffff, 0.1).setOrigin(0.5, 0).setAngle(12).setDepth(-920);
+      const ray = this.add.rectangle(tl.x + (0.16 + i * 0.31) * w, tl.y, 8 * s, h, 0xffffff, 0.1).setOrigin(0.5, 0).setAngle(12).setDepth(-920);
       this.tweens.add({ targets: ray, x: ray.x + 14 * s, alpha: 0.03, duration: 2600 + i * 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       this.glassLife.push(ray);
     }
@@ -346,7 +349,7 @@ export class AquariumScene extends Phaser.Scene {
     }
     // Burbujas.
     for (let i = 0; i < 6; i++) {
-      const b = this.add.circle(tl.x + (10 + i * 20) * s, tl.y + h - 2 * s, 1.2 * s, 0xe3f6ff, 0.8).setDepth(-925);
+      const b = this.add.circle(tl.x + (0.08 + i * 0.156) * w, tl.y + h - 2 * s, 1.2 * s, 0xe3f6ff, 0.8).setDepth(-925);
       this.tweens.add({ targets: b, y: tl.y + 3 * s, duration: 3000 + i * 400, delay: i * 500, repeat: -1 });
     }
     // Tocar el cristal: la cuidadora va hasta él (y al llegar se abre la pecera).
@@ -570,7 +573,7 @@ export class AquariumScene extends Phaser.Scene {
     const c = this.interior.screen(feet);
     const cards = this.interior.room ? roomCards() : [];
     if (cards.length > 0) {
-      const figure = new RoomFigure(this, cards[v.look % cards.length]!, c.x, c.y, s * PEOPLE_ZOOM, BACKLIGHT);
+      const figure = new RoomFigure(this, cards[v.look % cards.length]!, c.x, c.y, s * PEOPLE_ZOOM, OWN_COLORS);
       figure.base.setDepth(feet.y);
       this.figures.set(figure.base, figure);
       this.headHeight.set(figure.base, figure.height);
@@ -624,7 +627,7 @@ export class AquariumScene extends Phaser.Scene {
     const door = tileCenter(this.interior.spots.doorTile, 16);
     const at = start === 'door' ? { x: door.x, y: door.y + 22 } : (pickShopSpot(this.grid, [], Math.random) ?? door);
     this.pet = new ShopPet(this, this.interior, this.grid, at);
-    if (start === 'door') this.pet.walkIn(at, [door, { x: ENTRY_TARGET.x - 56, y: ENTRY_TARGET.y }]);
+    if (start === 'door') this.pet.walkIn(at, [door, { x: this.interior.entry.x - (this.interior.room ? 24 : 56), y: this.interior.entry.y }]);
   }
 
   private petInterests(): Vec[] {

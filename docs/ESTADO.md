@@ -150,6 +150,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
   Muestra de los cuatro juntos para David antes de sacarlas todas.
 - Primero, una muestra para David; después, las tres salas.
 - **Muestra aprobada por David el 2026-12-29, las seis láminas.** Guiones para sacar las tres salas y los delfines, escritos en el repo privado (`art-work/interiores-3d/salas/`) y sin lanzar: Blender, después de Visitantes. Colocarlo en el juego, después. Qué cambia, en la spec › «Muestra del bloque 2».
+- **Código de las tres salas, las siete peanas y los peluches, hecho en una copia aparte** (29), a falta de turno para juntarlo y de los dibujos. Sin lanzar: `tienda3d`, `clinica3d` y `acuario3d`, rehechas. Al juntarlo, ajustar las huellitas del bloque 6 (`PAWS_ROOM`) a las peanas nuevas y repetir el mapa y el cartel del acuario con los delfines grises.
 
 **Bloque 3 · Cosas pequeñas y pavo, con Blender** (2026-12-28). Detalle en la [spec de todo nuevo](superpowers/specs/2026-12-26-todo-nuevo-design.md) › «Cambios de David al ver las piezas».
 - Conejo: parece un peluche y es un animal; que esté vivo y con algo de movimiento cuando sale de amigo con los animales contentos.

@@ -36,8 +36,12 @@ export interface TankArt {
   juguetes: TankImage & { lado: number; orden: string[] };
   /** El cristal de la sala, ya montado. */
   cristal: TankImage;
+  /** El de la izquierda y el de la derecha no son iguales. */
   corales: { alto: number; ancho_max: number };
+  corales_der: { alto: number; ancho_max: number };
   algas: Weed[];
+  /** Los peces de fondo, uno por cuadro; `ancho`, en parte de lo ancho que se ve el mar. */
+  peces: TankSheet & { ancho: Record<string, number> };
 }
 
 type Loose = Record<string, unknown>;
@@ -51,11 +55,12 @@ const isTip = (v: unknown): boolean => Array.isArray(v) && v.length === 2 && v.e
 /** Los dibujos, o null si falta algo: no se mezclan nuevos y viejos. */
 export function parseTank(value: unknown): TankArt | null {
   if (!isObject(value)) return null;
-  const { delfines, capas, juguetes, cristal, corales, algas } = value;
+  const { delfines, capas, juguetes, cristal, corales, corales_der, algas, peces } = value;
   if (!isObject(delfines) || !delfines.delfin || !Object.values(delfines).every((d) => isSheet(d) && isSheet((d as unknown as Loose).mini) && isObject((d as unknown as Loose).morro) && Object.values((d as unknown as Loose).morro as Loose).every(isTip))) return null;
   if (!isObject(capas) || !LAYERS.every((l) => isImage(capas[l])) || !isImage(cristal)) return null;
   if (!isImage(juguetes) || !isSize((juguetes as unknown as Loose).lado) || !isNames((juguetes as unknown as Loose).orden)) return null;
-  if (!isObject(corales) || !isSize(corales.alto) || !isSize(corales.ancho_max)) return null;
+  if (![corales, corales_der].every((c) => isObject(c) && isSize(c.alto) && isSize(c.ancho_max))) return null;
+  if (!isSheet(peces) || !isObject((peces as unknown as Loose).ancho) || !peces.frames.every((f) => isSize((peces as TankArt['peces']).ancho[f]))) return null;
   if (!Array.isArray(algas) || !algas.every((a) => isObject(a) && LAYERS.includes(a.pieza as Layer) && isSize(a.x) && isSize(a.alto))) return null;
   return value as unknown as TankArt;
 }
@@ -82,7 +87,8 @@ export function placeTank(art: TankArt, width: number, height: number, surface: 
   };
   const coral = (layer: Layer, right: boolean): Placed => {
     const { width: w, height: h } = art.capas[layer];
-    const k = Math.min((water * art.corales.alto) / h, (width * art.corales.ancho_max) / w);
+    const { alto, ancho_max } = right ? art.corales_der : art.corales;
+    const k = Math.min((water * alto) / h, (width * ancho_max) / w);
     return { layer, x: right ? width - (w * k) / 2 : (w * k) / 2, y: height, w: w * k, h: h * k };
   };
   const weeds = art.algas.map(({ pieza, x, alto }): Placed => {
@@ -92,6 +98,40 @@ export function placeTank(art: TankArt, width: number, height: number, surface: 
     return { layer: pieza, x: Math.min(width - wide / 2, Math.max(wide / 2, width * x)), y: height, w: wide, h: tall };
   });
   return [cover('aire', surface, surface), cover('fondo', height, water), ...weeds, coral('coral_izq', false), coral('coral_der', true)];
+}
+
+/** Dónde empiezan los peces de fondo (en parte del ancho y del alto del agua) y hacia dónde van: dos parejas y cuatro sueltos, sin tapar el centro. */
+const SHOAL: readonly [name: string, x: number, y: number, dir: 1 | -1][] = [
+  ['amarillo', 0.3, 0.54, 1], ['amarillo', 0.34, 0.6, 1], ['rosa', 0.73, 0.2, -1], ['rosa', 0.77, 0.16, -1],
+  ['azul', 0.8, 0.51, -1], ['menta', 0.62, 0.76, 1], ['payaso', 0.15, 0.66, 1], ['tortuga', 0.82, 0.34, -1],
+];
+
+export interface Fish {
+  name: string;
+  x: number;
+  y: number;
+  /** Ancho del cuadro. */
+  w: number;
+  dir: 1 | -1;
+  /** Px por segundo: los pequeños, más deprisa que la tortuga. */
+  speed: number;
+}
+
+/** Los peces de fondo de una pecera de `width` x `height` con el agua desde `surface`. */
+export function placeFish(art: TankArt, width: number, height: number, surface: number): Fish[] {
+  return SHOAL.flatMap(([name, x, y, dir]) => {
+    const part = art.peces.ancho[name];
+    if (!part) return [];
+    const w = Math.max(width, height * 1.2) * part;
+    return [{ name, x: width * x, y: surface + (height - surface) * y, w, dir, speed: width * (name === 'tortuga' ? 0.012 : 0.022) }];
+  });
+}
+
+/** Va de lado a lado sin salirse: al llegar al borde se da la vuelta. */
+export function swimFish(fish: Fish, width: number, ms: number): Fish {
+  const [low, high] = [fish.w / 2, width - fish.w / 2];
+  const x = fish.x + (fish.dir * fish.speed * ms) / 1000;
+  return x > high ? { ...fish, x: high, dir: -1 } : x < low ? { ...fish, x: low, dir: 1 } : { ...fish, x };
 }
 
 /** Ancho y alto con que se pinta la hoja de un delfín que mide `width` de ancho. */

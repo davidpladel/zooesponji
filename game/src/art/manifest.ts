@@ -2,6 +2,7 @@ import { ANIMAL_IDS, WALKING_ANIMAL_IDS, type AnimalId } from '../data/animals';
 import { FOOD_IDS, type FoodId } from '../data/foods';
 import { parsePark3d, type Park3dArt } from '../core/park3d';
 import { parsePlan, type RoomPlan } from '../core/roomPlan';
+import { roomComplete } from '../core/roomSpots';
 import { parseTank, type TankArt } from '../core/tankPlan';
 
 export interface SheetInfo {
@@ -316,7 +317,7 @@ function parseRooms(value: unknown): Record<string, RoomArt> {
     const { recortes } = raw;
     if (!fondo || !isObject(recortes) || Object.values(recortes).some((r) => !Array.isArray(r) || r.length !== 4 || r.some((n) => typeof n !== 'number'))) continue;
     const plano = parsePlan(raw.plano, new Set(Object.keys(recortes)));
-    if (plano) out[name] = { ...image, recortes: recortes as RoomArt['recortes'], fondo, plano };
+    if (plano && roomComplete(name, plano)) out[name] = { ...image, recortes: recortes as RoomArt['recortes'], fondo, plano };
   }
   return out;
 }

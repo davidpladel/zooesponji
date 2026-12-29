@@ -232,6 +232,8 @@ export function readSave(value: unknown): ReadSave | null {
     } else bad.add('counts');
     for (const key of ['luna', 'clinic'] as const) if (raw[key] !== undefined && typeof raw[key] !== 'boolean') bad.add(key);
     state = { coins: coins.value, counts, shopUnlocked: true, luna: raw.luna === true, clinic: raw.clinic === true };
+    // Solo dice qué ofrecer en la tienda: si no se entiende, como en una partida de antes.
+    if (typeof raw.lastPen === 'string' && isPenId(raw.lastPen) && counts[raw.lastPen] > 0) state = { ...state, lastPen: raw.lastPen };
   } else bad.add('state');
 
   const rawSettings: Loose = isObject(value.settings) ? value.settings : {};

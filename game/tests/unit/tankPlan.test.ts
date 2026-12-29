@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '../../src/art/manifest';
-import { frameSize, LAYERS, parseTank, placeTank, type TankArt } from '../../src/core/tankPlan';
+import { frameSize, LAYERS, parseTank, placeFish, placeTank, swimFish, type TankArt } from '../../src/core/tankPlan';
 import { AQUARIUM_PEN, PENS } from '../../src/data/pens';
 
 const image = (width: number, height: number) => ({ file: 'x.webp', width, height });
@@ -12,6 +12,8 @@ const valid = () => ({
   juguetes: { ...image(512, 128), lado: 128, orden: ['pescado', 'pelota', 'aro_detras', 'aro_delante'] },
   cristal: image(768, 324),
   corales: { alto: 0.46, ancho_max: 0.34 },
+  corales_der: { alto: 0.6, ancho_max: 0.3 },
+  peces: { file: 'p.webp', frameWidth: 128, frameHeight: 96, frames: ['payaso', 'amarillo', 'rosa', 'azul', 'menta', 'tortuga'], ancho: { payaso: 0.04, amarillo: 0.042, rosa: 0.034, azul: 0.047, menta: 0.03, tortuga: 0.075 } },
   algas: [{ pieza: 'alga1', x: 0.01, alto: 0.68 }, { pieza: 'alga2', x: 0.99, alto: 0.62 }],
 });
 
@@ -29,6 +31,9 @@ describe('los dibujos de la pecera en 3D', () => {
       { ...v, juguetes: { ...v.juguetes, lado: 0 } },
       { ...v, cristal: null },
       { ...v, corales: { alto: 0.4 } },
+      { ...v, corales_der: undefined },
+      { ...v, peces: undefined },
+      { ...v, peces: { ...v.peces, ancho: { payaso: 0.04 } } },
       { ...v, algas: [{ pieza: 'otra', x: 0.1, alto: 0.4 }] },
     ];
     for (const b of bad) expect(parseTank(b), JSON.stringify(b)?.slice(0, 80)).toBeNull();
@@ -51,6 +56,24 @@ describe('los dibujos de la pecera en 3D', () => {
     for (const p of placed.filter((one) => one.layer.startsWith('alga'))) {
       expect(p.x - p.w / 2).toBeGreaterThanOrEqual(-1e-6);
       expect(p.x + p.w / 2).toBeLessThanOrEqual(w + 1e-6);
+    }
+  });
+
+  it.each([[1280, 600], [568, 250], [390, 700]])('en %i x %i los peces de fondo nadan dentro del agua, y al llegar al borde se dan la vuelta', (w, h) => {
+    const surface = h * 0.18;
+    const shoal = placeFish(parseTank(valid()) as TankArt, w, h, surface);
+    expect(shoal).toHaveLength(8);
+    for (let fish of shoal) {
+      expect(fish.y - fish.w * 0.375, fish.name).toBeGreaterThan(surface);
+      expect(fish.y + fish.w * 0.375, fish.name).toBeLessThan(h);
+      const seen = new Set<number>();
+      for (let i = 0; i < 3000; i++) {
+        fish = swimFish(fish, w, 100);
+        seen.add(fish.dir);
+        expect(fish.x).toBeGreaterThanOrEqual(fish.w / 2);
+        expect(fish.x).toBeLessThanOrEqual(w - fish.w / 2);
+      }
+      expect(seen.size, fish.name).toBe(2);
     }
   });
 

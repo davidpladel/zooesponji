@@ -63,6 +63,16 @@ describe('parseSave', () => {
     expect(read.data).toEqual({ ...rica, state: { ...rica.state, ...queda } });
   });
 
+  it('la última jaula en la que se compró: se guarda, y una partida vieja o un dato raro se leen sin ella', () => {
+    expect(readSave(estado({ lastPen: 'panda' }))).toEqual({ data: { ...rica, state: { ...rica.state, lastPen: 'panda' } }, bad: [] });
+    for (const roto of [undefined, null, 7, 'dragones', 'sabana']) {
+      const read = readSave(estado({ lastPen: roto }))!;
+      expect(read.bad).toEqual([]);
+      expect(read.data.state.lastPen).toBeUndefined();
+      expect(read.data).toEqual(rica);
+    }
+  });
+
   it.each([
     ['settings', { settings: 3 }], ['book', { book: 'x' }], ['tutorial', { tutorial: 1 }], ['shop', { shop: [] }], ['clinic', { clinic: 'x' }],
     ['care', { care: 9 }], ['horses', { horses: null }], ['plan', { plan: 'x' }],

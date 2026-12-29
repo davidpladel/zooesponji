@@ -366,6 +366,16 @@ Solo láminas, en el repo privado (`art-work/interiores-3d/muestra-sala/`, con s
 **Al prepararlo para el juego** (2026-12-29): la cara de la báscula sube por encima del elefante. En la clínica entera, con las dos camillas grandes, la báscula pasa a la derecha y el armario de tarros, a su lado.
 Peluches: catorce huecos, uno por recinto (el de su primer animal) y Luna.
 
+**Cómo queda en el código** (2026-12-29, en una copia aparte, a falta de juntarlo y de los dibujos):
+
+- Todo sale del plano de cada sala (`sala.json`): medidas, peanas, camas, cristal, puerta y muebles. Por dónde se anda se calcula con los muebles (`core/roomSpots.ts`); detrás del mostrador no se entra.
+- Los pósters ya no cambian ni se desenrollan: los tres van pintados en la pared. Al abrir una jaula sale en la estantería el peluche de su primer animal; al completar una, nada nuevo.
+- En las peanas, cada animal a su tamaño: elefante y jirafa, grandes; los demás, a la medida de la cuidadora. La cruz de la clínica ya no late (va en la pared).
+- Pecera: ocho peces de fondo que van y vienen por detrás de todo. Con «reducir movimiento», quietos.
+- Si no llegan los dibujos, la sala lisa tiene los mismos sitios. Sin la vista nueva o sin arte importado, la sala de siempre, con sus cinco peanas.
+- **Estadísticas:** ninguna nueva. No hay nada nuevo que tocar: peanas, camas, cristal y libro avisan como antes.
+- Pruebas de juego escritas y sin lanzar: `tienda3d`, `clinica3d` y `acuario3d`, rehechas.
+
 **Falta:** sacar por piezas las tres salas y todas las hojas de los delfines (también libro, tienda, fuente y cartel), cambiar los sitios en `sala.json` y en los mapas, el reparto de los siete pedestales y sus pruebas.
 La tienda deja de medir 320×192: revisar `interiorLayout`, `Room3d` y las pruebas que cuentan cinco peanas.
 

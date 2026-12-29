@@ -2,18 +2,16 @@ import * as Phaser from 'phaser';
 import type { RoomArt } from '../art/manifest';
 import { toScreen, type InteriorLayout } from '../core/interiorLayout';
 import type { Point } from '../core/pathfinding';
-import { breath, frameOf, type RoomLight, type RoomSpot } from '../core/roomPlan';
+import { breath, frameOf, type RoomLight, type RoomPlan, type RoomSpot } from '../core/roomPlan';
 import { fitted } from '../ui/parkCut';
 import { wantsStill } from './ParkAlive';
 import { roomArt, roomBackKey, roomKey, type RoomName } from './roomArt';
 
-const W = 320;
-const H = 192;
 /** Px de dibujo por px de sala en la lámina. */
 const DRAWN = 4;
 const BACK_DEPTH = -1000;
-/** Hasta dónde se repite la sala a cada lado (px de la sala): más allá empezaría la alfombra. */
-const SIDE = 90;
+/** Más allá de lo que abarca el fondo, césped. */
+const GRASS = 0x8cc35a;
 
 /** Colores de la sala lisa (los de su fondo): lo que se ve si no llegan los dibujos. */
 export interface PlainColors {
@@ -26,10 +24,6 @@ export interface RoomLook {
   plain: PlainColors;
   /** Recintos abiertos, para lo que solo sale a partir de unos cuantos. */
   open?: number;
-  /** Luces que pone la escena a mano, porque su sitio cambia. */
-  loose?: readonly string[];
-  /** Lo que tiene despejado a la izquierda (px de la sala), si es menos que `SIDE`: se repite en espejo cuantas veces haga falta. */
-  clear?: number;
 }
 
 /**
@@ -52,10 +46,12 @@ export class Room3d {
     private readonly scene: Phaser.Scene,
     private readonly name: RoomName,
     private readonly layout: InteriorLayout,
-    private readonly look: RoomLook,
+    /** El plano, que está aunque no hayan llegado los dibujos. */
+    readonly plan: RoomPlan,
+    look: RoomLook,
   ) {
     this.art = roomArt(scene, name);
-    this.drawBack(look.plain, look.clear);
+    this.drawBack(look.plain);
     if (!this.art) return;
     this.grow(look.open ?? Infinity);
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
@@ -68,7 +64,7 @@ export class Room3d {
     const from = this.opened;
     this.opened = open;
     const fresh = (since = 0): boolean => since > from && since <= open;
-    for (const light of this.art.plano.luces) if (fresh(light.desde) && !this.look.loose?.includes(light.imagen)) this.light(light);
+    for (const light of this.art.plano.luces) if (fresh(light.desde)) this.light(light);
     return this.art.plano.sitios.filter((spot) => fresh(spot.desde)).flatMap((spot) => this.put(spot) ?? []);
   }
 
@@ -85,48 +81,26 @@ export class Room3d {
     return toScreen(this.layout, p);
   }
 
-  /** El fondo y, a su alrededor, la pared y el suelo siguen hasta el borde de la pantalla: sin bandas negras. */
-  private drawBack(plain: PlainColors, clear?: number): void {
+  /** El fondo, que abarca más que la sala, y césped hasta el borde de la pantalla: sin bandas negras. Sin dibujos, pared y suelo lisos. */
+  private drawBack(plain: PlainColors): void {
     const { width, height } = this.scene.scale;
-    const { offsetX: x, offsetY: y } = this.layout;
-    const [w, h] = [W * this.s, H * this.s];
-    const wall = y + 64 * this.s;
+    const { campo: [x, y, w, h], pared } = this.plan;
     const g = this.scene.add.graphics().setDepth(BACK_DEPTH - 1);
-    g.fillStyle(plain.wall).fillRect(0, 0, width, wall);
-    g.fillStyle(plain.floor).fillRect(0, wall, width, height - wall);
     if (!this.art) {
-      g.fillStyle(plain.skirting).fillRect(0, wall - 16 * this.s, width, 16 * this.s);
+      const wall = this.screen({ x: 0, y: pared }).y;
+      g.fillStyle(plain.wall).fillRect(0, 0, width, wall);
+      g.fillStyle(plain.floor).fillRect(0, wall, width, height - wall);
+      g.fillStyle(plain.skirting).fillRect(0, wall - 12 * this.s, width, 12 * this.s);
       return;
     }
-    const key = roomBackKey(this.name);
-    // `__BASE`: la imagen entera. Sin decirlo, Phaser daría el primer recorte de los de abajo.
-    this.scene.add.image(x, y, fitted(this.scene, { texture: key, frame: '__BASE' }, w)).setOrigin(0).setDisplaySize(w, h).setDepth(BACK_DEPTH);
-    const texture = this.scene.textures.get(key);
-    const { width: tw, height: th } = this.art.fondo;
-    // A los lados, otra vez su lado izquierdo, que está despejado (junto a él, como en un espejo); arriba y abajo, su última fila estirada: pared, zócalo y tablas siguen.
-    const side = Math.min(clear ?? SIDE, x / this.s);
-    const times = clear ? Math.ceil(x / (clear * this.s)) : 1;
-    const step = side * this.s;
-    const cut = Math.round((side / W) * tw);
-    const columns: [string, number, number, number, number, boolean][] = [
-      ['centro', 0, tw, x, w, false],
-    ];
-    for (let i = 0; i < times; i++) {
-      columns.push(['izquierda', 0, cut, x - (i + 1) * step, step, i % 2 === 0], ['izquierda', 0, cut, x + w + i * step, step, i % 2 === 1]);
-    }
-    const rows: [string, number, number, number, number][] = [
-      ['alto', 2, 2, 0, y],
-      ['medio', 0, th, y, h],
-      ['bajo', th - 4, 2, y + h, height - y - h],
-    ];
-    for (const [column, cx, cw, sx, sw, mirror] of columns)
-      for (const [row, cy, ch, sy, sh] of rows) {
-        if (sw < 1 || sh < 1 || (column === 'centro' && row === 'medio')) continue;
-        const frame = `${column}-${row}-${cw}`;
-        if (!texture.has(frame)) texture.add(frame, 0, cx, cy, cw, ch);
-        // Un px de más por cada lado, para que no se vea la junta.
-        this.scene.add.image(sx - 1, sy - 1, key, frame).setOrigin(0).setDisplaySize(sw + 2, sh + 2).setFlipX(mirror).setDepth(BACK_DEPTH - 0.5);
-      }
+    g.fillStyle(GRASS).fillRect(0, 0, width, height);
+    const at = this.screen({ x, y });
+    // `__BASE`: la imagen entera. Sin decirlo, Phaser daría el primer recorte.
+    this.scene.add
+      .image(at.x, at.y, fitted(this.scene, { texture: roomBackKey(this.name), frame: '__BASE' }, w * this.s))
+      .setOrigin(0)
+      .setDisplaySize(w * this.s, h * this.s)
+      .setDepth(BACK_DEPTH);
   }
 
   /** ¿Está este dibujo en la lámina? */
@@ -177,7 +151,7 @@ export class Room3d {
     image.setFlipX(spot.espejo ?? false);
     this.placed.set(spot.pieza, image);
     if ((plan.dibujos[spot.pieza] ?? 1) > 1) this.spinning.push({ image, piece: spot.pieza, ms: SPIN_MS });
-    else if (spot.y > 64 && !flat && !spot.z) this.shade(spot, plan.medidas[spot.pieza]![0]);
+    else if (spot.y > plan.pared + 2 && !flat && !spot.pintada) this.shade(spot, plan.medidas[spot.pieza]![0]);
     return image;
   }
 

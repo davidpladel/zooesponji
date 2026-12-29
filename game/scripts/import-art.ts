@@ -181,11 +181,11 @@ function things(): unknown[] {
   });
 }
 
-// Las salas por dentro (`art-work/interiores-3d/juntar_sala.py`): lámina, fondo y plano. La que aún no tenga dibujos no entra.
+// Las salas por dentro (`art-work/interiores-3d/salas/juntar.py`): lámina, fondo y plano. La que aún no tenga dibujos no entra.
 function rooms(): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const name of ['tienda', 'clinica', 'acuario']) {
-    const dir = join(artWork, 'interiores-3d', name);
+    const dir = join(artWork, 'interiores-3d', 'salas', name);
     const from = (suffix: string): string => join(dir, 'juego', `${name}${suffix}`);
     if (![from('.json'), from('.webp'), from('-fondo.webp'), join(dir, 'sala.json')].every((path) => existsSync(path))) continue;
     const atlas = JSON.parse(readFileSync(from('.json'), 'utf8')) as {
@@ -197,28 +197,31 @@ function rooms(): Record<string, unknown> {
       writeFileSync(join(outDir, file), readFileSync(from(suffix)));
       return file;
     };
+    const plano = JSON.parse(readFileSync(join(dir, 'sala.json'), 'utf8')) as { fondo: [number, number] };
     out[name] = {
       file: copy('.webp'),
       width: atlas.meta.size.w,
       height: atlas.meta.size.h,
       recortes: Object.fromEntries(Object.entries(atlas.frames).map(([key, { frame: f }]) => [key, [f.x, f.y, f.w, f.h]])),
-      fondo: { file: copy('-fondo.webp'), width: 960, height: 576 },
-      plano: JSON.parse(readFileSync(join(dir, 'sala.json'), 'utf8')) as unknown,
+      fondo: { file: copy('-fondo.webp'), width: plano.fondo[0], height: plano.fondo[1] },
+      plano,
     };
   }
   return out;
 }
 
-// La pecera, sus juguetes y los delfines (`art-work/interiores-3d/acuario/juntar.py`).
+// La pecera, sus juguetes y los delfines (`art-work/interiores-3d/salas/juntar.py pecera`).
 function tank(): unknown {
-  const dir = join(artWork, 'interiores-3d', 'acuario', 'juego');
+  const dir = join(artWork, 'interiores-3d', 'salas', 'acuario', 'juego');
   if (!existsSync(join(dir, 'pecera.json'))) return undefined;
   type Sheet = { file: string; frameWidth: number; frameHeight: number; frames: string[] };
   const info = JSON.parse(readFileSync(join(dir, 'pecera.json'), 'utf8')) as {
     delfines: Record<string, Sheet & { mini: Sheet; morro: unknown }>;
     pecera: Record<string, [string, number, number]>;
     juguetes: { file: string; orden: string[]; lado: number };
-    montaje: { corales: unknown; algas: unknown };
+    peces: Sheet & { ancho: unknown };
+    cristal_tam: [number, number];
+    montaje: { corales: unknown; corales_der: unknown; algas: unknown };
   };
   const copy = (from: string): string => {
     const file = `pecera3d-${from.replace(/^pecera-/, '')}`;
@@ -230,7 +233,8 @@ function tank(): unknown {
     delfines: Object.fromEntries(Object.entries(info.delfines).map(([look, s]) => [look, { ...s, file: copy(s.file), mini: { ...s.mini, file: copy(s.mini.file) } }])),
     capas: Object.fromEntries(Object.entries(info.pecera).map(([layer, [from, width, height]]) => [layer, { file: copy(from), width, height }])),
     juguetes: { file: copy(file), width: lado * orden.length, height: lado, lado, orden },
-    cristal: { file: copy('cristal.webp'), width: 768, height: 324 },
+    cristal: { file: copy('cristal.webp'), width: info.cristal_tam[0], height: info.cristal_tam[1] },
+    peces: { ...info.peces, file: copy(info.peces.file) },
     ...info.montaje,
   };
 }

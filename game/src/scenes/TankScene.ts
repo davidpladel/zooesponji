@@ -5,15 +5,16 @@ import { eatSound } from '../core/sounds';
 import { DOLPHIN_W_PER_H, TOYS, callDolphin, createTank, dolphinToCall, dropToy, stepTank, toysBackToTray, type TankEvent, type TankState, type Toy } from '../core/tank';
 import { FOODS } from '../data/foods';
 import { AQUARIUM_PEN, findResident, residentsIn } from '../data/pens';
-import { placeTank } from '../core/tankPlan';
+import { placeFish, placeTank, swimFish, type TankArt } from '../core/tankPlan';
 import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
 import { CosaPool, cosa, cosaTexture } from '../ui/cosas';
 import { newLook } from '../ui/look';
 import { HUD_COIN, addCloseBadge, addTile, flyCoins, restartOnResize } from '../ui/widgets';
+import { wantsStill } from '../world/ParkAlive';
 import { awaitDrawings } from '../world/roomArt';
-import { Dolphin3d, holdTank, tank3d, tankImage, toyImage } from '../world/tank3d';
+import { Dolphin3d, fishImage, holdTank, tank3d, tankImage, toyImage } from '../world/tank3d';
 import { DOLPHIN_ROWS, addTankBackground, bigDolphinKey, dolphinTextureKey, tankDolphinHeight, toyTexture } from '../world/tankArt';
 
 export interface TankSceneData {
@@ -53,6 +54,7 @@ export class TankScene extends Phaser.Scene {
   private outOfTray = new Set<Toy>();
   /** Luz, brillos, burbujas y algas del agua (segunda prueba de David: también encima del dibujo). */
   private waterLife: Phaser.GameObjects.GameObject[] = [];
+  private fishSeen = 0;
   private openedAt = 0;
   private closing = false;
   private closeBadge!: Phaser.GameObjects.Container;
@@ -273,9 +275,36 @@ export class TankScene extends Phaser.Scene {
       this.tweens.add({ targets: wave, tilePositionX: this.textures.get(key).getSourceImage().width, duration: 14_000, repeat: -1 });
       this.waterLife.push(wave);
     }
+    this.drawFish(art, width, tankH, surface);
     this.drawLight(width, tankH, surface);
     this.drawBubbles(width, tankH, surface);
     return true;
+  }
+
+  /** Los peces de fondo van y vienen despacio, por detrás de los delfines, los corales y los juguetes. No se tocan. */
+  private drawFish(art: TankArt, width: number, tankH: number, surface: number): void {
+    const shoal = placeFish(art, width, tankH, surface).flatMap((fish) => {
+      const image = fishImage(this, fish.name, fish.w);
+      // Miran a la izquierda.
+      return image ? [{ fish, image: image.setPosition(fish.x, fish.y).setFlipX(fish.dir > 0).setDepth(-7) }] : [];
+    });
+    this.fishSeen = shoal.length;
+    if (shoal.length === 0 || wantsStill()) return;
+    let clock = 0;
+    const swim = (_time: number, delta: number): void => {
+      clock += delta;
+      shoal.forEach((one, i) => {
+        one.fish = swimFish(one.fish, width, delta);
+        one.image.setPosition(one.fish.x, one.fish.y + Math.sin(clock / 900 + i) * tankH * 0.006).setFlipX(one.fish.dir > 0);
+      });
+    };
+    this.events.on(Phaser.Scenes.Events.UPDATE, swim);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.UPDATE, swim));
+  }
+
+  /** Para pruebas: cuántos peces de fondo hay. */
+  fishCount(): number {
+    return this.fishSeen;
   }
 
   private drawWater(width: number, tankH: number): void {
