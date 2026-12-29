@@ -97,6 +97,7 @@ export class Platform {
       overlayOpen: this.active('Feed') || this.active('Clean') || this.active('Shop') || this.active('Board') || this.active('Clinic') || this.active('Cure') || this.active('Aquarium') || this.active('Tank') || this.active('Plan') || this.active('Sign'),
       adOfferOpen: this.active('AdOffer') || this.active('PollNotice') || this.active('TutorialOffer'),
       updateNotice: this.updateNoticeState(),
+      noSpace: this.active('NoSpace'),
       screen,
     });
   }

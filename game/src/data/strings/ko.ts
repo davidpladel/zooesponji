@@ -140,6 +140,8 @@ export const STRINGS_KO: Record<StringKey, string> = {
   'board.vote': '투표',
   'board.goVote': '투표하러 가요!',
   'update.title': '새 버전이 나왔어요!',
+  'space.title': '어른을 불러 주세요!',
+  'space.text': '기기에 공간이 없어 게임을 저장할 수 없습니다. 쓰지 않는 것을 지워 주세요. 단, 이 게임은 지우지 마세요. 진행 기록이 게임 안에 있습니다.',
   'board.change': '바꾸기',
   'board.see': '보기!',
   'board.nextSoon': '투표할 새 아이디어가 곧 나와요',

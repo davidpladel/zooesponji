@@ -139,6 +139,8 @@ export const STRINGS_ID: Record<StringKey, string> = {
   'board.vote': 'Pilih',
   'board.goVote': 'Ayo memilih!',
   'update.title': 'Ada versi baru!',
+  'space.title': 'Panggil orang dewasa!',
+  'space.text': 'Perangkat ini penuh, jadi permainan tidak bisa disimpan. Hapus sesuatu yang tidak dipakai, tetapi jangan hapus gim ini: kemajuannya tersimpan di dalamnya.',
   'board.change': 'Ganti',
   'board.see': 'Lihat!',
   'board.nextSoon': 'Ide baru untuk dipilih segera datang',

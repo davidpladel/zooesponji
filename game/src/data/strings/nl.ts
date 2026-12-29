@@ -139,6 +139,8 @@ export const STRINGS_NL: Record<StringKey, string> = {
   'board.vote': 'Stemmen',
   'board.goVote': 'Ga stemmen!',
   'update.title': 'Er is een nieuwe versie!',
+  'space.title': 'Roep een volwassene!',
+  'space.text': 'Dit apparaat is vol, dus het spel kan niet worden opgeslagen. Verwijder iets wat je niet gebruikt, maar niet dit spel: de voortgang zit erin.',
   'board.change': 'Wijzigen',
   'board.see': 'Bekijk het!',
   'board.nextSoon': 'Er komen snel nieuwe ideeën om op te stemmen',

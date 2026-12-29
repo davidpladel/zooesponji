@@ -139,6 +139,8 @@ export const STRINGS_JA: Record<StringKey, string> = {
   'board.vote': 'とうひょう',
   'board.goVote': 'とうひょうしよう！',
   'update.title': 'あたらしいバージョンがあるよ！',
+  'space.title': 'おとなのひとを よんでね！',
+  'space.text': '端末の空き容量がなく、ゲームを保存できません。使わないものを削除してください。ただし、このゲームは消さないでください。セーブデータも消えてしまいます。',
   'board.change': 'かえる',
   'board.see': 'みる！',
   'board.nextSoon': 'もうすぐ あたらしい アイデアの とうひょうが あるよ',

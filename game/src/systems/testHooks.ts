@@ -47,6 +47,8 @@ import { createFakePlayUpdater, type PlayUpdateResult } from './appUpdate';
 import { getUpdateNotice, startUpdateNotice } from './updateNoticeInstall';
 import type { UpdateMemory } from '../core/updatePolicy';
 import type { UpdateNoticeScene } from '../scenes/UpdateNoticeScene';
+import type { NoSpaceScene } from '../scenes/NoSpaceScene';
+import { getSpaceGuard, startSpaceGuard } from './spaceGuardInstall';
 import { bus, type GameEvents } from './events';
 import { sfx } from './audio';
 import { getLanguage, isLanguage } from './language';
@@ -411,6 +413,11 @@ export interface ZooTestApi {
   updateCheck(): Promise<void>;
   updateState(): { mode: 'suave' | 'bloqueo' | null; memory: UpdateMemory | null; immediate: PlayUpdateResult[] };
   updatePos(key: 'yes' | 'no' | 'exit'): Vec | null;
+  /** Sitio libre de mentira, en bytes (`null` = el móvil no contesta), y se mira al momento. */
+  spaceFake(bytes: number | null): Promise<void>;
+  /** Como volver al juego desde otra app, con otro sitio libre. */
+  spaceBack(bytes: number | null): Promise<void>;
+  spacePos(key: 'retry' | 'exit'): Vec | null;
   updateTitleFit(): { width: number; max: number; size: number } | null;
   boardTile(): { x: number; y: number } | null;
   boardScreenPos(): Vec | null;
@@ -454,6 +461,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     'review-requested', 'review-failed', 'ad-offered', 'ad-accepted', 'ad-declined', 'ad-watched', 'ad-cut', 'ad-failed', 'ad-empty', 'ad-closed',
     'board-opened', 'board-voted', 'board-qr', 'board-offline', 'poll-notice', 'poll-winner-notice',
     'update-offered', 'update-accepted', 'update-later', 'update-forced', 'update-failed',
+    'space-full', 'space-retry', 'space-freed',
     'tutorial-offered', 'tutorial-answered', 'tutorial-started', 'tutorial-step', 'tutorial-ended', 'tutorial-prepared',
     'plan-opened', 'plan-go', 'plan-closed', 'plan-bought', 'plan-bought-go',
     'sign-opened', 'sign-page', 'sign-count', 'sign-closed',
@@ -462,6 +470,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
   ];
   const busLog: string[] = [];
   let reviewCalls = 0;
+  let freeBytes: number | null = null;
   for (const name of logged) bus.on(name, () => busLog.push(name));
 
   window.__GAME__ = game;
@@ -796,6 +805,18 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       immediate: [...updateCalls],
     }),
     updateTitleFit: () => activeScene<UpdateNoticeScene>('UpdateNotice')?.titleFit() ?? null,
+    spaceFake: async (bytes) => {
+      freeBytes = bytes;
+      await (getSpaceGuard() ?? startSpaceGuard(game, async () => freeBytes)).check();
+    },
+    spaceBack: async (bytes) => {
+      freeBytes = bytes;
+      await getSpaceGuard()?.back();
+    },
+    spacePos: (key) => {
+      const scene = activeScene<NoSpaceScene>('NoSpace');
+      return (key === 'retry' ? scene?.retryPos() : scene?.exitPos()) ?? null;
+    },
     updatePos: (key) => {
       const scene = activeScene<UpdateNoticeScene>('UpdateNotice');
       if (!scene) return null;

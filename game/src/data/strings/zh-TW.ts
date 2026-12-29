@@ -141,6 +141,8 @@ export const STRINGS_ZH_TW: Record<StringKey, string> = {
   'board.vote': '投票',
   'board.goVote': '去投票！',
   'update.title': '有新版本了！',
+  'space.title': '快請大人來！',
+  'space.text': '裝置空間已滿，無法儲存遊戲進度。請刪除一些用不到的內容，但不要刪除這個遊戲：進度就存在裡面。',
   'board.change': '換一個',
   'board.see': '看看！',
   'board.nextSoon': '新的投票點子很快就來',

@@ -15,6 +15,13 @@ describe('decideBack', () => {
     expect(decideBack(base)).toBe('ask-quit');
   });
 
+  it('sin sitio para guardar: atrás pregunta si salir, y con la pregunta abierta la cierra', () => {
+    expect(decideBack({ ...base, screen: 'title', noSpace: true })).toBe('ask-quit');
+    // El aviso de actualizar puede estar debajo: manda la pantalla de encima.
+    expect(decideBack({ ...base, screen: 'title', noSpace: true, updateNotice: 'soft' })).toBe('ask-quit');
+    expect(decideBack({ ...base, screen: 'title', noSpace: true, quitDialogOpen: true })).toBe('close-quit');
+  });
+
   it('en el título sale', () => {
     expect(decideBack({ ...base, screen: 'title' })).toBe('exit');
   });

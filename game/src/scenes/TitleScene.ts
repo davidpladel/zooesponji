@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { t } from '../data/strings';
 import { sfx } from '../systems/audio';
+import { getSpaceGuard } from '../systems/spaceGuardInstall';
 import { getUpdateNotice } from '../systems/updateNoticeInstall';
 import { textStyle } from '../ui/theme';
 import { holdPortraits, portraitImage } from '../ui/bookArt';
@@ -70,6 +71,8 @@ export class TitleScene extends Phaser.Scene {
     restartOnResize(this);
     // El título es el momento seguro para el aviso de actualizar (si toca y Play lo permite).
     void getUpdateNotice()?.check();
+    // Y para ver si queda sitio donde guardar.
+    void getSpaceGuard()?.check();
   }
 
   /** Para las pruebas: dónde está el botón de jugar. */
@@ -94,6 +97,17 @@ export class TitleScene extends Phaser.Scene {
     if (this.started) return;
     this.started = true;
     sfx.unlock();
+    const space = getSpaceGuard();
+    if (!space) return this.enter();
+    // Se mira otra vez al pulsar: sin sitio para guardar no se entra, y la pantalla que lo explica ya está abierta.
+    void space.check().then((ok) => {
+      if (!this.started) return;
+      if (ok && this.scene.isActive()) this.enter();
+      else this.started = false;
+    });
+  }
+
+  private enter(): void {
     // El fondo de la portada no hace falta en el parque.
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.textures.exists(TITLE_BG_3D) && this.textures.remove(TITLE_BG_3D));
     this.scene.start('World');

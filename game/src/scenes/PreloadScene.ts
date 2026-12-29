@@ -9,6 +9,7 @@ import { createCopyStore, createStore } from '../systems/createStore';
 import { installAds } from '../systems/adsInstall';
 import { installCommunity } from '../systems/communityInstall';
 import { installReview } from '../systems/reviewInstall';
+import { installSpaceGuard } from '../systems/spaceGuardInstall';
 import { installUpdateNotice } from '../systems/updateNoticeInstall';
 import { installAnalytics } from '../systems/analyticsInstall';
 import { bus } from '../systems/events';
@@ -113,6 +114,8 @@ export class PreloadScene extends Phaser.Scene {
     installUpdateNotice(this.game);
     // La valoración en Play: solo Android. No envía nada ni espera a la red.
     installReview(this.game);
+    // Sin sitio para guardar no se juega: la portada lo mira. Solo Android.
+    installSpaceGuard(this.game);
     await ready;
     this.scene.start('Title');
   }

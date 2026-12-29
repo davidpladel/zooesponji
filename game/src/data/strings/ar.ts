@@ -140,6 +140,8 @@ export const STRINGS_AR: Record<StringKey, string> = {
   'board.vote': 'صوّت',
   'board.goVote': 'هيا نصوّت!',
   'update.title': 'يوجد إصدار جديد!',
+  'space.title': 'نادِ شخصًا كبيرًا!',
+  'space.text': 'هذا الجهاز ممتلئ ولا يمكن حفظ اللعبة. احذف شيئًا لا تستخدمه، لكن لا تحذف هذه اللعبة: التقدّم محفوظ بداخلها.',
   'board.change': 'غيّر',
   'board.see': 'شاهد!',
   'board.nextSoon': 'قريبًا أفكار جديدة للتصويت',

@@ -141,6 +141,8 @@ export const STRINGS_TR: Record<StringKey, string> = {
   'board.vote': 'Oy ver',
   'board.goVote': 'Hadi oy verelim!',
   'update.title': 'Yeni sürüm çıktı!',
+  'space.title': 'Bir büyüğünü çağır!',
+  'space.text': 'Bu cihaz dolu, oyun kaydedilemiyor. Kullanmadığınız bir şeyi silin ama bu oyunu silmeyin: ilerleme oyunun içinde.',
   'board.change': 'Değiştir',
   'board.see': 'Gör!',
   'board.nextSoon': 'Yakında oylanacak yeni fikirler gelecek',

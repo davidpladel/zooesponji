@@ -116,7 +116,7 @@ Los tres fallos graves que encontró Astra (ya estaban en la 2.13.0) están arre
 - [ ] Probarlo en el A52 (actualizar desde la 2.13.0, matar la app mientras guarda…): ocho pasos, en el plan.
 - [x] La copia automática de Google se queda encendida (David, 2026-12-29).
 - [ ] Con la 2.14.0: cambiar la privacidad (web y juego, español e inglés) y repasar «Seguridad de los datos» en Play. Borrador en la spec.
-- [ ] **Falta el sí de David:** aviso en la portada si no queda sitio para guardar. Propuesta en la spec.
+- [ ] **Sin sitio en el móvil no se juega** (David, 2026-12-29): programado; falta que David vea la pantalla y probarlo en el A52. Sin lanzar: `sitio` (nueva) y el paso nuevo de `textos-caben`.
 
 ## Cambios pedidos por David al validar
 

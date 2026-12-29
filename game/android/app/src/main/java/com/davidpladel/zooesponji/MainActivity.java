@@ -13,6 +13,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Los plugins propios se apuntan antes de arrancar el puente.
+        registerPlugin(FreeSpacePlugin.class);
         super.onCreate(savedInstanceState);
         hideSystemBars();
         getApplication().registerActivityLifecycleCallbacks(new AdBarsHider());

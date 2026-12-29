@@ -205,6 +205,12 @@ export interface GameEvents {
   'update-forced': { kind: 'grande' | 'rota' };
   /** Play cancela o falla la actualización. */
   'update-failed': { kind: UpdateKind };
+  /** No queda sitio en el móvil para guardar: sale la pantalla que no deja jugar. */
+  'space-full': Record<string, never>;
+  /** Pulsa «mirar otra vez». */
+  'space-retry': Record<string, never>;
+  /** Ya hay sitio: la pantalla se quita. */
+  'space-freed': Record<string, never>;
   /** El juego llama a la API de reseñas de Play (no se sabe si salió la tarjeta ni si valoró). `attempt`: 1 o 2. */
   'review-requested': { attempt: number };
   /** La API de reseñas falla. El niño no ve nada. */

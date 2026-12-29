@@ -139,6 +139,8 @@ export const STRINGS_IT: Record<StringKey, string> = {
   'board.vote': 'Vota',
   'board.goVote': 'Votiamo!',
   'update.title': 'C’è una nuova versione!',
+  'space.title': 'Chiama un adulto!',
+  'space.text': 'Questo dispositivo è pieno e la partita non si può salvare. Elimina qualcosa che non usi, ma non questo gioco: la partita è qui dentro.',
   'board.change': 'Cambia',
   'board.see': 'Guarda!',
   'board.nextSoon': 'Presto arrivano nuove idee da votare',

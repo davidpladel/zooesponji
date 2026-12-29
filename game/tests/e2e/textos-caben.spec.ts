@@ -383,6 +383,15 @@ for (const lang of LANGUAGES) {
           await measure(page, 'aviso de actualizar (bloqueo)', problems);
         });
 
+        // --- Móvil sin sitio para guardar (juego recién abierto) ---
+        await step('móvil sin sitio', async () => {
+          server.status = status();
+          await boot(page);
+          await zoo(page, () => window.__ZOO__!.spaceFake(0));
+          await until(page, () => window.__ZOO__!.spacePos('retry') !== null, 'la pantalla');
+          await measure(page, 'móvil sin sitio', problems);
+        });
+
         // --- Partida nueva: oferta de tutorial; después, el primer paso de cada lección ---
         await step('oferta de tutorial', async () => {
           server.status = status();

@@ -88,17 +88,31 @@ Sigue **encendida** (`allowBackup="true"`): si la familia tiene copias en el mó
 - **Ficha de Play:** en los textos en español e inglés no hay nada que lo contradiga. Hay que repasar el formulario «Seguridad de los datos». Google no pide declarar una copia que va a la nube del propio usuario y que la app no ve, aunque dice que «depende del caso»
   ([ayuda de Play](https://support.google.com/googleplay/android-developer/answer/10787469)). La copia va cifrada de extremo a extremo desde Android 9 si el móvil tiene bloqueo de pantalla ([Android](https://developer.android.com/identity/data/autobackup)).
 
-## Propuesta: avisar si no queda sitio (idea de David, 2026-12-29; sin programar, a falta de su sí)
+## Sin sitio en el móvil no se juega (David, 2026-12-29)
+
+Idea de David, y decidido por él que bloquee: «No puede jugar que luego pueden perder hasta la partida, bloqueamos así llama al adulto si no puede jugar».
 
 **Por qué hace falta.** Con el móvil lleno, Android no siempre le dice al juego que el guardado ha fallado (`apply()` no avisa). Reintentar no basta: hay que mirar el espacio.
 
-- **Cuándo:** en la portada, antes de jugar, y al volver al juego desde otra app si se está en la portada. Nunca en mitad de una partida.
-- **Qué ve el niño:** ventana grande con un móvil lleno hasta arriba, una moneda que no cabe y un niño que llama a un mayor. Sin leer.
-- **Qué lee el adulto:** «No queda sitio en este móvil. Lo que juegues ahora puede no guardarse. Borra algo que no uses y vuelve a entrar.» En los 18 idiomas.
-- **Botones:** «mirar otra vez» (verde) y «jugar igualmente». No bloquea: la partida anterior sigue guardada. Sin botón a los ajustes del móvil: ahí un niño podría borrar cosas de la familia.
-- **Cómo se sabe:** pregunta pequeña en Android (`getAllocatableBytes` desde Android 8, `getUsableSpace` antes), sin permisos ni piezas de fuera. Si no contesta, no sale el aviso. Límite de partida, 10 MB: la partida ocupa muy poco; se ajusta en el A52.
-- **Estadística:** aviso visto, «mirar otra vez» y «jugar igualmente», con los 7 pasos.
-- **Pruebas:** con sitio, sin sitio, justo en el límite, sin respuesta, se libera y se vuelve a mirar, jugar igualmente, pantalla baja apaisada y árabe. En el A52, el paso 6 del plan.
+- **Cuándo:** en la portada, al pulsar ▶ y al volver al juego desde otra app con la portada abierta. Nunca en mitad de una partida.
+- **Límite:** menos de 10 MB libres. La partida ocupa muy poco; se ajusta en el A52. Antes de decir que está lleno se le pide a Android que haga sitio borrando cachés.
+- **Si no se sabe, se juega:** el móvil no contesta en segundo y medio, falla o da un número raro. También si ya estaba bloqueado y deja de contestar. En el PC y en la web no se mira.
+- **Qué ve el niño:** un móvil lleno hasta arriba, una moneda que choca con él y no entra, y un peque que llama a un mayor. Título: «¡Llama a un mayor!».
+- **Qué lee el adulto,** en los 18 idiomas: «Este dispositivo está lleno y no se puede guardar la partida. Borra algo que no uses, pero no este juego: la partida está dentro.» Lo de no borrar el juego se añadió al programarlo: es lo primero que se le puede ocurrir a un adulto.
+- **Botones:** «mirar otra vez» (verde) y la puerta de salir. Al volver al juego con sitio, la pantalla se quita sola. Sin botón a los ajustes del móvil: ahí un niño podría borrar cosas de la familia.
+- **«Atrás»:** pregunta si salir, como el bloqueo de actualizar.
+- **Piezas:** `core/space.ts` (el límite), `systems/freeSpace.ts` (preguntar), `systems/spaceGuard.ts` y `spaceGuardInstall.ts` (decidir), `scenes/NoSpaceScene.ts`, `ui/spaceArt.ts` (dibujos hechos por el código) y `FreeSpacePlugin.java`, propio: sin permisos ni piezas de fuera.
+- **No cubre:** si el móvil se llena a mitad de una partida, no avisa hasta la próxima portada.
+
+Fuentes: [`StorageManager`](https://developer.android.com/reference/android/os/storage/StorageManager) y [consultar el espacio libre](https://developer.android.com/training/data-storage/app-specific). Lo del `Integer` y el `Long`, en el código instalado de Capacitor (`PluginCall.java`).
+
+| Categoría | Acción | Cuándo |
+|---|---|---|
+| `espacio` | `espacio-lleno` | Sale la pantalla |
+| | `espacio-otra-vez` | Pulsa «mirar otra vez» |
+| | `espacio-libre` | Ya hay sitio y se quita |
+
+Sin nombre ni cifras: no se manda cuánto espacio queda. En `resumen.mjs`, apartado «Móvil sin sitio para guardar».
 
 ## Cómo quedó (2026-12-29)
 

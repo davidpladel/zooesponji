@@ -140,6 +140,8 @@ export const STRINGS_DE: Record<StringKey, string> = {
   'board.vote': 'Abstimmen',
   'board.goVote': 'Stimm ab!',
   'update.title': 'Neue Version da!',
+  'space.title': 'Hol einen Erwachsenen!',
+  'space.text': 'Dieses Gerät ist voll, der Spielstand kann nicht gespeichert werden. Löschen Sie etwas, das Sie nicht brauchen, aber nicht dieses Spiel: Der Spielstand steckt darin.',
   'board.change': 'Ändern',
   'board.see': 'Ansehen!',
   'board.nextSoon': 'Bald gibt es neue Ideen zum Abstimmen',

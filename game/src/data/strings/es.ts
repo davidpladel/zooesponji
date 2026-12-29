@@ -154,6 +154,8 @@ export const STRINGS_ES = {
   'board.vote': 'Votar',
   'board.goVote': '¡A votar!',
   'update.title': '¡Hay versión nueva!',
+  'space.title': '¡Llama a un mayor!',
+  'space.text': 'Este dispositivo está lleno y no se puede guardar la partida. Borra algo que no uses, pero no este juego: la partida está dentro.',
   'board.change': 'Cambiar',
   'board.winner': '¡Ha ganado!',
   'board.see': '¡A verla!',

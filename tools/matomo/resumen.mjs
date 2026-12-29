@@ -267,5 +267,10 @@ out.push('## Partidas guardadas', '', 'Desde la 2.14.0. Sesiones en las que pas�
   ['Qué pasó', 'Sesiones'],
   Object.entries(SAVE_TROUBLES).map(([kind, label]) => [label, n('guardado-fallo', kind)]),
 ), '');
+// Móvil sin sitio (2.14.0, misma spec). Solo Android.
+out.push('## Móvil sin sitio para guardar', '', 'Desde la 2.14.0. Sin sitio no se puede jugar. Si «Ya hay sitio» queda muy por debajo de «Sale la pantalla», hay niños que se quedan sin jugar.', '', table(
+  ['Qué pasó', 'Veces'],
+  [['Sale la pantalla', n('espacio-lleno')], ['Pulsa «mirar otra vez»', n('espacio-otra-vez')], ['Ya hay sitio', n('espacio-libre')]],
+), '');
 writeFileSync(join(DATA, 'resumen.md'), `${out.join('\n')}\n`);
 console.log('Resumen escrito en tools/matomo/data/resumen.md');

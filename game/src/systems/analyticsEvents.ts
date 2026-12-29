@@ -333,6 +333,9 @@ export class GameTracker implements AnalyticsHooks {
     on('save-trouble', ({ kind }) => this.send('calidad', 'guardado-fallo', kind));
 
     // Aviso de actualizar: el tipo (pequena, grande o rota) en el nombre; en «luego», las veces aplazadas ya.
+    on('space-full', () => this.send('espacio', 'espacio-lleno'));
+    on('space-retry', () => this.send('espacio', 'espacio-otra-vez'));
+    on('space-freed', () => this.send('espacio', 'espacio-libre'));
     on('update-offered', ({ kind }) => this.send('actualizacion', 'actualizacion-ofrece', kind));
     on('update-accepted', ({ kind }) => this.send('actualizacion', 'actualizacion-acepta', kind));
     on('update-later', ({ kind, deferred }) => this.send('actualizacion', 'actualizacion-luego', kind, deferred));

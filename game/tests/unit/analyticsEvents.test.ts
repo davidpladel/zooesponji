@@ -590,6 +590,17 @@ describe('GameTracker: fallos al guardar la partida', () => {
   });
 });
 
+describe('GameTracker: móvil sin sitio', () => {
+  it('cuenta que sale, que se vuelve a mirar y que ya hay sitio, sin decir cuánto', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('space-full', {});
+    t.events.emit('space-retry', {});
+    t.events.emit('space-freed', {});
+    expect(t.sent).toEqual(['espacio | espacio-lleno', 'espacio | espacio-otra-vez', 'espacio | espacio-libre']);
+  });
+});
+
 describe('GameTracker: aviso de actualizar', () => {
   it('ofrece, acepta, luego (con las veces aplazadas), obliga y fallo; el tipo va en el nombre', async () => {
     const t = setup();

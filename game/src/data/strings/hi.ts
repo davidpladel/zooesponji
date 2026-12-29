@@ -139,6 +139,8 @@ export const STRINGS_HI: Record<StringKey, string> = {
   'board.vote': 'वोट करो',
   'board.goVote': 'चलो वोट करें!',
   'update.title': 'नया वर्ज़न आ गया!',
+  'space.title': 'किसी बड़े को बुलाओ!',
+  'space.text': 'इस डिवाइस में जगह नहीं बची, इसलिए गेम सेव नहीं हो सकता। कोई ऐसी चीज़ हटाएँ जो काम की न हो, पर यह गेम नहीं: सारी प्रगति इसी में है।',
   'board.change': 'बदलो',
   'board.see': 'देखो!',
   'board.nextSoon': 'वोट के लिए नए आइडिया जल्दी आएँगे',

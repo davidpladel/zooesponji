@@ -140,6 +140,8 @@ export const STRINGS_PL: Record<StringKey, string> = {
   'board.vote': 'Głosuj',
   'board.goVote': 'Głosujemy!',
   'update.title': 'Jest nowa wersja!',
+  'space.title': 'Zawołaj kogoś dorosłego!',
+  'space.text': 'Na urządzeniu nie ma miejsca i nie można zapisać gry. Usuń coś, czego nie używasz, ale nie tę grę: w niej są zapisane postępy.',
   'board.change': 'Zmień',
   'board.see': 'Zobacz!',
   'board.nextSoon': 'Wkrótce nowe pomysły do głosowania',
