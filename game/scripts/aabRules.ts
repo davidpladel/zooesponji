@@ -4,6 +4,9 @@ export const R8_METADATA = 'BUNDLE-METADATA/com.android.tools/r8.json';
 export const D8_METADATA = 'BUNDLE-METADATA/com.android.tools/d8.json';
 export const MAPPING = 'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map';
 
+/** La deja `npm run apk:prueba` junto al juego que compila: la copia de prueba para el móvil nunca va a Play. */
+export const TRIAL_MARK = 'version-de-prueba.txt';
+
 export interface AabEntry {
   name: string;
   /** Bytes sin comprimir. */
@@ -19,6 +22,7 @@ export function aabProblems(names: string[], configuration: string | null): stri
   if (!names.includes(R8_METADATA)) problems.push(`Falta ${R8_METADATA}: R8 no se ejecutó.`);
   if (names.includes(D8_METADATA)) problems.push(`Está ${D8_METADATA}: el código se compiló sin optimizar.`);
   if (!names.includes(MAPPING)) problems.push(`Falta el archivo de desofuscación (${MAPPING}).`);
+  if (names.some((name) => name.endsWith(`/${TRIAL_MARK}`))) problems.push('Lleva dentro el juego de la copia de prueba: repite `npm run build` y `npx cap sync android`.');
   if (configuration === null) {
     problems.push('Falta la configuración final de R8 (mapping/release/configuration.txt).');
   } else {

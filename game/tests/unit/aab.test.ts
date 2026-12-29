@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { D8_METADATA, MAPPING, R8_METADATA, aabProblems, dexSizes } from '../../scripts/aabRules.ts';
+import { D8_METADATA, MAPPING, R8_METADATA, TRIAL_MARK, aabProblems, dexSizes } from '../../scripts/aabRules.ts';
 
 const GOOD = ['base/manifest/AndroidManifest.xml', 'base/dex/classes.dex', R8_METADATA, MAPPING];
 const CONFIG = '-keepattributes SourceFile,LineNumberTable\n-keep public class * extends com.getcapacitor.Plugin { *; }\n';
@@ -37,6 +37,12 @@ describe('paquete de Google Play (AAB) con R8', () => {
 
   it('no confunde un comentario con la opción', () => {
     expect(aabProblems(GOOD, `${CONFIG}# no usar -dontoptimize\n`)).toEqual([]);
+  });
+
+  it('rechaza el juego de la copia de prueba del móvil', () => {
+    const problems = aabProblems([...GOOD, `base/assets/public/${TRIAL_MARK}`], CONFIG);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('copia de prueba');
   });
 
   it('suma lo que pesan los .dex', () => {

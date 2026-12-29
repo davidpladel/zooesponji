@@ -60,6 +60,20 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        // Copia de prueba para el móvil (`npm run apk:prueba`): como la de Play, pero se instala a su lado, con firma y anuncios de prueba.
+        prueba {
+            initWith release
+            matchingFallbacks = ['release']
+            applicationIdSuffix ".prueba"
+            signingConfig signingConfigs.debug
+            manifestPlaceholders += [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType('prueba')) { variant ->
+        variant.outputs.each { it.versionName.set(System.getenv('ZOO_VERSION_PRUEBA') ?: 'prueba') }
     }
 }
 

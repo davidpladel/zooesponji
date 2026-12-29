@@ -3,7 +3,7 @@ import { tappedBody } from '../../src/core/interaction';
 import { stepAlongPath, tryMove, walkBy } from '../../src/core/movement';
 import type { WalkGrid } from '../../src/core/pathfinding';
 import { PET_GAP, followTrail } from '../../src/core/petFollow';
-import { GROUND_RATIO, RATIO_B, besideStanding, groundRatio, mapToScreen, seenDistance, stepOnMap, uprightMatrix } from '../../src/core/vista';
+import { GROUND_RATIO, RATIO_B, besideStanding, groundRatio, mapToScreen, seenDistance, stepOnMap, trialView, uprightMatrix, zooMapFile } from '../../src/core/vista';
 
 const EIGHT = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]] as const;
 
@@ -15,6 +15,31 @@ describe('qué vista toca', () => {
     expect(groundRatio('?vista=z', true)).toBe(GROUND_RATIO);
   });
   it('en el juego publicado no se puede cambiar', () => expect(groundRatio('?vista=b', false)).toBe(GROUND_RATIO));
+});
+
+describe('la versión de prueba para el móvil', () => {
+  it('lleva la vista nueva y el zoo grande', () => {
+    const trial = trialView({ VITE_ADMOB_TESTING: '1', VITE_VISTA_PRUEBA: '1' });
+    expect(trial).toBe(true);
+    expect(groundRatio('', false, trial)).toBe(RATIO_B);
+    expect(zooMapFile('', false, trial)).toBe('zoo-grande');
+  });
+  it.each([
+    ['nada', {}],
+    ['solo la vista, sin anuncios de prueba', { VITE_VISTA_PRUEBA: '1' }],
+    ['la vista con los anuncios de verdad', { VITE_ADMOB_TESTING: '0', VITE_VISTA_PRUEBA: '1' }],
+    ['solo los anuncios de prueba', { VITE_ADMOB_TESTING: '1' }],
+    ['un valor raro', { VITE_ADMOB_TESTING: '1', VITE_VISTA_PRUEBA: 'true' }],
+  ])('con %s, el juego es el de siempre', (_name, env) => {
+    const trial = trialView(env);
+    expect(trial).toBe(false);
+    expect(groundRatio('', false, trial)).toBe(GROUND_RATIO);
+    expect(zooMapFile('', false, trial)).toBe('zoo');
+  });
+  it('una compilación normal, que no pasa nada, sigue apagada', () => {
+    expect(groundRatio('', false)).toBe(GROUND_RATIO);
+    expect(zooMapFile('', false)).toBe('zoo');
+  });
 });
 
 describe.each([1, RATIO_B])('con el suelo a %d', (ratio) => {

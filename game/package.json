@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build && node scripts/check-dist.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "check:manifest": "node scripts/check-manifest.ts",
+    "apk:prueba": "node scripts/apk-prueba.ts",
     "check:aab": "node scripts/check-aab.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

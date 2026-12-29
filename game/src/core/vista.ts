@@ -7,18 +7,32 @@ import type { Vec } from './movement';
 export const GROUND_RATIO = 1;
 export const RATIO_B = 0.68;
 
+export interface TrialViewEnv {
+  VITE_ADMOB_TESTING?: string;
+  VITE_VISTA_PRUEBA?: string;
+}
+
+/**
+ * La copia de prueba para el móvil (`npm run apk:prueba`) lleva encendidos la vista B y el zoo grande. Como el regalo de `testGift.ts`,
+ * solo vale con los anuncios de prueba: en la de Play no se enciende aunque la variable se quede puesta.
+ */
+export const trialView = (env: TrialViewEnv): boolean => env.VITE_ADMOB_TESTING === '1' && env.VITE_VISTA_PRUEBA === '1';
+
+// `?.`: las herramientas de `scripts/` y las pruebas leen este archivo sin Vite, y ahí `import.meta.env` no existe.
+const TRIAL = trialView({ VITE_ADMOB_TESTING: import.meta.env?.VITE_ADMOB_TESTING, VITE_VISTA_PRUEBA: import.meta.env?.VITE_VISTA_PRUEBA });
+
 /** El valor de esta partida. En desarrollo se puede probar con `?vista=a` o `?vista=b`. */
-export function groundRatio(search: string, dev: boolean): number {
+export function groundRatio(search: string, dev: boolean, trial = TRIAL): number {
   const asked = dev ? new URLSearchParams(search).get('vista') : null;
-  return asked === 'b' ? RATIO_B : asked === 'a' ? 1 : GROUND_RATIO;
+  return asked === 'b' ? RATIO_B : asked === 'a' ? 1 : trial ? RATIO_B : GROUND_RATIO;
 }
 
 /**
  * El mapa de esta partida. El zoo grande lleva dentro piezas que solo existen dibujadas en Blender: mientras el parque en 3D esté
  * apagado se prueba en desarrollo con `?vista=b&mapa=grande`. Nada de lo guardado depende de cuál sea.
  */
-export function zooMapFile(search: string, dev: boolean): 'zoo' | 'zoo-grande' {
-  return dev && new URLSearchParams(search).get('mapa') === 'grande' ? 'zoo-grande' : 'zoo';
+export function zooMapFile(search: string, dev: boolean, trial = TRIAL): 'zoo' | 'zoo-grande' {
+  return trial || (dev && new URLSearchParams(search).get('mapa') === 'grande') ? 'zoo-grande' : 'zoo';
 }
 
 export interface MapView {

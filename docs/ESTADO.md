@@ -111,6 +111,8 @@ Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de
 
 ### Por ver en el A52
 
+**Copia de prueba preparada el 2026-12-29** («Zoo PRUEBA», `npm run apk:prueba`; `game/README.md` › Copia de prueba para el móvil). Falta instalarla con David delante y pasar `medir-movil.ps1`: el guion solo se ha probado con un móvil simulado. No lleva tablón.
+
 - [ ] Fluidez y memoria con todo a la vez: visitantes, acuario con los cuatro delfines y paseo largo por todo el zoo (en el PC la página se cerró sola una vez).
 - [ ] Memoria de los visitantes. Simulada el 29 (24 paseos de 2 minutos, solo sus dibujos, sin caballos): con 28, media de 11 MB y pico de 59; sin los dos niños, 10 y 54. El pico sale cuando coincide mucha gente cerca.
 - [ ] Que los visitantes se distingan, y las rayas de las cebras no parpadeen y las jirafas se vean nítidas.

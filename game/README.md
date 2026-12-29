@@ -13,6 +13,7 @@ npm test             # tests de lógica (Vitest)
 npm run test:e2e     # pruebas de juego en el navegador (Playwright; en local usa el Chrome instalado; la de capturas en inglés, solo a mano con CAPTURAS=1; si alguna falla por tiempo, --workers=1). Ver «Pruebas de juego» abajo
 npm run build        # build de producción en dist/
 npm run check:manifest # comprueba el manifiesto fusionado de Android (sin identificador de publicidad, con el de AdMob); con `-- --publicar` exige el identificador real. Compilar antes con Gradle
+npm run apk:prueba     # copia de prueba para el móvil («Zoo PRUEBA», al lado del juego de Play): ver «Copia de prueba para el móvil»
 npm run check:aab      # comprueba que el AAB de publicación salió de R8 (con `r8.json` y el archivo de desofuscación, sin reglas que lo apaguen) y enseña lo que pesa el código Android. Compilar antes con Gradle
 npm run make:ui-assets # copia la letra y los iconos de la interfaz a public/ (solo si cambian)
 npm run make:test-map  # regenera el mapa de prueba
@@ -443,6 +444,17 @@ Anuncios con premio de AdMob, en modo infantil. Sin configuración no hay public
 - **Nunca tocar anuncios reales en el propio móvil:** AdMob lo cuenta como tráfico no válido. Para probar, `VITE_ADMOB_TESTING=1`.
 - **Monedas para probar en el móvil:** con `VITE_ADMOB_TESTING=1` y `VITE_REGALO_PRUEBA=<monedas>` en ese mismo archivo, al abrir el juego se suman esas monedas una sola vez (`core/testGift.ts`). Solo suma, nunca quita. Sin anuncios de prueba no hace nada; aun así, antes de compilar para Play se quitan las dos líneas.
 - En el navegador se prueba con un proveedor falso: `window.__ZOO__.adsFake('visto')` y `window.__ZOO__.adsAdvance(300)`.
+
+## Copia de prueba para el móvil (Android)
+
+`npm run apk:prueba` (con los dibujos importados) compila, comprueba y deja el APK en `C:\Projects\games\zooesponji-apk-prueba\`, **fuera del repo: lleva arte privado y no se sube a ningún sitio**.
+
+- **Se instala al lado del juego de Play:** identificador `com.davidpladel.zooesponji.prueba`, nombre «Zoo PRUEBA», firma de pruebas. Su partida es aparte. No gasta `versionCode`.
+- **Encendidos solo ahí la vista B y el zoo grande:** `VITE_VISTA_PRUEBA=1`, que no vale sin `VITE_ADMOB_TESTING=1` (`trialView`, en `core/vista.ts`). Quitarlo cuando se enciendan para todos.
+- Anuncios de prueba de Google, sin estadísticas y sin tablón (para no mezclar nada con los jugadores), y 20.000 monedas de regalo. El aviso de actualizar y la valoración no salen: Play no conoce la copia.
+- Tipo de compilación `prueba` de Gradle: igual que `release` (R8 incluido). Cambia también que los avisos del juego salen en el registro del móvil y que se puede inspeccionar desde Chrome.
+- Al acabar se borra el juego copiado en `android/app/src/main/assets`: antes de compilar para Play, `npm run build` y `npx cap sync android`, como siempre. Si aun así se colara, `npm run check:aab` lo rechaza.
+- **Medir:** `medir-movil.ps1` (junto al APK; el original, en `scripts/`) guía a quien juega y mide la memoria con adb, solo leyendo; apunta si se pierden los gráficos o el sistema cierra la app.
 
 ## Comunidad (tablón)
 
