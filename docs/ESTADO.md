@@ -73,7 +73,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 - **Libro y carteles, bloque 5 (29), sin lanzar:** `carteles-libro` (nueva) y el paso «carteles» de `textos-caben`. Por tocar lo mismo, repetir `mapa`, `caballos`, `shop`, `polish`, `zoo-grande` y `carteles`.
 - **Bloque 3 (29), sin lanzar:** `conejo3d` (nueva; pide los dibujos importados). Cuando estén los dibujos nuevos, repetir `gallinas3d`, `cosas3d`, `pavos-ardillas-3d` y `cabras3d` (la del conejo).
 - **Guardado seguro (29), sin lanzar:** `guardado` (nueva: guardar, cerrar y reabrir, también en el zoo grande) y la de la partida de la 2.12.0 en `acuario`.
-- **Para quien no lee, bloque 6 (29), sin lanzar:** `sin-leer` (nueva) y las cambiadas `board`, `mapa` y `tutorial`: el tablón ya no se abre al pisar su casilla, por decisión de David. Por tocar lo mismo, repetir `guia` (también por el bocadillo del borde, movido el 29 tras verlo en pantalla), `shop`, `cuidados`, `caballos`, `ovejas3d`, `joystick`, `cruz-enfermo` y `lecciones`.
+- **Para quien no lee, bloque 6 (29), sin lanzar:** `sin-leer` (nueva) y las cambiadas `board`, `mapa` y `tutorial`: el tablón ya no se abre al pisar su casilla, por decisión de David. Por tocar lo mismo, repetir `guia` (también por el bocadillo del borde, movido el 29 tras verlo en pantalla), `tutorial` (la ✕ sube 10 px en pantalla baja), `textos-caben` (letra nueva del tendero y árabe centrado), `shop`, `cuidados`, `caballos`, `ovejas3d`, `joystick`, `cruz-enfermo` y `lecciones`.
 - **Cortadas sin resultado el 26:** `cuidados`, `leon3d-malito`, `sasha-malita` y `cruz-enfermo`.
 - **Repetir:** `clinica3d` (pasó con los dibujos de muestra), `cuidadora3d` (el mando falló una vez con el PC cargado) y `cerdos3d` (Churro).
 - **Por las bocas nuevas (28), sin lanzar:** `cebras3d`, `jirafas3d`, `monta3d` (el trote tiene dibujos nuevos) y `cerdos3d`. Con los dibujos nuevos ya pasaron `cabras3d` (10), `ovejas3d` (3) y `caballos3d` (3), antes de que David pidiera dejarlas para el final.
@@ -193,7 +193,8 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 ### Visto por Claude al preparar las láminas (2026-12-28), para el bloque que toque
 
 - **La página se cerró sola una vez** en el Chrome de pruebas, tras saltar por siete zonas seguidas, con la imagen al doble. Al entrar de nuevo y mirar solo dos zonas no pasó. Causa sin saber; puede ser la memoria: mirarlo al medir en el móvil.
-- **Mapa tras comprar:** con otra cabra y un panda comprados en la misma visita (desde un guion, no a mano), solo parpadeó el panda. Mirar si es a propósito, por estar las cabras al lado de la tienda, o un fallo.
+- **Mapa tras comprar:** visto el 29: no es un fallo. Comprando en la tienda otra cabra y un panda en la misma visita, parpadean los dos. Lo de antes salió de un guion; no se sabe qué hizo distinto, quizá compró sin pasar por la tienda.
+- **Pendiente: en árabe no se ven los nombres del parque** (tienda, clínica, tablón y recintos cerrados). Medido el 29: su dibujo sale vacío; en español, no. Causa probable: Phaser coloca mal el texto de derecha a izquierda cuando se pinta con más resolución (`setResolution(4)`). Se usa en `Board`, `ClinicBuilding`, `ShopBuilding`, `Decor`, `Park3d` y `Pens`.
 - **La cruz de la clínica** (David dijo que sí a suavizarla, 28) **tiene los bordes a escalones** en el aviso de aprender (se pinta con líneas, `ui/clinicCross.ts`), junto a dibujos suaves. Suavizarla en todos los sitios donde sale. **Hecho el 2026-12-29** (bloque 6).
 
 ## Decidido por David (no volver a preguntarlo)
