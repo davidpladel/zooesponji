@@ -792,9 +792,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Para pruebas: un visitante aparece delante de la puerta del recinto y entra a acariciar. */
-  sendVisitorInside(penId: PenId): boolean {
+  sendVisitorInside(penId: PenId, who?: string): boolean {
     const tile = this.gateApproachTile(penId);
-    return tile ? this.visitors.sendInside(tileCenter(tile, TILE_SIZE), penId) : false;
+    return tile ? this.visitors.sendInside(tileCenter(tile, TILE_SIZE), penId, who) : false;
   }
 
   /** Para pruebas: caballos que han montado los visitantes, y paseos en marcha. */

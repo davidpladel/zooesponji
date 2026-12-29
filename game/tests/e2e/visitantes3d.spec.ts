@@ -31,7 +31,7 @@ const follow = (page: Page, who: string): Promise<void> =>
   }, who);
 const one = (page: Page, who: string) => page.evaluate((name) => window.__ZOO__!.visitors3d().find((v) => v.who === name)!, who);
 
-test('son 26 distintos, miran hacia donde van y los grupos no se separan en 20 s', async ({ page }) => {
+test('son 28 distintos, miran hacia donde van y los grupos no se separan en 20 s', async ({ page }) => {
   const errors = await start(page);
   await follow(page, 'grupo-nina');
   await expect.poll(async () => (await one(page, 'grupo-nina')).shown, { timeout: 30_000 }).toBe(true);
@@ -55,7 +55,7 @@ test('son 26 distintos, miran hacia donde van y los grupos no se separan en 20 s
     }
     return { who: first.map((v) => v.who), wrong, apart, classic };
   });
-  expect(new Set(seen.who).size).toBe(26);
+  expect(new Set(seen.who).size).toBe(28);
   expect(seen.wrong).toBe(0);
   expect(seen.classic).toBe(0);
   expect(seen.apart).toBeLessThan(96);
@@ -70,6 +70,39 @@ test('los abuelos van a un banco, se sientan y se levantan', async ({ page }) =>
   await expect.poll(async () => (await one(page, 'mayores-ella')).frame, { timeout: 15_000 }).toMatch(/^sienta-/);
   expect((await one(page, 'mayores-el')).pose).toBe('sentado');
   await expect.poll(async () => (await one(page, 'mayores-ella')).walking, { timeout: 60_000 }).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('los dos niños que van juntos: van de la mano andando, con su hoja', async ({ page }) => {
+  const errors = await start(page);
+  // El sorteo de darse la mano sale siempre que sí: la prueba no depende del azar.
+  await page.evaluate(() => {
+    const world = (window as unknown as Lab).__GAME__.scene.getScene('World') as unknown as { visitors: { crowd: { parties: { members: { card: { who: string } }[]; hands: { next(): boolean } }[] } } };
+    world.visitors.crowd.parties.find((p) => p.members[0]!.card.who === 'duo3-nino')!.hands.next = () => true;
+  });
+  await follow(page, 'duo3-nino');
+  await expect.poll(async () => (await one(page, 'duo3-nino')).shown, { timeout: 30_000 }).toBe(true);
+  await page.waitForFunction(() => {
+    const pair = window.__ZOO__!.visitors3d().filter((v) => v.who.startsWith('duo3-'));
+    return pair.length === 2 && pair.every((v) => v.shown && v.walking && v.frame?.startsWith('mano|')) && pair[0]!.frame === pair[1]!.frame;
+  }, undefined, { timeout: 90_000 });
+  expect(errors).toEqual([]);
+});
+
+test('los dos niños en el establo: si sube uno, el otro espera al lado', async ({ page }) => {
+  const errors = await start(page);
+  await page.evaluate(async () => {
+    await window.__ZOO__!.addCoins(5000);
+    if (!(await window.__ZOO__!.buy('establo'))) throw new Error('No se ha podido comprar el establo');
+  });
+  expect(await page.evaluate(() => window.__ZOO__!.sendVisitorInside('establo', 'duo3-nino'))).toBe(true);
+  await follow(page, 'duo3-nino');
+  await page.waitForFunction(() => {
+    const poses = window.__ZOO__!.visitors3d().filter((v) => v.who.startsWith('duo3-')).map((v) => v.pose).sort();
+    return poses.join() === 'espera,monta';
+  }, undefined, { timeout: 60_000 });
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.visitorRidesNow()), { timeout: 60_000 }).toBe(0);
+  await expect.poll(async () => (await one(page, 'duo3-nino')).shown && (await one(page, 'duo3-nina')).shown).toBe(true);
   expect(errors).toEqual([]);
 });
 

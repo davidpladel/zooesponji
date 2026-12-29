@@ -10,23 +10,31 @@ const kinds = (names: string[]): string[] => names.map((n) => n.replace(/\d$/, '
 
 describe('fichas', () => {
   const people = PARTIES.flatMap((p) => p.rows.flat());
-  it('son 26 y dos cuidadores, sin repetir', () => {
-    expect(people).toHaveLength(26);
-    expect(new Set([...people, ...STAFF].map((p) => p.who)).size).toBe(28);
+  it('son 28 y dos cuidadores, sin repetir', () => {
+    expect(people).toHaveLength(28);
+    expect(new Set([...people, ...STAFF].map((p) => p.who)).size).toBe(30);
   });
-  it.each([[26, 26], [17, 17], [14, 14]])('con tope %i salen %i, y ningún grupo se parte', (max, total) => {
+  it.each([[28, 28, 6], [26, 26, 6], [17, 17, 6], [15, 15, 5], [14, 14, 5]])('con tope %i salen %i, y ningún grupo se parte', (max, total, groups) => {
     const out = partiesFor(max);
     expect(out.flatMap((p) => p.rows.flat())).toHaveLength(total);
     for (const p of out) expect(PARTIES).toContain(p);
-    expect(out.filter((p) => p.rows.flat().length > 1)).toHaveLength(5);
+    expect(out.filter((p) => p.rows.flat().length > 1)).toHaveLength(groups);
     expect(out[0]!.rows.flat()).toHaveLength(1);
   });
   it('solo el de la silla y el del bastón no montan', () => {
     expect(people.filter((p) => p.rides === false).map((p) => p.who).sort()).toEqual(['iker', 'wen']);
   });
-  it('los que se dan la mano son siempre los dos adultos', () => {
-    for (const p of PARTIES) if (p.couple !== undefined) expect(p.rows[p.couple]!.map((c) => c.child ?? false)).toEqual([false, false]);
-    expect(VISITORS_MAX).toBe(26);
+  it('se dan la mano dos adultos, o los dos niños que van juntos; nunca un adulto y un niño', () => {
+    for (const p of PARTIES) {
+      if (p.couple === undefined) continue;
+      const kids = p.rows[p.couple]!.map((c) => c.child ?? false);
+      expect(kids).toEqual(p.rows.flat().some((c) => c.who === 'duo3-nino') ? [true, true] : [false, false]);
+    }
+    expect(VISITORS_MAX).toBe(28);
+  });
+  it('los dos niños que van juntos: primero el más bajo, los dos montan y se sientan', () => {
+    const pair = PARTIES.find((p) => p.rows.flat().some((c) => c.who === 'duo3-nino'))!;
+    expect(pair.rows).toEqual([[{ who: 'duo3-nino', height: 23, child: true }, { who: 'duo3-nina', height: 29, child: true }]]);
   });
 });
 

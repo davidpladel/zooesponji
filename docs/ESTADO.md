@@ -18,7 +18,7 @@ la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-ani
 | Código y documentos de la 2.14.0 con todo nuevo | Rama `claude/3d-animals-game-fd2eec` | En GitHub. Lleva ya dentro los arreglos de `feat/release-2.14.0` (unión `9b67e77`) |
 | Arreglos de la 2.14.0 sueltos | Rama `feat/release-2.14.0` | 23 guardados solo en el PC; su contenido ya está en la rama 3D |
 | Dibujos, láminas y originales de Blender | Repo privado, `art-work/` | En GitHub hasta `abdadc9` |
-| Los 28 visitantes con las caras corregidas | Repo privado, `0724324` | Guardados **solo en el PC** |
+| Los 28 visitantes y los dos cuidadores, con todos los cambios del 29 | Repo privado, `8185bd8` | En GitHub (29) |
 | Láminas de bocas y `.blend` de visitantes | Repo privado, `art-work/bocas/` y `art-work/visitantes-3d/modelo/` | En GitHub (28) |
 | Copia local anterior a la limpieza de textos | `refs/respaldo/antes-de-limpiar` | Solo en el PC. **No se sube nunca** |
 
@@ -48,14 +48,14 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Cascadas, viento, fuentes, tableros, nidos, carritos | Sí | Sí | Aprobados el 28; el poste de flechas que sobraba, quitado el 29 (bloque 4) |
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Aprobados el 28, con seis cambios (bloque 3) |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Aprobados el 28; falta suavizar la cruz verde |
-| 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Caras, cejas y cómo andan, aprobadas el 28; las cuatro bocas y el velo, corregidos el 29, sin importar; dos niños nuevos, a falta de su sí |
+| 28 visitantes y los dos cuidadores | Sí; el 29, cinco corregidos y dos niños nuevos | Sí, importados el 29; sin ver aún en el juego | Caras, cejas y cómo andan, aprobadas el 28; bocas, velo y los dos niños (de la mano y a caballo), aprobados el 29 |
 | Repaso de bocas de 13 especies | Las seis que se salían, corregidas el 28 (cabras, cerdos, ovejas, caballos, cebras y jirafas); láminas nuevas | Sí, importadas el 28; en el móvil, sin ver | **Aprobadas el 29:** cabras, ovejas, caballos, cebras y jirafas. **Cerdos:** la lengua no se reconocía; rehecha el 29 y puesta para que David lo juegue, sin su visto bueno |
 
 Última cuenta de pruebas unitarias, según la sesión que las pasó el 26: 9.927 bien.
 
 ## Por dónde seguir, en orden
 
-1. **Visitantes:** mirar los dibujos nuevos, importarlos y verlos en el juego. Comprobar las cejas de la niña del gorro de oso y el borde del velo.
+1. **Visitantes:** verlos en el juego, ya con los 28. Comprobar las cejas de la niña del gorro de oso, el borde del velo y los dos niños de la mano y a caballo.
 2. **Bocas:** corregidas las seis especies el 28 y aprobadas cinco el 29; la lengua nueva de los cerdos, puesta para que David lo juegue, sin su visto bueno. Después, la risa de Churro en el baño.
 3. **Delfines en el libro:** los textos se quedan como están («gris azulada» y «gris oscura»). Lo que cambia es el dibujo, a grises (David, 28; bloque 2). `textos_libro.py` ya no se aplica.
 4. **Nada antiguo a la vista:** la prueba que recorre todas las pantallas, quitar los dibujos sin uso (también `pet-luna.png`) y medir cuánto pesa la app.
@@ -67,6 +67,8 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 ### Pruebas de juego que faltan
 
 - **Escritas y sin lanzar:** `visitantes3d`, `cosas3d`, `tienda3d`, `acuario3d`, `luna3d`, `pavos-ardillas-3d` y lo nuevo de `trepar`.
+- **Visitantes (29), sin lanzar:** en `visitantes3d`, la cuenta de 28 y dos casos nuevos: los dos niños de la mano, y uno monta mientras el otro espera (piden los dibujos importados).
+- **Unitaria que puede pasarse de tiempo:** en `crowd3d.test.ts`, «cinco minutos de paseo» tarda unos 4 s y, con el PC muy cargado, pasa del tope de 5 s. No es por ser 28: con 26 tardaba lo mismo. No se ha tocado; si falla solo por tiempo, repetirla con el PC libre.
 - **Parque, bloque 4 (29), sin lanzar:** `nada-antiguo` (nueva). Por tocar lo mismo, repetir `memoria3d`, `leon3d`, `clinica3d`, `cerdos3d`, `elefantes3d`, `monta3d`, `tienda3d` y `parque3d`.
 - **Libro y carteles, bloque 5 (29), sin lanzar:** `carteles-libro` (nueva) y el paso «carteles» de `textos-caben`. Por tocar lo mismo, repetir `mapa`, `caballos`, `shop`, `polish`, `zoo-grande` y `carteles`.
 - **Bloque 3 (29), sin lanzar:** `conejo3d` (nueva; pide los dibujos importados). Cuando estén los dibujos nuevos, repetir `gallinas3d`, `cosas3d`, `pavos-ardillas-3d` y `cabras3d` (la del conejo).
@@ -87,7 +89,7 @@ cuatro delfines grises, Miga y Kiko, el conejo, las manos, el candado, la tirita
 
 1. ~~**Bocas de las seis especies** (bloque 1).~~ Hecha el 28. Fueron 899 dibujos y una hora y media de Blender. David aprobó cinco especies el 29; la lengua de los cerdos se rehízo ese día (35 dibujos) y falta que la vea.
 2. **Interiores y delfines grises** (bloque 2): muestra para David y, con su sí, la tanda.
-3. **Visitantes:** los cambios del bloque 1, hechos el 29. De los dos niños nuevos, la lámina; sus hojas, con el sí de David.
+3. ~~**Visitantes:** los cambios del bloque 1 y las hojas de los dos niños nuevos.~~ Hechos y aprobados el 29.
 4. **Cosas pequeñas, pavo, Miga y Kiko** (bloque 3): muestra y tanda.
 
 Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de código. Al final, «Por dónde seguir», del punto 4 en adelante.
@@ -103,6 +105,7 @@ Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de
 ### Por ver en el A52
 
 - [ ] Fluidez y memoria con todo a la vez: visitantes, acuario con los cuatro delfines y paseo largo por todo el zoo (en el PC la página se cerró sola una vez).
+- [ ] Memoria de los visitantes. Simulada el 29 (24 paseos de 2 minutos, solo sus dibujos, sin caballos): con 28, media de 11 MB y pico de 59; sin los dos niños, 10 y 54. El pico sale cuando coincide mucha gente cerca.
 - [ ] Que los visitantes se distingan, y las rayas de las cebras no parpadeen y las jirafas se vean nítidas.
 - [ ] Tamaños pequeños: ardillas, Pío y los carteles del mapa.
 - [ ] Luna andando y jugando.
@@ -125,7 +128,7 @@ Los tres fallos graves que encontró Astra (ya estaban en la 2.13.0) están arre
 Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca nada.
 
 **Bloque 1 · Bocas y velo, con Blender** (2026-12-28)
-- **Hecho el 2026-12-29:** las cuatro bocas y el velo, con todas sus hojas, y la lámina de los dos niños (`duo3-nina` y `duo3-nino`). Láminas en el repo privado, `art-work/visitantes-3d/cambios/`. **Falta:** que David las vea, las hojas de los dos niños, **importar los dibujos al juego** y pasar de 26 a 28 en el código. Lista en la [spec de visitantes](superpowers/specs/2026-12-25-visitantes-3d-design.md) › «Cambios del 2026-12-29».
+- **Hecho el 2026-12-29 y aprobado por David:** las cuatro bocas, el velo y los dos niños (`duo3-nina` y `duo3-nino`), con todas sus hojas importadas, y el paso de 26 a 28 en el código. **Falta:** verlos en el juego, las pruebas de juego y medir en el A52. Detalles en la [spec de visitantes](superpowers/specs/2026-12-25-visitantes-3d-design.md) › «Cambios del 2026-12-29».
 - Cuatro muñecos tienen solo una raya por boca (`boca="cerrada"` en `visitantes_juego.py`): `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`. Ponerles la misma que al resto de niños y hombres (`"sonrisa"`), y volver a sacar todas sus hojas, también de la mano y a caballo.
 - **Dos niños visitantes más, que van juntos por el zoo** (David, 28): pasan de 26 a 28. Mismo estilo que los demás, boca incluida; lámina para David antes de ponerlos. Repasar la memoria, las pruebas que cuentan 26 y la spec de visitantes.
 - `laila`: que no asome piel por detrás del borde del velo; de paso, quitar las motitas oscuras de debajo de la barbilla.

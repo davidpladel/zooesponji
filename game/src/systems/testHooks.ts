@@ -372,8 +372,8 @@ export interface ZooTestApi {
   residentScreenPos(residentId: string): Vec | null;
   keeperInPen(penId: PenId): boolean;
   visitorsInPen(penId: PenId): number;
-  /** Un visitante aparece delante de la puerta del recinto y entra a acariciar. */
-  sendVisitorInside(penId: PenId): boolean;
+  /** Un visitante aparece delante de la puerta del recinto y entra a acariciar. Con la vista nueva, `who` (y los suyos). */
+  sendVisitorInside(penId: PenId, who?: string): boolean;
   petHearts(): number;
   goToTile(x: number, y: number): boolean;
   artMode(): boolean;
@@ -731,7 +731,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     // Con getScene: se consulta también con el mundo en pausa (ventana de comer abierta).
     keeperInPen: (penId) => game.scene.getScene<WorldScene>('World').keeperInPen(penId),
     visitorsInPen: (penId) => activeScene<WorldScene>('World')?.visitorsInPen(penId) ?? 0,
-    sendVisitorInside: (penId) => activeScene<WorldScene>('World')?.sendVisitorInside(penId) ?? false,
+    sendVisitorInside: (penId, who) => activeScene<WorldScene>('World')?.sendVisitorInside(penId, who) ?? false,
     petHearts: () => activeScene<WorldScene>('World')?.petHearts() ?? 0,
     goToTile: (x, y) => activeScene<WorldScene>('World')?.goToTile(x, y) ?? false,
     artMode: () => getArt() !== null,

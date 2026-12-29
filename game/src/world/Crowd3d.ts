@@ -45,7 +45,7 @@ export const inView = (scene: Phaser.Scene) => (at: Vec): boolean => rectContain
 export const fromView = (scene: Phaser.Scene, at: Vec): number => rectsDistance(scene.cameras.main.worldView, { x: at.x, y: at.y, width: 0, height: 0 });
 
 /**
- * Los 26 visitantes del parque nuevo. Quién va con quién y qué hace lo decide `core/crowd3d.ts`; aquí se visten. Un grupo sale cuando
+ * Los 28 visitantes del parque nuevo. Quién va con quién y qué hace lo decide `core/crowd3d.ts`; aquí se visten. Un grupo sale cuando
  * están las hojas de todos: mientras tanto pasea sin verse. Sin dibujos (GitHub), no hay nadie.
  */
 export class Crowd3d {
@@ -139,9 +139,9 @@ export class Crowd3d {
     return this.actors.filter((a) => rectContains(area, a.member.pos)).length;
   }
 
-  /** Para pruebas: el primero, que va suelto, aparece en `from` y entra a acariciar. */
-  sendInside(from: Vec, penId: PenId): boolean {
-    const party = this.crowd.parties[0];
+  /** Para pruebas: el primero, que va suelto (o `who` y los suyos), aparece en `from` y entra a acariciar. */
+  sendInside(from: Vec, penId: PenId, who?: string): boolean {
+    const party = who === undefined ? this.crowd.parties[0] : this.crowd.parties.find((p) => p.members.some((m) => m.card.who === who));
     const pet = this.crowd.pettingOf(penId);
     if (!party || !pet || party.members.some((m) => m.riding)) return false;
     party.place(from);

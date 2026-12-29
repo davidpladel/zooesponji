@@ -20,7 +20,7 @@ export interface PartyCard {
   rows: readonly (readonly VisitorCard[])[];
   /** Px de pantalla por segundo. */
   speed: number;
-  /** Quienes se dan la mano: la fila de los dos adultos. */
+  /** La fila que se da la mano: dos adultos, o los dos niños que van solos. */
   couple?: number;
 }
 
@@ -30,7 +30,7 @@ const WALK = 28;
 const alone = (card: VisitorCard): PartyCard => ({ rows: [[card]], speed: WALK });
 const couple = (a: VisitorCard, b: VisitorCard, speed = WALK): PartyCard => ({ rows: [[a, b]], speed, couple: 0 });
 
-/** En orden de llegada: uno suelto (el que usan las pruebas), los cinco grupos y el resto de sueltos. */
+/** En orden de llegada: uno suelto (el que usan las pruebas), los seis grupos y el resto de sueltos. */
 export const PARTIES: readonly PartyCard[] = [
   alone(kid('amara', 27)),
   { rows: [[kid('grupo-nino', 19), kid('grupo-nina', 30)], [one('grupo-mujer', 36), one('grupo-hombre', 40)]], speed: WALK, couple: 1 },
@@ -39,6 +39,8 @@ export const PARTIES: readonly PartyCard[] = [
   // Los abuelos, a su paso.
   couple(one('mayores-ella', 32), one('mayores-el', 36), 22),
   { rows: [[kid('trio-nino', 22)], [one('trio-mujer', 35), one('trio-hombre', 39)]], speed: WALK, couple: 1 },
+  // Dos niños que van juntos: primero el más bajo, que así no queda tapado.
+  couple(kid('duo3-nino', 23), kid('duo3-nina', 29)),
   alone(kid('volantes', 28)),
   alone(kid('iker', 26, { rides: false, chair: true })),
   alone(one('laila', 37)),
@@ -54,7 +56,7 @@ export const PARTIES: readonly PartyCard[] = [
 ];
 
 /** Visitantes a la vez en el parque nuevo (los cuidadores, aparte). */
-export const VISITORS_MAX = 26;
+export const VISITORS_MAX = 28;
 
 /** Los que salen con ese tope: por orden, y sin partir ningún grupo. */
 export function partiesFor(max: number): PartyCard[] {

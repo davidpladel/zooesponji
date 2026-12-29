@@ -10,7 +10,7 @@ import { penSpace } from '../../src/core/flock';
 import { withPenInteriors } from '../../src/core/penGrid';
 import { createGrid, findPath, isWalkable, type WalkGrid } from '../../src/core/pathfinding';
 import { readEnclosures, readProps, readWater, type TiledMap } from '../../src/core/tiledmap';
-import { HAND_APART, PARTIES, partiesFor, type PartyCard } from '../../src/data/visitors3d';
+import { HAND_APART, PARTIES, partiesFor, VISITORS_MAX, type PartyCard } from '../../src/data/visitors3d';
 
 const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const T = 16;
@@ -18,7 +18,8 @@ const RATIO = 0.68;
 const MS = 32;
 const dist = (a: Vec, b: Vec): number => Math.hypot(a.x - b.x, a.y - b.y);
 const cardOf = (who: string): PartyCard => PARTIES.find((p) => p.rows.flat().some((c) => c.who === who))!;
-const COUPLES = ['duo-mujer', 'duo2-rizos', 'mayores-ella'];
+const KIDS = 'duo3-nino';
+const COUPLES = ['duo-mujer', 'duo2-rizos', 'mayores-ella', KIDS];
 const TEAM = 'grupo-nina';
 const at = (x: number, y: number): Vec => tileCenter({ x, y }, T);
 
@@ -27,7 +28,8 @@ const elbow = (width: number): WalkGrid => createGrid(40, 40, (x, y) => (y >= 2 
 const nowOf = (grid: WalkGrid, rest: Partial<PartyNow> = {}): PartyNow => ({ grid, tile: T, ratio: RATIO, doors: [], keeper: null, seen: () => true, calm: false, handsReady: false, ...rest });
 const routeOf = (grid: WalkGrid, from: Vec, to: Vec): Vec[] => findPath(grid, worldToTile(from, T), worldToTile(to, T))!.map((t) => tileCenter(t, T));
 const onPath = (grid: WalkGrid, m: Member): boolean => { const t = worldToTile(m.pos, T); return isWalkable(grid, t.x, t.y); };
-const kidsSafe = (p: Party): boolean => p.members.filter((m) => m.card.child && !m.riding).every((k) => p.members.some((a) => !a.card.child && dist(a.pos, k.pos) <= 48));
+/** Cada niño, con un adulto de los suyos cerca; los dos que van sin adultos, cerca el uno del otro. */
+const kidsSafe = (p: Party): boolean => p.members.every((m) => m.card.child) ? p.members.some((m) => m.riding) || dist(p.members[0]!.pos, p.members.at(-1)!.pos) <= 48 : p.members.filter((m) => m.card.child && !m.riding).every((k) => p.members.some((a) => !a.card.child && dist(a.pos, k.pos) <= 48));
 
 describe('andar juntos', () => {
   it.each(COUPLES)('%s: al lado en los dos tramos, nunca por el césped ni uno encima del otro', (who) => {
@@ -51,9 +53,9 @@ describe('andar juntos', () => {
     }
   });
 
-  it('de lado, quien es más bajo va por abajo de la pantalla', () => {
+  it.each(['mayores-ella', KIDS])('%s: de lado, quien es más bajo va por abajo de la pantalla', (who) => {
     const grid = elbow(2);
-    const p = new Party(cardOf('mayores-ella'), at(3, 2), seeded(4));
+    const p = new Party(cardOf(who), at(3, 2), seeded(4));
     p.go(routeOf(grid, at(3, 2), at(25, 2)), { kind: 'paseo' });
     for (let i = 0; i < 200; i++) p.update(MS, nowOf(grid));
     expect(p.members[0]!.pos.y).toBeGreaterThan(p.members[1]!.pos.y + 10);
@@ -167,7 +169,7 @@ describe('de la mano', () => {
     }
     return held;
   };
-  it.each([...COUPLES, TEAM, 'trio-nino'])('%s: de vez en cuando, y siempre los dos adultos', (who) => {
+  it.each([...COUPLES, TEAM, 'trio-nino'])('%s: de vez en cuando, y siempre los dos', (who) => {
     expect(stroll(who)).toBeGreaterThan(60);
   });
   it('sin la hoja de los dos, en el tutorial o cruzando una puerta, no', () => {
@@ -227,7 +229,7 @@ const world = (name: string) => {
 };
 const worlds = { zoo: world('zoo'), 'zoo-grande': world('zoo-grande') };
 const calmNow = (rest: Partial<CrowdNow> = {}): CrowdNow => ({ keeper: null, seen: () => true, calm: false, ...rest });
-const crowdIn = (name: keyof typeof worlds, seed: number, cards: readonly PartyCard[] = partiesFor(26)): Crowd => {
+const crowdIn = (name: keyof typeof worlds, seed: number, cards: readonly PartyCard[] = partiesFor(VISITORS_MAX)): Crowd => {
   const w = worlds[name];
   const c = new Crowd(w.map, cards, seeded(seed));
   c.setGrid(w.grid);
@@ -293,7 +295,7 @@ describe.each(['zoo', 'zoo-grande'] as const)('en el mapa %s', (name) => {
   });
 
   it.each([0, 1, 2, 3])('con %i dentro de la granja: solo entran los que caben', (inside) => {
-    for (const [who, size] of [['duo-mujer', 2], ['trio-nino', 3], [TEAM, 3], ['kofi', 1]] as const) {
+    for (const [who, size] of [['duo-mujer', 2], [KIDS, 2], ['trio-nino', 3], [TEAM, 3], ['kofi', 1]] as const) {
       const singles = PARTIES.filter((p) => p.rows.flat().length === 1 && p !== cardOf('kofi')).slice(0, inside);
       const crowd = crowdIn(name, 3, [cardOf(who), ...singles]);
       const pet = pettings[0]!;
@@ -346,6 +348,7 @@ describe('ante una jaula', () => {
     const line = (who: string) => fenceOrder(cardOf(who).rows.flat().map((card) => ({ card }))).map((p) => p.card.child ?? false);
     expect(line('trio-nino')).toEqual([false, true, false]);
     expect(line('duo-mujer')).toEqual([false, false]);
+    expect(line(KIDS)).toEqual([true, true]);
   });
 });
 
@@ -363,8 +366,8 @@ describe('montar', () => {
     const { crowd, party } = inPen(who);
     expect(crowd.rider(party.members[0]!.pos, 30)).toBeNull();
   });
-  it.each([0, 1])('la pareja: sube la persona %i y la otra espera mirándola; no se van hasta que baja, y luego se juntan', (i) => {
-    const { crowd, party } = inPen('duo-mujer');
+  it.each([['duo-mujer', 0], ['duo-mujer', 1], [KIDS, 0], [KIDS, 1]] as const)('%s: sube la persona %i y la otra espera mirándola; no se van hasta que baja, y luego se juntan', (who, i) => {
+    const { crowd, party } = inPen(who);
     const rider = party.members[i]!;
     const other = party.members[1 - i]!;
     expect(party.canRide(rider)).toBe(true);
@@ -378,8 +381,8 @@ describe('montar', () => {
     for (let k = 0; k < 400; k++) crowd.update(MS, calmNow());
     expect(dist(rider.pos, other.pos)).toBeLessThan(40);
   });
-  it('la pareja puede montar a la vez; el grupo, de uno en uno', () => {
-    const pair = inPen('duo-mujer').party;
+  it.each(['duo-mujer', KIDS])('%s: pueden montar los dos a la vez; el grupo, de uno en uno', (who) => {
+    const pair = inPen(who).party;
     pair.mount(pair.members[0]!);
     expect(pair.canRide(pair.members[1]!)).toBe(true);
     pair.mount(pair.members[1]!);
@@ -443,8 +446,8 @@ describe('bancos', () => {
     for (let i = 0; i < 60; i++) crowd.update(50, calmNow());
     return { crowd, party, bench };
   };
-  it('la pareja se sienta mirando al camino y se levanta a la vez', () => {
-    const { crowd, party, bench } = sit('mayores-ella');
+  it.each(['mayores-ella', KIDS])('%s: se sientan mirando al camino y se levantan a la vez', (who) => {
+    const { crowd, party, bench } = sit(who);
     for (const m of party.members) expect(m).toMatchObject({ pose: 'sentado', facing: bench.faces, bench });
     let together = true;
     for (let i = 0; i < 400 && party.members.some((m) => m.pose === 'sentado'); i++) {
