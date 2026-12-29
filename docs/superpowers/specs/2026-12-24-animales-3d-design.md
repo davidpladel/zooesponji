@@ -125,9 +125,9 @@ Tamaños y colores, bien. Dos no: «no parecen de verdad».
 - [ ] **Kiko:** que sea un gallo. Lo que se ve hoy (lectura de Claude): cuerpo liso, como de plástico, con los colores a bloques y la cola de tiras planas. Propuesta: plumas en el cuello, el pecho y el ala, y cola de plumas curvas con volumen.
 - [ ] Mirar fotos de los dos antes, y una muestra para David antes de sacar todas las hojas: recinto, comer, clínica, cura y retrato del libro. Que Pepa y Clo sigan pareciendo de la misma familia.
 
-**Muestra hecha el 2026-12-29, a falta de la respuesta de David** (repo privado, `art-work/bloque3/laminas/`, `7-miga.png` y `8-kiko.png`): cuatro posturas de cada uno, el retrato del libro y su tamaño en el parque. Las casillas se marcan con las hojas hechas.
+**Puestos en el juego el 2026-12-29, en todas sus hojas y en el libro, para que David los juegue, sin su visto bueno** (muestra en el repo privado, `art-work/bloque3/laminas/`, `7-miga.png` y `8-kiko.png`): cuatro posturas de cada uno, el retrato del libro y su tamaño en el parque.
 
-- **Miga:** cuerpo de una pieza con miles de hilos de plumón, copete suelto, ala y cola que se distinguen, y pantalones. Los mismos colores y los ojos azules.
+- **Miga:** cuerpo de una pieza con miles de hilos de plumón, copete suelto, ala y cola que se distinguen, y pantalones. Los mismos colores y los ojos azules. Por la cara, plumón corto: lisa parecía una careta.
 - **Kiko:** plumas una a una: gola dorada, escamas verdes en el pecho, ala con su banda verde y cola de plumas curvas. Cresta de una pieza y la cara roja, como los gallos de verdad. Los mismos colores.
 - Pepa y Clo no cambian: mismo pico, ojos y patas que ellos.
 

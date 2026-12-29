@@ -71,7 +71,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 - **Unitaria que puede pasarse de tiempo:** en `crowd3d.test.ts`, «cinco minutos de paseo» tarda unos 4 s y, con el PC muy cargado, pasa del tope de 5 s. No es por ser 28: con 26 tardaba lo mismo. No se ha tocado; si falla solo por tiempo, repetirla con el PC libre.
 - **Parque, bloque 4 (29), sin lanzar:** `nada-antiguo` (nueva). Por tocar lo mismo, repetir `memoria3d`, `leon3d`, `clinica3d`, `cerdos3d`, `elefantes3d`, `monta3d`, `tienda3d` y `parque3d`.
 - **Libro y carteles, bloque 5 (29), sin lanzar:** `carteles-libro` (nueva) y el paso «carteles» de `textos-caben`. Por tocar lo mismo, repetir `mapa`, `caballos`, `shop`, `polish`, `zoo-grande` y `carteles`.
-- **Bloque 3 (29), sin lanzar:** `conejo3d` (nueva; pide los dibujos importados). Cuando estén los dibujos nuevos, repetir `gallinas3d`, `cosas3d`, `pavos-ardillas-3d` y `cabras3d` (la del conejo).
+- **Bloque 3 (29), sin lanzar:** `conejo3d` (nueva). Por los dibujos nuevos, repetir `gallinas3d`, `cosas3d`, `pavos-ardillas-3d` y `cabras3d` (la del conejo).
 - **Guardado seguro (29), sin lanzar:** `guardado` (nueva: guardar, cerrar y reabrir, también en el zoo grande) y la de la partida de la 2.12.0 en `acuario`.
 - **Para quien no lee, bloque 6 (29), sin lanzar:** `sin-leer` (nueva) y las cambiadas `board`, `mapa` y `tutorial`: el tablón ya no se abre al pisar su casilla, por decisión de David. Por tocar lo mismo, repetir `guia` (también por el bocadillo del borde, movido el 29 tras verlo en pantalla), `tutorial` (la ✕ sube 10 px en pantalla baja), `textos-caben` (letra nueva del tendero y árabe centrado), `shop`, `cuidados`, `caballos`, `ovejas3d`, `joystick`, `cruz-enfermo` y `lecciones`.
 - **Cortadas sin resultado el 26:** `cuidados`, `leon3d-malito`, `sasha-malita` y `cruz-enfermo`.
@@ -160,9 +160,9 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Candado abierto: no parece bien hecho; rehacerlo.
 - Pavo con la cola abierta: ojos abiertos al empezar, no cerrados todo el rato.
 - **Miga y Kiko no parecen de verdad** (David). Rehacerlos en todas sus hojas y en el retrato del libro, con muestra antes para David. Detalle en la [spec de animales](superpowers/specs/2026-12-24-animales-3d-design.md) › «Cambios de David al ver los animales juntos».
-- **Muestra hecha el 2026-12-29, a falta de la respuesta de David.** Láminas en el repo privado, `art-work/bloque3/laminas/`; qué se propone y qué tiene que elegir, en la spec de todo nuevo › «Muestra del bloque 3».
-- **Código del conejo que se mueve, hecho el 2026-12-29.** Faltan los dibujos nuevos de todo el bloque, a la espera de Blender: hasta entonces sale el conejo de antes, quieto. Se sacan sin esperar a David, para que decida jugando; de momento, tirita A y mano
-  que señala A. La versión anterior de cada cosa, y cómo volver a ella, en el repo privado (`art-work/bloque3/LEEME.md`).
+- **Puesto para que David lo juegue, sin su visto bueno** (2026-12-29): conejo, tirita A, caritas, mano que señala A, la que saluda, candado abierto, pavo, Miga y Kiko. No ha visto la muestra: decide jugando. Láminas en el repo privado, `art-work/bloque3/laminas/`; qué se propone y qué tiene que elegir, en la spec de todo nuevo › «Muestra del bloque 3».
+- **Código del conejo que se mueve, hecho el 2026-12-29.** Capturas de todo el bloque en el juego, en el repo privado, `art-work/bloque3/en-el-juego/`. **No se ven hoy en ninguna pantalla** el candado abierto (nadie lo usa) ni la mano que saluda (el tendero nuevo saluda con la suya): solo en las láminas.
+  La versión anterior de cada cosa, y cómo volver a ella, en el repo privado (`art-work/bloque3/LEEME.md`).
 
 **Bloque 4 · Parque** (2026-12-28)
 - **Hecho el 2026-12-29; falta que David lo vea.** Mientras carga un animal, o si su dibujo falla, se ve su figurita: el mismo animal nuevo, quieto. Cómo quedó, en la [spec de todo nuevo](superpowers/specs/2026-12-26-todo-nuevo-design.md) › «Mientras carga un animal».

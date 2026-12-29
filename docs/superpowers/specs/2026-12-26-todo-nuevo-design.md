@@ -153,7 +153,7 @@ Mandan sobre las tablas de los paquetes A, B y C. Lo que no sale aquí está apr
 
 ### Muestra del bloque 3 (2026-12-29)
 
-**Hecha, a falta de la respuesta de David.** Láminas en el repo privado, `art-work/bloque3/laminas/`, con el antes, el después y el tamaño del juego. Ni hojas completas ni nada importado. Qué se propone:
+**Puesta en el juego el 2026-12-29 para que David la juegue, sin su visto bueno:** no la ha visto. De momento, tirita A y mano que señala A. La versión anterior de cada cosa, y cómo volver a ella, en el repo privado (`art-work/bloque3/LEEME.md`). Láminas en el repo privado, `art-work/bloque3/laminas/`, con el antes, el después y el tamaño del juego. Qué se propone:
 
 - **Conejo:** agazapado, con las cuatro patas en el suelo, lomo redondo y rabito blanco. Al salir de amigo respira, olisquea, parpadea, mueve las orejas, da tres saltos y se pone de pie a saludar. Hoy el juego
   solo hace botar un dibujo quieto (`friendship`, en `FeedScene.ts`): ver «El conejo, en el juego», aquí abajo.
@@ -166,7 +166,7 @@ Mandan sobre las tablas de los paquetes A, B y C. Lo que no sale aquí está apr
   La cara cambia en sus 50 dibujos, no solo en los de la cola.
 - **Miga y Kiko:** en la [spec de animales](2026-12-24-animales-3d-design.md) › «Cambios de David al ver los animales juntos».
 
-**El conejo, en el juego** (código hecho el 2026-12-29; falta su hoja. `core/friend3d.ts`, `world/Friend3d.ts` y `friendship` en `FeedScene.ts`): aparece, da tres saltos a la vez que el animal, se arrima moviendo las orejas, se pone de pie,
+**El conejo, en el juego** (`core/friend3d.ts`, `world/Friend3d.ts` y `friendship` en `FeedScene.ts`): aparece, da tres saltos a la vez que el animal, se arrima moviendo las orejas, se pone de pie,
 saluda y se va. Su hoja, `conejo-amigo`, se pide al abrir la ventana de comer si el conejo está en la bandeja. Si no ha llegado, falla o le falta un dibujo, sale el conejo quieto que bota. La gallina sigue siendo un dibujo que bota.
 
 **Estadísticas (Matomo):** ninguna nueva. El niño hace lo mismo que antes, dar de comer el conejo, y eso ya se cuenta; aquí solo cambia el dibujo.
