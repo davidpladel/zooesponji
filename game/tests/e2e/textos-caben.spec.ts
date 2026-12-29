@@ -111,11 +111,8 @@ async function play(page: Page): Promise<void> {
 const CAPTURAS = process.env.ZOO_CAPTURAS;
 let shot: { dir: string; prefix: string; n: number } | null = null;
 
-/**
- * Botones con otro botón encima, en las mismas pantallas (2026-12-29). De momento **avisan y no hacen fallar la prueba**: salen al final del
- * informe. Cuando se haya mirado la primera tanda y no queden avisos falsos, se pasan a `out` como los textos.
- */
-const covered: string[] = [];
+/** El libro secreto sale encima de su propia estantería, y las dos cosas lo abren. */
+const ownBook = (p: { scene: string; by: string }): boolean => p.scene === 'Shop' && /📕|libro_secreto/u.test(p.by);
 
 /** Mide lo que se ve ahora (cuando acaban las animaciones de entrada) y apunta los problemas. */
 async function measure(page: Page, screen: string, out: string[]): Promise<void> {
@@ -135,7 +132,7 @@ async function measure(page: Page, screen: string, out: string[]): Promise<void>
   for (const p of findTextProblems(infos, { w, h })) {
     out.push(`${screen} › ${p.kind}: «${p.text.replace(/\s+/g, ' ')}» (${p.detail})`);
   }
-  for (const p of findCoveredButtons(touch)) covered.push(`${screen} › «${p.name.replace(/\s+/g, ' ')}» queda debajo de «${p.by.replace(/\s+/g, ' ')}» (${p.scene}, ${p.detail})`);
+  for (const p of findCoveredButtons(touch).filter((c) => !ownBook(c))) out.push(`${screen} › botón tapado: «${p.name.replace(/\s+/g, ' ')}» queda debajo de «${p.by.replace(/\s+/g, ' ')}» (${p.scene}, ${p.detail})`);
 }
 
 for (const lang of LANGUAGES) {
@@ -147,7 +144,6 @@ for (const lang of LANGUAGES) {
         test.setTimeout(600_000);
         page.setDefaultTimeout(20_000);
         const problems: string[] = [];
-        covered.length = 0;
         if (CAPTURAS) {
           shot = { dir: join(CAPTURAS, lang), prefix: sizeName, n: 0 };
           mkdirSync(shot.dir, { recursive: true });
@@ -427,8 +423,8 @@ for (const lang of LANGUAGES) {
         const dir = join(testInfo.project.outputDir, 'textos-caben');
         mkdirSync(dir, { recursive: true });
         const file = join(dir, `${lang}-${sizeName}.txt`);
-        writeFileSync(file, `${lang} ${sizeName} (${viewport.width}×${viewport.height})\n${problems.length ? problems.join('\n') : 'sin fallos'}\n\nBotones tapados (avisa, no falla): ${covered.length ? `\n${covered.join('\n')}` : 'ninguno'}\n`, 'utf8');
-        expect(problems.length, `fallos de textos: ver ${file}`).toBe(0);
+        writeFileSync(file, `${lang} ${sizeName} (${viewport.width}×${viewport.height})\n${problems.length ? problems.join('\n') : 'sin fallos'}\n`, 'utf8');
+        expect(problems.length, `fallos de textos o botones: ver ${file}`).toBe(0);
       });
     });
   }

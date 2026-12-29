@@ -124,11 +124,9 @@ Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de
 
 ### Medidor de botones tapados (2026-12-29)
 
-Va dentro de `textos-caben` y solo avisa. Hecho, con sus unitarias y los tipos; **sin lanzar en el navegador**: el PC estaba al 100 % con la web.
-
-- [ ] Con el PC libre, desde `game/`: `npx playwright test tests/e2e/textos-caben.spec.ts -g "los textos caben \(es," --workers=1`. Leer el final de los tres
-  informes (`test-results/textos-caben/es-*.txt`), arreglar lo que sea verdad, quitar los avisos falsos y, entonces, que haga fallar la prueba.
-  Antes del commit de la versión.
+Va dentro de `textos-caben` y hace fallar la prueba. Pasado en el PC en español (baja, alargada y tableta) y en árabe (baja): sin fallos de textos ni
+botones tapados. Un aviso falso, el libro secreto encima de su estantería, está anotado como excepción. Los demás idiomas los pasa GitHub con el commit
+de la versión.
 
 ### Guardado de partidas: hecho el 2026-12-29
 

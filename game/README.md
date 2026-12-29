@@ -63,7 +63,7 @@ Icono y ficha de Play (desde `game/store/`, Python + Pillow + numpy): `python ma
   lo marca como pequeño a propósito (mínimo 12 px en vez de 16). `?textos-largos` repite cada texto tres veces para
   comprobar que el medidor encuentra fallos.
 - **Medidor de botones** (2026-12-29): en las mismas pantallas que el de textos, apunta los botones que tienen otro botón encima de su centro
-  (`core/touchCheck.ts`, `systems/touchReport.ts`). Sale al final del mismo informe y, de momento, avisa sin hacer fallar la prueba. No ve los
+  (`core/touchCheck.ts`, `systems/touchReport.ts`). Sale en el mismo informe («botón tapado») y hace fallar la prueba. No ve los
   dibujos que tapan sin poderse tocar (un bocadillo, un globo) ni lo que solo roza el borde.
 - **Capturas de todas las pantallas por idioma:** `npm run capturas-idiomas` lanza `textos-caben.spec.ts` con
   `ZOO_CAPTURAS=<carpeta>`: cada pantalla que mide la guarda también como `<idioma>/<medida>-<nn>-<pantalla>.png`.
