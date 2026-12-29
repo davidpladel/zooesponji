@@ -14,10 +14,30 @@ export class UiText extends Phaser.GameObjects.Text {
   }
 
   override updateText(): this {
-    super.updateText();
+    this.centerRtl(() => super.updateText());
     // La textura del texto es propia de este objeto: se puede tocar su filtro sin afectar a nadie.
     this.frame.source.setFilter(Phaser.Textures.FilterMode.LINEAR);
     return this;
+  }
+
+  /** Phaser no centra las líneas escritas de derecha a izquierda (árabe): las pega todas a la derecha. Aquí se ponen en medio al pintarlas. */
+  private centerRtl(paint: () => void): void {
+    const { context, style } = this;
+    if (!style.rtl || style.align !== 'center') {
+      paint();
+      return;
+    }
+    const { fillText, strokeText } = context;
+    // En árabe, `x` es donde empieza la línea: su borde derecho.
+    const start = (line: string): number => Math.round((this.width - (this.padding.left ?? 0) - (this.padding.right ?? 0) + context.measureText(line).width) / 2);
+    context.fillText = (line, _x, y) => fillText.call(context, line, start(line), y);
+    context.strokeText = (line, _x, y) => strokeText.call(context, line, start(line), y);
+    try {
+      paint();
+    } finally {
+      context.fillText = fillText;
+      context.strokeText = strokeText;
+    }
   }
 }
 
