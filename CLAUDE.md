@@ -101,7 +101,7 @@ dominio y correo.
 - Antes de dar el AAB, se abre y se comprueban la fecha, la versión, los identificadores y la privacidad.
 - La web no se actualiza sola: pasos en `web/README.md`.
 - El commit de la versión lleva `[juego]` en el mensaje y GitHub pasa las pruebas de juego. Solo vale si es el último de
-  la subida y la subida toca `game/`. Se miran las 8 partes de `juego` acabadas: el verde de `rapida` no basta. Sin eso,
+  la subida y la subida toca `game/`. Se miran las 11 partes de `juego` acabadas: el verde de `rapida` no basta. Sin eso,
   no se saca.
 - GitHub no tiene los dibujos y se salta las pruebas que los necesitan (busca `test.skip` en `game/tests/e2e/`): esas se
   pasan en el PC, con el arte importado, antes de sacar versión.

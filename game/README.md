@@ -46,6 +46,8 @@ Icono y ficha de Play (desde `game/store/`, Python + Pillow + numpy): `python ma
   propio y lo cierran al acabar. **No pares ni reinicies el `npm run dev` mientras corren:** las páginas que estén
   cargando fallan con `ERR_CONNECTION_REFUSED`. Eso no es un fallo del juego: se vuelven a lanzar (pasó el
   2026-11-09).
+- **En GitHub** (`.github/workflows/game-ci.yml`), con `[juego]` en el mensaje del commit, van en 11 partes a la vez: 1 a 7, `textos-1` a
+  `textos-3` (`textos-caben`, la más larga, con todos los idiomas y medidas) y `juntas` (los archivos con `beforeAll`, enteros).
 - **De una en una** (`--workers=1`) si el PC está cargado o hay jugadores con IA en marcha.
 - **Tandas largas, con el juego abierto aparte y el resultado en archivos.** Para una tanda de más de unos minutos
   (como `textos-caben.spec.ts`), primero `npm run dev` en una ventana de PowerShell y, en otra, la prueba: así no
