@@ -5,6 +5,8 @@ import type { Facing } from '../core/facing';
 import type { Point } from '../core/pathfinding';
 import type { ShopInterior } from './ShopInterior';
 import { cosa } from '../ui/cosas';
+import { addUiText } from '../ui/text';
+import { inkStyle } from '../ui/theme';
 import { HUD_COIN } from '../ui/widgets';
 import { wrapStyle } from '../ui/wrap';
 import { placeClear, type Rect } from '../core/bubbleLayout';
@@ -144,9 +146,7 @@ export class Shopkeeper {
   say(message: string, ms: number): void {
     this.hideBubble();
     const s = this.interior.layout.scale;
-    const text = this.scene.add
-      .text(0, 0, message, { fontFamily: 'sans-serif', fontSize: `${Math.round(Math.max(16, 6.5 * s))}px`, color: '#4e342e', align: 'center', wordWrap: wrapStyle(110 * s) })
-      .setOrigin(0.5);
+    const text = addUiText(this.scene, 0, 0, message, { ...inkStyle(Math.round(Math.max(16, 6.5 * s))), align: 'center', wordWrap: wrapStyle(110 * s) }).setOrigin(0.5);
     const w = text.width + 12 * s;
     const h = text.height + 8 * s;
     const g = this.scene.add.graphics();
