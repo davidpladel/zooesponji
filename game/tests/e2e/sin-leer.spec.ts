@@ -77,6 +77,7 @@ test('el bocadillo del borde hace lo mismo que el botón de la tienda', async ({
 
 test('un animal, solo el más cercano, se para a esperarla y se le da de comer con un toque', async ({ page }) => {
   await startGame(page);
+  test.skip(!(await page.evaluate(() => window.__ZOO__!.artMode())), 'Sin los dibujos importados (GitHub) los animales no pasean');
   const gate = (await page.evaluate(() => window.__ZOO__!.gateApproachTile('cabra')))!;
   await walkTo(page, gate);
   // Gordi pasea: en cuanto pasa cerca de la puerta, se queda quieto.

@@ -77,7 +77,8 @@ El arte (packs de VectoRaith) **no está en este repositorio** por licencia. Par
 
 Sin `public/art/` el juego funciona con arte provisional (emojis y colores planos); así se ejecuta en GitHub Actions.
 Allí los animales no pasean, los visitantes no montan a caballo y las medidas cambian. Una prueba de juego que necesite
-los dibujos se salta con `test.skip(!artMode())` y su motivo, y se pasa en el PC antes de sacar versión.
+los dibujos se salta con `test.skip(!artMode())` y su motivo, y se pasa en el PC antes de sacar versión. Lo que se pide de `/art/` y no está responde
+404 (`vite-sin-arte.ts`, solo en `dev` y `preview`): así `manifest.ok()` dice la verdad y la prueba se salta en vez de fallar.
 
 - **Panda y pantera de los niños:** dejar `panda.png` / `pantera.png` (hojas 3×4 exportadas de Piskel) en `zooesponji-private/art-work/terminados/` y volver a ejecutar `npm run art:import`. Las filas deben ir en orden abajo, izquierda, derecha, arriba; si una hoja viene con otro orden, `overrideRows` en `art.config.json` lo corrige (la pantera lleva `[3, 1, 2, 0]`: su hoja tiene la vista de espaldas arriba).
 - **Qué se extrae de cada pack:** `art/art.config.json`.

@@ -176,7 +176,7 @@ test('cambiar de idioma con el caballo esperando: la montura siguiente va a su v
     await until(() => Z.horsesInStable().includes('canela'));
     Z.mount('canela', 'valla');
     await until(() => Z.riderSeated());
-    const art = await fetch('/art/manifest.json').then((m) => m.json(), () => ({}));
+    const art = await fetch('/art/manifest.json').then((m) => m.json()).catch(() => ({}));
     return { times: Z.keeperSpeed() / walking, trots: 'monta-cuidadora' in (art.dibujos3d ?? {}) };
   });
   // Con los dibujos en 3D, al trote; sin ellos (GitHub), como siempre.
