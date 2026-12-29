@@ -27,6 +27,8 @@ La versión sigue siendo 2.13.0 (17) en `package.json` y en Android: se cambia a
 ## Cómo se ve lo nuevo
 
 Apagado para todos. En desarrollo, `npm run dev` y `?vista=b&mapa=grande`. Para encenderlo hay que cambiar a la vez dos cosas de `game/src/core/vista.ts`: `GROUND_RATIO` y `zooMapFile`.
+Con ellas, en el mismo cambio (segunda revisión, 2026-12-29): la prueba «qué mapa se carga» de `zoo-grande.test.ts`, que espera `'zoo'`, y las de juego de cebras, gacelas y jirafas, que tienen que medir con `zoomX`.
+La 2.14.0 sale con el aspecto nuevo (David). Por eso no se arregla un fallo que solo sale con el de siempre: en la tienda, la peana de Luna se ve sin su dibujo (`ShopScene.ts` no carga `madera-retratos`). Si algún día se publicara con el de siempre, habría que arreglarlo antes.
 Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale. En GitHub no hay dibujos.
 
 ## Qué está hecho
@@ -74,6 +76,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 - **Bloque 3 (29), sin lanzar:** `conejo3d` (nueva). Por los dibujos nuevos, repetir `gallinas3d`, `cosas3d`, `pavos-ardillas-3d` y `cabras3d` (la del conejo).
 - **Guardado seguro (29), sin lanzar:** `guardado` (nueva: guardar, cerrar y reabrir, también en el zoo grande) y la de la partida de la 2.12.0 en `acuario`.
 - **Para quien no lee, bloque 6 (29), sin lanzar:** `sin-leer` (nueva) y las cambiadas `board`, `mapa` y `tutorial`: el tablón ya no se abre al pisar su casilla, por decisión de David. Por tocar lo mismo, repetir `guia` (también por el bocadillo del borde, movido el 29 tras verlo en pantalla), `tutorial` (la ✕ sube 10 px en pantalla baja), `textos-caben` (letra nueva del tendero y árabe centrado), `shop`, `cuidados`, `caballos`, `ovejas3d`, `joystick`, `cruz-enfermo` y `lecciones`.
+- **Segunda revisión (29), sin lanzar:** ninguna nueva, los seis arreglos llevan unitaria. Por tocar lo mismo, repetir `shop`, `caballos`, `monta3d` y `lecciones`.
 - **Cortadas sin resultado el 26:** `cuidados`, `leon3d-malito`, `sasha-malita` y `cruz-enfermo`.
 - **Repetir:** `clinica3d` (pasó con los dibujos de muestra), `cuidadora3d` (el mando falló una vez con el PC cargado) y `cerdos3d` (Churro).
 - **Por las bocas nuevas (28), sin lanzar:** `cebras3d`, `jirafas3d`, `monta3d` (el trote tiene dibujos nuevos) y `cerdos3d`. Con los dibujos nuevos ya pasaron `cabras3d` (10), `ovejas3d` (3) y `caballos3d` (3), antes de que David pidiera dejarlas para el final.
