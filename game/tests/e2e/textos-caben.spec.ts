@@ -282,6 +282,9 @@ for (const lang of LANGUAGES) {
             await measure(page, `libro (${id})`, problems);
           }
           await home(page);
+          // `openBook` abre el libro sin pasar por la tienda y deja el zoo en pausa: al cerrarlo hay que reanudarlo.
+          await page.evaluate(() => window.__GAME__!.scene.resume('World'));
+          await until(page, () => window.__ZOO__!.activeScenes().includes('World'), 'el zoo');
         });
 
         // --- Carteles: el recuento de un recinto y la portadilla de una zona (las demás hojas son las del libro) ---
