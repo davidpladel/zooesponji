@@ -15,6 +15,7 @@ import {
   planPlaceRect,
   planPlaceAt,
   planDestination,
+  planNearestPath,
   planTileAt,
 } from '../../src/core/zooPlan';
 import { PEN_IDS, type PenId } from '../../src/data/pens';
@@ -189,5 +190,27 @@ describe('mapa del zoo: el tablón y los caminos', () => {
     const layout = planLayout(map.width, map.height, 800, 360);
     const at = planToScreen(layout, { x: 10.5, y: 7.5 });
     expect(planTileAt(layout, at)).toEqual({ x: 10, y: 7 });
+  });
+});
+
+/** David (2026-12-29): «antes podías pinchar en un punto cualquiera, jaula o camino, y la chica iba; ahora solo se puede pinchar en jaulas». */
+describe('tocar cerca de un camino, en el zoo grande', () => {
+  const big = JSON.parse(readFileSync(fileURLToPath(new URL('../../public/assets/maps/zoo-grande.tmj', import.meta.url)), 'utf8')) as TiledMap;
+  const cells = planCells(big);
+  const W = big.width;
+
+  it('en el camino, esa casilla; en el césped o el agua, el camino más cercano; fuera del mapa, nada', () => {
+    const at = { x: 72, y: 97 };
+    expect(cells[at.y * W + at.x]).toBe('camino');
+    expect(planNearestPath(cells, W, { x: 72.5, y: 97.5 })).toEqual({ place: 'camino', tile: at });
+    for (const kind of ['hierba', 'agua'] as const) {
+      const i = cells.lastIndexOf(kind, W * 90);
+      const from = { x: (i % W) + 0.5, y: Math.floor(i / W) + 0.5 };
+      const to = planNearestPath(cells, W, from)!.tile;
+      expect(cells[to.y * W + to.x]).toBe('camino');
+      const away = Math.hypot(to.x + 0.5 - from.x, to.y + 0.5 - from.y);
+      cells.forEach((c, j) => c === 'camino' && expect(Math.hypot((j % W) + 0.5 - from.x, Math.floor(j / W) + 0.5 - from.y)).toBeGreaterThanOrEqual(away));
+    }
+    for (const out of [{ x: -1, y: 5 }, { x: 5, y: -1 }, { x: W, y: 5 }, { x: 5, y: big.height }]) expect(planNearestPath(cells, W, out)).toBeNull();
   });
 });

@@ -97,6 +97,25 @@ export function planDestination(cells: readonly PlanCell[], mapW: number, tile: 
   return cells[tile.y * mapW + tile.x] === 'camino' ? { place: 'camino', tile: { x: tile.x, y: tile.y } } : null;
 }
 
+/**
+ * Lo mismo con margen para el dedo: en el zoo grande un camino mide 9 px en el móvil. En el césped o el agua, a la casilla de camino más cercana
+ * (David, 2026-12-29). `at` va en casillas, con decimales. Null fuera del mapa.
+ */
+export function planNearestPath(cells: readonly PlanCell[], mapW: number, at: Vec): { place: 'camino'; tile: Vec } | null {
+  if (at.x < 0 || at.y < 0 || at.x >= mapW || at.y >= cells.length / mapW) return null;
+  let best: Vec | null = null;
+  let least = Infinity;
+  cells.forEach((cell, i) => {
+    if (cell !== 'camino') return;
+    const tile = { x: i % mapW, y: Math.floor(i / mapW) };
+    const away = Math.hypot(tile.x + 0.5 - at.x, tile.y + 0.5 - at.y);
+    if (away >= least) return;
+    best = tile;
+    least = away;
+  });
+  return best && { place: 'camino', tile: best };
+}
+
 /** La casilla bajo un punto de la pantalla del mapa. */
 export function planTileAt(layout: { scale: number; x: number; y: number }, at: Vec): Vec {
   return { x: Math.floor((at.x - layout.x) / layout.scale), y: Math.floor((at.y - layout.y) / layout.scale) };

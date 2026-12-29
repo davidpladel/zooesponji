@@ -18,6 +18,7 @@ import {
   type PlanCell,
   type PlanPlace,
   type PlanRect,
+  planNearestPath,
 } from '../core/zooPlan';
 import type { PenId } from '../data/pens';
 import { sfx } from '../systems/audio';
@@ -140,7 +141,7 @@ export class PlanScene extends Phaser.Scene {
     const zooW = map.width * layout.scale;
     const zooH = map.height * layout.scale;
     this.mapBox.setTo(layout.x, layout.y, zooW, zooH);
-    // Dentro del zoo, tocar un camino lleva allí (segunda prueba de David); el césped o el agua no hacen nada (ni cierran).
+    // Dentro del zoo, tocar un camino lleva allí (segunda prueba de David); con el dibujo de siempre, el césped o el agua no hacen nada (ni cierran).
     const cellsOfMap = planCells(map);
     if (wood) {
       const edge = this.add.graphics();
@@ -150,7 +151,11 @@ export class PlanScene extends Phaser.Scene {
     }
     const zooImage = this.add.image(layout.x, layout.y, key).setOrigin(0).setDisplaySize(zooW, zooH).setInteractive();
     zooImage.on('pointerup', (pointer: Phaser.Input.Pointer) => {
-      const dest = planDestination(cellsOfMap, map.width, planTileAt(layout, { x: pointer.x, y: pointer.y }));
+      // Con el zoo grande las casillas son diminutas: tocar cerca de un camino, o el césped, lleva al camino más cercano.
+      const at = { x: pointer.x, y: pointer.y };
+      const dest = wood
+        ? planNearestPath(cellsOfMap, map.width, { x: (at.x - layout.x) / layout.scale, y: (at.y - layout.y) / layout.scale })
+        : planDestination(cellsOfMap, map.width, planTileAt(layout, at));
       if (dest) this.go('camino', false, dest.tile);
     });
     const g = this.add.graphics();
