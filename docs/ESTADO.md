@@ -142,7 +142,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
   Perla se queda casi blanca. Propuesta de Claude, a enseñar en la muestra: Sam, gris con sus manchitas en vez de turquesa. En todas sus hojas: pecera, cristal, saltos, libro y tienda; y a juego, el delfín de la fuente del acuario y su cartel.
   Muestra de los cuatro juntos para David antes de sacarlas todas.
 - Primero, una muestra para David; después, las tres salas.
-- **Muestra hecha el 2026-12-29, a falta de la respuesta de David.** Láminas en el repo privado, `art-work/interiores-3d/muestra-sala/laminas/`; qué se propone, en la spec › «Muestra del bloque 2». Nada en el juego todavía.
+- **Muestra aprobada por David el 2026-12-29, las seis láminas.** Guiones para sacar las tres salas y los delfines, escritos en el repo privado (`art-work/interiores-3d/salas/`) y sin lanzar: Blender, después de Visitantes. Colocarlo en el juego, después. Qué cambia, en la spec › «Muestra del bloque 2».
 
 **Bloque 3 · Cosas pequeñas y pavo, con Blender** (2026-12-28). Detalle en la [spec de todo nuevo](superpowers/specs/2026-12-26-todo-nuevo-design.md) › «Cambios de David al ver las piezas».
 - Conejo: parece un peluche y es un animal; que esté vivo y con algo de movimiento cuando sale de amigo con los animales contentos.

@@ -351,7 +351,7 @@ y las baldosas cuadradas. Propuesta de Claude: la misma cámara que el parque (2
 - Pecera. Importante, algas y corales: «tiene que parecer un mar vivo».
 - Los delfines, por ahora, no se pueden poner malitos. Ya es así (`sickCandidates` en `core/care.ts`), con su prueba en `acuario.test.ts`.
 
-## Muestra del bloque 2 (2026-12-29): enseñada, a falta de la respuesta de David
+## Muestra del bloque 2 (2026-12-29): aprobada por David
 
 Solo láminas, en el repo privado (`art-work/interiores-3d/muestra-sala/`, con su `LEEME.md`). Nada en el juego. Lo que se propone:
 
@@ -363,7 +363,10 @@ Solo láminas, en el repo privado (`art-work/interiores-3d/muestra-sala/`, con s
 - **Acuario:** cristal hundido en la pared, arrecife con más clases de coral, algas con hojas, peces y una tortuga de adorno; visitantes con sus colores, sin teñir de azul.
 - **Delfines:** Burbuja, gris azulado; Ola, gris muy oscuro con su muesca; Perla, casi blanca; Sam, gris cálido con pintas. El lomo, algo más oscuro que el costado.
 
-**Con el sí, falta:** sacar por piezas las tres salas y todas las hojas de los delfines (también libro, tienda, fuente y cartel), cambiar los sitios en `sala.json` y en los mapas, el reparto de los siete pedestales y sus pruebas.
+**Al prepararlo para el juego** (2026-12-29): la cara de la báscula sube por encima del elefante. En la clínica entera, con las dos camillas grandes, la báscula pasa a la derecha y el armario de tarros, a su lado.
+Peluches: catorce huecos, uno por recinto (el de su primer animal) y Luna.
+
+**Falta:** sacar por piezas las tres salas y todas las hojas de los delfines (también libro, tienda, fuente y cartel), cambiar los sitios en `sala.json` y en los mapas, el reparto de los siete pedestales y sus pruebas.
 La tienda deja de medir 320×192: revisar `interiorLayout`, `Room3d` y las pruebas que cuentan cinco peanas.
 
 ## Dudas para David
