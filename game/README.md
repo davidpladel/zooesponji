@@ -457,7 +457,7 @@ Anuncios con premio de AdMob, en modo infantil. Sin configuración no hay public
 - Anuncios de prueba de Google, sin estadísticas y sin tablón (para no mezclar nada con los jugadores), y 20.000 monedas de regalo. El aviso de actualizar y la valoración no salen: Play no conoce la copia.
 - Tipo de compilación `prueba` de Gradle: igual que `release` (R8 incluido). Cambia también que los avisos del juego salen en el registro del móvil y que se puede inspeccionar desde Chrome.
 - Al acabar se borra el juego copiado en `android/app/src/main/assets`: antes de compilar para Play, `npm run build` y `npx cap sync android`, como siempre. Si aun así se colara, `npm run check:aab` lo rechaza.
-- **Medir:** `medir-movil.ps1` (junto al APK; el original, en `scripts/`) guía a quien juega y mide la memoria con adb, solo leyendo; apunta si se pierden los gráficos o el sistema cierra la app.
+- **Medir:** `medir-movil.ps1` (junto al APK; el original, en `scripts/`) guía a quien juega y mide la memoria con adb, solo leyendo; apunta si se pierden los gráficos o el sistema cierra la app. La página del juego se reconoce por su dueño (si no se puede, «sin medir»), distingue reabrir con el mismo proceso o con uno nuevo y del registro del móvil guarda solo lo del juego.
 
 ## Comunidad (tablón)
 
