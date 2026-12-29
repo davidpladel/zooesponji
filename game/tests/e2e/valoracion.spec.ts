@@ -170,8 +170,8 @@ test('al salir de la tienda con una lección por ofrecer, sale la lección y no 
 test('sin pausa natural: a los 5 min de cumplir, en un momento tranquilo', async ({ page }) => {
   await startGame(page);
   await ready(page);
-  // La primera mirada (cada 5 s) apunta desde cuándo cumple; después pasan 5 min de juego.
-  await page.waitForTimeout(5500);
+  // La primera mirada (cada 5 s) apunta desde cuándo cumple; después pasan 5 min de juego. Con margen: en GitHub el juego va más lento que el reloj.
+  await page.waitForTimeout(11_000);
   expect(await calls(page)).toBe(0);
   await page.evaluate(() => window.__ZOO__!.reviewAdvance(300));
   await expect.poll(() => calls(page), { timeout: 10_000 }).toBe(1);

@@ -18,6 +18,15 @@ async function start(page: Page): Promise<string[]> {
   await page.waitForFunction(() => ['World', 'Hud'].every((s) => window.__ZOO__?.activeScenes().includes(s)), undefined, { timeout: 60_000 });
   return errors;
 }
+/** Compra el establo y deja a Canela quieta donde está: si pasea, puede alejarse antes de que llegue el visitante, y entonces no se monta. */
+const stableWithCanela = (page: Page): Promise<void> =>
+  page.evaluate(async () => {
+    await window.__ZOO__!.addCoins(5000);
+    if (!(await window.__ZOO__!.buy('establo'))) throw new Error('No se ha podido comprar el establo');
+    const { pens } = (window as unknown as Lab).__GAME__.scene.getScene('World') as unknown as { pens: { pens: { id: string; animals: { residentId: string; roam: object }[] }[] } };
+    const canela = pens.pens.find((p) => p.id === 'establo')!.animals.find((w) => w.residentId === 'canela')!;
+    canela.roam = { ...canela.roam, target: null, rest: 60_000 };
+  });
 /** La cámara sigue a ese visitante: las hojas solo se cargan cerca de la pantalla. */
 const follow = (page: Page, who: string): Promise<void> =>
   page.evaluate((name) => {
@@ -91,11 +100,9 @@ test('los dos niños que van juntos: van de la mano andando, con su hoja', async
 
 test('los dos niños en el establo: si sube uno, el otro espera al lado', async ({ page }) => {
   const errors = await start(page);
-  await page.evaluate(async () => {
-    await window.__ZOO__!.addCoins(5000);
-    if (!(await window.__ZOO__!.buy('establo'))) throw new Error('No se ha podido comprar el establo');
-  });
-  expect(await page.evaluate(() => window.__ZOO__!.sendVisitorInside('establo', 'duo3-nino'))).toBe(true);
+  await stableWithCanela(page);
+  // Si otros ya van hacia allí, no caben: se les manda en cuanto haya sitio.
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.sendVisitorInside('establo', 'duo3-nino')), { timeout: 60_000 }).toBe(true);
   await follow(page, 'duo3-nino');
   await page.waitForFunction(() => {
     const poses = window.__ZOO__!.visitors3d().filter((v) => v.who.startsWith('duo3-')).map((v) => v.pose).sort();
@@ -108,11 +115,9 @@ test('los dos niños en el establo: si sube uno, el otro espera al lado', async 
 
 test('una visitante monta a caballo con su propio dibujo, se baja y se suelta su hoja', async ({ page }) => {
   const errors = await start(page);
-  await page.evaluate(async () => {
-    await window.__ZOO__!.addCoins(5000);
-    if (!(await window.__ZOO__!.buy('establo'))) throw new Error('No se ha podido comprar el establo');
-  });
-  expect(await page.evaluate(() => window.__ZOO__!.sendVisitorInside('establo'))).toBe(true);
+  await stableWithCanela(page);
+  // Si otros ya van hacia allí, no caben: se les manda en cuanto haya sitio.
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.sendVisitorInside('establo')), { timeout: 60_000 }).toBe(true);
   await follow(page, 'amara');
   await expect.poll(() => page.evaluate(() => window.__ZOO__!.visitorRidesNow()), { timeout: 60_000 }).toBe(1);
   expect(await page.evaluate(() => window.__ZOO__!.visitorRideLooks()[0])).toMatchObject({ piece: null, riderVisible: false, horseVisible: true, rider3d: expect.stringMatching(/^pie-/) });
