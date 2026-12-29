@@ -49,14 +49,14 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Aprobados el 28, con seis cambios (bloque 3) |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Aprobados el 28; falta suavizar la cruz verde |
 | 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Caras, cejas y cómo andan, aprobadas el 28; las cuatro bocas y el velo, corregidos el 29, sin importar; dos niños nuevos, a falta de su sí |
-| Repaso de bocas de 13 especies | Las seis que se salían, corregidas el 28 (cabras, cerdos, ovejas, caballos, cebras y jirafas); láminas nuevas | Sí, importadas el 28; en el móvil, sin ver | «Arreglar todos, quedan muy mal» (28). **Falta que vea las láminas nuevas** |
+| Repaso de bocas de 13 especies | Las seis que se salían, corregidas el 28 (cabras, cerdos, ovejas, caballos, cebras y jirafas); láminas nuevas | Sí, importadas el 28; en el móvil, sin ver | **Aprobadas el 29:** cabras, ovejas, caballos, cebras y jirafas. **Cerdos:** la lengua no se reconocía; rehecha el 29 y puesta para que David lo juegue, sin su visto bueno |
 
 Última cuenta de pruebas unitarias, según la sesión que las pasó el 26: 9.927 bien.
 
 ## Por dónde seguir, en orden
 
 1. **Visitantes:** mirar los dibujos nuevos, importarlos y verlos en el juego. Comprobar las cejas de la niña del gorro de oso y el borde del velo.
-2. **Bocas:** corregidas las seis especies el 28; falta el visto bueno de David con las láminas nuevas. Después, la risa de Churro en el baño.
+2. **Bocas:** corregidas las seis especies el 28 y aprobadas cinco el 29; la lengua nueva de los cerdos, puesta para que David lo juegue, sin su visto bueno. Después, la risa de Churro en el baño.
 3. **Delfines en el libro:** los textos se quedan como están («gris azulada» y «gris oscura»). Lo que cambia es el dibujo, a grises (David, 28; bloque 2). `textos_libro.py` ya no se aplica.
 4. **Nada antiguo a la vista:** la prueba que recorre todas las pantallas, quitar los dibujos sin uso (también `pet-luna.png`) y medir cuánto pesa la app.
 5. **Encender** la vista nueva y el zoo grande para todos.
@@ -85,7 +85,7 @@ cuatro delfines grises, Miga y Kiko, el conejo, las manos, el candado, la tirita
 
 **Orden (David, 28): lo primero, las tandas de Blender que más duren.** De una en una, que el PC no da para más:
 
-1. ~~**Bocas de las seis especies** (bloque 1).~~ Hecha el 28. Fueron 899 dibujos y una hora y media de Blender; falta que David vea las láminas.
+1. ~~**Bocas de las seis especies** (bloque 1).~~ Hecha el 28. Fueron 899 dibujos y una hora y media de Blender. David aprobó cinco especies el 29; la lengua de los cerdos se rehízo ese día (35 dibujos) y falta que la vea.
 2. **Interiores y delfines grises** (bloque 2): muestra para David y, con su sí, la tanda.
 3. **Visitantes:** los cambios del bloque 1, hechos el 29. De los dos niños nuevos, la lámina; sus hojas, con el sí de David.
 4. **Cosas pequeñas, pavo, Miga y Kiko** (bloque 3): muestra y tanda.
@@ -129,10 +129,11 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Cuatro muñecos tienen solo una raya por boca (`boca="cerrada"` en `visitantes_juego.py`): `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`. Ponerles la misma que al resto de niños y hombres (`"sonrisa"`), y volver a sacar todas sus hojas, también de la mano y a caballo.
 - **Dos niños visitantes más, que van juntos por el zoo** (David, 28): pasan de 26 a 28. Mismo estilo que los demás, boca incluida; lámina para David antes de ponerlos. Repasar la memoria, las pruebas que cuentan 26 y la spec de visitantes.
 - `laila`: que no asome piel por detrás del borde del velo; de paso, quitar las motitas oscuras de debajo de la barbilla.
-- ~~Bocas abiertas que se salen de la cara, en las seis especies.~~ **Hechas el 2026-12-28; falta que David vea las láminas** (repo privado, `art-work/bocas/`: `laminas-antes/`, `laminas/` y las ampliadas `laminas/…-cerca.png`). Cómo quedó cada una:
+- ~~Bocas abiertas que se salen de la cara, en las seis especies.~~ **Hechas el 2026-12-28; David aprobó el 29 todas menos los cerdos** (repo privado, `art-work/bocas/`: `laminas-antes/`, `laminas/` y las ampliadas `laminas/…-cerca.png`). Cómo quedó cada una:
   - **La causa, igual en todas:** la boca era una lámina roja pegada delante de la barbilla, con una quijada suelta. Ahora se abre la propia cara y lo rojo va hacia dentro: no puede asomar.
   - **Cabras (5):** 171 dibujos. Además, al masticar ya tienen boca: antes la raya quedaba escondida dentro del morro.
-  - **Cerdos (5):** 155 dibujos. **Ovejas (5):** 133; al balar ya no cuelga la lengua.
+  - **Cerdos (5):** 155 dibujos. David, el 29: «no se sabe si eso es una lengua o qué». Era una bolita del color de la piel; ahora es roja, con forma de lengua, borde y surco, y sale del labio. Son 35 dibujos (relamerse, asco y final del bostezo). **Puesto para que David lo juegue, sin su visto bueno.** Lámina: `art-work/bocas/laminas/cerdo-lengua.png`; lo de antes, en `art-work/bocas/lengua-antes/`. A Morrito, al bostezar, el morro le tapa casi toda la lengua.
+  - **Ovejas (5):** 133; al balar ya no cuelga la lengua.
   - **Caballos (4):** 288 dibujos, trote de los paseos incluido. **Cebras (2):** 77. **Jirafas (2):** 75; la lengua larga de sus gestos sigue igual, es así a propósito. En las tres, también se quitó el bulto suelto de la mejilla y la barbilla suelta al masticar y al cabecear.
   - Las hojas miden lo mismo y los animales no cambian de tamaño ni de sitio. Las gacelas, que comparten código con los caballos, salen igual que antes (comprobado). No se tocaron los carrillos de masticar de cerdos y ovejas, que no se salen.
 

@@ -455,7 +455,8 @@ David, al validar: «arreglar todos, quedan muy mal». En cabras, cerdos, ovejas
 - **Ahora la boca se abre en la propia cara** (`abre_boca`, en `comun-3d/piel.py` del repo privado): se corta la piel por los labios, baja la barbilla y lo rojo va hacia dentro. Al masticar se mueve la misma piel (`masca_piel`).
 - 899 dibujos otra vez, en 23 animales, con todos sus gestos. Mismas medidas de hoja, tamaño y suelo: en el código del juego no cambia nada.
 - Sin eventos de Matomo: solo cambian dibujos.
-- **Pendiente:** el visto bueno de David con las láminas y verlo en el móvil.
+- **David (2026-12-29):** aprobadas cabras, ovejas, caballos, cebras y jirafas. En los cerdos no se reconocía la lengua: rehecha, roja y con forma de lengua (35 dibujos).
+- **Pendiente:** que David vea la lengua nueva de los cerdos (puesta sin su visto bueno) y verlo todo en el móvil.
 
 ### Diagonales de la cuidadora (2026-12-24)
 
