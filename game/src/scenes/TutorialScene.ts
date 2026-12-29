@@ -58,6 +58,9 @@ const TRAIL_AGAIN_MS = 3000;
  */
 export const CLOSE_AT: Vec = { x: HUD_CLINIC.x, y: HUD_CLINIC.y + (HUD_CLINIC.y - HUD_SHOP.y) - 10 };
 
+/** En pantalla baja sube un poco: cabe justa entre el botón de la clínica y el engranaje. */
+export const closeY = (height: number): number => Phaser.Math.Clamp(height - 96, CLOSE_AT.y - 10, CLOSE_AT.y);
+
 /** Una huella más cerca que esto de la ✕ no se señala: el niño la tocaría y cerraría el tutorial. */
 const CLOSE_CLEAR = 44;
 
@@ -139,7 +142,7 @@ export class TutorialScene extends Phaser.Scene {
     this.joystick = this.add.container(0, 0, [toGear, stick]).setVisible(false);
     this.tweens.add({ targets: toGear, x: -54, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     // Debajo de las monedas: arriba en el centro tapaba el título de la ventana de comer.
-    this.closeBadge = addCloseBadge(this, CLOSE_AT.x, CLOSE_AT.y, () => this.finish(), 44);
+    this.closeBadge = addCloseBadge(this, CLOSE_AT.x, closeY(this.scale.height), () => this.finish(), 44);
 
     const offs = [
       bus.on('feed-opened', () => this.on({ type: 'feed-opened' })),
@@ -350,7 +353,7 @@ export class TutorialScene extends Phaser.Scene {
         // si la puerta no se ve, lo pone el HUD). Con las huellas puestas, la mano va delante, de huella en huella.
         const hud = this.scene.get<HudScene>('Hud');
         if (!world || !this.scene.isActive('Hud') || !hud.shopButtonVisible()) return null;
-        const free = (at: Vec): boolean => !hud.coversPoint(at.x, at.y) && Math.hypot(at.x - CLOSE_AT.x, at.y - CLOSE_AT.y) > CLOSE_CLEAR;
+        const free = (at: Vec): boolean => !hud.coversPoint(at.x, at.y) && Math.hypot(at.x - CLOSE_AT.x, at.y - (this.closeBadge?.y ?? CLOSE_AT.y)) > CLOSE_CLEAR;
         return { kind: 'tap', at: world.shopTrailAhead(free) ?? hud.shopButtonPos(), ui: true };
       }
     }
@@ -447,14 +450,14 @@ export class TutorialScene extends Phaser.Scene {
     this.ring.setVisible(false);
     this.bubble.setVisible(false);
     // Con la comida, la limpieza o la cura abiertas, su ✕ basta: dos ✕ rojas a la vez parecían decir «sal del tutorial».
-    this.closeBadge?.setVisible(!['Feed', 'Clean', 'Cure'].some((key) => this.scene.isActive(key)));
+    this.closeBadge?.setVisible(!['Feed', 'Clean', 'Cure'].some((key) => this.scene.isActive(key))).setY(closeY(this.scale.height));
     if (!g) return;
     if (g.kind === 'tap') {
       let at = g.at;
       if (!g.ui) {
         const edge = edgeHint(g.at, this.scale.width, this.scale.height, EDGE);
         if (edge) {
-          const hint = dodgeHudCorner(edge);
+          const hint = dodgeHudCorner(edge, this.scale.height);
           // Fuera de la pantalla: el bocadillo en el borde, con la colita hacia el sitio, y la mano en él.
           setBubbleTail(this.bubble, hint.side);
           this.bubble.setVisible(true).setPosition(hint.x, hint.y);

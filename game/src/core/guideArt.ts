@@ -156,8 +156,12 @@ export function edgeHint(
 /** Esquina de las monedas, los botones de la tienda y la clínica y la ✕ del tutorial, que los bocadillos del borde no tapan. */
 export const HUD_CORNER = { x: 190, y: 290 };
 
-/** El bocadillo del borde, a la derecha de esa esquina si cae en ella: debajo, en pantalla baja, no hay sitio. */
-export function dodgeHudCorner<T extends { side: BubbleSide; x: number; y: number }>(hint: T): T {
+/** Lo que ocupa el engranaje desde la esquina de abajo a la izquierda, con sitio para el bocadillo al lado. */
+const GEAR_CLEAR = 110;
+
+/** El bocadillo del borde, a la derecha de esa esquina si cae en ella: debajo, en pantalla baja, no hay sitio. Con `height` (el alto de la pantalla), tampoco roza el engranaje de abajo. */
+export function dodgeHudCorner<T extends { side: BubbleSide; x: number; y: number }>(hint: T, height = Infinity): T {
+  if (hint.x < GEAR_CLEAR && hint.y > height - GEAR_CLEAR) return { ...hint, x: hint.y < HUD_CORNER.y ? HUD_CORNER.x : GEAR_CLEAR };
   if (hint.x >= HUD_CORNER.x || hint.y >= HUD_CORNER.y) return hint;
   return { ...hint, x: HUD_CORNER.x };
 }

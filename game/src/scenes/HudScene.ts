@@ -230,7 +230,7 @@ export class HudScene extends Phaser.Scene {
     const door = world.shopDoorScreenPos();
     const edge = door ? edgeHint(door, this.scale.width, this.scale.height, EDGE_MARGIN) : null;
     if (!edge) return;
-    const hint = dodgeHudCorner(edge);
+    const hint = dodgeHudCorner(edge, this.scale.height);
     setBubbleTail(this.shopEdge, hint.side);
     this.shopEdge.setPosition(hint.x, hint.y).setVisible(true);
   }

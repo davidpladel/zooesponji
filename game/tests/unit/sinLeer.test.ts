@@ -3,7 +3,7 @@ import { boardTouched } from '../../src/core/boardZone';
 import { HUD_CORNER, dodgeHudCorner, edgeHint } from '../../src/core/guideArt';
 import { nextPrint } from '../../src/core/pawTrail';
 import { HudScene } from '../../src/scenes/HudScene';
-import { CLOSE_AT, TutorialScene } from '../../src/scenes/TutorialScene';
+import { CLOSE_AT, TutorialScene, closeY } from '../../src/scenes/TutorialScene';
 import { WorldScene } from '../../src/scenes/WorldScene';
 import { joystickState } from '../../src/systems/joystickState';
 import * as sessions from '../../src/systems/session';
@@ -112,6 +112,23 @@ describe('el globito no tapa las monedas ni los botones', () => {
         const hint = dodgeHudCorner(edge);
         expect(Math.hypot(hint.x - CLOSE_AT.x, hint.y - CLOSE_AT.y), `${w}×${h}, ${y}`).toBeGreaterThanOrEqual(52);
         expect(hint.y <= h - 44, `${w}×${h}, ${y}`).toBe(true);
+      }
+    }
+  });
+  it('ni el bocadillo ni la ✕ del tutorial rozan el engranaje (visto el 2026-12-29)', () => {
+    for (const [w, h] of [[568, 320], [640, 360], [900, 420], [1280, 720]] as const) {
+      const gear = { x: 44, y: h - 44 };
+      // El engranaje mide 28 de radio; la ✕, 22; el botón de la clínica, 28.
+      expect(gear.y - closeY(h), `${w}×${h}`).toBeGreaterThan(50);
+      expect(closeY(h) - 172, `${w}×${h}`).toBeGreaterThan(50);
+      for (const x of [-300, 20, 60, 90]) {
+        for (let y = -100; y <= h + 300; y += 10) {
+          const edge = edgeHint({ x, y }, w, h, 44);
+          if (!edge) continue;
+          const hint = dodgeHudCorner(edge, h);
+          expect(Math.hypot(hint.x - gear.x, hint.y - gear.y), `${w}×${h}, ${x},${y}`).toBeGreaterThanOrEqual(60);
+          expect(Math.hypot(hint.x - 38, hint.y - closeY(h)), `${w}×${h}, ${x},${y}`).toBeGreaterThanOrEqual(52);
+        }
       }
     }
   });
