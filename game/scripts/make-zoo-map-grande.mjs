@@ -8,6 +8,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PUESTAS, TAPADA, casillaTapada, fachadas } from './tapada.ts';
 
 const W = 184;
 const H = 111;
@@ -386,6 +387,47 @@ objects.push({
 // El cartel redondo del acuario, que al ser un edificio no tiene cerca: el mapa dice de quién es. A la derecha del camino de su puerta (David,
 // 2026-12-28), entre el arbusto y las flores del parque en 3D. El último, para no mover el reparto de las farolas ni los demás números.
 prop('sign', 380, (AQUARIUM.y + AQUARIUM.h + 3) * T, { pen: 'acuario' });
+
+// Donde quedaría metida en un dibujo (detrás de la roca de los leones, de un refugio, de la fuente…) no se pisa (David, 2026-12-29). Sale de lo que
+// ocupa cada pieza (`tapada.ts`), no de una lista: si cambia el parque, se vuelve a medir con `medir-cuerpos.py` y se rehace el mapa. En los caminos
+// la casilla pasa a césped; en las jaulas se cierra con `tapa`, que no tiene dibujo, y tampoco entran los animales. Va al final: no mueve nada.
+{
+  const macizas = [...PUESTAS, ...fachadas(objects)];
+  const metida = (x, y) => casillaTapada(x, y, macizas, T) > TAPADA;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (data[y * W + x] === PATH && metida(x, y)) data[y * W + x] = GRASS;
+  const value = (o, name) => o.properties?.find((q) => q.name === name)?.value;
+  const cerradas = objects.flatMap((o) => {
+    if (o.type === 'agua') return [{ agua: true, x0: o.x, y0: o.y, x1: o.x + o.width, y1: o.y + o.height }];
+    const [w, h] = [value(o, 'blockW'), value(o, 'blockH')];
+    return w ? [{ x0: o.x - w / 2, y0: o.y - h, x1: o.x + w / 2, y1: o.y }] : [];
+  });
+  const tapa = (x, y, r) => (x + 0.5) * T >= r.x0 && (x + 0.5) * T <= r.x1 && (y + 0.5) * T >= r.y0 && (y + 0.5) * T <= r.y1;
+  const yaCerrada = (x, y) => cerradas.some((r) => tapa(x, y, r));
+  const enAgua = (x, y) => cerradas.some((r) => r.agua && tapa(x, y, r));
+  for (const e of enclosures) {
+    const dentro = (x, y) => x > e.x && x < e.x + e.ew - 1 && y > e.y && y < e.y + e.eh - 1;
+    const libre = (x, y) => dentro(x, y) && !metida(x, y) && !yaCerrada(x, y);
+    // Lo que se alcanza desde la puerta: un hueco que se quede aislado detrás de lo cerrado se cierra también.
+    const paso = e.gateRow === e.y ? 1 : -1;
+    const llega = new Set();
+    const cola = [e.gateX, e.gateX + 1].map((x) => [x, e.gateRow + paso]).filter(([x, y]) => libre(x, y));
+    for (const [x, y] of cola) {
+      if (llega.has(`${x},${y}`)) continue;
+      llega.add(`${x},${y}`);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (libre(x + dx, y + dy)) cola.push([x + dx, y + dy]);
+    }
+    for (let y = e.y + 1; y < e.y + e.eh - 1; y++)
+      for (let x = e.x + 1; x < e.x + e.ew - 1; x++) {
+        // También la que ya cierra a medias una roca, si no tiene al lado ninguna que se alcance: por la rendija cabría un animal.
+        const vecina = (cx) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => llega.has(`${cx + dx},${y + dy}`));
+        const cerrar = (cx) => dentro(cx, y) && !llega.has(`${cx},${y}`) && !enAgua(cx, y) && (!yaCerrada(cx, y) || !vecina(cx));
+        if (!cerrar(x)) continue;
+        const x0 = x;
+        while (cerrar(x + 1)) x++;
+        prop('tapa', ((x0 + x + 1) / 2) * T, (y + 1) * T, { block: [(x - x0 + 1) * T, T] });
+      }
+  }
+}
 
 const walkable = [{ name: 'walkable', type: 'bool', value: true }];
 const map = {
