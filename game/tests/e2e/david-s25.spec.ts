@@ -24,9 +24,11 @@ const tmj = JSON.parse(readFileSync(new URL('../../public/assets/maps/zoo-grande
 const S25 = { width: 780, height: 360 };
 const LOW = { width: 568, height: 320 };
 const photos = process.env.CAPTURAS;
+/** Con `PANTALLA=baja`, las que no dicen tamaño también van en pantalla baja. */
+const USUAL = process.env.PANTALLA === 'baja' ? LOW : S25;
 
 /** `counts`: lo comprado (sin él, como quedó la partida). */
-async function enter(page: Page, caso: string, counts?: Record<string, number>, size = S25): Promise<string[]> {
+async function enter(page: Page, caso: string, counts?: Record<string, number>, size = USUAL): Promise<string[]> {
   const manifest = await page.request.get('/art/manifest.json');
   test.skip(!manifest.ok() || !('parque3dGrande' in (await manifest.json())), 'Solo con los dibujos en 3D importados');
   await page.setViewportSize(size);
@@ -48,7 +50,7 @@ async function enter(page: Page, caso: string, counts?: Record<string, number>, 
 /** Las cabras también están desde el principio. */
 const AT_START = { leon: 1, cabra: 1 };
 const photo = async (page: Page, name: string): Promise<void> => {
-  if (photos) await page.screenshot({ path: `${photos}/${name}.png` });
+  if (photos) await page.screenshot({ path: `${photos}/${name}${process.env.PANTALLA ? '-baja' : ''}.png` });
 };
 const stand = (page: Page, tx: number, ty: number) =>
   page.evaluate(([x, y]) => {

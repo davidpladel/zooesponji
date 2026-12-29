@@ -209,7 +209,10 @@ siguiente de la lista del recinto al precio de su especie. Las especies grandes 
 Todo el mapa sale de `scripts/make-zoo-map.mjs` (`npm run make:zoo-map` → `public/assets/maps/zoo.tmj`, 117×75 casillas).
 
 **El zoo grande** (184×111, David 2026-12-25) va al lado: `make-zoo-map-grande.mjs` → `zoo-grande.tmj`. Solo se carga en desarrollo, con `?vista=b&mapa=grande`; al encender el parque en 3D sustituye al de hoy.
-Sus objetos `mirador` dicen qué se mira desde el camino: allí la cámara se aleja y vuelve sola (`core/lookout.ts`). Pruebas: `zoo-grande.test.ts`, `lookout.test.ts`, `mapa-grande.spec.ts`.
+Sus objetos `mirador` dicen qué se mira desde el camino: allí la cámara se aleja y vuelve sola (`core/lookout.ts`). Pruebas: `zoo-grande.test.ts`, `lookout.test.ts`, `mapa-grande.spec.ts`, `david-s25.spec.ts`.
+**Donde quedaría metida en un dibujo no se pisa** (2026-12-29). `medir-cuerpos.py` mide lo que ocupa cada pieza maciza (rocas, refugios, montaña, fachadas; los árboles no cuentan) y lo deja en `scripts/cuerpos.json`; el guion del mapa cierra toda
+casilla donde se la taparía más de la mitad (`scripts/tapada.ts`): césped en los caminos y, en las jaulas, un `tapa` sin dibujo. Si cambia el parque dibujado: `python scripts/medir-cuerpos.py`, `npm run make:zoo-map-grande` y `tapada.test.ts`.
+**La puerta de un recinto cerrado no se pisa** (`withLockedGates` en `core/penGrid.ts`): en el mapa la puerta siempre es camino, y `WorldScene.layGrids` la quita mientras no se compre.
 
 Plaza de la fuente de 15×13 con la fuente sobre una isla de su tamaño, caminos de 3 de ancho que llegan a la plaza,
 recintos de al menos 14×9 por dentro con el paisaje de cada especie y farolas repartidas solas por los caminos.
@@ -256,7 +259,7 @@ recintos de al menos 14×9 por dentro con el paisaje de cada especie y farolas r
 - **Botón de la tienda** debajo de las monedas (tiendita en píxeles, `core/guideArt.ts`). Antes de la primera visita
   (`shop.visits` del guardado; las partidas viejas con compras o con Luna cuentan como visitada) saca **huellas de
   Luna** por la ruta de la cuidadora hasta la puerta (`world/PawTrail.ts`): se apagan al pisarlas, al volver a tocar
-  el botón, al entrar o a los 30 s. Después de la primera visita la cuidadora va andando sola.
+  el botón, al entrar o a los 30 s. Después de la primera visita la cuidadora va andando sola. Con los menús nuevos son las corales con borde marrón (`huella_color`): las crema no se veían en el camino.
 - **En el tutorial (2.14.0),** con las huellas puestas la mano deja el botón y señala la siguiente que se vea; otro toque en el botón no las apaga: las saca otra vez desde donde esté ella.
 - **Animales que esperan (2.14.0):** el más cercano a la cuidadora, y solo ese, se queda quieto mirándola para que un pequeño acierte a tocarlo. Distancias y tiempo, en `core/stopNear.ts`.
 - **Huellitas en la tienda (2.14.0):** cuántos animales de un recinto se tienen, sin texto (`core/pawCount.ts`, `ui/paw.ts`).
@@ -278,7 +281,9 @@ recintos de al menos 14×9 por dentro con el paisaje de cada especie y farolas r
   andando a su puerta (`WorldScene.walkToPlace`, también montada); la X, fuera o atrás lo cierran. Desde la segunda
   prueba de David, tocar cualquier casilla de camino lleva a esa casilla (`planDestination`, `planTileAt`; el césped
   y el agua no hacen nada) y el tablón sale con su icono (solo si está en el zoo, con la comunidad) y lleva delante de
-  él (se abre al tocarlo). Con el dibujo de David (`parque.icono-mapa`), el botón lo usa. Matomo: `plano | plano-abre / plano-va /
+  él (se abre al tocarlo). Con el dibujo de David (`parque.icono-mapa`), el botón lo usa. **Con la vista nueva (2.14.0),** tocar cerca de un camino, el césped o el
+  agua lleva al camino más cercano (`planNearestPath`): en el zoo grande un camino mide 9 px en el móvil. Lo abren también los cuatro tableros del parque (`readMapBoards` en
+  `core/penSigns.ts`), con las reglas de los carteles; `plano-abre` dice con qué se abrió: `boton` o `tablero/<entrada|cascada|mar|granja>`. Matomo: `plano | plano-abre / plano-va /
   plano-cierra` (`plano-va` lleva el sitio, `camino` o `tablon`).
 - **Matomo:** `mapa | boton-tienda | huellas/apagar/andando` y `comer | pista-arrastrar | …` dicen si se usan estas
   ayudas; el resumen (`node tools/matomo/resumen.mjs`) tiene apartados de tutorial y de «ayudas sin palabras».

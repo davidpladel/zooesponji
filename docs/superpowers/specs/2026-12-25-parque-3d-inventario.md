@@ -307,6 +307,9 @@ El aviso `plan-opened` lleva de dónde viene; cambian su traducción y su prueba
 
 **Pruebas:** una por cada caso de la tabla y una por cada tablero, con su nombre en las estadísticas.
 
+**Cómo quedó (2026-12-29):** se tocan los cuatro y abren el mapa, en el zoo grande con la vista nueva (`readMapBoards` en `core/penSigns.ts`). Los nombres salen de en qué punta del parque está cada uno.
+Pruebas en `penSigns.test.ts`, `analyticsEvents.test.ts` y `david-s25.spec.ts`. **Falta** el saltito cuando la cuidadora está cerca, que no se ha hecho.
+
 ### El mapa, al día con el parque
 
 - **El dibujo se rehace con el parque nuevo:** caminos en curva, río, puente, setos, recinto grande de los pingüinos y edificios. Hoy sale solo de las casillas, así que las jaulas y el agua se ponen al día
