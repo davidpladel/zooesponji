@@ -99,6 +99,9 @@ interface Product {
   parts: Phaser.GameObjects.GameObject[];
 }
 
+/** Lo que se espera, como mucho, a que se guarde una compra para salir (ms). */
+const LEAVE_WAIT_MS = 1000;
+
 /** La tienda por dentro: la cuidadora entra andando, se acerca a un animal y lo compra con el bocadillo. */
 export class ShopScene extends Phaser.Scene {
   /** ¿El dedo bajó aquí, y no en una ventana que se acaba de cerrar? */
@@ -125,6 +128,8 @@ export class ShopScene extends Phaser.Scene {
   private idleMs = 0;
   private nextHintMs = HINT_FIRST_MS;
   private busy = false;
+  /** La última compra, mientras se guarda. */
+  private buying: Promise<unknown> = Promise.resolve();
   private closing = false;
   private closeBadge: Phaser.GameObjects.Container | null = null;
   /** Se ha pedido abrir el panel del anuncio y la tienda aún no ha quedado en pausa. */
@@ -158,6 +163,7 @@ export class ShopScene extends Phaser.Scene {
     this.armed = false;
     this.idleMs = 0;
     this.nextHintMs = HINT_FIRST_MS;
+    this.buying = Promise.resolve();
     this.busy = false;
     this.closing = false;
     this.book = null;
@@ -457,8 +463,13 @@ export class ShopScene extends Phaser.Scene {
     this.hint.hide();
     this.cameras.main.fadeOut(180, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.stop();
-      this.scene.resume('World', { from: 'shop', bought: this.bought });
+      // Si aún se está guardando una compra, se la espera (un segundo como mucho): el mapa señala lo comprado.
+      const leave = (): void => {
+        this.scene.stop();
+        this.scene.resume('World', { from: 'shop', bought: this.bought });
+      };
+      const enough = new Promise<void>((resolve) => void this.time.delayedCall(LEAVE_WAIT_MS, resolve));
+      void Promise.race([this.buying, enough]).then(leave, leave);
     });
   }
 
@@ -815,7 +826,9 @@ export class ShopScene extends Phaser.Scene {
     const buySpot = this.buyRect;
     const s = this.interior.layout.scale;
     const before = getSession().state;
-    const result = await getSession().buy(entry.id);
+    const saving = getSession().buy(entry.id);
+    this.buying = saving;
+    const result = await saving;
     if (result.ok) {
       sfx.play('buy');
       this.bought = [...new Set([...this.bought, ...boughtPens(before, result.state)])];
