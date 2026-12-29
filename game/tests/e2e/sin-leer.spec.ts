@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type * as Phaser from 'phaser';
 
 // Para quien no lee (bloque 6 de la 2.14.0). Spec: 2026-12-25-sin-leer-design.md.
 test.setTimeout(150_000);
@@ -80,8 +81,16 @@ test('un animal, solo el más cercano, se para a esperarla y se le da de comer c
   test.skip(!(await page.evaluate(() => window.__ZOO__!.artMode())), 'Sin los dibujos importados (GitHub) los animales no pasean');
   const gate = (await page.evaluate(() => window.__ZOO__!.gateApproachTile('cabra')))!;
   await walkTo(page, gate);
-  // Gordi pasea: en cuanto pasa cerca de la puerta, se queda quieto.
-  await expect.poll(() => page.evaluate(() => window.__ZOO__!.stoppedAnimal()), { timeout: 90_000, intervals: [100] }).toBe('gordi');
+  // Gordi pasea: en cuanto pasa cerca de la puerta, se queda quieto. Se le manda pasear hacia ella: al azar podía tardar más de 90 s en acercarse.
+  await expect.poll(() => page.evaluate(() => {
+    interface Goat { residentId: string; roam: { pos: { x: number; y: number }; target: { x: number; y: number } | null; rest: number } }
+    const world = (window as unknown as { __GAME__: Phaser.Game }).__GAME__.scene.getScene('World') as unknown as { pens: { pens: { id: string; space: { inner: { y: number; height: number } }; animals: Goat[] }[] } };
+    const stopped = window.__ZOO__!.stoppedAnimal();
+    const pen = world.pens.pens.find((p) => p.id === 'cabra')!;
+    const gordi = pen.animals.find((g) => g.residentId === 'gordi')!;
+    if (stopped === null && gordi.roam.target === null) gordi.roam = { ...gordi.roam, target: { x: window.__ZOO__!.keeperPosition()!.x, y: pen.space.inner.y + pen.space.inner.height - 12 }, rest: 0 };
+    return stopped;
+  }), { timeout: 90_000, intervals: [100] }).toBe('gordi');
   const [a, b] = await page.evaluate(async () => {
     const z = window.__ZOO__!;
     const first = z.residentScreenPos('gordi')!;

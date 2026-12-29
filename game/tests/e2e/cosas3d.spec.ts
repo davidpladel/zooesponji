@@ -155,7 +155,8 @@ test('parque: el malito lleva su carita y ningún texto hace de dibujo', async (
 test('parque: al mandar a la cuidadora a un sitio, sale el aro nuevo', async ({ page }) => {
   const { sheets } = await enter(page);
   await page.mouse.click(422, 330);
-  await expect.poll(() => names(page, 'World', sheets)).toContain('destino');
+  // El aro solo se ve mientras ella anda: se mira a menudo.
+  await expect.poll(() => names(page, 'World', sheets), { intervals: [50] }).toContain('destino');
 });
 
 test('tutorial: la mano nueva, con la punta del dedo en su sitio también al apretar', async ({ page }) => {
