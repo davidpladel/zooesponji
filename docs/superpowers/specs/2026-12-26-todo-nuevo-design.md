@@ -17,6 +17,30 @@ no puede haber ya NADA de diseño, ni figuras, ni del juego que sean de la antig
 
 **David, 2026-12-28:** «los animales viejos ya no tienen que salir en ningún momento». Vale también para los segundos en que cargan los nuevos.
 
+## Mientras carga un animal (bloque 4, 2026-12-29)
+
+**Qué se ve: su figurita.** Es el mismo animal nuevo, quieto y pequeño, en su sitio y casi de su tamaño. Un niño que no lee ve a su animal desde el primer momento; ni huecos, ni relojes, ni siluetas que entender.
+
+| Momento | Qué se ve |
+|---|---|
+| Llega de golpe a una jaula, o vuelve a una cuya hoja se soltó | La figurita, y el bueno en cuanto llega su hoja |
+| La hoja falla | La figurita. Se vuelve a pedir sola: en la jaula, cada 10 s; en las ventanas y los leones, cada 3 s, solo mientras hace falta |
+| Comer, baño, camilla y cura | Lo mismo. En el baño, la figurita sale limpia hasta que llega la hoja con el barro |
+| Peanas de la tienda | El retrato de siempre; sin él, la figurita; sin ella, la peana vacía con su precio |
+| También fallan las figuritas | Nada en su sitio, nunca el de píxeles. Se reintentan cada 10 s, cinco veces |
+| Paseo a caballo sin sus hojas | No hay paseo |
+
+- **Memoria:** una sola lámina de 96 px por animal, 2,4 MB para los 60; una hoja de paseo ocupa de 3 a 15. Se hace al arrancar encogiendo `retratos.webp`, que ya iba en la app: no pesa más.
+- **Descartado:** dejar el hueco (parece que el animal se ha ido), esperar con la pantalla parada (en un móvil modesto son segundos) y tener todas las hojas en memoria (no caben).
+- **Dónde:** `world/standIn.ts`. El dibujo de siempre sigue llevando el sitio y los toques, pero no se pinta. Con la vista de siempre, o sin los dibujos importados (GitHub), no cambia nada.
+- **Las manchas de barro a píxeles** tampoco salen con la vista nueva, ni en la jaula ni en el baño.
+- **Pruebas:** `nadaAntiguo.test.ts` (17; en el código de antes fallan 13) y `nada-antiguo.spec.ts` (de juego, **sin lanzar**). Sus pasos, mirados en el navegador del PC: en ningún fotograma se pintó un animal de píxeles.
+- **Pendiente, bloque 5:** en el libro (`BookScene`) aún puede salir el de píxeles mientras llegan los retratos o si fallan. También quedan dibujos viejos de reserva en `planIcons.ts` y `saddle.ts`.
+- **Estadísticas:** ninguna nueva. El niño no puede tocar ni hacer nada distinto.
+
+**También en este bloque:** un solo poste de flechas en el cruce de encima de los leones (se queda el que no tapa la farola) y cartel de la sabana con jirafa, cebra y gacela, montado con los dibujos que ya había, sin Blender.
+Falta que David vea las tres cosas.
+
 ## Lo que queda antiguo, sitio por sitio
 
 Mirado en el código el 2026-12-26: dibujos que se cargan, dibujos a píxeles hechos por código y emojis que se pintan en pantalla.

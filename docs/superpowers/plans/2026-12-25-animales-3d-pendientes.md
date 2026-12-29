@@ -168,8 +168,9 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 
 ## Cambios del parque (David, 2026-12-28)
 
-- [ ] Los animales antiguos no salen en ningún momento, tampoco mientras cargan los nuevos.
-- [ ] Un solo poste de flechas en el cruce de encima de los leones.
+- [x] Los animales antiguos no salen en ningún momento, tampoco mientras cargan los nuevos (2026-12-29; falta que David lo vea). Queda el libro, en el bloque 5.
+- [x] Un solo poste de flechas en el cruce de encima de los leones (2026-12-29; falta que David lo vea).
+- [x] Cartel de la sabana con jirafa, cebra y gacela (2026-12-29; falta que David lo vea).
 - [ ] Más adelante, no en la 2.14.0: que los animales suban también al tocar la montaña o el columpio.
 - [x] Aprobados: animales que suben y comen de lo alto, elefantes en barro y agua, cascadas, viento, fuentes, tableros, nidos y carritos.
 

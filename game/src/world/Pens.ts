@@ -38,6 +38,7 @@ import { canStroll3d, strollSheets } from './Monta3d';
 import { Mount } from './Mount';
 import { placeSign } from './placeSigns';
 import { layFlat, ratioOf, standUp } from './standing';
+import { onlyNew } from './standIn';
 import { isRideable, visitorMountedPiece } from '../core/riding';
 
 /** Algo que pasea dentro de un recinto: un animal o su acompañante (la leona). */
@@ -637,7 +638,8 @@ export class Pens {
       if (!w) continue;
       const object = w.walker.object;
       // Sin dibujarlas mientras el animal aparece (crece desde 0), se ve en fantasma, se está rebozando o ya lleva el barro en su dibujo 3D.
-      const shown = object.visible && object.alpha > 0.5 && object.scaleX > 0.9 && !isWallowing3d(object) && !showsMud(frame3d(object));
+      // Son manchas a píxeles, hechas para el dibujo de siempre: con lo nuevo no salen (el barro viene en su hoja, que se vuelve a pedir si falla).
+      const shown = !onlyNew() && object.visible && object.alpha > 0.5 && object.scaleX > 0.9 && !isWallowing3d(object) && !showsMud(frame3d(object));
       mark.setPosition(Math.round(w.walker.x), Math.round(w.walker.y)).setDepth(object.depth + 0.01).setVisible(shown).setScale(object.flipX ? -1 : 1, 1);
     }
     for (const [id, icon] of this.sickIcons) {

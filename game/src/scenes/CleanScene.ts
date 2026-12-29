@@ -19,6 +19,7 @@ import { textStyle } from '../ui/theme';
 import { wrapStyle } from '../ui/wrap';
 import { addCloseBadge, addPanel, addRibbonTitle, addTile, addVeil, flyCoins, restartOnResize } from '../ui/widgets';
 import { animalPortrait } from '../world/Actors';
+import { onlyNew } from '../world/standIn';
 import { bath3d, dressCleanAnimal, type Bath3d } from '../world/Animal3d';
 import { frame3d } from '../world/Leon3d';
 
@@ -123,6 +124,8 @@ export class CleanScene extends Phaser.Scene {
       this.animal instanceof Phaser.GameObjects.Sprite
         ? dressCleanAnimal(this, this.animal, found.resident.species, look3d(found), () => this.cleaning, () => this.grow3d(height * 0.26))
         : null;
+    // La figurita, ya del tamaño que tendrá: al llegar el dibujo bueno no da un salto.
+    if (onlyNew()) this.grow3d(height * 0.26);
 
     addRibbonTitle(this, width / 2, top, Math.min(panelW * 0.6, 440), Phaser.Math.Clamp(height * 0.14, 40, 80), t(`book.page.${this.residentId}.title` as StringKey));
     const small = Math.round(Phaser.Math.Clamp(height * 0.045, 16, 26));
@@ -365,7 +368,7 @@ export class CleanScene extends Phaser.Scene {
   private drawSpots(amount: number): void {
     this.spots.clear();
     // En 3D el barro va en su propio dibujo.
-    if (amount <= 0 || frame3d(this.animal) !== null) return;
+    if (amount <= 0 || onlyNew() || frame3d(this.animal) !== null) return;
     const w = this.animal.displayWidth;
     const h = this.animal.displayHeight;
     // A píxeles del retrato (que se pinta a escala entera), para que parezcan del mismo dibujo.

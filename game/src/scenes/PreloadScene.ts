@@ -19,6 +19,7 @@ import { queueHand } from '../ui/hand';
 import { queueIcons, smoothIcons } from '../ui/icons';
 import { addTitleBackdrop } from '../ui/titleBackdrop';
 import { pillImage } from '../ui/widgets';
+import { loadStands } from '../world/standIn';
 
 /** Sin arte importado, el archivo no existe (o el servidor devuelve otra cosa): se usa el arte provisional. */
 async function fetchManifest(): Promise<unknown> {
@@ -89,12 +90,13 @@ export class PreloadScene extends Phaser.Scene {
       this.showProgress(1);
       registerArtAnims(this, manifest);
       setArt(manifest);
-      void this.startSession();
+      void this.startSession(loadStands(this.textures));
     });
     this.load.start();
   }
 
-  private async startSession(): Promise<void> {
+  /** `ready`: lo que tiene que estar antes del título (no falla nunca). */
+  private async startSession(ready?: Promise<void>): Promise<void> {
     const session = await Session.load(createStore(), bus, createCopyStore());
     setSession(session);
     await giveTestGift(session);
@@ -111,6 +113,7 @@ export class PreloadScene extends Phaser.Scene {
     installUpdateNotice(this.game);
     // La valoración en Play: solo Android. No envía nada ni espera a la red.
     installReview(this.game);
+    await ready;
     this.scene.start('Title');
   }
 }

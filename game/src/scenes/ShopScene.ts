@@ -27,6 +27,7 @@ import { ShopHint } from '../world/ShopHint';
 import { ShopInterior } from '../world/ShopInterior';
 import { awaitRoom } from '../world/roomArt';
 import { ShopWalls } from '../world/ShopWalls';
+import { onlyNew, standImage } from '../world/standIn';
 import { ShopKeeperWalker } from '../world/ShopKeeperWalker';
 import { ShopPet } from '../world/ShopPet';
 import { Shopkeeper } from '../world/Shopkeeper';
@@ -667,6 +668,12 @@ export class ShopScene extends Phaser.Scene {
     if (drawn) return drawn;
     // Los delfines no tienen otro dibujo: mejor la peana vacía que un emoji.
     if (resident && isTankSpecies(resident.species)) return this.add.image(pos.x, pos.y, '__DEFAULT').setVisible(false);
+    // Sin la lámina de retratos, la figurita; y sin ella, la peana vacía: el animal de píxeles no sale.
+    if (resident && onlyNew()) {
+      const figure = standImage(this, look3d({ resident }), pos.x, pos.y, PORTRAIT * s);
+      if (figure && entry.status !== 'buy') figure.setTint(0x8a8a8a);
+      return figure ?? this.add.image(pos.x, pos.y, '__DEFAULT').setVisible(false);
+    }
     const picture = animalPortrait(this, entry.species, pos.x, pos.y, 28 * s, entry.look);
     return picture.setOrigin(0.5, 1);
   }

@@ -4,6 +4,7 @@ import { ART_KEYS, animalKey, animalSheet, companionKey, getArt, idleFrame, look
 import { dressPenAnimal, sickWatch } from './Animal3d';
 import { dressPenLion } from './Leon3d';
 import { ratioOf, standUp } from './standing';
+import { hideOld } from './standIn';
 import { TEXTURES } from '../config';
 import { depthForY } from '../core/depth';
 import { facingFromDelta, type Facing } from '../core/facing';
@@ -124,7 +125,7 @@ export function createVisitor(scene: Phaser.Scene, index: number, x: number, y: 
 export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, y: number, look: string = species, skin: string | null = look): Walker {
   if (getArt()?.animals[lookOr(look, species)]) {
     const key = animalKey(lookOr(look, species));
-    const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75).setDepth(5);
+    const sprite = hideOld(scene.add.sprite(x, y, key).setOrigin(0.5, 0.75).setDepth(5));
     if (skin !== null && species === 'leon') dressPenLion(scene, sprite, 'leon', sickWatch(scene, sprite, 'leon', 'leon'));
     else if (skin !== null) dressPenAnimal(scene, sprite, species, skin);
     return new SpriteWalker(sprite, key);
@@ -134,7 +135,7 @@ export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, 
   );
 }
 
-/** Retrato grande del animal, o de su acompañante con `companion` (pose quieta de perfil, la más reconocible) con escala entera para que el pixel art se vea nítido. */
+/** Retrato grande del animal (con la vista nueva no se pinta: lo que se ve es lo que le pongan encima `dressMealAnimal` y compañía), o de su acompañante con `companion` (pose quieta de perfil, la más reconocible) con escala entera para que el pixel art se vea nítido. */
 export function animalPortrait(
   scene: Phaser.Scene,
   species: AnimalId,
@@ -148,7 +149,7 @@ export function animalPortrait(
   const sheet = companion ? art?.companions[species] : undefined;
   if (sheet) {
     const scale = Math.max(1, Math.floor(targetHeight / sheet.frameHeight));
-    return scene.add.sprite(x, y, companionKey(species), idleFrame('right')).setScale(scale);
+    return hideOld(scene.add.sprite(x, y, companionKey(species), idleFrame('right')).setScale(scale));
   }
   // Los delfines no tienen hoja de andar: su retrato sale de su hoja de la pecera (o el emoji).
   const tank = isTankSpecies(species) ? dolphinLookKey(scene, look) : null;
@@ -159,7 +160,7 @@ export function animalPortrait(
   const use = lookOr(look, species);
   if (art?.animals[use]) {
     const scale = Math.max(1, Math.floor(targetHeight / animalSheet(art, use).frameHeight));
-    return scene.add.sprite(x, y, animalKey(use), idleFrame('right')).setScale(scale);
+    return hideOld(scene.add.sprite(x, y, animalKey(use), idleFrame('right')).setScale(scale));
   }
   return scene.add.text(x, y, ANIMALS[species].emoji, { fontSize: `${Math.round(targetHeight)}px` }).setOrigin(0.5);
 }
@@ -168,7 +169,7 @@ export function animalPortrait(
 export function createCompanion(scene: Phaser.Scene, id: AnimalId, x: number, y: number): Walker | null {
   if (!getArt()?.companions[id]) return null;
   const key = companionKey(id);
-  const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75);
+  const sprite = hideOld(scene.add.sprite(x, y, key).setOrigin(0.5, 0.75));
   if (id === 'leon') dressPenLion(scene, sprite, 'leona', sickWatch(scene, sprite, 'leon', 'leona'));
   return new SpriteWalker(sprite, key);
 }

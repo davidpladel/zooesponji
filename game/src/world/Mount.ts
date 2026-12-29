@@ -7,6 +7,7 @@ import { setGait3d } from './Cuidadora3d';
 import { frame3d } from './Leon3d';
 import { canMount3d, canStroll3d, MountSkin } from './Monta3d';
 import { ratioOf, standUp } from './standing';
+import { onlyNew } from './standIn';
 
 /** La persona se sienta tan por encima del punto del caballo (px del mundo). */
 const SEAT = 5;
@@ -85,7 +86,8 @@ export class Mount implements Walker {
   /** Antes de subirse: espera a sus hojas en 3D. `failed`, si no llegan. Si el arte no las trae (GitHub), se sube ya, con el dibujo de siempre. */
   prepared(done: () => void, failed: () => void): void {
     const skin = this.skin;
-    if (!skin) return done();
+    // Con la vista nueva, sin sus hojas en el arte no hay paseo: el caballo de píxeles no se pinta.
+    if (!skin) return onlyNew() ? failed() : done();
     let decided = false;
     const decide = (): void => {
       if (decided || !this.horse.object.active) return;

@@ -12,11 +12,13 @@ import type { FoodId } from '../data/foods';
 import { atStart3d, HEIGHT_3D, SIZE_3D, species3d } from '../data/looks3d';
 import { openImage } from './openImage';
 import { isPerched3d, leapOf3d, perchedUp3d } from './perched';
-import { dress, frame3d, headingOf, scaleFor, undressFrom } from './Leon3d';
+import { dress, facingOf, frame3d, headingOf, mealStand, scaleFor, undressFrom } from './Leon3d';
+import { standIn } from './standIn';
 
 /**
  * Animales en 3D encima del sprite de siempre, que sigue mandando (posición, toques, efectos). Sus hojas se cargan al hacer
- * falta y se sueltan cuando nadie las usa: mientras llegan, o si falta alguna, se ve el de siempre.
+ * falta y se sueltan cuando nadie las usa: mientras llegan, o si falta alguna, se ve su figurita (`standIn.ts`); con la vista de siempre, el
+ * dibujo de siempre.
  */
 const SICK = 'malito';
 const CALLED = 'llamado';
@@ -84,13 +86,24 @@ export function hold3d(scene: Phaser.Scene, base: Phaser.GameObjects.GameObject,
 }
 export const drop3d = (scene: Phaser.Scene, base: Phaser.GameObjects.GameObject, sheets: readonly string[]): void => sheetsOf(scene).drop(base, sheets);
 
+/** Ms entre intentos de una hoja que ha fallado. */
+const AGAIN_MS = 3000;
+/** Como `hold3d`, pero insiste hasta que llegan. Falso solo si antes desaparece `base` o ya no hacen falta (`needed`). */
+export async function holdUntil(scene: Phaser.Scene, base: Phaser.GameObjects.GameObject, sheets: readonly string[], needed: () => boolean = () => true): Promise<boolean> {
+  while (alive(base) && needed()) {
+    if (await hold3d(scene, base, sheets)) return alive(base);
+    await new Promise((resolve) => setTimeout(resolve, AGAIN_MS));
+  }
+  return false;
+}
+
 /** ¿Sigue en pantalla? Mientras se cargaba la hoja se ha podido cerrar la ventana. */
 const alive = (base: Phaser.GameObjects.GameObject): boolean => (base.scene as Phaser.Scene | undefined) !== undefined;
 const sheetName = (look: string, kind: Sheet3dKind): string => `${look}-${kind}`;
 export const isTutorial = (scene: Phaser.Scene): boolean => scene.scene.isActive('Tutorial');
 
-/** Las hojas de este animal, listas y enteras; null si hay que dejar el dibujo de siempre. */
-async function ready(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string, kinds: readonly Sheet3dKind[]): Promise<Species3d | null> {
+/** Las hojas de este animal, listas y enteras; null si el arte no las trae así o no se han podido cargar. `insist`: si fallan, las vuelve a pedir mientras diga que sí; null, una sola vez. */
+async function ready(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string, kinds: readonly Sheet3dKind[], insist: (() => boolean) | null = () => true): Promise<Species3d | null> {
   const def = species3d(species);
   const art = getArt();
   if (!def || !art) return null;
@@ -98,7 +111,8 @@ async function ready(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, speci
     const frames = art.dibujos3d[sheetName(look, kind)]?.frames;
     return frames !== undefined && def.sheets[kind]?.every((name) => frames.includes(name)) === true;
   });
-  if (!whole || !(await hold3d(scene, base, kinds.map((kind) => sheetName(look, kind)))) || !alive(base)) return null;
+  const names = kinds.map((kind) => sheetName(look, kind));
+  if (!whole || !(await (insist ? holdUntil(scene, base, names, insist) : hold3d(scene, base, names))) || !alive(base)) return null;
   return def;
 }
 
@@ -146,7 +160,7 @@ function sheetWatch(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, specie
     }
     if (sheet === 'no') {
       sheet = 'pedida';
-      void ready(scene, base, species, look, [kind]).then((ok) => {
+      void ready(scene, base, species, look, [kind], () => sheet === 'pedida').then((ok) => {
         if (ok && sheet === 'pedida') sheet = 'lista';
       });
     }
@@ -202,6 +216,8 @@ export function stock3d(scene: Phaser.Scene, animals: readonly { base: Phaser.Ga
 /** En el recinto. Se apunta al crear el animal y se viste cuando toca tener su hoja y llega. */
 export function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, species: AnimalId, look: string): void {
   const name = sheetName(look, 'paseo');
+  const seated = (HEIGHT_3D[look] ?? 0) * (SIZE_3D[look]?.seat ?? 1);
+  standIn(scene, base, look, () => ({ feet: base.y + PEN_FEET * base.scaleY - perchedUp3d(base), height: seated * base.scaleY, flat: seated * base.scaleX }), () => facingOf(base) === 'right');
   const info = getArt()?.dibujos3d[name];
   if (!info || !species3d(species) || !HEIGHT_3D[look]) return;
   const walker: Walker3d = {
@@ -212,7 +228,8 @@ export function dressPenAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Spr
     retryAt: 0,
     dressed: false,
     dress: async () => {
-      const def = await ready(scene, base, species, look, ['paseo']);
+      // Aquí no se insiste: `stock3d` la vuelve a pedir si aún está cerca.
+      const def = await ready(scene, base, species, look, ['paseo'], null);
       if (!def) return false;
       // Se ha podido alejar y volver mientras llegaba: vestido, solo una vez.
       if (!walker.dressed) walker.dressed = dressWalker(scene, base, species, look, def, () => walker.wanted);
@@ -289,6 +306,7 @@ export function dressMealAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Sp
   const def = species3d(species);
   if (!def) return null;
   const life = new MealLife(def, Math.random, look);
+  standIn(scene, base, look, () => mealStand(base, SIZE_3D[look]?.portrait));
   const kinds: Sheet3dKind[] = sick ? ['comida', 'cuidado'] : ['comida'];
   void ready(scene, base, species, look, kinds).then((ok) => {
     if (!ok) return;
@@ -303,6 +321,7 @@ export function dressCareAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.Sp
   const def = species3d(species);
   if (!def) return null;
   const life = new CareLife(def);
+  standIn(scene, base, look, () => mealStand(base, SIZE_3D[look]?.portrait));
   void ready(scene, base, species, look, ['cuidado']).then((ok) => {
     if (ok) dress(scene, base, [sheetName(look, 'cuidado')], def.sheets.cuidado, (delta) => life.update(delta), (skin, info) => placePortrait(base, skin, info, look));
   });
@@ -331,6 +350,10 @@ export function dressCleanAnimal(scene: Phaser.Scene, base: Phaser.GameObjects.S
   if (!def || !hasBath(def)) return null;
   let clock = 0;
   let tickled = 0;
+  standIn(scene, base, look, () => {
+    const { feet, height, flat } = mealStand(base, SIZE_3D[look]?.portrait);
+    return { feet: feet - base.displayHeight * BATH_LIFT, height: height * BATH_SIZE, flat: flat * BATH_SIZE };
+  });
   void ready(scene, base, species, look, ['cuidado']).then((ok) => {
     if (!ok) return;
     const name = sheetName(look, 'cuidado');

@@ -129,7 +129,7 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **El baño:** si la hoja `cuidado` trae `bano-frente`, `bano-lado` y `bano-culete`, los mismos con `-barro` (misma postura exacta) y `bano-risa0-1`, `CleanScene` la usa sola:
   `bathLook` (`core/bath3d.ts`) dice qué cara toca y cuánto barro queda. Sin ellos, el dibujo de siempre.
 - **Tocar y señalar a los altos:** en 3D cuenta todo su alto (`HEIGHT_3D`), cara incluida, y si el dedo cae encima de varios gana el de delante (`tappedBody`, `core/interaction.ts`);
-  la carita de malito y los corazones salen junto a su cabeza. **Montados por un visitante** (`Mount.ts`), los caballos van con el dibujo de siempre: `createAnimal` con `skin` a null no viste en 3D. Si el visitante es de los nuevos (`who`), van los dos en 3D.
+  la carita de malito y los corazones salen junto a su cabeza. **Montados por un visitante** (`Mount.ts`), los caballos van con el dibujo de siempre: `createAnimal` con `skin` a null no viste en 3D (con la vista nueva, si faltan sus hojas no hay paseo). Si el visitante es de los nuevos (`who`), van los dos en 3D.
 - **Luna en 3D** (en las dos vistas): hojas `luna-paseo` y `luna-corre`, y retratos `luna` y `luna-tienda` en la lámina del libro. Tocarla en el parque la pone contenta (`parque | luna-toca`). Spec: `2026-12-26-luna-3d-design.md`.
 - **Visitantes y cuidadores en 3D** (vista nueva): fichas en `data/visitors3d.ts`; qué hacen, en `core/crowd3d.ts`, `group.ts`, `visitor3d.ts` y `staff.ts`; se visten en `world/Crowd3d.ts`,
   `StaffCrew.ts` y `Visitor3d.ts`. Sin su hoja no se ven: nunca sale el dibujo de siempre. Para mirarlos: `?vista=b&mapa=grande`. Detalles en la [spec](../docs/superpowers/specs/2026-12-25-visitantes-3d-design.md), «Cómo quedó».
@@ -145,7 +145,7 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
   Tocando el suelo, la cuidadora a pie ataja en diagonal (`withDiagonals`); a caballo y los visitantes van por casillas. Toda hoja de andar trae las vistas de `WALK_VIEWS`, con las diagonales `bajando` y `subiendo`.
 - **Comportamiento:** `core/animal3d.ts`, sin Phaser: `PenLife` (recinto), `MealLife` (comida) y `CareLife` (clínica y cura).
 - **En pantalla:** `world/Animal3d.ts`. Las hojas se cargan al hacer falta (`hold3d`) y se sueltan cuando no las usa nadie; mientras llegan, o si falta un solo
-  dibujo, ese animal sale con el de siempre. A mitad de un gesto no echa a andar; si la cuidadora va a verlo, lo deja.
+  dibujo, con la vista de siempre sale el de siempre y con la nueva, su figurita. A mitad de un gesto no echa a andar; si la cuidadora va a verlo, lo deja.
 - **El exterior del parque en 3D** (`world/Park3d.ts`, `world/ParkAlive.ts`): solo con la vista tumbada y con el arte importado; si falta algo, sale el parque de siempre. El suelo va en
   trozos que se cargan al acercarse y las piezas, en una lámina. Dónde va cada cosa sale de `parque.json`, que hace `parque.py` (repo privado) leyendo `zoo.tmj`; el del zoo grande, `parque_grande.py`: **si cambia el mapa, hay que volver a
   lanzarlo** (`art:import` avisa). Lo que se mueve no se toca, y se queda quieto con «reducir movimiento». Pruebas: `park3d.test.ts` y `parque3d.spec.ts`.
@@ -154,7 +154,9 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **Nombres, precios y candados del mapa** (`world/placeSigns.ts`): por encima de todo, pero si tapan a la cuidadora, a Luna o a un animal se transparentan mientras está detrás. Un cartel nuevo pasa por
   `placeSign`. Pruebas: `signs.test.ts` y `carteles.spec.ts`. La cruz de la clínica, siempre con `addClinicCross` (`ui/clinicCross.ts`): verde y con huella, nunca roja.
 - **Memoria:** cada hoja abierta ocupa de 3 a 15 MB. Las reglas, en `core/`:
-  - `sheetUse.ts` apunta quién usa cada hoja y la suelta 1,5 s después de que la deje el último. Antes, quien la lleve puesta se la quita (`undressFrom`) y se ve el dibujo de siempre.
+  - `sheetUse.ts` apunta quién usa cada hoja y la suelta 1,5 s después de que la deje el último. Antes, quien la lleve puesta se la quita (`undressFrom`) y se ve el dibujo de siempre o, con la vista nueva, la figurita.
+  - **Figuritas** (`world/standIn.ts`, vista nueva): un dibujo quieto y pequeño de cada animal, siempre en memoria (2,4 MB en total), hecho al arrancar con la lámina de retratos. Sale mientras llega la hoja, si falla (se vuelve a
+    pedir sola) o si se soltó. El animal de píxeles no se pinta nunca: todo sitio nuevo que enseñe un animal lleva `standIn` o `hideOld`. Un animal nuevo necesita su retrato en la lámina. Pruebas: `nadaAntiguo.test.ts` y `nada-antiguo.spec.ts`.
   - `nearSheets.ts` decide las de paseo: siempre las de los recintos a menos de 120 px de la pantalla y, hasta 90 MB en total, las de los recién comprados y las más próximas. `Pens` lo repasa cada 200 ms.
   - Las de malito y barro se piden al hacer falta, y solo de los que tienen la de paseo. Las que se cargan al arrancar (`atStart3d`) no se sueltan.
   - Las imágenes se abren con `createImageBitmap`: de la forma normal, subir una hoja grande paraba el juego hasta 0,2 s.

@@ -45,7 +45,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Luna | Sí | Sí | «Perfecta» quieta; los movimientos, aprobados el 28 |
 | Pavos y ardillas | Sí | Sí | Aprobados el 28, con un cambio en los ojos del pavo (bloque 3) |
 | Animales que suben, juegan y comen de lo alto; elefantes en barro y agua | Sí | Sí | Aprobados el 28 |
-| Cascadas, viento, fuentes, tableros, nidos, carritos | Sí | Sí | Aprobados el 28; de los postes de flechas, quitar uno (bloque 4) |
+| Cascadas, viento, fuentes, tableros, nidos, carritos | Sí | Sí | Aprobados el 28; el poste de flechas que sobraba, quitado el 29 (bloque 4) |
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Aprobados el 28, con seis cambios (bloque 3) |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Aprobados el 28; falta suavizar la cruz verde |
 | 26 visitantes y los dos cuidadores | Sí, rehechos el 26 | Sí; dibujos corregidos importados el 28 y vistos en el juego del PC | Caras, cejas y cómo andan, aprobadas el 28; las cuatro bocas y el velo, corregidos el 29, sin importar; dos niños nuevos, a falta de su sí |
@@ -67,6 +67,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 ### Pruebas de juego que faltan
 
 - **Escritas y sin lanzar:** `visitantes3d`, `cosas3d`, `tienda3d`, `acuario3d`, `luna3d`, `pavos-ardillas-3d` y lo nuevo de `trepar`.
+- **Parque, bloque 4 (29), sin lanzar:** `nada-antiguo` (nueva). Por tocar lo mismo, repetir `memoria3d`, `leon3d`, `clinica3d`, `cerdos3d`, `elefantes3d`, `monta3d`, `tienda3d` y `parque3d`.
 - **Guardado seguro (29), sin lanzar:** `guardado` (nueva: guardar, cerrar y reabrir, también en el zoo grande) y la de la partida de la 2.12.0 en `acuario`.
 - **Cortadas sin resultado el 26:** `cuidados`, `leon3d-malito`, `sasha-malita` y `cruz-enfermo`.
 - **Repetir:** `clinica3d` (pasó con los dibujos de muestra), `cuidadora3d` (el mando falló una vez con el PC cargado) y `cerdos3d` (Churro).
@@ -151,12 +152,15 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - **Miga y Kiko no parecen de verdad** (David). Rehacerlos en todas sus hojas y en el retrato del libro, con muestra antes para David. Detalle en la [spec de animales](superpowers/specs/2026-12-24-animales-3d-design.md) › «Cambios de David al ver los animales juntos».
 
 **Bloque 4 · Parque** (2026-12-28)
+- **Hecho el 2026-12-29; falta que David lo vea.** Mientras carga un animal, o si su dibujo falla, se ve su figurita: el mismo animal nuevo, quieto. Cómo quedó, en la [spec de todo nuevo](superpowers/specs/2026-12-26-todo-nuevo-design.md) › «Mientras carga un animal».
+  Capturas de antes y después en el repo privado, `art-work/parque-3d/laminas/bloque-4/`. No hizo falta Blender. En el mapa pequeño, el cartel nuevo saldrá al volver a lanzar `parque.py`.
 - **Los animales antiguos no salen en ningún momento** (David). Hoy, al llegar de golpe a una jaula, se ven unos segundos los de píxeles mientras cargan los nuevos (visto en la sabana y con los pingüinos).
   Que no se vea nada antiguo nunca: ni al cargar, ni si un dibujo falla, ni al volver a una jaula. Con una prueba que falle hoy, de cada caso.
 - **Un solo poste de flechas** en el cruce de encima de los leones: hay dos casi pegados (casillas 45,33 y 47,32).
 - **Cartel de la sabana** con jirafa, cebra y gacela, en vez de solo la jirafa.
 
 **Bloque 5 · Libro y carteles** (2026-12-28)
+- **Visto en el bloque 4:** en el libro aún puede salir un instante el animal de píxeles, mientras llegan los retratos o si fallan (`BookScene`, `picture` y `photo`). Usar las figuritas (`standImage`).
 - **Libro sin números de página,** en ningún sitio: ni en el de la tienda, ni en los carteles de jaula, ni en los de zona. Fuera el «3 de 18» de los capítulos largos y del libro de siempre.
   Los puntitos no son números y se quedan (lectura de Claude, dicha a David). El «3 de 5» del recuento de animales también se queda.
 - **Carteles que abren sus páginas:** plan aprobado y dentro de la 2.14.0 ([spec](superpowers/specs/2026-12-25-carteles-recintos-design.md)). El de una jaula, solo sus animales, los que se tienen y los que faltan; el de zona («Granja»), todas sus jaulas y especies.
