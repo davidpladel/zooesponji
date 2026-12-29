@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { cureLayout, type CureLayout } from '../core/cureLayout';
 import { CURE_DOSES, MEDICINES, type MedicineId } from '../core/care';
 import { HEARTS, MEDICINE_COSA } from '../core/cosas';
 import { isDropOnTarget } from '../core/interaction';
@@ -74,9 +75,7 @@ export class CureScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const found = findResident(this.residentId)!;
     addVeil(this);
-    const panelW = Math.min(width * 0.88, 780);
-    const panelH = height * 0.86;
-    const panelY = height * 0.55;
+    const { w: panelW, h: panelH, y: panelY } = cureLayout(width, height, 0).panel;
     const top = panelY - panelH / 2;
     addPanel(this, width / 2, panelY, panelW, panelH);
     this.add.image(width / 2, height * 0.4, sceneryTexture(this, panelW * 0.9, height * 0.42));
@@ -96,11 +95,13 @@ export class CureScene extends Phaser.Scene {
     const small = Math.round(Phaser.Math.Clamp(height * 0.045, 15, 26));
     this.label = addUiText(this, width / 2, height * 0.66, t('cure.sick'), textStyle(Math.round(small * 1.15), '#ffffff', '#4e342e')).setOrigin(0.5).setDepth(20);
     fitText(this.label, width * 0.8);
-    this.barRect = { w: panelW * 0.5, h: Math.max(10, height * 0.025), x: width / 2 - panelW * 0.25, y: height * 0.7 };
+    const { labelY, bar, tray } = cureLayout(width, height, this.label.displayHeight);
+    this.label.setY(labelY);
+    this.barRect = bar;
     this.bar = this.add.graphics().setDepth(20);
     this.drawBar();
 
-    this.createTray(width, height, panelW);
+    this.createTray(width, panelW, tray);
     const badge = Phaser.Math.Clamp(height * 0.13, 44, 64);
     addCloseBadge(this, width / 2 + panelW / 2 - badge * 0.35, top + badge * 0.35, () => this.close(), badge);
     restartOnResize(this, () => this.resizeData());
@@ -160,10 +161,7 @@ export class CureScene extends Phaser.Scene {
     if (this.doses >= CURE_DOSES) void this.finish();
   }
 
-  private createTray(width: number, height: number, panelW: number): void {
-    const size = Phaser.Math.Clamp(Math.round(height * 0.11), 48, 88);
-    const tile = Math.round(size * 1.4);
-    const y = height * 0.82;
+  private createTray(width: number, panelW: number, { y, size, tile }: CureLayout['tray']): void {
     const gap = Math.min((panelW * 0.9) / MEDICINES.length, tile * 1.2);
     MEDICINES.forEach((id, index) => {
       const x = width / 2 + (index - (MEDICINES.length - 1) / 2) * gap;

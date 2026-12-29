@@ -319,6 +319,8 @@ export interface ZooTestApi {
   shopBuyBubblePos(): Vec | null;
   shopBuyBubbleRect(): { x: number; y: number; w: number; h: number } | null;
   shopBubbleRect(): { x: number; y: number; w: number; h: number } | null;
+  /** Lo que ocupa cada animal de las peanas de la tienda. */
+  shopAnimalRects(): { x: number; y: number; w: number; h: number }[];
   shopBubbleAbove(): boolean;
   /** El tendero dice el mensaje `key` (con `params`), para revisar todos sus mensajes. */
   shopSay(key: string, params?: Record<string, number>): void;
@@ -679,6 +681,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     shopBuyBubblePos: () => activeScene<ShopScene>('Shop')?.buyBubblePos() ?? null,
     shopBuyBubbleRect: () => activeScene<ShopScene>('Shop')?.buyBubbleRect() ?? null,
     shopBubbleRect: () => activeScene<ShopScene>('Shop')?.keeperBubbleRect() ?? null,
+    shopAnimalRects: () => activeScene<ShopScene>('Shop')?.animalBoxes() ?? [],
     shopBubbleAbove: () => activeScene<ShopScene>('Shop')?.keeperBubbleAbove() ?? false,
     shopSay: (key, params) => activeScene<ShopScene>('Shop')?.keeperSay(key as StringKey, params),
     shopHintVisible: () => activeScene<ShopScene>('Shop')?.hintVisible() ?? false,

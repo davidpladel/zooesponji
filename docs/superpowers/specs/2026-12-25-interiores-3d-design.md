@@ -366,9 +366,10 @@ Solo láminas, en el repo privado (`art-work/interiores-3d/muestra-sala/`, con s
 **Al prepararlo para el juego** (2026-12-29): la cara de la báscula sube por encima del elefante. En la clínica entera, con las dos camillas grandes, la báscula pasa a la derecha y el armario de tarros, a su lado.
 Peluches: catorce huecos, uno por recinto (el de su primer animal) y Luna.
 
-**Al verlo en el juego** (2026-12-29), tres ajustes en la tienda, para que la fila de delante no estorbe a la de detrás:
+**Al verlo en el juego** (2026-12-29), cuatro ajustes en la tienda, para que la fila de delante no estorbe a la de detrás:
 - La cuidadora se para 3 px antes: si no, entraba ya al lado de una peana y «¡Comprar!» tapaba la pantera y el panda sin haber tocado nada.
 - El bocadillo de comprar va pegado a su animal: las caras de detrás se ven y se pueden tocar.
+- El globo del tendero, si va a tapar a un animal, sube junto a las monedas, más ancho si hace falta. Mirado en los 18 idiomas a 568×320.
 - Huellitas más pequeñas (`pawRoom`): no se juntan con las de al lado y, con dos filas, caben en 568×320.
 
 **Cómo queda en el código** (2026-12-29):

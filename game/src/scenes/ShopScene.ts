@@ -17,6 +17,7 @@ import type { TiledMap } from '../core/tiledmap';
 import { MAPS } from '../config';
 import { t, type StringKey } from '../data/strings';
 import type { Rect } from '../core/bubbleLayout';
+import type { HudScene } from './HudScene';
 import { getAds } from '../systems/ads';
 import { sfx } from '../systems/audio';
 import { getCommunity } from '../systems/community';
@@ -91,6 +92,8 @@ interface Product {
   base: Vec;
   /** Zona táctil (pantalla). */
   hit: Vec;
+  /** Donde pisa el animal, en pantalla. */
+  foot: Vec;
   /** El animal de la peana (o la cruz de la clínica). */
   animal: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Container;
   parts: Phaser.GameObjects.GameObject[];
@@ -183,7 +186,7 @@ export class ShopScene extends Phaser.Scene {
     const spots = room?.art ? shopSpots(room.plan) : null;
     if (room && spots) this.walls = new ShopWalls(this, room, spots, getSession().state);
     this.baseGrid = this.interior.grid;
-    this.shopkeeper = new Shopkeeper(this, this.interior, { skin: SHOPKEEPER_SKIN });
+    this.shopkeeper = new Shopkeeper(this, this.interior, { skin: SHOPKEEPER_SKIN }, () => this.aroundKeeper());
     this.hint = new ShopHint(this, this.interior.layout.scale);
 
     this.renderProducts();
@@ -481,6 +484,23 @@ export class ShopScene extends Phaser.Scene {
   // --- API para pruebas ---
 
   /** Dónde está Luna en la tienda (px del interior), o null si no está. */
+  /** Lo que el globo del tendero no tapa en la sala en 3D: los animales y la ✕. En la de siempre, va donde iba. */
+  private aroundKeeper(): { clear: Rect[]; coinRight: number } {
+    const hud = this.scene.get('Hud') as HudScene;
+    const coinRight = hud.scene.isActive() ? hud.coinsRight() : 0;
+    if (this.interior.stands.length === 0) return { clear: [], coinRight };
+    const { width } = this.scale;
+    return { clear: [...this.animalBoxes(), { x: width - 48, y: 48, w: 64, h: 64 }], coinRight };
+  }
+
+  /** Lo que ocupa cada animal en pantalla, sin el aire de su cuadro. */
+  animalBoxes(): Rect[] {
+    return [...this.products.values()].map(({ animal, foot }) => {
+      const h = animal.displayHeight * 0.92;
+      return { x: foot.x, y: foot.y - h / 2, w: animal.displayWidth * 0.85, h };
+    });
+  }
+
   petPosition(): Vec | null {
     return this.pet?.feet ?? null;
   }
@@ -685,7 +705,7 @@ export class ShopScene extends Phaser.Scene {
     zone.on('pointerup', (pointer: Phaser.Input.Pointer) => this.onProductTap(pointer, entry.id));
     parts.push(zone);
 
-    this.products.set(entry.id, { entry, base, hit, animal, parts });
+    this.products.set(entry.id, { entry, base, hit, foot: pos, animal, parts });
   }
 
   /** Lo que se ve encima de la peana, apoyado en ella: el animal, Luna o la cruz de la clínica. */

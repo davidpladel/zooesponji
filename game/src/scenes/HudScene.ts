@@ -141,6 +141,11 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
+  /** Dónde acaba el contador de monedas (px de pantalla). */
+  coinsRight(): number {
+    return this.coins.container.getBounds().right;
+  }
+
   coinsLabel(): string {
     return this.coins.label();
   }

@@ -108,6 +108,27 @@ for (const [width, height] of [[568, 320], [844, 390]] as const) {
   });
 }
 
+for (const locale of ['es-ES', 'de-DE', 'ru-RU', 'ar-SA']) {
+  test.describe(`en ${locale}, pantalla baja`, () => {
+    test.use({ locale, viewport: { width: 568, height: 320 } });
+    test('con los elefantes detrás, el globo del tendero no tapa a ningún animal ni se sale', async ({ page }) => {
+      const errors = await enter(page);
+      await page.evaluate(() => window.__ZOO__!.setCounts({ leon: 1, cabra: 4, pantera: 1, panda: 2, estanque: 3, ovejas: 2, cerdos: 3, establo: 6, pinguinos: 3, sabana: 5 }));
+      await openShop(page);
+      await page.waitForFunction(() => window.__ZOO__!.shopBubbleRect() !== null, undefined, { timeout: 15_000 });
+      for (const line of [null, 'shop.bookHint', 'shop.needCoinsHow', 'shop.thanks', 'shop.about.luna']) {
+        if (line) await page.evaluate((key) => window.__ZOO__!.shopSay(key, { n: 1290 }), line);
+        const { bubble, animals } = await page.evaluate(() => ({ bubble: window.__ZOO__!.shopBubbleRect()!, animals: window.__ZOO__!.shopAnimalRects() }));
+        expect(animals).toHaveLength(7);
+        for (const a of animals) expect(Math.abs(a.x - bubble.x) >= (a.w + bubble.w) / 2 || Math.abs(a.y - bubble.y) >= (a.h + bubble.h) / 2, `${line ?? 'saludo'}`).toBe(true);
+        expect(bubble.y - bubble.h / 2).toBeGreaterThanOrEqual(0);
+        expect(bubble.x + bubble.w / 2).toBeLessThanOrEqual(568);
+      }
+      expect(errors).toEqual([]);
+    });
+  });
+}
+
 test.describe('en árabe y pantalla baja', () => {
   test.use({ locale: 'ar-SA', viewport: { width: 568, height: 320 } });
   test('zoo completo de una partida vieja: todo puesto; la pared no se toca', async ({ page }) => {

@@ -9,10 +9,13 @@ import { addUiText } from '../ui/text';
 import { inkStyle } from '../ui/theme';
 import { HUD_COIN } from '../ui/widgets';
 import { wrapStyle } from '../ui/wrap';
-import { placeClear, type Rect } from '../core/bubbleLayout';
+import { firstFree, placeClear, type Rect } from '../core/bubbleLayout';
 
 /** Borde de abajo del contador de monedas (moneda de 44 px centrada en HUD_COIN) y un poco de aire. */
 const COIN_CLEAR_Y = HUD_COIN.y + 22 + 6;
+
+/** Anchos que prueba para el texto del globo cuando sube junto a las monedas (px de la sala). */
+const RAISED_WRAPS = [110, 150, 190, 230] as const;
 
 /** El globo va por encima del bocadillo de comprar (3100). */
 const BUBBLE_DEPTH = 3200;
@@ -52,6 +55,8 @@ export class Shopkeeper {
     private readonly interior: ShopInterior,
     /** Otro sitio u otro dibujo (los veterinarios de la clínica): pies en px de interior, hoja de sprites y emoji sin arte. */
     look: { at?: Point; texture?: string; emoji?: string; skin?: AttendantSkin } = {},
+    /** Lo que el globo no tapa si puede (los animales y la ✕), y dónde acaba el contador de monedas. */
+    private readonly around: (() => { clear: readonly Rect[]; coinRight: number }) | null = null,
   ) {
     const s = interior.layout.scale;
     const at = look.at ?? interior.spots.shopkeeper;
@@ -147,6 +152,7 @@ export class Shopkeeper {
     this.hideBubble();
     const s = this.interior.layout.scale;
     const text = addUiText(this.scene, 0, 0, message, { ...inkStyle(Math.round(Math.max(16, 6.5 * s))), align: 'center', wordWrap: wrapStyle(110 * s) }).setOrigin(0.5);
+    const raised = this.raise(text);
     const w = text.width + 12 * s;
     const h = text.height + 8 * s;
     const g = this.scene.add.graphics();
@@ -158,7 +164,7 @@ export class Shopkeeper {
     // la izquierda) para no taparlo.
     const x = Math.min(this.scene.scale.width - w / 2 - 8, this.feet.x + 10 * s + w / 2);
     const y = Math.max(h / 2 + COIN_CLEAR_Y, this.feet.y - this.height - 2 * s - h / 2);
-    this.home = { x, y, w, h };
+    this.home = raised ?? { x, y, w, h };
     // Por encima del bocadillo de comprar (3100) y apartado de él si se cruzan: lo que dice no queda tapado.
     const at = this.clearSpot();
     const bubble = this.scene.add.container(at.x, at.y, [g, text]).setDepth(BUBBLE_DEPTH).setScale(0);
@@ -168,6 +174,31 @@ export class Shopkeeper {
     this.scene.time.delayedCall(ms, () => {
       if (this.bubble === bubble) this.hideBubble();
     });
+  }
+
+  /**
+   * Si el globo taparía a un animal, su sitio en la franja de arriba, a la derecha de las monedas; más ancho si hace falta, para que baje
+   * menos. Null: se queda junto a su cabeza, con el ancho de siempre.
+   */
+  private raise(text: Phaser.GameObjects.Text): Rect | null {
+    if (!this.around) return null;
+    const s = this.interior.layout.scale;
+    const { width, height } = this.scene.scale;
+    const { clear, coinRight } = this.around();
+    const taken = this.avoid ? [...clear, this.avoid] : clear;
+    const size = () => ({ w: text.width + 12 * s, h: text.height + 8 * s });
+    const beside = size();
+    const x = Math.min(width - beside.w / 2 - 8, this.feet.x + 10 * s + beside.w / 2);
+    const y = Math.max(beside.h / 2 + COIN_CLEAR_Y, this.feet.y - this.height - 2 * s - beside.h / 2);
+    if (firstFree([{ x, y, ...beside }], taken, { width, height, minY: 0 })) return null;
+    for (const wrap of RAISED_WRAPS) {
+      text.setWordWrapCallback(wrapStyle(wrap * s).callback!);
+      const box = size();
+      const spot = firstFree([{ x: Math.max(coinRight + 6, this.feet.x + 10 * s) + box.w / 2, y: 4 + box.h / 2, ...box }], taken, { width, height, minY: 0 });
+      if (spot) return spot;
+    }
+    text.setWordWrapCallback(wrapStyle(110 * s).callback!);
+    return null;
   }
 
   hideBubble(): void {
