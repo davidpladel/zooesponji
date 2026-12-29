@@ -285,15 +285,14 @@ for (const view of [
 
     test('encima de una camilla: ni se abre la cura ni echa a andar; un toque sí la abre', async () => {
       const at = await page.evaluate(async ([w, h]) => {
-        const { G, W, Z, S, fresh, until, sleep } = window as any;
+        const { G, W, Z, S, fresh, until } = window as any;
         await fresh(true);
         await S.setCare({ dirty: [], sick: ['canela'], muddy: [] });
         W.openClinic();
         await until(() => Z.activeScenes().includes('Clinic'));
-        await sleep(500);
         const s = G.scene.getScene('Clinic');
-        s.entering = false;
-        s.armed = true;
+        // Que acabe de entrar: parada aún en el felpudo, la clínica se cerraría.
+        await until(() => s.armed && !s.entering);
         s.keeper.stopRoute();
         // La parte de abajo de la camilla del malito, dentro de la zona del joystick (izquierda y abajo).
         const zone = s.beds.find((bed: any) => bed.residentId).parts.find((o: any) => o.type === 'Zone');

@@ -112,11 +112,15 @@ const old = (page: Page): Promise<string[]> => page.evaluate(() => [...new Set((
 test('al llegar de golpe a una jaula se ven las figuritas, y después los buenos', async ({ page }) => {
   const net = new Net();
   const errors = await start(page, net);
+  // Primero las dos jaulas sin dibujos: al dejarlos pasar llegan los de todas las recién compradas, no solo los de la que se mira.
+  net.set('hold');
   for (const id of ['sabana', 'pinguinos']) {
-    net.set('hold');
     await look(page, id);
     await all(page, id, 'figurita');
-    net.set('ok');
+  }
+  net.set('ok');
+  for (const id of ['pinguinos', 'sabana']) {
+    await look(page, id);
     await all(page, id, 'bueno');
   }
   expect(await old(page)).toEqual([]);
