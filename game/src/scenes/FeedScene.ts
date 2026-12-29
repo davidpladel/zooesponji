@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { feedOutcome } from '../core/care';
 import { HEARTS, REACTION_COSA } from '../core/cosas';
+import { FRIEND_HOP_MS, FRIEND_HOPS, FRIEND_HUG_MS, FRIEND_IN_MS, FRIEND_PLAY } from '../core/friend3d';
 import { isDropOnTarget, type Rect } from '../core/interaction';
 import type { Vec } from '../core/movement';
 import type { FeedResult } from '../core/reactions';
@@ -18,6 +19,7 @@ import { animalPortrait } from '../world/Actors';
 import { dressMealLion, frame3d } from '../world/Leon3d';
 import { look3d } from '../data/looks3d';
 import { dressMealAnimal, setSick3d, sickWatch, type Meal3d } from '../world/Animal3d';
+import { addFriend3d, holdFriends } from '../world/Friend3d';
 import { addHand } from '../ui/hand';
 import type { TutorialScene } from './TutorialScene';
 import { sceneryTexture } from '../ui/paint';
@@ -84,6 +86,8 @@ export class FeedScene extends Phaser.Scene {
   /** Malito: no come, y tras el «¡puaj!» sale la cruz que lleva a la clínica. */
   private sick = false;
   private cross: Phaser.GameObjects.Container | null = null;
+  /** El amigo que está saludando ahora (el conejo), si se mueve. */
+  private friend: Phaser.GameObjects.Sprite | null = null;
   /** Caballo (2.13.0): la silla junto a las comidas, y la mano que la señala la primera vez. */
   private saddle: Phaser.GameObjects.Image | null = null;
   private saddleHand: Phaser.GameObjects.Image | Phaser.GameObjects.Text | null = null;
@@ -110,6 +114,7 @@ export class FeedScene extends Phaser.Scene {
     this.hintFood = null;
     this.sick = feedOutcome(getSession().care, data.residentId) === 'sick-refuse';
     this.cross = null;
+    this.friend = null;
     this.saddle = null;
     this.saddleHand = null;
   }
@@ -198,6 +203,11 @@ export class FeedScene extends Phaser.Scene {
     return frame3d(this.animal);
   }
 
+  /** El dibujo del amigo que se está moviendo, o null (para pruebas). */
+  friend3d(): string | null {
+    return this.friend?.name ?? null;
+  }
+
   isBusy(): boolean {
     return this.busy;
   }
@@ -219,6 +229,7 @@ export class FeedScene extends Phaser.Scene {
 
   private createTray(width: number, height: number, panelW: number): void {
     const tray = trayFoods(this.animalId);
+    if (!this.sick) holdFriends(this, this.animal, tray);
     const size = Phaser.Math.Clamp(Math.round(height * 0.12), 56, 96);
     const tile = Math.round(size * 1.45);
     const trayY = height * 0.79;
@@ -530,9 +541,49 @@ export class FeedScene extends Phaser.Scene {
   private friendship(friendId: FoodId): void {
     const animal = this.animal;
     const size = animal.displayHeight * 0.55;
+    const floor = animal.y + animal.displayHeight / 2;
+    const alive = addFriend3d(this, friendId, size);
+    if (alive) this.friendAlive(alive, size, floor);
+    else this.friendStill(friendId, size, floor);
+    this.tweens.add({
+      targets: animal,
+      y: animal.y - 24,
+      delay: FRIEND_IN_MS,
+      duration: FRIEND_HOP_MS / 2,
+      yoyo: true,
+      repeat: FRIEND_HOPS - 1,
+      ease: 'Quad.easeOut',
+    });
+    this.hearts(animal.x + animal.displayWidth / 4 + size * 0.15, animal.y - animal.displayHeight * 0.2);
+  }
+
+  /** El amigo en 3D: respira, salta, se acerca y saluda de pie. Los saltos ya van en sus dibujos. */
+  private friendAlive(friend: Phaser.GameObjects.Sprite, size: number, floor: number): void {
+    const x = this.animal.x + this.animal.displayWidth / 2 + size * 0.3;
+    const scale = friend.scaleX;
+    const total = FRIEND_PLAY.reduce((sum, [, ms]) => sum + ms, 0);
+    this.friend = friend.setPosition(x, floor).setDepth(12).setScale(0);
+    this.tweens.add({ targets: friend, scale, duration: FRIEND_IN_MS, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: friend, x: x - size * 0.35, delay: FRIEND_IN_MS + FRIEND_HOPS * FRIEND_HOP_MS, duration: FRIEND_HUG_MS / 2, yoyo: true });
+    this.tweens.add({
+      targets: friend,
+      scale: 0,
+      alpha: 0,
+      delay: total,
+      duration: 200,
+      onComplete: () => {
+        if (this.friend === friend) this.friend = null;
+        friend.destroy();
+      },
+    });
+  }
+
+  /** El de siempre, un solo dibujo que bota: la gallina, la vista de siempre o la hoja del conejo sin llegar. */
+  private friendStill(friendId: FoodId, size: number, floor: number): void {
+    const { animal } = this;
     const bunny = this.foodImage(friendId, 0, 0, size);
     const bunnyScale = bunny.scaleX;
-    const groundY = animal.y + animal.displayHeight / 2 - bunny.displayHeight / 2;
+    const groundY = floor - bunny.displayHeight / 2;
     const sideX = animal.x + animal.displayWidth / 2 + bunny.displayWidth * 0.3;
     bunny.setPosition(sideX, groundY).setDepth(12).setScale(0);
 
@@ -545,16 +596,6 @@ export class FeedScene extends Phaser.Scene {
         { scale: 0, alpha: 0, delay: 300, duration: 200, onComplete: () => bunny.destroy() },
       ],
     });
-    this.tweens.add({
-      targets: animal,
-      y: animal.y - 24,
-      delay: 220,
-      duration: 160,
-      yoyo: true,
-      repeat: 2,
-      ease: 'Quad.easeOut',
-    });
-    this.hearts((animal.x + sideX) / 2, animal.y - animal.displayHeight * 0.2);
   }
 
   /** Reacción especial con una comida que le encanta: salta de alegría y salen corazones. */

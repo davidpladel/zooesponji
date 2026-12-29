@@ -156,7 +156,7 @@ Mandan sobre las tablas de los paquetes A, B y C. Lo que no sale aquí está apr
 **Hecha, a falta de la respuesta de David.** Láminas en el repo privado, `art-work/bloque3/laminas/`, con el antes, el después y el tamaño del juego. Ni hojas completas ni nada importado. Qué se propone:
 
 - **Conejo:** agazapado, con las cuatro patas en el suelo, lomo redondo y rabito blanco. Al salir de amigo respira, olisquea, parpadea, mueve las orejas, da tres saltos y se pone de pie a saludar. Hoy el juego
-  solo hace botar un dibujo quieto (`friendship`, en `FeedScene.ts`): habrá que ponerle los cuadros, con su prueba.
+  solo hace botar un dibujo quieto (`friendship`, en `FeedScene.ts`): ver «El conejo, en el juego», aquí abajo.
 - **Tirita:** sin venda. **David elige:** A, sola (recomendada), o B, con una huella.
 - **Caritas:** lo que se comía el borde era la luz de detrás. Fuera, y el canto más oscuro. En las seis amarillas, y también en la malita y la de asco.
 - **La que señala, David elige:** A, señala con los otros dedos a medio recoger (recomendada); B, mano abierta que toca; C, de lado. Cada una, quieta y al tocar.
@@ -165,6 +165,11 @@ Mandan sobre las tablas de los paquetes A, B y C. Lo que no sale aquí está apr
 - **Pavo:** en el dibujo los ojos ya estaban abiertos, pero parecían cerrados: el color, los brillos y lo blanco de alrededor se juntaban. Ahora son más grandes, con menos blanco, y levanta la cara. Abiertos todo el rato.
   La cara cambia en sus 50 dibujos, no solo en los de la cola.
 - **Miga y Kiko:** en la [spec de animales](2026-12-24-animales-3d-design.md) › «Cambios de David al ver los animales juntos».
+
+**El conejo, en el juego** (código hecho el 2026-12-29; falta su hoja. `core/friend3d.ts`, `world/Friend3d.ts` y `friendship` en `FeedScene.ts`): aparece, da tres saltos a la vez que el animal, se arrima moviendo las orejas, se pone de pie,
+saluda y se va. Su hoja, `conejo-amigo`, se pide al abrir la ventana de comer si el conejo está en la bandeja. Si no ha llegado, falla o le falta un dibujo, sale el conejo quieto que bota. La gallina sigue siendo un dibujo que bota.
+
+**Estadísticas (Matomo):** ninguna nueva. El niño hace lo mismo que antes, dar de comer el conejo, y eso ya se cuenta; aquí solo cambia el dibujo.
 
 ## Paquete C · Pavos y ardillas
 

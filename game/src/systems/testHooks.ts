@@ -133,6 +133,8 @@ export interface ZooTestApi {
   /** Prueba del león en 3D: el dibujo que se ve en el recinto y al comer (null = el de siempre). */
   penLion3d(residentId: string): string | null;
   feedLion3d(): string | null;
+  /** Dibujo del amigo que sale a saludar al darle de comer (el conejo); null si no hay o es el quieto. */
+  feedFriend3d(): string | null;
   keeper3d(): string | null;
   /** Dibujo 3D que lleva Luna donde esté (parque, tienda o clínica); null si no se ve. */
   luna3d(): string | null;
@@ -542,6 +544,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     luna3d: () => (activeScene<ShopScene>('Shop') ?? activeScene<ClinicScene>('Clinic') ?? activeScene<WorldScene>('World'))?.luna3d() ?? null,
     keeper3d: () => activeScene<WorldScene>('World')?.keeper3d() ?? null,
     feedLion3d: () => activeScene<FeedScene>('Feed')?.lion3d() ?? null,
+    feedFriend3d: () => activeScene<FeedScene>('Feed')?.friend3d() ?? null,
     feedTargets: () => activeScene<FeedScene>('Feed')?.targetsOnScreen() ?? null,
     care: () => getSession().care,
     forceMuddy: async (penId) => {
