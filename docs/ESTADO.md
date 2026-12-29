@@ -152,6 +152,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - Candado abierto: no parece bien hecho; rehacerlo.
 - Pavo con la cola abierta: ojos abiertos al empezar, no cerrados todo el rato.
 - **Miga y Kiko no parecen de verdad** (David). Rehacerlos en todas sus hojas y en el retrato del libro, con muestra antes para David. Detalle en la [spec de animales](superpowers/specs/2026-12-24-animales-3d-design.md) › «Cambios de David al ver los animales juntos».
+- **Muestra hecha el 2026-12-29, a falta de la respuesta de David.** Láminas en el repo privado, `art-work/bloque3/laminas/`; qué se propone y qué tiene que elegir, en la spec de todo nuevo › «Muestra del bloque 3». Nada en el juego todavía.
 
 **Bloque 4 · Parque** (2026-12-28)
 - **Hecho el 2026-12-29; falta que David lo vea.** Mientras carga un animal, o si su dibujo falla, se ve su figurita: el mismo animal nuevo, quieto. Cómo quedó, en la [spec de todo nuevo](superpowers/specs/2026-12-26-todo-nuevo-design.md) › «Mientras carga un animal».

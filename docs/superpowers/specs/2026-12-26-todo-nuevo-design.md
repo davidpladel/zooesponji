@@ -151,6 +151,21 @@ Mandan sobre las tablas de los paquetes A, B y C. Lo que no sale aquí está apr
 - **Candado abierto:** no parece bien hecho. Propuesta: el mismo candado cerrado, con el aro levantado y girado, enganchado todavía por un lado.
 - **Pavo con la cola abierta:** los ojos están cerrados todo el rato. Abiertos al empezar a abrirla; como mucho, un momento cerrados de contento.
 
+### Muestra del bloque 3 (2026-12-29)
+
+**Hecha, a falta de la respuesta de David.** Láminas en el repo privado, `art-work/bloque3/laminas/`, con el antes, el después y el tamaño del juego. Ni hojas completas ni nada importado. Qué se propone:
+
+- **Conejo:** agazapado, con las cuatro patas en el suelo, lomo redondo y rabito blanco. Al salir de amigo respira, olisquea, parpadea, mueve las orejas, da tres saltos y se pone de pie a saludar. Hoy el juego
+  solo hace botar un dibujo quieto (`friendship`, en `FeedScene.ts`): habrá que ponerle los cuadros, con su prueba.
+- **Tirita:** sin venda. **David elige:** A, sola (recomendada), o B, con una huella.
+- **Caritas:** lo que se comía el borde era la luz de detrás. Fuera, y el canto más oscuro. En las seis amarillas, y también en la malita y la de asco.
+- **La que señala, David elige:** A, señala con los otros dedos a medio recoger (recomendada); B, mano abierta que toca; C, de lado. Cada una, quieta y al tocar.
+- **La que saluda:** con los cinco dedos.
+- **Candado abierto:** el de siempre, con el aro subido, metido por un lado y suelto por el otro.
+- **Pavo:** en el dibujo los ojos ya estaban abiertos, pero parecían cerrados: el color, los brillos y lo blanco de alrededor se juntaban. Ahora son más grandes, con menos blanco, y levanta la cara. Abiertos todo el rato.
+  La cara cambia en sus 50 dibujos, no solo en los de la cola.
+- **Miga y Kiko:** en la [spec de animales](2026-12-24-animales-3d-design.md) › «Cambios de David al ver los animales juntos».
+
 ## Paquete C · Pavos y ardillas
 
 Las reglas del juego no cambian: hacen lo mismo que hoy, con otro dibujo.
