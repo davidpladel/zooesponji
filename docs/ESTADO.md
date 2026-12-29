@@ -194,7 +194,8 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 
 - **La página se cerró sola una vez** en el Chrome de pruebas, tras saltar por siete zonas seguidas, con la imagen al doble. Al entrar de nuevo y mirar solo dos zonas no pasó. Causa sin saber; puede ser la memoria: mirarlo al medir en el móvil.
 - **Mapa tras comprar:** visto el 29: no es un fallo. Comprando en la tienda otra cabra y un panda en la misma visita, parpadean los dos. Lo de antes salió de un guion; no se sabe qué hizo distinto, quizá compró sin pasar por la tienda.
-- **Pendiente: en árabe no se ven los nombres del parque** (tienda, clínica, tablón y recintos cerrados). Medido el 29: su dibujo sale vacío; en español, no. Causa probable: Phaser coloca mal el texto de derecha a izquierda cuando se pinta con más resolución (`setResolution(4)`). Se usa en `Board`, `ClinicBuilding`, `ShopBuilding`, `Decor`, `Park3d` y `Pens`.
+- ~~**En árabe no se veían los nombres del parque.**~~ Arreglado el 29 (`placeLabel` en `ui/theme.ts`, ya sin `rtl`): Phaser pinta fuera de su dibujo el texto con `rtl` y `setResolution`. Visto en árabe y en español, con las dos vistas. Por el código, en la 2.13.0 publicada les pasa solo a los nombres de los recintos; tienda, clínica y tablón, no.
+- **Pendiente: en la cura, en pantalla baja (568×320), la barra de progreso pisa el borde de arriba de las medicinas.** En todos los idiomas; visto el 29 en árabe y en español.
 - **La cruz de la clínica** (David dijo que sí a suavizarla, 28) **tiene los bordes a escalones** en el aviso de aprender (se pinta con líneas, `ui/clinicCross.ts`), junto a dibujos suaves. Suavizarla en todos los sitios donde sale. **Hecho el 2026-12-29** (bloque 6).
 
 ## Decidido por David (no volver a preguntarlo)

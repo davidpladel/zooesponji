@@ -74,8 +74,9 @@ export function inkStyle(size: number): Phaser.Types.GameObjects.Text.TextStyle 
 }
 
 /** Letra de la interfaz: gordita, con contorno. */
-/** Los nombres que flotan en el parque (jaulas, tienda, clínica, tablón): todos con la misma letra. */
-export const placeLabel = (): Phaser.Types.GameObjects.Text.TextStyle => ({ ...textStyle(7, '#ffffff', '#4e342e'), strokeThickness: 2 });
+/** Los nombres que flotan en el parque (jaulas, tienda, clínica, tablón): todos con la misma letra. Sin `rtl`: con `setResolution`, Phaser pintaría el
+ * nombre fuera de su dibujo. Son de una línea y el navegador ya ordena solo las letras árabes. */
+export const placeLabel = (): Phaser.Types.GameObjects.Text.TextStyle => ({ ...textStyle(7, '#ffffff', '#4e342e'), strokeThickness: 2, rtl: false });
 
 export function textStyle(size: number, color = '#ffffff', stroke: string = UI.outline): Phaser.Types.GameObjects.Text.TextStyle {
   return {

@@ -5,7 +5,7 @@ import { readEnclosures, readProps, type EnclosureInfo, type PropInfo, type Tile
 import { MEDALLION_HEIGHT, signOf } from '../core/penSigns';
 import { PENS, type PenId } from '../data/pens';
 import { hasKey, t } from '../data/strings';
-import { textStyle } from '../ui/theme';
+import { placeLabel } from '../ui/theme';
 import { medallionTexture } from './Medallion';
 import { layFlat, standUp } from './standing';
 
@@ -81,7 +81,7 @@ export const Decor = {
         const species = PENS[pen].residents[0]!.species;
         standUp(scene.add.image(p.x, p.y, medallionTexture(scene, species))).setOrigin(0.5, 1).setDepth(propDepth(p));
         signs.push({ penId: pen, x: p.x, y: p.y });
-        standUp(scene.add.text(p.x, p.y - MEDALLION_HEIGHT - 1, t(PENS[pen].nameKey), { ...textStyle(7, '#ffffff', '#4e342e'), strokeThickness: 2 }), p.y)
+        standUp(scene.add.text(p.x, p.y - MEDALLION_HEIGHT - 1, t(PENS[pen].nameKey), placeLabel()), p.y)
           .setOrigin(0.5, 1)
           .setResolution(4)
           .setDepth(depthForY(p.y) + 1);

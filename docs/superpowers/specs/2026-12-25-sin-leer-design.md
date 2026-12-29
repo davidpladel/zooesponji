@@ -154,7 +154,7 @@ Hechas las mejoras 1, 2, 4 y 5, y la cruz de la clínica. **Falta que David las 
 - Al saltarse una huella, la mano podía señalar hacia atrás. Ahora, al pisar una, se apagan también las anteriores.
 
 Después, el mismo día: ni el bocadillo ni la ✕ rozan ya el engranaje (`dodgeHudCorner` con el alto de la pantalla y `closeY` en `TutorialScene.ts`); el tendero habla con la letra del
-juego; y en árabe los textos de varias líneas salen centrados (`ui/text.ts`). Los nombres del parque en árabe no se ven: apuntado en `docs/ESTADO.md`.
+juego; y en árabe los textos de varias líneas salen centrados (`ui/text.ts`). Los nombres del parque, que en árabe no se veían, ya se ven (`placeLabel`).
 
 **Decidido por Claude, fácil de deshacer; que David lo confirme:**
 1. El tablón se abre al momento, desde donde esté la cuidadora, como los carteles del bloque 5. Antes ella iba andando y se abría al llegar.
