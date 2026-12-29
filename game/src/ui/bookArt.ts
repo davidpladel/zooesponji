@@ -35,6 +35,9 @@ function portraitsOf(scene: Phaser.Scene): SheetUse {
 
 export const hasPortraits = (scene: Phaser.Scene): boolean => scene.textures.exists(PORTRAITS);
 
+/** Escenas que ya los sueltan al cerrarse: se pasa muchas veces por la puerta, y con un aviso basta. */
+const watched = new WeakSet<Phaser.Scene>();
+
 /** Tenerlos a mano mientras haga falta (cerca de la puerta de la tienda), sin cerrar la escena. */
 export function keepPortraits(scene: Phaser.Scene, on: boolean): void {
   const use = portraitsOf(scene);
@@ -43,7 +46,12 @@ export function keepPortraits(scene: Phaser.Scene, on: boolean): void {
     return;
   }
   void use.hold(scene, [PORTRAITS]);
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => use.drop(scene));
+  if (watched.has(scene)) return;
+  watched.add(scene);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    watched.delete(scene);
+    use.drop(scene);
+  });
 }
 
 /**

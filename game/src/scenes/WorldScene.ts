@@ -105,6 +105,8 @@ const CARE_SOUND_GAP_MS = 800;
 const RETURN_SPEED = 2;
 /** Lo que tarda el caballo en llegar hasta la cuidadora antes de que se suba (como mucho). */
 const MOUNT_APPROACH_MS = 500;
+/** Si los dibujos de montar tardan más que esto (ms) y el niño quiere ir a otro sitio, el caballo se vuelve y ella sigue a pie. */
+const SHEETS_PATIENCE_MS = 3000;
 
 type WasdKeys = Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
 
@@ -146,6 +148,8 @@ export class WorldScene extends Phaser.Scene {
   private rideEnd: RideEnd = 'tiempo';
   /** El caballo está llegando o ella se está subiendo: no se mueve. */
   private mounting = false;
+  /** Desde cuándo espera a los dibujos de montar, con el caballo ya al lado; null si no espera. */
+  private sheetsSince: number | null = null;
   /** Montada, se ha bajado en la puerta de un recinto o edificio y va a pie: el caballo la espera (como Luna). */
   private horseWaiting = false;
   /** Desde que se bajó ha pisado ya dentro (el recinto o la puerta): al volver junto al caballo, se sube. */
@@ -255,6 +259,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncVisitors(state);
     this.ride = null;
     this.mounting = false;
+    this.sheetsSince = null;
     // Al cambiar de idioma el mundo se rehace: sin esto, un caballo que esperaba dejaba la montura siguiente al paso.
     this.horseWaiting = false;
     this.wentIn = false;
@@ -815,7 +820,13 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private moveKeeper(delta: number): void {
-    if (this.mounting) return;
+    if (this.mounting) {
+      if (this.tiredOfWaiting()) {
+        const { x, y } = this.inputDirection();
+        if (x !== 0 || y !== 0) this.sendHorseHome('boton');
+      }
+      return;
+    }
     // De vuelta al establo el caballo la lleva: ni joystick ni teclado.
     const direction = this.ride?.returning ? { x: 0, y: 0 } : this.inputDirection();
     const power = Math.min(1, Math.hypot(direction.x, direction.y));
@@ -954,6 +965,7 @@ export class WorldScene extends Phaser.Scene {
 
   private onPointerUp(pointer: Phaser.Input.Pointer): void {
     if (pointer.getDistance() > TAP_MAX_DISTANCE || !this.ownTouch(pointer)) return;
+    if (this.tiredOfWaiting()) this.sendHorseHome('boton');
     if (this.busyRiding()) return;
     this.toSaddle = false;
     this.dropPeacockTarget();
@@ -1341,7 +1353,10 @@ export class WorldScene extends Phaser.Scene {
       }
     }
     if (this.lessonOffersPending()) {
-      this.time.delayedCall(AD_OFFER_MS, () => this.maybeLessonOffer());
+      this.time.delayedCall(AD_OFFER_MS, () => {
+        // Si al final no sale, el mapa con lo comprado sale ahora o ya no: más tarde, a destiempo, no.
+        if (!this.maybeLessonOffer()) this.showBought();
+      });
       return;
     }
     if (this.showNews) {
@@ -1682,6 +1697,11 @@ export class WorldScene extends Phaser.Scene {
     return this.mounting || (this.ride?.returning ?? false);
   }
 
+  /** Los dibujos de montar tardan demasiado: ya puede irse a otro sitio. */
+  private tiredOfWaiting(): boolean {
+    return this.mounting && this.sheetsSince !== null && this.time.now - this.sheetsSince >= SHEETS_PATIENCE_MS;
+  }
+
   private onStep(_time: number, delta: number): void {
     if (this.ride) this.ride = tickRide(this.ride, delta);
   }
@@ -1730,9 +1750,11 @@ export class WorldScene extends Phaser.Scene {
         mount.stop();
         this.keeper = mount;
         this.cameras.main.startFollow(mount.object, true);
+        this.sheetsSince = this.time.now;
         mount.prepared(
           () => {
             if (this.mounted !== mount) return;
+            this.sheetsSince = null;
             mount.hop(() => {
               this.mounting = false;
             });
@@ -1784,6 +1806,7 @@ export class WorldScene extends Phaser.Scene {
     this.ride = null;
     this.mounted = null;
     this.mounting = false;
+    this.sheetsSince = null;
     this.horseWaiting = false;
     this.wentIn = false;
     if (!mount || !ride) return;

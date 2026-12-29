@@ -529,8 +529,9 @@ export class Pens {
     void hold3d(this.scene, object, sheets).then((ok) => {
       this.boarding.delete(horse);
       if (!(object.scene as Phaser.Scene | undefined)) return;
-      // Mientras tanto se lo ha podido llevar la cuidadora.
-      if (ok && !horse.lent && horse.walker.object.visible && this.lend(horse.residentId!)) this.setOff(pen, horse, new Mount(this.scene, seated.walker, look, horse.walker.x, horse.walker.y, true, null, who), seated);
+      // Mientras tanto se lo ha podido llevar la cuidadora, lo está atendiendo o se ha puesto malito.
+      const free = !horse.lent && horse.residentId !== this.held && isRideable(this.care, horse.residentId!);
+      if (ok && free && horse.walker.object.visible && this.lend(horse.residentId!)) this.setOff(pen, horse, new Mount(this.scene, seated.walker, look, horse.walker.x, horse.walker.y, true, null, who), seated);
       else seated.release(at);
       // Desde aquí las hojas son del caballo montado.
       drop3d(this.scene, object, sheets);

@@ -40,7 +40,8 @@ export class SpaceGuard {
 
   private async ask(): Promise<boolean> {
     const free = await this.deps.free();
-    if (isFull(free) && this.deps.onTitle()) {
+    // Ya puesta, solo la quita que haya sitio: la portada puede estar volviéndose a montar.
+    if (isFull(free) && (this.open || this.deps.onTitle())) {
       if (!this.open) {
         this.open = true;
         this.deps.events.emit('space-full', {});
