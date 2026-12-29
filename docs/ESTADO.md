@@ -8,7 +8,7 @@ la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-ani
 ## En dos líneas
 
 - **Publicado en Google Play:** la 2.13.0 (versionCode 17), desde el 2026-12-23. No ha cambiado nada de lo publicado.
-- **En marcha:** la 2.14.0 (será el versionCode 18), con todos los gráficos nuevos sacados de Blender. Está casi todo dibujado y programado, **sin la tanda final de pruebas, sin ver en el
+- **En marcha:** la 2.14.0 (será el versionCode 18), con todos los gráficos nuevos sacados de Blender. Está casi todo dibujado y programado, **con la tanda de pruebas pasada (29), sin ver en el
   móvil y apagado**. La subida prevista para el lunes 28 no se ha hecho.
 
 ## Dónde está cada cosa
@@ -62,25 +62,29 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 3. **Delfines en el libro:** los textos se quedan como están («gris azulada» y «gris oscura»). Lo que cambia es el dibujo, a grises (David, 28; bloque 2). `textos_libro.py` ya no se aplica.
 4. **Nada antiguo a la vista:** la prueba que recorre todas las pantallas, quitar los dibujos sin uso (también `pet-luna.png`) y medir cuánto pesa la app.
 5. **Encender** la vista nueva y el zoo grande para todos.
-6. **Pruebas de juego**, por partes y de una en una. Abajo, las que se sabe que faltan.
+6. ~~**Pruebas de juego**~~: tanda entera pasada el 2026-12-29, abajo.
 7. **Una copia para que David juegue con los niños** y la app de prueba en su móvil, con anuncios de prueba. Medir memoria y fluidez.
 8. **Sacarla:** lista «Para cerrarla» de la spec: revisión doble (Astra 6.3 y después Opus 5.6), foto del zoo para el histórico, capturas y ficha, notas revisadas por David y su permiso para Play.
 
-### Pruebas de juego que faltan
+### Tanda entera de pruebas de juego: pasada el 2026-12-29
 
-- **Escritas y sin lanzar:** `visitantes3d`, `cosas3d`, `tienda3d`, `acuario3d`, `luna3d`, `pavos-ardillas-3d` y lo nuevo de `trepar`.
-- **Visitantes (29), sin lanzar:** en `visitantes3d`, la cuenta de 28 y dos casos nuevos: los dos niños de la mano, y uno monta mientras el otro espera (piden los dibujos importados).
+GitHub pasó la tanda entera y las 197 que se salta por no tener los dibujos se pasaron en el PC, con el arte importado. **No ha aparecido nada que haga perder la partida.** Un fallo del juego, leve, arreglado (abajo).
+
+| Dónde | Qué | Con qué commit | Resultado |
+|---|---|---|---|
+| GitHub (tanda 52503111102) | Tipos, unitarias y las ocho partes de juego | `73ba9b0` | Verde: 388 bien, 2 al segundo intento, 197 saltadas; unitarias, 10517 |
+| PC | `guardado` (con `saveKeeper` nuevo), `caballos3d`, `clinica3d`, `tienda3d`, `acuario3d`, `visitantes3d`, `shop`, `monta3d`, `caballos`, `lecciones`, `carteles-libro`, `board`, `mapa`, `tutorial`, `valoracion` | de `e5b6db2` a `28eb6b8` | Bien |
+| PC | `recorrido` y `textos-caben` (una medida en chino de Taiwán; las demás, en GitHub) | `74d843e`, `73ba9b0` | Bien |
+| PC | `cabras3d`, `cebras3d`, `cerdos3d`, `correr3d`, `cosas3d`, `cuidadora3d`, `elefantes3d`, `gacelas3d`, `gallinas3d`, `jirafas3d`, `leon3d`, `luna3d`, `memoria3d`, `menus3d`, `ovejas3d` | `73ba9b0`; lo corregido, `1914c84` | Bien (algunas, al repetirlas solas) |
+| PC | `pandas3d`, `panteras3d`, `parque`, `parque3d`, `patos3d`, `pavos-ardillas-3d`, `pinguinos3d`, `play`, `repaso-213`, `retoques-213`, `revision-213`, `sasha-malita`, `trepar`, `vista` | `1914c84` | Bien |
+| PC | `acuario`, `polish`, `zoo-grande`, `carteles`, `guia`, `cuidados`, `joystick`, `cruz-enfermo`, `luna`, `nada-antiguo`, `sin-leer`, `sitio`, `conejo3d` | `5fdb78c` | Bien |
+| PC | `alcance` (nueva) y las que toca el arreglo | `ff078ab` | Bien: 74 de 74 (con `cuidados`, `shop`, `lecciones`, `play`, `guia`, `tutorial`, `zoo-grande` y `joystick`) |
+
+- **Fallo del juego, arreglado:** al tocar un animal pegado a un árbol o a una roca, la cuidadora iba hasta él y no se abría nada, porque se paraba a unos 25 px y hacían falta 18. Ahora, si ya no puede acercarse más, se abre igual (`core/feedReach.ts`; pruebas `feedReach` y `alcance`). Por el código, también le pasa a la 2.13.0 publicada.
+- **Tras el arreglo no se ha vuelto a pasar la tanda de GitHub:** la pasa el commit de la versión, con `[juego]`.
+- **Pueden fallar por azar o con el PC cargado; repetirlas solas antes de buscar nada:** la visita a las ovejas (`zoo-grande`), tragar de `gallinas3d`, cambiar de idioma en la lección de montar (`revision-213`) y cualquiera que caiga con «WebGL Context lost» (Chrome se queda sin gráficos tras muchas recargas).
+- **La parte 6 de GitHub tarda 3 h 10 min** porque lleva casi todo `textos-caben`. Propuesta sin aplicar: darle tres partes propias, sin quitar idiomas, medidas ni comprobaciones.
 - **Unitaria que puede pasarse de tiempo:** en `crowd3d.test.ts`, «cinco minutos de paseo» tarda unos 4 s y, con el PC muy cargado, pasa del tope de 5 s. No es por ser 28: con 26 tardaba lo mismo. No se ha tocado; si falla solo por tiempo, repetirla con el PC libre.
-- **Parque, bloque 4 (29), sin lanzar:** `nada-antiguo` (nueva). Por tocar lo mismo, repetir `memoria3d`, `leon3d`, `clinica3d`, `cerdos3d`, `elefantes3d`, `monta3d`, `tienda3d` y `parque3d`.
-- **Libro y carteles, bloque 5 (29), sin lanzar:** `carteles-libro` (nueva) y el paso «carteles» de `textos-caben`. Por tocar lo mismo, repetir `mapa`, `caballos`, `shop`, `polish`, `zoo-grande` y `carteles`.
-- **Bloque 3 (29), sin lanzar:** `conejo3d` (nueva). Por los dibujos nuevos, repetir `gallinas3d`, `cosas3d`, `pavos-ardillas-3d` y `cabras3d` (la del conejo).
-- **Guardado seguro (29), sin lanzar:** `guardado` (nueva: guardar, cerrar y reabrir, también en el zoo grande) y la de la partida de la 2.12.0 en `acuario`.
-- **Para quien no lee, bloque 6 (29), sin lanzar:** `sin-leer` (nueva) y las cambiadas `board`, `mapa` y `tutorial`: el tablón ya no se abre al pisar su casilla, por decisión de David. Por tocar lo mismo, repetir `guia` (también por el bocadillo del borde, movido el 29 tras verlo en pantalla), `tutorial` (la ✕ sube 10 px en pantalla baja), `textos-caben` (letra nueva del tendero y árabe centrado), `shop`, `cuidados`, `caballos`, `ovejas3d`, `joystick`, `cruz-enfermo` y `lecciones`.
-- **Segunda revisión (29), sin lanzar:** ninguna nueva, los seis arreglos llevan unitaria. Por tocar lo mismo, repetir `shop`, `caballos`, `monta3d` y `lecciones`.
-- **Cortadas sin resultado el 26:** `cuidados`, `leon3d-malito`, `sasha-malita` y `cruz-enfermo`.
-- **Repetir:** `clinica3d` (pasó con los dibujos de muestra), `cuidadora3d` (el mando falló una vez con el PC cargado) y `cerdos3d` (Churro).
-- **Por las bocas nuevas (28), sin lanzar:** `cebras3d`, `jirafas3d`, `monta3d` (el trote tiene dibujos nuevos) y `cerdos3d`. Con los dibujos nuevos ya pasaron `cabras3d` (10), `ovejas3d` (3) y `caballos3d` (3), antes de que David pidiera dejarlas para el final.
-- **De siempre, con lo nuevo:** `luna`, `shop`, `caballos`, `acuario`, `zoo-grande`, `ovejas3d`, `repaso-213`, `retoques-213` y `revision-213`; `textos-caben`, con la vista nueva.
 - **Sin ver en pantalla:** las gracias y el choque de manos de los cuidadores, Luna detrás del caballo y esperando en la puerta de un recinto, el tablón y el aviso de votar (piden servidor).
 
 ## Validación de David (2026-12-28): terminada
