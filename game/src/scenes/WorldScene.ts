@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { getArt, park3d } from '../art/art';
 import type { Rect } from '../core/bubbleLayout';
+import { FEED_REACH, reachesAnimal } from '../core/feedReach';
 import { NewPens } from '../core/newPens';
 import { WORLD_RES, cosaTexture } from '../ui/cosas';
 import { newLook } from '../ui/look';
@@ -80,8 +81,6 @@ const TAP_MAX_DISTANCE = 12;
 const TAP_REACH = 14;
 /** A cuántas casillas de una puerta empiezan a cargarse los dibujos de su sala: unos dos segundos andando. */
 const ROOM_NEAR = 14;
-/** Distancia (px) a la que la cuidadora ya puede dar de comer a un animal. */
-const FEED_REACH = 18;
 /** Al pavo se le echa el grano desde un lado: a cuánto se queda de él, como mucho. */
 const PEACOCK_FEED_REACH = 44;
 /** Parque (2.13.0): a qué distancia (px del mundo) se toca una ardilla (corre mucho) o un pavo. */
@@ -507,7 +506,7 @@ export class WorldScene extends Phaser.Scene {
     // Estaba nadando: ella espera en la orilla a que salga.
     if (this.pens.isComing(this.feedTarget)) return false;
     const at = this.pens.positionOf(this.feedTarget);
-    if (at && Math.hypot(at.x - pos.x, at.y - pos.y) <= FEED_REACH) {
+    if (at && reachesAnimal(Math.hypot(at.x - pos.x, at.y - pos.y), this.route.length === 0)) {
       this.openAnimal(this.feedTarget);
       return true;
     }
