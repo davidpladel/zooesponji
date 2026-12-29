@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { withPenInteriors } from '../../src/core/penGrid';
+import { walkBy, tileCenter } from '../../src/core/movement';
+import { approachTile } from '../../src/core/interaction';
+import { buildWalkGrid, readEnclosures, readGates, readProps, readWater, withSolidProps, type TiledMap } from '../../src/core/tiledmap';
+import { nearestStand, withLockedGates, withPenInteriors } from '../../src/core/penGrid';
 import { penSpace } from '../../src/core/flock';
 import { findPath, isWalkable } from '../../src/core/pathfinding';
 import { gridFromAscii } from './helpers';
@@ -53,3 +57,40 @@ describe('withPenInteriors', () => {
   });
 });
 
+
+/** David (2026-12-29): «jaulas bloqueadas pero la cuidadora puede medio entrar, aunque las puertas estén cerradas». */
+describe.each(['zoo', 'zoo-grande'])('las puertas de los recintos cerrados: %s', (name) => {
+  const map = JSON.parse(readFileSync(`public/assets/maps/${name}.tmj`, 'utf8')) as TiledMap;
+  const props = readProps(map);
+  const paths = withSolidProps(buildWalkGrid(map), props, T);
+  const pens = readEnclosures(map);
+  const gridWith = (open: (id: string) => boolean) => {
+    const free = withLockedGates(paths, pens.filter((e) => !open(e.penId)), T);
+    return withPenInteriors(free, pens.filter((e) => open(e.penId)).map((e) => penSpace(e, props, T, readWater(map))), T);
+  };
+
+  it.each(pens.map((e) => [e.penId, e] as const))('%s: cerrado no se pisa ni la puerta, ni con el dedo ni con el mando; comprado se entra', (id, pen) => {
+    const gate = readGates(map).find((g) => g.penId === id)!.tile;
+    const front = approachTile(gate, pen, T, paths)!;
+    const into = Math.sign(gate.y - front.y);
+    const locked = gridWith((p) => p !== id);
+    const bought = gridWith((p) => p === id);
+    for (let y = pen.y / T; y < (pen.y + pen.height) / T; y++) for (let x = pen.x / T; x < (pen.x + pen.width) / T; x++) expect(isWalkable(locked, x, y), `${x},${y}`).toBe(false);
+    const inside = { x: gate.x, y: gate.y + into };
+    expect(findPath(locked, front, inside)).toBeNull();
+    expect(findPath(bought, front, inside)).not.toBeNull();
+    for (const dx of [0, 1]) {
+      const from = tileCenter({ x: front.x + dx, y: front.y }, T);
+      expect(Math.floor(walkBy(locked, T, from, 0, into * 40).y / T)).toBe(front.y);
+      expect(walkBy(bought, T, from, 0, into * 32).y).toBe(from.y + into * 32);
+    }
+  });
+});
+
+describe('nearestStand', () => {
+  it('desde donde no se pisa, la casilla pisable más cercana; si se pisa, ella misma; lejos de todo, ninguna', () => {
+    expect(nearestStand(base, { x: 3, y: 2 })).toEqual({ x: 3, y: 3 });
+    expect(nearestStand(base, { x: 1, y: 4 })).toEqual({ x: 1, y: 4 });
+    expect(nearestStand(base, { x: 3, y: 0 }, 1)).toBeNull();
+  });
+});

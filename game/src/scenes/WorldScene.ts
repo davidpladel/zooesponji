@@ -22,7 +22,7 @@ import { lookoutView, readLookouts, type Lookout } from '../core/lookout';
 import { besideStanding, groundRatio, mapToScreen, stepOnMap } from '../core/vista';
 import { layFlat, ratioOf, standUp, undeclared } from '../world/standing';
 import { findPathOrNearest, isWalkable, withDiagonals, type Point, type WalkGrid } from '../core/pathfinding';
-import { withPenInteriors } from '../core/penGrid';
+import { nearestStand, withLockedGates, withPenInteriors } from '../core/penGrid';
 import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
 import type { PlanPlace } from '../core/zooPlan';
@@ -114,7 +114,9 @@ export class WorldScene extends Phaser.Scene {
   private ownTouch!: (pointer: Phaser.Input.Pointer) => boolean;
   /** Caminos más el interior de los recintos abiertos: por aquí anda la cuidadora. */
   private grid!: WalkGrid;
-  /** Solo caminos: por aquí andan los visitantes. */
+  /** Los caminos del mapa, con todas las puertas. */
+  private paths!: WalkGrid;
+  /** Solo caminos, sin las puertas de los recintos cerrados: por aquí andan los visitantes. */
   private pathGrid!: WalkGrid;
   /** Residente hacia el que va la cuidadora para darle de comer. */
   private feedTarget: string | null = null;
@@ -210,7 +212,7 @@ export class WorldScene extends Phaser.Scene {
     this.ownTouch = trackOwnTouches(this);
     const mapData = this.cache.tilemap.get(MAPS.zoo).data as TiledMap;
     this.mapData = mapData;
-    this.pathGrid = withSolidProps(buildWalkGrid(mapData), readProps(mapData), TILE_SIZE);
+    this.paths = withSolidProps(buildWalkGrid(mapData), readProps(mapData), TILE_SIZE);
 
     const map = this.make.tilemap({ key: MAPS.zoo });
     const tileset = map.addTilesetImage('placeholder', TEXTURES.tiles);
@@ -227,7 +229,7 @@ export class WorldScene extends Phaser.Scene {
 
     const state = getSession().state;
     this.pens = new Pens(this, readEnclosures(mapData), readGates(mapData), state, readProps(mapData), computeZoom(this.scale.width, this.scale.height), readWater(mapData));
-    this.grid = withPenInteriors(this.pathGrid, this.pens.openSpaces(state), TILE_SIZE);
+    this.layGrids(state);
     const shopInfo = readShop(mapData);
     this.shop = shopInfo ? new ShopBuilding(this, shopInfo, state) : null;
     const clinicInfo = readClinic(mapData);
@@ -1305,13 +1307,33 @@ export class WorldScene extends Phaser.Scene {
     const state = getSession().state;
     this.pens.release();
     this.pens.syncUnlocks(state);
-    this.grid = withPenInteriors(this.pathGrid, this.pens.openSpaces(state), TILE_SIZE);
+    this.layGrids(state);
+    this.stepOut();
     this.syncVisitors(state);
     this.shop?.sync(state);
     this.clinic?.sync(state);
     this.aquarium?.sync(state);
     this.syncSaddle();
     this.syncPet();
+  }
+
+  /** Por dónde se anda con lo que hay comprado: la puerta de un recinto cerrado no se pisa. */
+  private layGrids(state: GameState): void {
+    this.pathGrid = withLockedGates(this.paths, this.pens.lockedRects(state), TILE_SIZE);
+    this.grid = withPenInteriors(this.pathGrid, this.pens.openSpaces(state), TILE_SIZE);
+  }
+
+  /** Si se ha quedado donde ya no se pisa (la puerta o el interior de un recinto cerrado), sale a lo más cercano: desde ahí no encontraría camino. */
+  private stepOut(): void {
+    const at = worldToTile(this.keeper, TILE_SIZE);
+    if (isWalkable(this.grid, at.x, at.y)) return;
+    const pen = this.pens.penAt(this.keeper);
+    const out = (pen && this.gateApproachTile(pen)) ?? nearestStand(this.grid, at);
+    if (!out) return;
+    const to = tileCenter(out, TILE_SIZE);
+    this.stopWalking();
+    this.keeper.moveTo(to.x, to.y);
+    this.keeper.stop();
   }
 
   private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean; ride?: string; go?: PlanPlace | null; tile?: Point | null; bought?: PenId[] }): void {

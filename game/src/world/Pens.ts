@@ -1158,6 +1158,11 @@ export class Pens {
     return id && !isPenOpen(state, id) ? id : null;
   }
 
+  /** Los recintos con el candado puesto: ni por la puerta se pasa. */
+  lockedRects(state: GameState): Rect[] {
+    return this.pens.filter((pen) => !isPenOpen(state, pen.id)).map((pen) => pen.rect);
+  }
+
   /** Interior de los recintos abiertos: por ahí puede andar la cuidadora. */
   openSpaces(state: GameState): PenSpace[] {
     return this.pens.filter((pen) => isPenOpen(state, pen.id)).map((pen) => pen.space);
