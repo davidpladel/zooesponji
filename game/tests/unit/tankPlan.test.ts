@@ -77,6 +77,15 @@ describe('los dibujos de la pecera en 3D', () => {
     }
   });
 
+  it('con el móvil de pie, las algas se quedan a los lados: no tapan el centro', () => {
+    const art = parseTank({ ...valid(), algas: [{ pieza: 'alga1', x: 0.03, alto: 0.8 }, { pieza: 'alga3', x: 0.14, alto: 0.5 }, { pieza: 'alga1', x: 0.975, alto: 0.82 }, { pieza: 'alga3', x: 0.865, alto: 0.47 }] }) as TankArt;
+    for (const [w, h] of [[360, 780], [390, 700]] as const)
+      for (const p of placeTank(art, w, h, h * 0.18).filter((one) => one.layer.startsWith('alga'))) {
+        const inner = p.x < w / 2 ? p.x + p.w / 2 : w - (p.x - p.w / 2);
+        expect(inner, `${w}x${h} ${p.layer}`).toBeLessThan(w * 0.33);
+      }
+  });
+
   it('un cuadro encogido guarda su forma y nunca se queda en nada', () => {
     expect(frameSize(sheet, 120)).toEqual([120, 80]);
     expect(frameSize(sheet, 0.2)).toEqual([1, 1]);

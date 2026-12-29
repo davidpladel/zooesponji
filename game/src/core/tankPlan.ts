@@ -93,7 +93,8 @@ export function placeTank(art: TankArt, width: number, height: number, surface: 
   };
   const weeds = art.algas.map(({ pieza, x, alto }): Placed => {
     const { width: w, height: h } = art.capas[pieza];
-    const tall = water * alto;
+    // De pie no crecen con el alto del agua: se comerían el centro.
+    const tall = Math.min(water, width * 0.8) * alto;
     const wide = (w * tall) / h;
     return { layer: pieza, x: Math.min(width - wide / 2, Math.max(wide / 2, width * x)), y: height, w: wide, h: tall };
   });
