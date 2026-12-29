@@ -238,7 +238,10 @@ Pedido por David el 29: «lo vital es no perder la partida anterior guardada o p
 - [x] Contador de monedas descomunal, y pruebas con páginas reales del libro, compras recién hechas y cada cantidad de animales.
 - [ ] Lanzar `guardado.spec.ts` (guardar y reabrir, también en el zoo grande) en la tanda final.
 - [ ] Probarlo en el A52: [pasos](2026-12-29-guardado-seguro.md).
-- [ ] **David decide:** la copia automática de Google está encendida y la página de privacidad dice que la partida solo está en el móvil y se borra al desinstalar. Recomendado: dejarla y decirlo en la página.
+- [x] **La copia automática de Google se queda encendida** (David, 2026-12-29).
+- [ ] **Cambiar la página de privacidad** (David, 2026-12-29), en la web y dentro del juego, en español e inglés, con la 2.14.0: hoy dice que la partida se borra al desinstalar. Borrador en la spec.
+- [ ] **Repasar la ficha de Play** por lo mismo (David, 2026-12-29), sobre todo «Seguridad de los datos».
+- [ ] **Avisar antes de jugar si no queda sitio para guardar** (idea de David, 2026-12-29), para el niño y para el adulto. Propuesta en la spec; sin programar hasta que David diga que sí.
 - No se arregla, por decisión de David (29): el premio de una cura, un baño o un anuncio si se cierra justo en medio.
 
 ## Ideas para más adelante (David elige)

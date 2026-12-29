@@ -78,13 +78,27 @@ Si no se pudo leer nada, las estadísticas quedan apagadas y ese caso no llega: 
 - **Quien ya empezó de cero en la 2.13.0** por un dato malo sigue con la nueva; la vieja continúa guardada aparte y el juego no la cambia solo.
 - Fuera, por decisión de David: el premio de una cura, un baño o un anuncio si se cierra justo en medio.
 
-## Propuesta aparte: la copia automática de Google
+## La copia automática de Google: se queda (David, 2026-12-29)
 
-Hoy está **encendida** (`allowBackup="true"`, sin reglas): si la familia tiene copias en el móvil, la partida va a su Google Drive y vuelve al reinstalar. Pero la página de
-privacidad dice que todo se guarda en el dispositivo y «se borra al desinstalar el juego». Hay que decidir una de las dos y es de David; aquí no se ha tocado nada.
+Sigue **encendida** (`allowBackup="true"`): si la familia tiene copias en el móvil, la partida va a su Google Drive y puede volver al reinstalar o cambiar de móvil. No hay que tocar código. Falta que los textos lo digan, con la 2.14.0:
 
-- **Recomendado:** dejarla, porque salva la partida al cambiar de móvil, y decirlo en la página de privacidad.
-- La otra: apagarla. La página se queda como está y se pierde esa ayuda.
+- **Privacidad, los cuatro ficheros a la vez y con la misma fecha:** `game/public/privacidad.html` y `privacidad-en.html` (las que abre el juego), `web/paginas/privacidad.html` y `privacy.html`. Hoy dicen que todo se guarda en el dispositivo y se borra al desinstalar.
+  Borrador, a falta del sí de David: «Todo se guarda **en tu propio dispositivo** y se borra de él al desinstalar el juego o al borrar sus datos. Si el móvil tiene activadas las copias de seguridad de Google, Android puede guardar también una copia en la cuenta de Google
+  de la familia, para recuperar la partida al reinstalar o cambiar de móvil. Nosotros no la recibimos ni podemos verla. Se puede apagar o borrar en los ajustes de copia de seguridad de Google.» Antes de publicarlo, comprobar en el A52 que la partida vuelve y dónde se borra la copia.
+- **Ficha de Play:** en los textos en español e inglés no hay nada que lo contradiga. Hay que repasar el formulario «Seguridad de los datos». Google no pide declarar una copia que va a la nube del propio usuario y que la app no ve, aunque dice que «depende del caso»
+  ([ayuda de Play](https://support.google.com/googleplay/android-developer/answer/10787469)). La copia va cifrada de extremo a extremo desde Android 9 si el móvil tiene bloqueo de pantalla ([Android](https://developer.android.com/identity/data/autobackup)).
+
+## Propuesta: avisar si no queda sitio (idea de David, 2026-12-29; sin programar, a falta de su sí)
+
+**Por qué hace falta.** Con el móvil lleno, Android no siempre le dice al juego que el guardado ha fallado (`apply()` no avisa). Reintentar no basta: hay que mirar el espacio.
+
+- **Cuándo:** en la portada, antes de jugar, y al volver al juego desde otra app si se está en la portada. Nunca en mitad de una partida.
+- **Qué ve el niño:** ventana grande con un móvil lleno hasta arriba, una moneda que no cabe y un niño que llama a un mayor. Sin leer.
+- **Qué lee el adulto:** «No queda sitio en este móvil. Lo que juegues ahora puede no guardarse. Borra algo que no uses y vuelve a entrar.» En los 18 idiomas.
+- **Botones:** «mirar otra vez» (verde) y «jugar igualmente». No bloquea: la partida anterior sigue guardada. Sin botón a los ajustes del móvil: ahí un niño podría borrar cosas de la familia.
+- **Cómo se sabe:** pregunta pequeña en Android (`getAllocatableBytes` desde Android 8, `getUsableSpace` antes), sin permisos ni piezas de fuera. Si no contesta, no sale el aviso. Límite de partida, 10 MB: la partida ocupa muy poco; se ajusta en el A52.
+- **Estadística:** aviso visto, «mirar otra vez» y «jugar igualmente», con los 7 pasos.
+- **Pruebas:** con sitio, sin sitio, justo en el límite, sin respuesta, se libera y se vuelve a mirar, jugar igualmente, pantalla baja apaisada y árabe. En el A52, el paso 6 del plan.
 
 ## Cómo quedó (2026-12-29)
 
