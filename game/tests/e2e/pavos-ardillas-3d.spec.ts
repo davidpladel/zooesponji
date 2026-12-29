@@ -13,7 +13,7 @@ async function enter(page: Page, want: 'con' | 'sin'): Promise<string[]> {
   const art = manifest.ok() ? ((await manifest.json()) as { dibujos3d?: Record<string, unknown>; parque3dGrande?: unknown }) : {};
   test.skip(!art.parque3dGrande || (want === 'con' && !('pavo-paseo' in (art.dibujos3d ?? {}))), 'Solo con los dibujos en 3D importados');
   // Como si no hubieran llegado: ni pavos ni ardillas, tampoco los de siempre.
-  if (want === 'sin') await page.route(/\/(pavo|ardilla)[^/]*\.webp/, (r) => r.abort());
+  if (want === 'sin') await page.route(/\/3d-(pavo|ardilla)[^/]*\.webp/, (r) => r.abort());
   await page.goto('/?sin-tutorial&vista=b&mapa=grande');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = (await page.locator('canvas').first().boundingBox())!;
