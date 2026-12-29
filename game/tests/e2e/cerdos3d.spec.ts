@@ -136,13 +136,21 @@ test('Churro: el baño entero, con sus cuatro caras y limpio al final; manzana, 
   await page.waitForFunction(() => window.__ZOO__!.cleanAnimal3d() !== null);
   expect(await page.evaluate(() => window.__ZOO__!.cleanAnimal3d())).toEqual({ name: 'bano-frente', mud: 1 });
   // Se frota de verdad, con la herramienta de cada paso encima de él.
-  const steps: string[] = [];
+  // Las caras se apuntan dentro del juego: la risa dura 350 ms desde el último roce y, con el PC lento, al preguntar desde fuera ya se ha ido.
+  await page.evaluate(() => {
+    const seen = ((window as unknown as { __STEPS__: string[] }).__STEPS__ = []) as string[];
+    const timer = setInterval(() => {
+      const state = window.__ZOO__!.cleanState();
+      const look = window.__ZOO__!.cleanAnimal3d();
+      if (!state || state.step === 'hecho') return clearInterval(timer);
+      const label = `${state.step} ${look!.name.replace(/\d+$/, '')}`;
+      if (!seen.includes(label)) seen.push(label);
+    }, 20);
+  });
   const box = (await page.locator('canvas').boundingBox())!;
   for (let guard = 0; guard < 60; guard++) {
-    const now = await page.evaluate(() => ({ state: window.__ZOO__!.cleanState(), look: window.__ZOO__!.cleanAnimal3d(), at: window.__ZOO__!.cleanTargets() }));
+    const now = await page.evaluate(() => ({ state: window.__ZOO__!.cleanState(), at: window.__ZOO__!.cleanTargets() }));
     if (!now.state || now.state.step === 'hecho') break;
-    const label = `${now.state.step} ${now.look!.name.replace(/\d+$/, '')}`;
-    if (steps.at(-1) !== label) steps.push(label);
     const { animal, tool } = now.at!;
     await page.mouse.move(box.x + tool!.x, box.y + tool!.y);
     await page.mouse.down();
@@ -150,6 +158,7 @@ test('Churro: el baño entero, con sus cuatro caras y limpio al final; manzana, 
     await page.mouse.up();
     await page.waitForTimeout(60);
   }
+  const steps = await page.evaluate(() => (window as unknown as { __STEPS__: string[] }).__STEPS__);
   expect(steps).toEqual(expect.arrayContaining(['cacahuete bano-frente', 'cepillo bano-frente', 'cepillo bano-lado', 'cepillo bano-culete', 'jabon bano-risa', 'agua bano-risa', 'toalla bano-risa']));
   await page.waitForFunction(() => window.__ZOO__!.cleanAnimal3d()?.name.startsWith('feliz') && window.__ZOO__!.cleanAnimal3d()!.mud === 0);
   await page.waitForFunction(() => !window.__ZOO__!.activeScenes().includes('Clean'), undefined, { timeout: 15_000 });
