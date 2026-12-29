@@ -4,7 +4,7 @@ import type { Settings } from '../core/save';
 import type { SaveTrouble } from '../core/saveKeeper';
 import type { LessonId } from '../core/tutorial';
 import type { UpdateKind } from '../core/updatePolicy';
-import type { Reaction } from '../data/animals';
+import type { AnimalId, Reaction } from '../data/animals';
 import type { FoodId } from '../data/foods';
 import type { PenId } from '../data/pens';
 import type { PlanPlace } from '../core/zooPlan';
@@ -118,6 +118,11 @@ export interface GameEvents {
   /** El mapa se abre solo al salir de la tienda, con tantos recintos parpadeando, y se toca uno de ellos. */
   'plan-bought': { pens: number };
   'plan-bought-go': { penId: PenId };
+  /** Carteles del zoo (2.14.0): se abre uno (`recinto/cabra`, `zona/granja`), se ve la hoja de un animal, el recuento de un tipo, y se cierra. */
+  'sign-opened': { sign: string };
+  'sign-page': { sign: string; residentId: string };
+  'sign-count': { sign: string; species: AnimalId; owned: number };
+  'sign-closed': Record<string, never>;
   /** Una comida tocada sin arrastrar: la mano enseña a arrastrarla. */
   'drag-hint': { residentId: string; foodId: FoodId };
   /** Se ha pisado la puerta de la tienda sin monedas suficientes para abrirla. */

@@ -28,8 +28,8 @@ export const chapterPageId = (id: ChapterId): string => `chapter-${id}`;
 export interface BookPage {
   id: string;
   chapter: ChapterId;
-  /** Páginas de paso, que no cuentan: el índice y la portadilla de cada capítulo. */
-  role?: 'index' | 'divider';
+  /** Páginas de paso, que no cuentan: el índice, la portadilla de cada capítulo y, solo en los carteles del zoo, el recuento de una especie. */
+  role?: 'index' | 'divider' | 'count';
   /** Sin `unlock`: página que está desde el principio. `pet`: se consigue al comprar a esa mascota. */
   unlock?: { penId: PenId; count: number } | { pet: 'luna' };
   /** Qué dibujo sale: el animal, su compañero (la leona), la cuidadora o el portón del zoo. */

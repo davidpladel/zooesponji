@@ -11,7 +11,7 @@
  "type": "map",
  "version": "1.10",
  "nextlayerid": 3,
- "nextobjectid": 692,
+ "nextobjectid": 693,
  "layers": [
   {
    "id": 1,
@@ -43612,6 +43612,44 @@
      "height": 0,
      "rotation": 0,
      "visible": true
+    },
+    {
+     "id": 692,
+     "name": "sign-693",
+     "type": "prop",
+     "x": 380,
+     "y": 1424,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "prop",
+       "type": "string",
+       "value": "sign"
+      },
+      {
+       "name": "blocks",
+       "type": "bool",
+       "value": false
+      },
+      {
+       "name": "flat",
+       "type": "bool",
+       "value": false
+      },
+      {
+       "name": "z",
+       "type": "int",
+       "value": 0
+      },
+      {
+       "name": "pen",
+       "type": "string",
+       "value": "acuario"
+      }
+     ]
     }
    ]
   }

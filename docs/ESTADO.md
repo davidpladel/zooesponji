@@ -68,6 +68,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 
 - **Escritas y sin lanzar:** `visitantes3d`, `cosas3d`, `tienda3d`, `acuario3d`, `luna3d`, `pavos-ardillas-3d` y lo nuevo de `trepar`.
 - **Parque, bloque 4 (29), sin lanzar:** `nada-antiguo` (nueva). Por tocar lo mismo, repetir `memoria3d`, `leon3d`, `clinica3d`, `cerdos3d`, `elefantes3d`, `monta3d`, `tienda3d` y `parque3d`.
+- **Libro y carteles, bloque 5 (29), sin lanzar:** `carteles-libro` (nueva) y el paso «carteles» de `textos-caben`. Por tocar lo mismo, repetir `mapa`, `caballos`, `shop`, `polish`, `zoo-grande` y `carteles`.
 - **Guardado seguro (29), sin lanzar:** `guardado` (nueva: guardar, cerrar y reabrir, también en el zoo grande) y la de la partida de la 2.12.0 en `acuario`.
 - **Cortadas sin resultado el 26:** `cuidados`, `leon3d-malito`, `sasha-malita` y `cruz-enfermo`.
 - **Repetir:** `clinica3d` (pasó con los dibujos de muestra), `cuidadora3d` (el mando falló una vez con el PC cargado) y `cerdos3d` (Churro).
@@ -163,6 +164,9 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 - **Cartel de la sabana** con jirafa, cebra y gacela, en vez de solo la jirafa.
 
 **Bloque 5 · Libro y carteles** (2026-12-28)
+- **Hecho el 2026-12-29; falta que David lo vea,** sobre todo el dibujo del cartel del acuario. Cómo quedó, en la [spec de carteles](superpowers/specs/2026-12-25-carteles-recintos-design.md).
+  Capturas de antes y después en el repo privado, `art-work/parque-3d/laminas/bloque-5/`. No hizo falta Blender. Con los delfines grises aprobados: repetir `cartel_acuario.py` y `parque_grande.py`, e importar el parque.
+- **Pendiente, de antes:** en el zoo grande, el cartel de los pingüinos pisa una casilla de camino (216, 1056).
 - **Visto en el bloque 4:** en el libro aún puede salir un instante el animal de píxeles, mientras llegan los retratos o si fallan (`BookScene`, `picture` y `photo`). Usar las figuritas (`standImage`).
 - **Libro sin números de página,** en ningún sitio: ni en el de la tienda, ni en los carteles de jaula, ni en los de zona. Fuera el «3 de 18» de los capítulos largos y del libro de siempre.
   Los puntitos no son números y se quedan (lectura de Claude, dicha a David). El «3 de 5» del recuento de animales también se queda.

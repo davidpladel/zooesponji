@@ -2,10 +2,11 @@ import * as Phaser from 'phaser';
 import { getArt, park3d, propAnimKey, propKey } from '../art/art';
 import { depthForY, propDepth } from '../core/depth';
 import { readEnclosures, readProps, type EnclosureInfo, type PropInfo, type TiledMap } from '../core/tiledmap';
-import { PENS, isPenId, type PenId } from '../data/pens';
+import { MEDALLION_HEIGHT, signOf } from '../core/penSigns';
+import { PENS, type PenId } from '../data/pens';
 import { hasKey, t } from '../data/strings';
 import { textStyle } from '../ui/theme';
-import { MEDALLION_HEIGHT, medallionTexture } from './Medallion';
+import { medallionTexture } from './Medallion';
 import { layFlat, standUp } from './standing';
 
 /** Suelo del bioma: por encima del césped (0) y por debajo de las vallas (2). */
@@ -21,24 +22,10 @@ export function getWalkPieces(): readonly { name: string; piece: Phaser.GameObje
   return walkPieces;
 }
 
-function nearestEnclosure(enclosures: EnclosureInfo[], x: number, y: number): EnclosureInfo | null {
-  let best: EnclosureInfo | null = null;
-  let bestDistance = Number.POSITIVE_INFINITY;
-  for (const e of enclosures) {
-    const d = Math.hypot(e.x + e.width / 2 - x, e.y + e.height / 2 - y);
-    if (d < bestDistance) {
-      best = e;
-      bestDistance = d;
-    }
-  }
-  return best;
-}
-
-/** Recinto de un cartel de recinto (el que tiene más cerca). */
+/** Recinto de un cartel de recinto (el que diga el mapa o el que tiene más cerca). */
 function signPen(p: PropInfo, enclosures: EnclosureInfo[]): PenId | null {
-  if (p.prop !== 'sign') return null;
-  const enclosure = nearestEnclosure(enclosures, p.x, p.y);
-  return enclosure && isPenId(enclosure.penId) ? enclosure.penId : null;
+  const ref = signOf(p, enclosures);
+  return ref?.kind === 'pen' ? ref.id : null;
 }
 
 /** Texto de un cartel: el nombre de su zona, o el del recinto que tiene más cerca. Null si no es un cartel. */

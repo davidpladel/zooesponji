@@ -85,6 +85,8 @@ export class GameTracker implements AnalyticsHooks {
 
   /** Cuándo se abrió el mapa del zoo (ms), o null. */
   private planAt: number | null = null;
+  /** El cartel del zoo abierto: cuál, desde cuándo y qué hojas suyas ya se han contado. */
+  private sign: { name: string; at: number; seen: Set<string> } | null = null;
   /** Lo que quedó abierto cuando se cerró la app la vez anterior: sale al empezar la primera sesión. */
   private pending: OpenWindows | null = null;
   /** Hay algo guardado en `OPEN_KEY` que habrá que borrar. */
@@ -109,6 +111,7 @@ export class GameTracker implements AnalyticsHooks {
             this.cleaning = null;
             this.curing = null;
             this.planAt = null;
+            this.sign = null;
             return;
           }
           handler(payload);
@@ -170,6 +173,22 @@ export class GameTracker implements AnalyticsHooks {
       this.send('plano', 'plano-compra', undefined, pens);
     });
     on('plan-bought-go', ({ penId }) => this.send('plano', 'plano-compra-va', penId));
+    // Carteles (2.14.0): siempre con cuál es. Nada de esto cuenta en el libro.
+    on('sign-opened', ({ sign }) => {
+      this.sign = { name: sign, at: this.time(), seen: new Set() };
+      this.send('cartel', 'cartel-abre', sign);
+    });
+    on('sign-page', ({ sign, residentId }) => {
+      if (this.firstSeen(residentId)) this.send('cartel', 'cartel-pagina', part(sign, residentId));
+    });
+    on('sign-count', ({ sign, species, owned }) => {
+      if (this.firstSeen(`count-${species}`)) this.send('cartel', 'cartel-recuento', part(sign, species), owned);
+    });
+    on('sign-closed', () => {
+      const { sign } = this;
+      this.sign = null;
+      if (sign) this.sendClosed({ sign: { seconds: this.secondsSince(sign.at), name: sign.name } });
+    });
     on('drag-hint', ({ residentId, foodId }) => this.send('comer', 'pista-arrastrar', part(residentName(residentId), foodId)));
     on('control-used', ({ mode }) => {
       if (this.controls.has(mode)) return;
@@ -409,26 +428,35 @@ export class GameTracker implements AnalyticsHooks {
     if (this.cleaning) this.cleaning.at += away;
     if (this.curing) this.curing.at += away;
     if (this.planAt !== null) this.planAt += away;
+    if (this.sign) this.sign.at += away;
     if (this.reading) {
       this.reading.at += away;
       if (this.reading.page) this.reading.page.at += away;
     }
   }
 
-  /** Cierre de la tienda, el libro o el mapa: el normal y el que quedó pendiente al cerrarse la app salen por aquí. */
-  private sendClosed({ shop, book, plan }: OpenWindows): void {
+  /** ¿Es la primera vez que se ve esa hoja desde que se abrió el cartel? */
+  private firstSeen(id: string): boolean {
+    if (!this.sign || this.sign.seen.has(id)) return false;
+    this.sign.seen.add(id);
+    return true;
+  }
+
+  /** Cierre de la tienda, el libro, el mapa o un cartel: el normal y el que quedó pendiente al cerrarse la app salen por aquí. */
+  private sendClosed({ shop, book, plan, sign }: OpenWindows): void {
     if (shop) {
       this.send('tienda', 'tienda-fin', undefined, shop.seconds);
       if (shop.bought === 0) this.send('tienda', 'tienda-sin-compra');
     }
     if (book) this.send('libro', 'libro-fin', pagesBucket(book.pages), book.seconds);
     if (plan) this.send('plano', 'plano-cierra', undefined, plan.seconds);
+    if (sign) this.send('cartel', 'cartel-cierra', sign.name, sign.seconds);
   }
 
   /** Lo que está abierto ahora mismo, con sus segundos; null si no hay nada. */
   private openNow(): OpenWindows | null {
-    const { shop, reading, planAt } = this;
-    if (!shop && !reading && planAt === null) return null;
+    const { shop, reading, planAt, sign } = this;
+    if (!shop && !reading && planAt === null && !sign) return null;
     const open: OpenWindows = {};
     if (shop) open.shop = { seconds: this.secondsSince(shop.at), bought: shop.bought };
     if (reading) {
@@ -439,6 +467,7 @@ export class GameTracker implements AnalyticsHooks {
       open.book = { seconds: this.secondsSince(reading.at), pages: pages.size };
     }
     if (planAt !== null) open.plan = { seconds: this.secondsSince(planAt) };
+    if (sign) open.sign = { seconds: this.secondsSince(sign.at), name: sign.name };
     return open;
   }
 

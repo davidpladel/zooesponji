@@ -217,6 +217,16 @@ out.push('## Mapa del zoo', '', 'Desde la 2.13.0. El botón del mapa sale desde 
   ['Toca un recinto que parpadea', n('plano-compra-va')],
 ]), '', table(['Va a', 'Veces'], [...(index.get('plano-va')?.keys() ?? [])].sort().map((name) => [name, n('plano-va', name)])), '');
 
+// Carteles de los recintos y de las zonas (2.14.0, spec 2026-12-25-carteles-recintos-design).
+const signOpens = [...(index.get('cartel-abre')?.keys() ?? [])].sort();
+const signKind = (kind) => signOpens.filter((name) => name.startsWith(`${kind}/`)).reduce((sum, name) => sum + n('cartel-abre', name), 0);
+out.push('## Carteles', '', 'Desde la 2.14.0. Al tocar el cartel de un recinto o de una zona se abren las hojas de sus animales. Cada hoja cuenta una vez por apertura.', '', table(['Dato', 'Valor'], [
+  ['Abre el cartel de un recinto', signKind('recinto')],
+  ['Abre el cartel de una zona', signKind('zona')],
+  ['Hojas de animal vistas', n('cartel-pagina')],
+  ['Llega al recuento («3 de 5»)', n('cartel-recuento')],
+]), '', table(['Cartel', 'Veces', 'Segundos abierto (media)'], signOpens.map((name) => [name, n('cartel-abre', name), avg(index.get('cartel-cierra')?.get(name))])), '');
+
 const AD_SLOTS = ['tienda', 'pausa'];
 // Los tramos de `coinsBucket` del juego (src/core/eventCatalog.ts).
 const AD_BALANCES = ['0-19', '20-49', '50-149', '150-399', '400-899', '900-1599', '1600+'];

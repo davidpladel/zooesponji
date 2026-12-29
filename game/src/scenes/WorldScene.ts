@@ -5,6 +5,9 @@ import { NewPens } from '../core/newPens';
 import { WORLD_RES, cosaTexture } from '../ui/cosas';
 import { newLook } from '../ui/look';
 import type { PlanSceneData } from './PlanScene';
+import type { SignSceneData } from './SignScene';
+import { SIGN_MARGIN, readSigns, signAt, type SignSpot } from '../core/penSigns';
+import type { SignRef } from '../core/signPages';
 import { KEEPER_SPEED, MAPS, TEXTURES, TILE_SIZE } from '../config';
 import { fallSick, makeMuddy, pickTapScene, soil } from '../core/care';
 import { CareDirector } from '../core/careDirector';
@@ -150,6 +153,8 @@ export class WorldScene extends Phaser.Scene {
   private marker!: Phaser.GameObjects.Image;
   /** Lo que se mira desde el camino, y si ahora la cámara está mirándolo. */
   private lookouts: Lookout[] = [];
+  /** Los carteles redondos y los de zona: tocarlos abre sus hojas. */
+  private signs: SignSpot[] = [];
   private looking = false;
   private route: Vec[] = [];
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -267,6 +272,7 @@ export class WorldScene extends Phaser.Scene {
     camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     camera.startFollow(this.keeper.object, true);
     this.lookouts = readLookouts(this.mapData);
+    this.signs = readSigns(this.mapData, this.park ? park3d() : null);
     this.looking = false;
     this.applyZoom();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
@@ -949,6 +955,13 @@ export class WorldScene extends Phaser.Scene {
       this.walkToSaddle();
       return;
     }
+    // Un cartel del zoo abre sus hojas, desde donde esté. Mientras se aprende a jugar, no: ella va hacia allí, como siempre.
+    const signs = this.tutorialRunning() ? [] : this.signs;
+    const sign = signAt(signs, world, ratio);
+    if (sign) {
+      this.openSign(sign.ref);
+      return;
+    }
     // Con el dedo en la fachada de un edificio no se toca a los animales que quedan detrás; a los de delante, sí.
     const building = this.buildingAt(world, ratio);
     const animal = this.pens.residentAt(world, state, TAP_REACH);
@@ -981,6 +994,12 @@ export class WorldScene extends Phaser.Scene {
       this.cancelFeedTarget();
       const at = this.board.info.tile;
       this.goToTile(at.x, at.y);
+      return;
+    }
+    // Justo al lado de un cartel, si ahí no hay otra cosa: los dedos pequeños no aciertan siempre.
+    const beside = signAt(signs, world, ratio, SIGN_MARGIN);
+    if (beside) {
+      this.openSign(beside.ref);
       return;
     }
     this.cancelFeedTarget();
@@ -1140,6 +1159,23 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('Plan', { bought } satisfies PlanSceneData);
   }
 
+  /** Abre las hojas de un cartel. Ella se queda donde esté (montada, sigue montada) y al cerrar no sale ningún aviso ni anuncio. */
+  openSign(sign: SignRef): void {
+    if (this.scene.isActive('Sign') || this.busyRiding()) return;
+    this.cancelFeedTarget();
+    this.stopWalking();
+    this.scene.pause();
+    this.scene.launch('Sign', { sign } satisfies SignSceneData);
+  }
+
+  /** Para pruebas: el centro de un cartel en pantalla. */
+  signScreenPos(kind: SignRef['kind'], id: string): Vec | null {
+    const sign = this.signs.find((s) => s.ref.kind === kind && s.ref.id === id);
+    if (!sign) return null;
+    const foot = this.worldToScreen(sign);
+    return { x: foot.x, y: foot.y - sign.height * 0.6 * this.cameras.main.zoomX };
+  }
+
   /** Recintos con algo recién comprado que aún no se ha ido a ver: parpadean en el mapa. */
   newPens(): PenId[] {
     return this.news.list();
@@ -1262,6 +1298,8 @@ export class WorldScene extends Phaser.Scene {
       if (data.go) this.walkToPlace(data.go, data.tile);
       return;
     }
+    // De mirar un cartel se vuelve sin más: no es una pausa.
+    if (data?.from === 'sign') return;
     if (data?.clinic) {
       // Desde la cruz de un animal malito: a la clínica, sin anuncios ni avisos por medio.
       this.walkToClinic();

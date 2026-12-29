@@ -934,6 +934,54 @@ describe('mapa del zoo (2.13.0)', () => {
   });
 });
 
+describe('carteles del zoo (2.14.0)', () => {
+  const book = (sent: string[]): string[] => sent.filter((k) => /^libro|pagina$|dia-pagina|primer-libro/.test(k) && !k.startsWith('cartel'));
+
+  it('abrir, ver hojas, llegar a un recuento y cerrar, con cuál es; y nada en el libro', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('sign-opened', { sign: 'recinto/cabra' });
+    t.events.emit('sign-page', { sign: 'recinto/cabra', residentId: 'gordi' });
+    t.clock.time += 6_000;
+    t.events.emit('sign-count', { sign: 'recinto/cabra', species: 'cabra', owned: 3 });
+    t.events.emit('sign-closed', {});
+    expect(t.sent.filter((k) => k.startsWith('cartel'))).toEqual(['cartel | cartel-abre | recinto/cabra', 'cartel | cartel-pagina | recinto/cabra/gordi', 'cartel | cartel-recuento | recinto/cabra/cabra', 'cartel | cartel-cierra | recinto/cabra']);
+    expect(t.values.get('cartel | cartel-recuento | recinto/cabra/cabra')).toBe(3);
+    expect(t.values.get('cartel | cartel-cierra | recinto/cabra')).toBe(6);
+    expect(book(t.sent)).toEqual([]);
+  });
+
+  it('volver atrás no cuenta la hoja otra vez; abrirlo de nuevo, sí', async () => {
+    const t = setup();
+    await t.tracker.start();
+    const look = (): void => {
+      t.events.emit('sign-opened', { sign: 'zona/granja' });
+      for (const id of ['cuac', 'charco', 'cuac']) t.events.emit('sign-page', { sign: 'zona/granja', residentId: id });
+      for (let i = 0; i < 2; i++) t.events.emit('sign-count', { sign: 'zona/granja', species: 'pato', owned: 0 });
+      t.events.emit('sign-closed', {});
+    };
+    look();
+    expect(t.sent.filter((k) => /cartel-pagina|cartel-recuento/.test(k))).toHaveLength(3);
+    look();
+    expect(t.sent.filter((k) => /cartel-pagina|cartel-recuento/.test(k))).toHaveLength(6);
+  });
+
+  it('el rato en segundo plano no cuenta, y cerrarlo sin haberlo abierto no manda nada', async () => {
+    const t = setup();
+    await t.tracker.start();
+    t.events.emit('sign-closed', {});
+    expect(t.sent).toEqual([]);
+    t.events.emit('sign-opened', { sign: 'zona/polo' });
+    t.clock.time += 4_000;
+    t.tracker.goingBackground(4);
+    t.clock.time += 3_600_000;
+    t.tracker.resumed();
+    t.clock.time += 2_000;
+    t.events.emit('sign-closed', {});
+    expect(t.values.get('cartel | cartel-cierra | zona/polo')).toBe(6);
+  });
+});
+
 describe('GameTracker: la app se cierra con una ventana abierta (2.14.0)', () => {
   const OPEN = 'zooesponji_v3_open';
   const TRES_HORAS = 3 * 3_600_000;
@@ -947,7 +995,7 @@ describe('GameTracker: la app se cierra con una ventana abierta (2.14.0)', () =>
     return t;
   }
   const wait = (t: Setup, seconds: number): void => { t.clock.time += seconds * 1000; };
-  const closings = (t: Setup): string[] => t.sent.filter((k) => /tienda-fin|tienda-sin-compra|libro-fin|plano-cierra/.test(k));
+  const closings = (t: Setup): string[] => t.sent.filter((k) => /tienda-fin|tienda-sin-compra|libro-fin|plano-cierra|cartel-cierra/.test(k));
 
   it('la tienda, sin comprar', async () => {
     const store = createMemoryStore();
@@ -1009,6 +1057,18 @@ describe('GameTracker: la app se cierra con una ventana abierta (2.14.0)', () =>
     const second = await openApp(store);
     expect(closings(second)).toEqual(['plano | plano-cierra']);
     expect(second.values.get('plano | plano-cierra')).toBe(7);
+  });
+
+  it('un cartel, con cuál era', async () => {
+    const store = createMemoryStore();
+    const first = await openApp(store);
+    first.events.emit('sign-opened', { sign: 'recinto/acuario' });
+    wait(first, 8);
+    first.tracker.goingBackground(8);
+    const second = await openApp(store);
+    expect(closings(second)).toEqual(['cartel | cartel-cierra | recinto/acuario']);
+    expect(second.values.get('cartel | cartel-cierra | recinto/acuario')).toBe(8);
+    expect(closings(await openApp(store))).toEqual([]);
   });
 
   it('el mapa que se abre solo al comprar también cuenta, sin el rato fuera', async () => {

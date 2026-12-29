@@ -27,6 +27,7 @@ export const CATALOG = {
   caballos: ['silla-pista', 'monta', 'desmonta'],
   parque: ['ardilla-toca', 'pavo-toca', 'luna-toca'],
   plano: ['plano-abre', 'plano-va', 'plano-cierra', 'plano-compra', 'plano-compra-va'],
+  cartel: ['cartel-abre', 'cartel-pagina', 'cartel-recuento', 'cartel-cierra'],
   libro: ['abre', 'lee', 'hojea', 'bloqueada', 'indice', 'libro-fin'],
   ajustes: ['musica', 'sonidos', 'joystick', 'idioma', 'privacidad', 'salir-pregunta', 'salir-si', 'salir-no'],
   anuncio: ['anuncio-ofrece', 'anuncio-acepta', 'anuncio-no', 'anuncio-visto', 'anuncio-cortado', 'anuncio-fallo', 'anuncio-vacio', 'anuncio-segundos'],

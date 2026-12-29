@@ -8,7 +8,12 @@ export interface OpenWindows {
   shop?: { seconds: number; bought: number };
   book?: { seconds: number; pages: number };
   plan?: { seconds: number };
+  /** Un cartel del zoo: cuál (`recinto/cabra`). */
+  sign?: { seconds: number; name: string };
 }
+
+/** Solo un nombre de los nuestros: lo guardado puede venir roto. */
+const SIGN_NAME = /^(recinto|zona)\/[a-z-]+$/;
 
 const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 
@@ -39,6 +44,9 @@ export function parseOpen(raw: string | null): OpenWindows | null {
   const shop = counts(from.shop, ['seconds', 'bought']);
   const book = counts(from.book, ['seconds', 'pages']);
   const plan = counts(from.plan, ['seconds']);
-  if (!shop && !book && !plan) return null;
-  return { ...(shop && { shop }), ...(book && { book }), ...(plan && { plan }) };
+  const open = counts(from.sign, ['seconds']);
+  const name = open && (from.sign as { name?: unknown }).name;
+  const sign = open && typeof name === 'string' && SIGN_NAME.test(name) ? { ...open, name } : null;
+  if (!shop && !book && !plan && !sign) return null;
+  return { ...(shop && { shop }), ...(book && { book }), ...(plan && { plan }), ...(sign && { sign }) };
 }

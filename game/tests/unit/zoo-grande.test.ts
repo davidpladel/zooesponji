@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { ANIMALS } from '../../src/data/animals';
 import { SPECIES_3D } from '../../src/data/looks3d';
-import { PENS, type PenId } from '../../src/data/pens';
+import { readSigns, signBox } from '../../src/core/penSigns';
+import { ZONE_IDS } from '../../src/core/signPages';
+import { PENS, PEN_IDS, type PenId } from '../../src/data/pens';
 import { penSpace, spreadPositions, waterEdge } from '../../src/core/flock';
 import { rectContains } from '../../src/core/interaction';
 import { solidOverPath } from '../../src/core/mapCheck';
 import { findPath, isWalkable } from '../../src/core/pathfinding';
 import { landing, isAshore, isSpot, poolOf, stepSwimmer, type Swimmer } from '../../src/core/swim';
-import { buildWalkGrid, readEnclosures, readGates, readProps, readSpawn, readWater, withSolidProps, type TiledMap } from '../../src/core/tiledmap';
+import { buildWalkGrid, readAquarium, readEnclosures, readGates, readProps, readSpawn, readWater, withSolidProps, type TiledMap } from '../../src/core/tiledmap';
 import { zooMapFile } from '../../src/core/vista';
 
 const load = (name: string): TiledMap => JSON.parse(readFileSync(`public/assets/maps/${name}.tmj`, 'utf8')) as TiledMap;
@@ -31,6 +33,25 @@ describe('el zoo grande', () => {
     const [before, now] = [area(today), area(map)];
     expect(Object.keys(now).sort()).toEqual(Object.keys(before).sort());
     for (const id of Object.keys(now)) expect(now[id]!, id).toBeGreaterThan(before[id]!);
+  });
+
+  it('todas las jaulas y el acuario tienen su cartel, uno cada uno', () => {
+    const signs = readSigns(map);
+    expect(signs.filter((s) => s.ref.kind === 'pen').map((s) => s.ref.id).sort()).toEqual([...PEN_IDS].sort());
+    expect(signs.filter((s) => s.ref.kind === 'zone').map((s) => s.ref.id).sort()).toEqual([...ZONE_IDS].sort());
+  });
+
+  it('el del acuario está junto a su puerta, a la derecha del camino y sin pisar el precio', () => {
+    const { door, doorWidth } = readAquarium(map)!;
+    expect(door).toEqual({ x: 19, y: 86 });
+    const sign = readSigns(map).find((s) => s.ref.id === 'acuario')!;
+    expect(isWalkable(grid, Math.floor(sign.x / T), Math.floor((sign.y - 1) / T))).toBe(false);
+    const box = signBox(sign);
+    const right = (door.x + doorWidth) * T;
+    expect(box.x).toBeGreaterThan(right);
+    // El candado con el precio: 48 px de ancho, delante de la puerta.
+    expect(box.x).toBeGreaterThan((door.x + doorWidth / 2) * T + 24);
+    expect(box.x - right).toBeLessThan(3 * T);
   });
 
   it('desde la entrada se llega andando a todas las puertas, y nada macizo pisa un camino', () => {

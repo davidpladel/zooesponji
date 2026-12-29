@@ -15,6 +15,11 @@ describe('ventanas abiertas al cerrar la app', () => {
     expect(parseOpen('{"book":{"seconds":9,"pages":2},"plan":{"seconds":0}}')).toEqual({ book: { seconds: 9, pages: 2 }, plan: { seconds: 0 } });
   });
 
+  it('un cartel, con cuál es; con un nombre que no es de los nuestros, se tira', () => {
+    expect(parseOpen('{"sign":{"seconds":6,"name":"recinto/cabra"}}')).toEqual({ sign: { seconds: 6, name: 'recinto/cabra' } });
+    for (const bad of ['{"seconds":6}', '{"seconds":6,"name":7}', '{"seconds":6,"name":"otra/cosa"}', '{"seconds":-6,"name":"zona/polo"}', '{"name":"zona/polo"}']) expect(parseOpen(`{"sign":${bad}}`), bad).toBeNull();
+  });
+
   it('una ventana con números raros se descarta; las demás, no', () => {
     expect(parseOpen('{"shop":{"seconds":-1,"bought":0},"plan":{"seconds":4}}')).toEqual({ plan: { seconds: 4 } });
     expect(parseOpen('{"shop":{"seconds":5},"book":{"seconds":"9","pages":1},"plan":{"seconds":null}}')).toBeNull();

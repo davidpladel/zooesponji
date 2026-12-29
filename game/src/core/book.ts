@@ -68,13 +68,6 @@ export function chapterProgress(state: GameState, chapter: ChapterId): { n: numb
   return { n: pages.filter((p) => isPageUnlocked(state, p)).length, total: pages.length };
 }
 
-/** Puesto de una página dentro de su capítulo ("3 de 6"). Null en el índice y las portadillas. */
-export function pagePosition(page: BookPage): { n: number; total: number } | null {
-  if (!isContentPage(page)) return null;
-  const pages = contentOf(page.chapter);
-  return { n: pages.findIndex((p) => p.id === page.id) + 1, total: pages.length };
-}
-
 /** Más puntitos que estos no se cuentan de un vistazo. */
 const MAX_DOTS = 8;
 

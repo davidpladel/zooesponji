@@ -1,6 +1,6 @@
 # Carteles que abren las páginas de sus animales
 
-Fecha: 2026-12-25 · Versión: 2.14.0 · Estado: **aprobada por David el 2026-12-28, para la 2.14.0; sin programar** · Plan:
+Fecha: 2026-12-25 · Versión: 2.14.0 · Estado: **aprobada por David el 2026-12-28, para la 2.14.0; programada el 2026-12-29, a falta de que David la vea** · Plan:
 [2026-12-25-carteles-recintos.md](../plans/2026-12-25-carteles-recintos.md)
 
 ## Qué es
@@ -121,6 +121,23 @@ el libro (tarea 3 del [plan de los arreglos](../plans/2026-12-23-arreglos-2-14.m
 2. ✅ **Sasha cuenta en el recuento de los leones:** «2 de 2» (decidido por David, 2026-12-25).
 3. ✅ **Números de página:** se quitan en todas partes, también en los carteles de zona y en el libro de la tienda: «no hace mucha falta» (David, 2026-12-28).
 4. ✅ **Qué sale:** «Granja» agrupa muchas especies y jaulas; en la jaula de las cabras, solo las cabras que se tienen y las que faltan (David, 2026-12-28). Es lo que ya dice la tabla de arriba.
+
+## Cómo quedó (2026-12-29)
+
+- **Se ve con la vista nueva y el zoo grande** (`?vista=b&mapa=grande`). El mapa pequeño (`zoo.tmj`) no cambia: desaparece con la 2.14.0, así
+  que ahí el acuario sigue sin cartel. Los otros carteles se abren en los dos.
+- **La ventana** es `SignScene`, hija de `BookScene`: las mismas hojas del libro y la del recuento. Las hojas salen de `core/signPages.ts`.
+- **Dónde se toca:** `core/penSigns.ts`. Con el parque en 3D, el sitio sale de donde está dibujado el cartel (`parque.json`), que va unos píxeles
+  corrido respecto al mapa; sin él, del mapa. Cambia lo escrito arriba en «El parque en 3D».
+- **Cartel del acuario:** en el mapa grande, en (380, 1424), a la derecha del camino y tres casillas por debajo de la pared del edificio. Lleva
+  la propiedad `pen: acuario`. Comprobado punto a punto que no pisa el arbusto ni las flores. Son **13** carteles redondos y tres de zona.
+- **Su dibujo** es el retrato de Burbuja sobre el poste de los demás (`cartel_acuario.py`, en el repo privado). No hizo falta Blender. Cuando
+  los delfines pasen a gris hay que repetir ese guion y `parque_grande.py`, e importar el parque.
+- **Números de página:** fuera de todas las hojas. `pagePosition` ya no existe, y su prueba tampoco: la sustituye `libro.test.ts`, que
+  comprueba que no sale ninguno.
+- **Libro sin animales de píxeles:** mientras llegan los retratos, o si fallan, sale la figurita del animal nuevo; si tampoco está, el suelo solo.
+- **Pruebas de juego** (`carteles-libro.spec.ts` y un paso nuevo en `textos-caben.spec.ts`): escritas y **sin lanzar**.
+- **Pendiente, de antes de este bloque:** en el zoo grande, el cartel de los pingüinos pisa una casilla de camino (216, 1056).
 
 ## Fuera
 

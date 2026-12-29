@@ -17,6 +17,7 @@ const SCREENS: Record<string, string> = {
   World: 'mapa',
   Shop: 'tienda',
   Book: 'libro',
+  Sign: 'cartel',
   Feed: 'comer',
   Clean: 'limpiar',
   Clinic: 'clinica',

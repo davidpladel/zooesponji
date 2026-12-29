@@ -16,4 +16,5 @@ export const GameObjects = { Components: { TransformMatrix: Base }, Sprite: Base
 export const Geom = { Rectangle: Base };
 export const Textures = { FilterMode: names };
 export const Display = {};
+export const TintModes = names;
 export const Utils = { Array: {} };

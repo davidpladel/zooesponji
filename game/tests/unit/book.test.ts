@@ -9,7 +9,6 @@ import {
   isBookComplete,
   isContentPage,
   newlyUnlockedPages,
-  pagePosition,
   unlockedPageIds,
   unreadPageIds,
 } from '../../src/core/book';
@@ -82,15 +81,6 @@ describe('libro del zoo', () => {
     expect(chapterProgress(initialState(), 'inicio')).toEqual({ n: 3, total: 4 });
     expect(chapterProgress(initialState(), 'centro')).toEqual({ n: 2, total: 7 });
     expect(chapterProgress(withCounts({ establo: 3 }), 'granja')).toEqual({ n: 3, total: 23 });
-  });
-
-  it('cada página se numera dentro de su capítulo', () => {
-    const page = (id: string) => BOOK_PAGES.find((p) => p.id === id)!;
-    expect(pagePosition(page('mary'))).toEqual({ n: 3, total: 4 });
-    expect(pagePosition(page('gordi'))).toEqual({ n: 1, total: 5 });
-    expect(pagePosition(page('raja'))).toEqual({ n: 11, total: 12 });
-    expect(pagePosition(page('index'))).toBeNull();
-    expect(pagePosition(page('chapter-polo'))).toBeNull();
   });
 
   it('cada página que cuenta (y la contraportada) tiene título y texto en strings.ts', () => {

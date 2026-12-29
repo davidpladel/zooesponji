@@ -185,7 +185,7 @@ objects.push({ id: nextId++, name: 'tablon', type: 'tablon', x: (PLAZA.x0 + 2 + 
  * lo pisa (propiedad `walk`).
  */
 const WALK = /^(grass|flowers|sunflowers|rock|boulder|plateau|cave|lilypad|pebble|daisies|fern|cattails|reeds)/;
-const prop = (name, px, py, { block = null, flat = false, z = 0, zone = null, solid = false, flip = false } = {}) => {
+const prop = (name, px, py, { block = null, flat = false, z = 0, zone = null, pen = null, solid = false, flip = false } = {}) => {
   const walk = WALK.test(name);
   if (walk && block) throw new Error(`"${name}" se pisa: no puede llevar block`);
   const properties = [
@@ -198,6 +198,7 @@ const prop = (name, px, py, { block = null, flat = false, z = 0, zone = null, so
   if (solid) properties.push({ name: 'solid', type: 'bool', value: true });
   if (block) properties.push({ name: 'blockW', type: 'int', value: block[0] }, { name: 'blockH', type: 'int', value: block[1] });
   if (zone) properties.push({ name: 'zone', type: 'string', value: zone });
+  if (pen) properties.push({ name: 'pen', type: 'string', value: pen });
   if (flip) properties.push({ name: 'flip', type: 'bool', value: true });
   objects.push({ id: nextId++, name: `${name}-${nextId}`, type: 'prop', x: px, y: py, width: 0, height: 0, rotation: 0, visible: true, properties });
 };
@@ -381,6 +382,10 @@ objects.push({
   id: nextId++, name: 'inicio', type: 'punto', point: true,
   x: (CX + OX) * T + T / 2, y: (RING_B + 4) * T + T / 2, width: 0, height: 0, rotation: 0, visible: true,
 });
+
+// El cartel redondo del acuario, que al ser un edificio no tiene cerca: el mapa dice de quién es. A la derecha del camino de su puerta (David,
+// 2026-12-28), entre el arbusto y las flores del parque en 3D. El último, para no mover el reparto de las farolas ni los demás números.
+prop('sign', 380, (AQUARIUM.y + AQUARIUM.h + 3) * T, { pen: 'acuario' });
 
 const walkable = [{ name: 'walkable', type: 'bool', value: true }];
 const map = {

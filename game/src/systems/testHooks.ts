@@ -11,7 +11,7 @@ import type { Vec } from '../core/movement';
 import type { Settings, ToggleKey } from '../core/save';
 import { BOOK_CHAPTERS } from '../data/book';
 import type { FoodId } from '../data/foods';
-import { findResident, type PenId } from '../data/pens';
+import { findResident, isPenId, type PenId } from '../data/pens';
 import type { AdOfferScene } from '../scenes/AdOfferScene';
 import type { BoardScene, BoardZone, PollView } from '../scenes/BoardScene';
 import type { CleanScene } from '../scenes/CleanScene';
@@ -28,6 +28,8 @@ import type { PlanScene } from '../scenes/PlanScene';
 import type { PlanPlace } from '../core/zooPlan';
 import type { HudScene } from '../scenes/HudScene';
 import type { BookScene } from '../scenes/BookScene';
+import type { SignScene } from '../scenes/SignScene';
+import { isZoneId, type SignRef } from '../core/signPages';
 import type { QuitScene } from '../scenes/QuitScene';
 import type { SettingsScene } from '../scenes/SettingsScene';
 import type { ShopScene } from '../scenes/ShopScene';
@@ -269,6 +271,8 @@ export interface ZooTestApi {
   toastAquariumLocked(): void;
   /** Página del libro: bloqueada o no (sin abrir el libro). */
   bookPageState(pageId: string): 'locked' | 'unlocked' | null;
+  /** Lo que la partida guarda del libro: por dónde iba y lo ya visto. */
+  bookState(): unknown;
   /** Da la clínica como comprada (sin pasar por la tienda ni pagar). */
   giveClinic(): Promise<void>;
   /** Entra en la clínica sin andar hasta su puerta. */
@@ -322,6 +326,14 @@ export interface ZooTestApi {
   bookNext(): void;
   /** Abre el libro por una página, sin pasar por la estantería de la tienda. */
   openBook(page?: string): void;
+  /** Carteles del zoo: abrir uno, dónde está en pantalla, sus hojas, la abierta y, si es un recuento, sus dibujos. */
+  openSign(kind: SignRef['kind'], id: string): void;
+  signPos(kind: SignRef['kind'], id: string): Vec | null;
+  signPages(): string[];
+  signPage(): string | null;
+  signText(): string | null;
+  signNext(): void;
+  signCount(): ReturnType<SignScene['countSheet']>;
   /** Con el índice abierto: dónde tocar para abrir un capítulo. */
   bookIndexPos(chapter: string): Vec | null;
   unlocked(): string[];
@@ -444,6 +456,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     'update-offered', 'update-accepted', 'update-later', 'update-forced', 'update-failed',
     'tutorial-offered', 'tutorial-answered', 'tutorial-started', 'tutorial-step', 'tutorial-ended', 'tutorial-prepared',
     'plan-opened', 'plan-go', 'plan-closed', 'plan-bought', 'plan-bought-go',
+    'sign-opened', 'sign-page', 'sign-count', 'sign-closed',
     'saddle-hint', 'ride-started', 'ride-ended', 'squirrel-tapped', 'luna-tapped', 'peacock-tapped',
     'aquarium-locked', 'aquarium-opened', 'aquarium-closed', 'tank-opened', 'tank-closed', 'dolphin-ate', 'dolphin-played', 'tank-water-tapped',
   ];
@@ -602,6 +615,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       game.scene.getScene<WorldScene>('World').refresh();
     },
     toastAquariumLocked: () => bus.emit('toast', { text: t('toast.needAquarium'), icon: 'shop' }),
+    bookState: () => getSession().book,
     bookPageState: (pageId) => {
       const page = BOOK_PAGES.find((p) => p.id === pageId);
       if (!page) return null;
@@ -652,6 +666,16 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     bookPage: () => activeScene<BookScene>('Book')?.pageId() ?? null,
     bookText: () => activeScene<BookScene>('Book')?.pageText() ?? null,
     bookNext: () => activeScene<BookScene>('Book')?.next(),
+    openSign: (kind, id) => {
+      const ref: SignRef | null = kind === 'zone' ? (isZoneId(id) ? { kind: 'zone', id } : null) : isPenId(id) ? { kind: 'pen', id } : null;
+      if (ref) activeScene<WorldScene>('World')?.openSign(ref);
+    },
+    signPos: (kind, id) => activeScene<WorldScene>('World')?.signScreenPos(kind, id) ?? null,
+    signPages: () => activeScene<SignScene>('Sign')?.pageIds() ?? [],
+    signPage: () => activeScene<SignScene>('Sign')?.pageId() ?? null,
+    signText: () => activeScene<SignScene>('Sign')?.pageText() ?? null,
+    signNext: () => activeScene<SignScene>('Sign')?.next(),
+    signCount: () => activeScene<SignScene>('Sign')?.countSheet() ?? null,
     openBook: (page) => {
       if (game.scene.isActive('World')) game.scene.pause('World');
       game.scene.start('Book', { page });

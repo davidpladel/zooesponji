@@ -30,7 +30,7 @@ const TOGGLES: readonly { key: ToggleKey; icon: IconName; label: StringKey }[] =
 ];
 
 /** Ventanas que pueden estar abiertas debajo del menú; sus textos ya están pintados en el idioma anterior. */
-const OVERLAYS = ['Book', 'Board', 'Shop', 'Feed', 'Clean', 'Cure', 'Clinic'] as const;
+const OVERLAYS = ['Book', 'Sign', 'Board', 'Shop', 'Feed', 'Clean', 'Cure', 'Clinic'] as const;
 
 type ButtonKey = 'learn' | 'privacy' | 'quit';
 

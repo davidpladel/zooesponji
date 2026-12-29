@@ -1,7 +1,7 @@
 import { clinicVisited, type ClinicProgress } from './save';
 
 /** Ventanas con las que el engranaje se esconde. */
-const OVERLAYS = ['Plan', 'Shop', 'Book', 'Board', 'Feed', 'PollNotice', 'TutorialOffer', 'Settings', 'Quit'] as const;
+const OVERLAYS = ['Plan', 'Shop', 'Book', 'Sign', 'Board', 'Feed', 'PollNotice', 'TutorialOffer', 'Settings', 'Quit'] as const;
 
 /** El engranaje solo se ve mientras la cuidadora anda por el zoo. */
 export function gearVisible(activeScenes: readonly string[]): boolean {

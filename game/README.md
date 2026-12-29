@@ -227,6 +227,11 @@ recintos de al menos 14×9 por dentro con el paisaje de cada especie y farolas r
 - **Tablón:** solo se ve con `VITE_COMMUNITY_URL` (en `.env.production.local`); con `npm run dev` no sale.
 - **Carteles de recinto:** medallón con el animal de frente sobre un poste (`world/Medallion.ts`); los grandes se
   reducen a escala entera y se quedan con la cabeza. Los carteles de zona siguen siendo de texto.
+- **Tocar un cartel (2.14.0)** abre las hojas del libro de sus animales y cuántos se tienen; el de zona, todo su capítulo. `SignScene` hereda de
+  `BookScene`; qué hojas salen, `core/signPages.ts`; dónde se toca, `core/penSigns.ts` (el sitio dibujado en el parque 3D, si está). No mueve nada del
+  libro de la tienda, y con el tutorial en marcha no se abre. El libro no lleva números de página. Matomo: grupo `cartel` (`cartel-abre`,
+  `cartel-pagina`, `cartel-recuento`, `cartel-cierra`), con `recinto/cabra` o `zona/granja`. Un edificio dice en el mapa de quién es su
+  cartel con la propiedad `pen` (`prop('sign', x, y, { pen: 'acuario' })`).
 - **Foto de los caminos** (`tests/unit/data/caminos.json`): si un cambio quita casillas de camino, `caminos.test.ts`
   falla y dice cuáles. Si es a propósito, `npm run map:snapshot` y se explica en el commit.
 - Las pruebas del mapa (`zoomap`, `caminos`, `recintos`, `tour`) leen las posiciones del propio mapa, no números
@@ -296,8 +301,8 @@ Protocolo (revisado el 2026-11-09 con los cuidados). Cada novedad que el niño p
 7. Las partidas de los jugadores con IA llevan las estadísticas apagadas (`settings.stats: false` en su escenario).
 
 **Ventanas abiertas al cerrar la app (2.14.0).** Al irse a segundo plano, `GameTracker` guarda en `zooesponji_v3_open`
-(`core/openWindows.ts`) los segundos de la tienda, el libro y el mapa que estén abiertos, y las compras o páginas leídas. Si el jugador
-vuelve sin que la app se cierre, se borra; si se cerró, `tienda-fin`, `libro-fin` y `plano-cierra` salen al abrir el juego otra vez, con
+(`core/openWindows.ts`) los segundos de la tienda, el libro, el mapa y el cartel que estén abiertos, y las compras o páginas leídas. Si el jugador
+vuelve sin que la app se cierre, se borra; si se cerró, `tienda-fin`, `libro-fin`, `plano-cierra` y `cartel-cierra` salen al abrir el juego otra vez, con
 esa fecha. Con las estadísticas apagadas, se tira. Comer, limpiar y curar siguen sin contarse en ese caso.
 
 ## Guardado de la partida
@@ -386,7 +391,7 @@ Las piezas de los menús (píldoras, paneles, carteles, chapa de cerrar, monedas
 1. Especie en `src/data/animals.ts`: su nombre (clave de `src/data/strings/es.ts`, con su traducción en `en.ts`), reacciones solo para las comidas de su bandeja (4 o 5), monedas y, si se pueden comprar más animales sueltos, `extraCost` + `extraNameKey`.
 2. Recinto en `src/data/pens.ts`: precio (sin precio, viene abierto de inicio) y lista ordenada de residentes (`id`, especie, aspecto). Su capítulo del libro se elige en `CHAPTER_PENS` (`src/data/book.ts`) y las páginas salen solas. El `id` de cada residente es el de su página en `src/data/book.ts`. La tienda sale de esta tabla.
 3. Sprites del aspecto: entrada en `art/art.config.json` (hoja del pack o dibujo de los niños) y `npm run art:import`.
-4. En el mapa de Tiled, capa `objetos`: rectángulo de tipo `recinto` y objeto de tipo `puerta`, ambos con la propiedad `penId`, que lleva el id del recinto. **Siempre con su cartel redondo** junto a la entrada, también en los edificios (al acuario le falta: está en el plan de la 2.14.0).
+4. En el mapa de Tiled, capa `objetos`: rectángulo de tipo `recinto` y objeto de tipo `puerta`, ambos con la propiedad `penId`, que lleva el id del recinto. **Siempre con su cartel redondo** junto a la entrada, también en los edificios (el del acuario está en el zoo grande).
 5. Si el recinto es un **edificio** (como el acuario), `isBuildingPen` en `src/data/pens.ts` y, si sus animales no andan, `isTankSpecies` en `src/data/animals.ts`: no llevan cerca, ni hoja de andar, ni bandeja de comer.
 6. Textos en los 18 idiomas: nombre de la especie, frase del tendero (`shop.about.*`), «otro…» (`shop.extra.*`) y título y texto de la página de cada residente (`book.page.<id>.*`). El nombre propio no se traduce.
 

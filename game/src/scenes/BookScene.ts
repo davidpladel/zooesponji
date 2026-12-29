@@ -1,14 +1,15 @@
 import { bigDolphinKey, dolphinLookKey } from '../world/tankArt';
 import * as Phaser from 'phaser';
 import { ART_KEYS, animalKey, companionKey, foodKey, getArt, idleFrame, lookOr, propKey } from '../art/art';
-import { bookStartPage, chapterProgress, isBookComplete, isContentPage, isPageUnlocked, pageCoins, pageDots, pagePosition, type PageCoins } from '../core/book';
+import { bookStartPage, chapterProgress, isBookComplete, isContentPage, isPageUnlocked, pageCoins, pageDots, type PageCoins } from '../core/book';
 import type { Vec } from '../core/movement';
 import { ANIMALS, isTankSpecies } from '../data/animals';
+import { onlyNew, standImage } from '../world/standIn';
 import { FOODS } from '../data/foods';
 import { BOOK_BACK_ID, BOOK_CHAPTERS, BOOK_PAGES, CHAPTER_PENS, chapterPageId, chapterTitleKey, type BookPage, type ChapterId } from '../data/book';
 import { PEN_GROUND, penOfPage, portraitOf } from '../core/bookGround';
 import { penCount } from '../core/economy';
-import { findResident } from '../data/pens';
+import { findResident, type PenId } from '../data/pens';
 import { t, type StringKey } from '../data/strings';
 import { sfx } from '../systems/audio';
 import { bus, type BookPageKind } from '../systems/events';
@@ -46,12 +47,15 @@ function bookPages(): BookPage[] {
   return pages;
 }
 
-/** El libro del zoo: una página por pantalla, dibujo grande, poco texto y flechas grandes. */
+/**
+ * El libro del zoo: una página por pantalla, dibujo grande, poco texto y flechas grandes. Los carteles del zoo abren las mismas hojas en
+ * `SignScene`, que cambia solo lo `protected`: qué hojas salen y lo que es propio del libro (por dónde iba, lo leído y sus avisos).
+ */
 export class BookScene extends Phaser.Scene {
-  private pages: BookPage[] = [];
-  private index = 0;
-  private content: Phaser.GameObjects.GameObject[] = [];
-  private panel!: Phaser.Geom.Rectangle;
+  protected pages: BookPage[] = [];
+  protected index = 0;
+  protected content: Phaser.GameObjects.GameObject[] = [];
+  protected panel!: Phaser.Geom.Rectangle;
   private swipeStart: { x: number; y: number } | null = null;
   private arrows: Phaser.GameObjects.Container[] = [];
   private ribbon!: Phaser.GameObjects.Container;
@@ -60,8 +64,8 @@ export class BookScene extends Phaser.Scene {
   /** ¿La página abierta era nueva al llegar a ella? Se pinta su ✨ aunque se repinte. */
   private isNew = false;
 
-  constructor() {
-    super('Book');
+  constructor(key = 'Book') {
+    super(key);
   }
 
   init(data: BookSceneData = {}): void {
@@ -74,9 +78,7 @@ export class BookScene extends Phaser.Scene {
 
   create(): void {
     sfx.setPaused('menu', true);
-    // Abierto una vez, el libro deja de enseñarse a la vista en la tienda.
-    void getSession().markBookOpened();
-    if (this.scene.isActive('Shop')) this.scene.pause('Shop');
+    this.opened();
     const { width, height } = this.scale;
     addVeil(this);
 
@@ -103,7 +105,7 @@ export class BookScene extends Phaser.Scene {
     keyboard?.on('keydown-RIGHT', this.next, this);
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onDown, this);
     this.input.on(Phaser.Input.Events.POINTER_UP, this.onUp, this);
-    restartOnResize(this, () => ({ page: this.pages[this.index]?.id }) satisfies BookSceneData);
+    restartOnResize(this, () => this.whereItWas());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       keyboard?.off('keydown-ESC', this.close, this);
       keyboard?.off('keydown-LEFT', this.prev, this);
@@ -112,16 +114,47 @@ export class BookScene extends Phaser.Scene {
       this.input.off(Phaser.Input.Events.POINTER_UP, this.onUp, this);
     });
     this.showPage();
-    // Los retratos llegan enseguida: mientras, el dibujo de siempre. Al llegar se repinta la página, sin contarla otra vez.
+    // Los retratos llegan enseguida: mientras, las figuritas. Al llegar se repinta la página, sin contarla otra vez.
     holdPortraits(this, () => this.paintPage());
   }
 
   close(): void {
     if (!this.scene.isActive()) return;
     sfx.play('tap');
-    bus.emit('book-closed', {});
+    this.closing();
     this.scene.stop();
     sfx.setPaused('menu', false);
+    this.goBack();
+  }
+
+  // --- Lo que es solo del libro ---
+
+  protected opened(): void {
+    // Abierto una vez, el libro deja de enseñarse a la vista en la tienda.
+    void getSession().markBookOpened();
+    if (this.scene.isActive('Shop')) this.scene.pause('Shop');
+  }
+
+  /** Con qué se vuelve a montar al cambiar el tamaño de la pantalla. */
+  protected whereItWas(): object {
+    return { page: this.pages[this.index]?.id } satisfies BookSceneData;
+  }
+
+  /** Se llega a una página. Devuelve si es nueva: se le pone su ✨ y queda leída. */
+  protected shown(page: BookPage): boolean {
+    void getSession().setBookPage(page.id);
+    // La portada lleva el logo, no un personaje: no cuenta como página leída.
+    const passing = !isContentPage(page) || page.picture.kind === 'logo';
+    const kind: BookPageKind = passing ? 'paso' : isPageUnlocked(getSession().state, page) ? 'contenido' : 'bloqueada';
+    bus.emit('book-page-shown', { pageId: page.id, kind });
+    return kind !== 'bloqueada' && isContentPage(page) && !getSession().book.seen.includes(page.id);
+  }
+
+  protected closing(): void {
+    bus.emit('book-closed', {});
+  }
+
+  protected goBack(): void {
     if (this.scene.isPaused('Shop')) this.scene.resume('Shop');
   }
 
@@ -173,12 +206,7 @@ export class BookScene extends Phaser.Scene {
 
   private showPage(): void {
     const page = this.pages[this.index]!;
-    void getSession().setBookPage(page.id);
-    // La portada lleva el logo, no un personaje: no cuenta como página leída.
-    const passing = !isContentPage(page) || page.picture.kind === 'logo';
-    const kind: BookPageKind = passing ? 'paso' : isPageUnlocked(getSession().state, page) ? 'contenido' : 'bloqueada';
-    bus.emit('book-page-shown', { pageId: page.id, kind });
-    this.isNew = kind !== 'bloqueada' && isContentPage(page) && !getSession().book.seen.includes(page.id);
+    this.isNew = this.shown(page);
     this.paintPage();
     if (this.isNew) void getSession().readPages([page.id]);
     if (page.id === BOOK_BACK_ID) this.confetti();
@@ -196,16 +224,20 @@ export class BookScene extends Phaser.Scene {
     // Sin flecha hacia donde no hay más páginas.
     this.arrows[0]?.setVisible(this.index > 0);
     this.arrows[1]?.setVisible(this.index < this.pages.length - 1);
+    this.paintSheet(page);
+  }
+
+  protected paintSheet(page: BookPage): void {
     if (page.role === 'index') this.showIndex();
     else if (page.role === 'divider') this.showDivider(page);
     else this.showContent(page);
   }
 
-  private titleSize(): number {
+  protected titleSize(): number {
     return Math.round(Phaser.Math.Clamp(this.panel.height * 0.075, 20, 44));
   }
 
-  private heading(text: string): void {
+  protected heading(text: string): void {
     setRibbonText(this.ribbon, text);
   }
 
@@ -300,7 +332,7 @@ export class BookScene extends Phaser.Scene {
     const chapter = t(chapterTitleKey(page.chapter));
     this.heading(chapter);
     if (this.showMedals(page)) return;
-    this.spread(page, true, chapter, t('book.chapter.count', chapterProgress(getSession().state, page.chapter)), null);
+    this.spread(page, true, chapter, t('book.chapter.count', chapterProgress(getSession().state, page.chapter)));
   }
 
   private showContent(page: BookPage): void {
@@ -309,14 +341,11 @@ export class BookScene extends Phaser.Scene {
     // El cartel dice en qué capítulo estás; el nombre del animal va en la hoja del texto.
     this.heading(t(chapterTitleKey(page.chapter)));
     this.medal(page);
-    // Número de página dentro del capítulo ("3 de 18"). La contraportada no lleva.
-    const position = page.id === BOOK_BACK_ID ? null : pagePosition(page);
     const tile = this.spread(
       page,
       unlocked,
       unlocked ? t(pageTitleKey(page.id)) : t('book.locked'),
       unlocked ? t(pageTextKey(page.id)) : t('book.lockedHint'),
-      position ? t('book.count', position) : null,
     );
 
     if (this.isNew) {
@@ -330,8 +359,12 @@ export class BookScene extends Phaser.Scene {
 
   /** Con los menús nuevos, arriba va el medallón del recinto en vez del nombre del capítulo. */
   private medal(page: BookPage): void {
-    const pen = newLook() ? penOfPage(page) : null;
-    if (!pen) return;
+    const pen = penOfPage(page);
+    if (pen) this.penMedal(pen);
+  }
+
+  protected penMedal(pen: PenId): void {
+    if (!newLook()) return;
     const medal = penMedal(this, pen, Phaser.Math.Clamp(this.scale.height * 0.19, 56, 110));
     if (!medal) return;
     this.ribbon.setVisible(false);
@@ -339,14 +372,13 @@ export class BookScene extends Phaser.Scene {
   }
 
   /**
-   * Doble página: el dibujo en la hoja izquierda y, en la derecha, el título, el texto y el pie.
+   * Doble página: el dibujo en la hoja izquierda y, en la derecha, el título, el texto y, con los menús nuevos, los puntitos. Sin número de
+   * página en ningún sitio (David, 2026-12-28).
    * Devuelve la ficha del dibujo.
    */
-  private spread(page: BookPage, unlocked: boolean, title: string, text: string, footer: string | null): Phaser.GameObjects.Image {
+  private spread(page: BookPage, unlocked: boolean, title: string, text: string): Phaser.GameObjects.Image {
     const wood = newLook();
-    // Con los menús nuevos, puntitos en vez de «3 de 18», si son pocos.
     const dots = wood ? pageDots(page) : null;
-    if (dots) footer = null;
     const p = this.panel;
     const size = this.titleSize();
     const leftX = p.x + p.width * 0.27;
@@ -373,15 +405,9 @@ export class BookScene extends Phaser.Scene {
       wordWrap: wrapStyle(columnW),
     }).setOrigin(0.5, 0);
     const textTop = heading.y + heading.height + p.height * 0.03;
-    const textBottom = p.bottom - p.height * (footer || dots ? 0.14 : 0.07);
+    const textBottom = p.bottom - p.height * (dots ? 0.14 : 0.07);
     this.content.push(heading, this.fitText(text, rightX, textTop, columnW, textBottom - textTop, size));
     if (dots) this.content.push(addDots(this, rightX, p.bottom - p.height * 0.09, Math.max(9, p.height * 0.032), dots));
-    if (footer) {
-      this.content.push(
-        // Número de página: informa, no hace falta leerlo. Pequeño a propósito.
-        markText(addUiText(this, rightX, p.bottom - p.height * 0.07, footer, { ...textStyle(Math.round(size * 0.62), '#8d6e63'), strokeThickness: 0 }).setOrigin(0.5), { small: true }),
-      );
-    }
     return pictureObjects[0] as Phaser.GameObjects.Image;
   }
 
@@ -446,24 +472,26 @@ export class BookScene extends Phaser.Scene {
   }
 
   /**
-   * La foto de la página con los menús nuevos: el animal en 3D sobre el suelo de su recinto (o su silueta, si falta). Sin su retrato, el
-   * dibujo de siempre en esa misma foto.
+   * La foto de la página con los menús nuevos: el animal en 3D sobre el suelo de su recinto (o su silueta, si falta). Sin su
+   * retrato (aún llega, o ha fallado), su figurita y, si tampoco está, solo el suelo: nunca el de píxeles.
    */
-  private photo(page: BookPage, x: number, y: number, w: number, h: number, unlocked: boolean): Phaser.GameObjects.GameObject[] {
+  protected photo(page: BookPage, x: number, y: number, w: number, h: number, unlocked: boolean): Phaser.GameObjects.GameObject[] {
     const pic = page.picture;
     if (pic.kind === 'logo') return this.picture(page, x, y, h * 0.8, unlocked, w * 0.86);
     const pen = penOfPage(page);
     const frame = this.add.image(x, y, groundTexture(this, pen ? PEN_GROUND[pen] : 'hierba', w, h));
     const foot = y - h / 2 + h * FOOT;
     const arch = pic.kind === 'gate' ? parkCut(this, 'arco') : null;
+    const size = Math.min(w * 0.96, h * 0.9);
+    const look = portraitOf(page);
     const drawn =
       pic.kind === 'keeper'
         ? keeperPortrait(this, x, foot, h * 0.74)
         : arch
           ? this.add.image(x, foot, fitted(this, arch, Math.min(w * 0.88, h * 0.95))).setOrigin(0.5, 1)
-          : portraitImage(this, portraitOf(page), x, foot, Math.min(w * 0.96, h * 0.9));
-    // Los delfines no tienen otro: hasta que llegue la lámina, solo su agua.
-    if (!drawn && pic.kind === 'animal' && isTankSpecies(pic.animalId)) return [frame];
+          : portraitImage(this, look, x, foot, size) ?? (look && onlyNew() ? standImage(this, look, x, foot, size) : null);
+    // Los delfines no tienen otro.
+    if (!drawn && (onlyNew() || (pic.kind === 'animal' && isTankSpecies(pic.animalId)))) return [frame];
     if (!drawn) {
       const [old, obj] = this.picture(page, x, y, h * 0.7, unlocked, w * 0.8);
       old!.destroy();
@@ -476,7 +504,7 @@ export class BookScene extends Phaser.Scene {
   }
 
   /** Dibujo grande de la página. Bloqueada: silueta oscura, como en las colecciones de otros juegos. */
-  private picture(page: BookPage, x: number, y: number, maxH: number, unlocked: boolean, maxW: number): Phaser.GameObjects.GameObject[] {
+  protected picture(page: BookPage, x: number, y: number, maxH: number, unlocked: boolean, maxW: number): Phaser.GameObjects.GameObject[] {
     const art = getArt();
     const pic = page.picture;
     let obj: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | Phaser.GameObjects.Text;

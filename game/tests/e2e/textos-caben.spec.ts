@@ -284,6 +284,22 @@ for (const lang of LANGUAGES) {
           await home(page);
         });
 
+        // --- Carteles: el recuento de un recinto y la portadilla de una zona (las demás hojas son las del libro) ---
+        await step('carteles', async () => {
+          for (const [kind, id] of [['pen', 'cabra'], ['pen', 'establo'], ['zone', 'granja']] as const) {
+            await page.evaluate(([k, i]) => window.__ZOO__!.openSign(k as 'pen' | 'zone', i!), [kind, id]);
+            await until(page, () => window.__ZOO__!.signPage() !== null, 'el cartel');
+            await measure(page, `cartel ${id} (primera hoja)`, problems);
+            const pages = await zoo(page, () => window.__ZOO__!.signPages());
+            for (let i = 1; i < pages.length; i++) {
+              await zoo(page, () => window.__ZOO__!.signNext());
+              await page.waitForTimeout(300);
+              if (pages[i]!.startsWith('count-')) await measure(page, `cartel ${id} (${pages[i]})`, problems);
+            }
+            await home(page);
+          }
+        });
+
         // --- Comida, limpieza, clínica y cura ---
         await step('comida', async () => {
           await zoo(page, () => window.__ZOO__!.openFeed('bills'));
