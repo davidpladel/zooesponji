@@ -6,7 +6,8 @@ import {
 
 /**
  * El guardián de la partida (spec 2026-12-29-guardado-seguro): dos copias en dos sitios distintos del móvil, numeradas y
- * con suma de comprobación. Al abrir gana la más nueva que esté bien; donde no se ha podido leer no se escribe.
+ * con suma de comprobación. Al abrir gana la más nueva que esté bien; donde no se ha podido leer no se escribe. Si cada
+ * copia ha seguido por su lado, o la más nueva está tocada y la otra se quedó atrás, se juntan (`join`).
  */
 
 /** La copia. La principal sigue en `SAVE_KEY`, para que la lea también una versión anterior del juego. */
@@ -26,6 +27,10 @@ interface Stamp {
   over?: string;
   /** Empezada sin poder leer lo que había: pierde siempre contra una de verdad. */
   loose?: true;
+  /** Seguida sin poder leer el otro sitio: número del que se partió. Si el otro lo ha pasado, son dos caminos distintos. */
+  fork?: number;
+  /** Huellas de las partidas que esta ya lleva dentro: si una sigue en su sitio, no se junta otra vez. */
+  joined?: string[];
 }
 
 /** Qué ha pasado con el guardado, para las estadísticas. Nunca lleva datos de la partida. */
@@ -80,6 +85,8 @@ interface Found extends ReadSave {
   stamped: boolean;
   over?: string;
   loose: boolean;
+  fork?: number;
+  joined: readonly string[];
 }
 
 function examine(raw: string, main: boolean): Found | null {
@@ -98,6 +105,8 @@ function examine(raw: string, main: boolean): Found | null {
   const { sum, ...label } = isObject(stamp) ? stamp : {};
   const n = Number.isSafeInteger(label.n) && (label.n as number) > 0 && (label.n as number) < 2 ** 50 ? (label.n as number) : 0;
   const matches = !stamped || (n > 0 && sum === digest(JSON.stringify([label, rest])));
+  // Las estadísticas faltan porque se ha perdido ese trozo, no porque sea de antes de haberlas: pudieron estar apagadas.
+  if ((cut || !matches) && !(isObject(rest.settings) && typeof rest.settings.stats === 'boolean')) read.data.settings.stats = false;
   return {
     ...read,
     raw,
@@ -110,6 +119,8 @@ function examine(raw: string, main: boolean): Found | null {
     stamped,
     ...(typeof label.over === 'string' ? { over: label.over } : {}),
     loose: label.loose === true,
+    ...(Number.isSafeInteger(label.fork) ? { fork: label.fork as number } : {}),
+    joined: Array.isArray(label.joined) ? label.joined.filter((mark): mark is string => typeof mark === 'string') : [],
   };
 }
 
@@ -123,6 +134,60 @@ function choose(found: readonly Found[]): Found | null {
   if (intact && newest.rank - intact.rank <= 1) return intact;
   if (!newest.poorer) return newest;
   return intact ?? pool.find((f) => !f.poorer) ?? newest;
+}
+
+/** `a` se siguió sin poder leer `b`, y `b` tenía cosas de después de separarse. */
+function parted(a: Found, b: Found): boolean {
+  return a.fork !== undefined && b.rank > a.fork && !a.joined.includes(digest(b.raw)) && !b.joined.includes(digest(a.raw));
+}
+
+/** ¿Hay que juntarlas en vez de quedarse solo con la elegida? En cualquier otro caso, lo gastado sigue gastado. */
+function mustJoin(chosen: Found, other: Found): boolean {
+  if (chosen.loose || other.loose || chosen.poorer || other.poorer) return false;
+  // La elegida no cuadra con su suma: puede tener cualquier número cambiado, y la otra está entera.
+  if (chosen.stamped && !chosen.intact && other.intact) return true;
+  return (chosen.intact || other.intact) && (parted(chosen, other) || parted(other, chosen));
+}
+
+/**
+ * Lo mejor de cada una; `a` es la elegida. Campo a campo y sin copiar nada en bloque: así, un dato nuevo de `SaveData` no
+ * compila hasta decidir cómo se junta. Juntar otra vez con cualquiera de las dos da lo mismo.
+ */
+function join(a: Found, b: Found): SaveData {
+  const [x, y] = [a.data, b.data];
+  const counts = { ...x.state.counts };
+  for (const id of PEN_IDS) counts[id] = Math.max(counts[id], y.state.counts[id]);
+  const lastPen = x.state.lastPen ?? y.state.lastPen;
+  return {
+    version: x.version,
+    state: {
+      coins: Math.max(x.state.coins, y.state.coins),
+      counts,
+      shopUnlocked: x.state.shopUnlocked || y.state.shopUnlocked,
+      luna: x.state.luna || y.state.luna,
+      clinic: x.state.clinic || y.state.clinic,
+      ...(lastPen ? { lastPen } : {}),
+    },
+    settings: { ...(a.intact ? x : y).settings, stats: x.settings.stats && y.settings.stats },
+    book: {
+      seen: [...new Set([...x.book.seen, ...y.book.seen])],
+      hinted: x.book.hinted || y.book.hinted,
+      page: x.book.page ?? y.book.page,
+      opened: x.book.opened || y.book.opened,
+    },
+    tutorial: {
+      offered: x.tutorial.offered || y.tutorial.offered,
+      cleanOffered: x.tutorial.cleanOffered || y.tutorial.cleanOffered,
+      clinicOffered: x.tutorial.clinicOffered || y.tutorial.clinicOffered,
+      rideOffered: x.tutorial.rideOffered || y.tutorial.rideOffered,
+    },
+    shop: { visits: Math.max(x.shop.visits, y.shop.visits) },
+    clinic: { visits: Math.max(x.clinic.visits, y.clinic.visits) },
+    // Quién está sucio o malito no es un avance: el de ahora, sin mezclar dos momentos.
+    care: x.care,
+    horses: { saddleHinted: x.horses.saddleHinted || y.horses.saddleHinted },
+    plan: { opened: x.plan.opened || y.plan.opened },
+  };
 }
 
 /** ¿Se puede guardar? Todo lo valioso tiene que volver a leerse exactamente igual. */
@@ -168,6 +233,8 @@ export class SaveKeeper {
   private n = 0;
   private over: string | undefined;
   private loose = false;
+  private fork: number | undefined;
+  private joined: readonly string[] = [];
 
   private last: SaveData | null = null;
   private pending: SaveData | null = null;
@@ -239,9 +306,16 @@ export class SaveKeeper {
       if (!chosen && !legacy && raws.some((raw) => raw !== null)) this.tell('perdida');
       if (legacy) this.last = legacy;
     }
-    if (chosen) this.data = this.last = chosen.data;
+    const other = found.find((f) => f && f !== chosen);
+    const both = chosen && other && found.includes(chosen) && mustJoin(chosen, other) ? join(chosen, other) : null;
+    if (chosen) this.data = this.last = both ?? chosen.data;
 
     this.loose = unread && (!chosen || chosen.loose);
+    // De lo guardado aparte no se sabe por dónde iba: cualquier cosa que haya en el otro sitio cuenta.
+    if (unread && chosen && !chosen.loose) this.fork = found.includes(chosen) ? (chosen.fork ?? chosen.n) : 0;
+    // Mientras no estén los dos sitios iguales, se recuerda lo que ya va dentro: si uno no se deja escribir, sigue ahí.
+    if (unread) this.joined = chosen?.joined ?? [];
+    else if (both || found.some((f) => f?.fork !== undefined)) this.joined = found.flatMap((f) => (f ? [digest(f.raw)] : []));
     this.n = Math.max(0, ...found.map((f) => f?.n ?? 0));
     const unstamped = mainFound && !mainFound.stamped ? digest(mainFound.raw) : undefined;
     this.over = unstamped ?? (main.writable ? undefined : chosen?.over);
@@ -294,7 +368,13 @@ export class SaveKeeper {
     while (this.pending) {
       const data = this.pending;
       this.pending = null;
-      const text = seal(data, { n: ++this.n, ...(this.over ? { over: this.over } : {}), ...(this.loose ? { loose: true as const } : {}) });
+      const text = seal(data, {
+        n: ++this.n,
+        ...(this.over ? { over: this.over } : {}),
+        ...(this.loose ? { loose: true as const } : {}),
+        ...(this.fork !== undefined ? { fork: this.fork } : {}),
+        ...(this.joined.length > 0 ? { joined: [...this.joined] } : {}),
+      });
       let failed = false;
       for (const place of this.places) {
         if (!place.writable) continue;

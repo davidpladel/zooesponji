@@ -12,6 +12,7 @@ Spec: [2026-12-29-guardado-seguro-design](../specs/2026-12-29-guardado-seguro-de
 - [x] Pruebas de juego escritas, sin lanzar. Pasos para el A52.
 - [x] Documentación, guardar y subir.
 - [x] Sin sitio en el móvil no se juega: `SpaceGuard`, `NoSpaceScene`, `FreeSpacePlugin.java`, textos en 18 idiomas y estadística `espacio`.
+- [x] Los tres fallos raros de la revisión doble: juntar las dos copias en dos casos y estadísticas apagadas si el corte se las llevó.
 - [ ] Lanzar las pruebas de juego, en la tanda final: `sitio.spec.ts` (nueva, 7 pruebas), el paso «móvil sin sitio» de `textos-caben.spec.ts`, `guardado.spec.ts` (nueva, 5 pruebas) y la de la 2.12.0 en `acuario.spec.ts` (retocada).
 - [ ] Probarlo en el A52, con los pasos de abajo.
 

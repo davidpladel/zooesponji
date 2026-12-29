@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BACKUP_KEY, BACKUP_KEY_2, defaultSave, LEGACY_COINS_KEY, SAVE_KEY, type KeyValueStore, type SaveData } from '../../src/core/save';
 import { initialCounts } from '../../src/core/economy';
+import { PEN_IDS } from '../../src/data/pens';
 import { COPY_KEY, SaveKeeper, type SaveTrouble } from '../../src/core/saveKeeper';
 import { EventBus, type GameEvents } from '../../src/systems/events';
 import { Session } from '../../src/systems/session';
@@ -597,5 +598,282 @@ describe('lo que se cuenta a las estadísticas', () => {
     await sesion.earnCoins(1);
     await sesion.earnCoins(1);
     expect(vistos).toEqual(['arreglada', 'sin-guardar']);
+  });
+});
+
+/** Revisión del 2026-12-29: dos partidas que han seguido cada una por su lado se juntan; nada más. */
+describe('dos partidas que se separaron', () => {
+  const { cabra, panda } = rica.state.counts;
+  /** La copia se quedó atrás: ni Luna, ni pandas, ni la última cabra. */
+  const atrasada: SaveData = {
+    ...rica,
+    state: { ...rica.state, coins: 900, counts: { ...rica.state.counts, cabra: cabra - 1, panda: 0 }, luna: false },
+    settings: { ...rica.settings, stats: true },
+    book: { seen: ['gordi', 'nube'], hinted: false, page: 'nube', opened: true },
+    tutorial: { offered: true, cleanOffered: false, clinicOffered: false, rideOffered: true },
+    shop: { visits: 3 },
+    clinic: { visits: 9 },
+    care: { dirty: [], sick: [], muddy: [] },
+    horses: { saddleHinted: true },
+    plan: { opened: true },
+  };
+  const sello = (raw: string | undefined): Record<string, unknown> => (JSON.parse(raw!) as { stamp: Record<string, unknown> }).stamp;
+  /** Abre sin poder leer la principal, juega y la devuelve legible. */
+  async function sinPrincipal(movil: ReturnType<typeof android>, sitio: ReturnType<typeof navegador>, jugar: (s: Session) => Promise<unknown>): Promise<Session> {
+    movil.falla.leer = true;
+    const sesion = await abrir(movil, sitio);
+    await jugar(sesion);
+    movil.falla.leer = false;
+    return sesion;
+  }
+  const separadas = async () => [android({ [MAIN]: await sellada(rica, 20) }), navegador({ [COPY_KEY]: await sellada(atrasada, 10) })] as const;
+
+  it.each([1, 3, 12])('principal 20 y copia 10, sin leer la principal y con %i guardados: al volver está lo de las dos', async (guardados) => {
+    const [movil, sitio] = await separadas();
+    const antes = movil.datos[MAIN];
+    // Abrir ya guarda una vez.
+    const jugada = await sinPrincipal(movil, sitio, async (s) => {
+      for (let i = 1; i < guardados; i++) await (i === 1 ? s.buy('pantera') : s.earnCoins(100));
+    });
+    expect(sello(sitio.datos[COPY_KEY]).n).toBe(10 + guardados);
+    expect(movil.datos[MAIN]).toBe(antes);
+    const sesion = await abrir(movil, sitio);
+    expect(sesion.state.coins).toBe(Math.max(1234, jugada.state.coins));
+    expect(sesion.state.counts).toEqual({ ...rica.state.counts, pantera: guardados > 1 ? 1 : 0 });
+    expect(sesion.state).toMatchObject({ luna: true, clinic: true, shopUnlocked: true });
+  });
+
+  it.each([1, 12])('se juntan todos los avances y ajustes, campo a campo (%i guardados)', async (guardados) => {
+    const [movil, sitio] = await separadas();
+    await sinPrincipal(movil, sitio, async (s) => {
+      for (let i = 1; i < guardados; i++) await s.earnCoins(1);
+    });
+    const { data } = await SaveKeeper.open(movil2(movil), createWebStore(sitio));
+    expect([...data.book.seen].sort()).toEqual(['gordi', 'mochi', 'nube']);
+    expect(data.book).toMatchObject({ hinted: true, opened: true });
+    expect(data.tutorial).toEqual({ offered: true, cleanOffered: true, clinicOffered: true, rideOffered: true });
+    expect([data.shop, data.clinic, data.horses, data.plan]).toEqual([{ visits: 7 }, { visits: 9 }, { saddleHinted: true }, { opened: true }]);
+    expect(data.settings.stats).toBe(false);
+    // Lo que solo vale para ahora mismo es de la más nueva: no se mezclan malitos de dos momentos.
+    expect(data.care).toEqual(guardados === 1 ? rica.care : atrasada.care);
+    expect(data.book.page).toBe(guardados === 1 ? 'mochi' : 'nube');
+  });
+
+  it('el último recinto comprado no se pierde si solo lo sabe una', async () => {
+    const [movil, sitio] = [android({ [MAIN]: await sellada(rica, 20) }), navegador({ [COPY_KEY]: await sellada(con({ lastPen: 'cabra' }) as SaveData, 10) })];
+    await sinPrincipal(movil, sitio, async () => undefined);
+    expect((await abrir(movil, sitio)).state.lastPen).toBe('cabra');
+  });
+
+  it('juntar otra vez no cambia nada, y con los dos sitios iguales ya no queda señal', async () => {
+    const [movil, sitio] = await separadas();
+    await sinPrincipal(movil, sitio, (s) => s.earnCoins(5));
+    expect(sello(sitio.datos[COPY_KEY])).toHaveProperty('fork', 10);
+    const primera = await SaveKeeper.open(movil2(movil), createWebStore(sitio));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(movil.datos[MAIN]).toBe(sitio.datos[COPY_KEY]);
+    expect(sello(movil.datos[MAIN])).not.toHaveProperty('fork');
+    const segunda = await SaveKeeper.open(movil2(movil), createWebStore(sitio));
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(segunda.data).toEqual(primera.data);
+    expect(Object.keys(sello(movil.datos[MAIN])).sort()).toEqual(['n', 'sum']);
+  });
+
+  it.each(['la principal', 'la copia'])('ya juntadas, si %s no llega al disco no se juntan otra vez: lo gastado después sigue gastado', async (cual) => {
+    const [movil, sitio] = await separadas();
+    await sinPrincipal(movil, sitio, (s) => s.earnCoins(330));
+    const [viejaMain, viejaCopia] = [movil.datos[MAIN]!, sitio.datos[COPY_KEY]!];
+    const noLlega = (): void => {
+      if (cual === 'la principal') movil.datos[MAIN] = viejaMain;
+      else sitio.datos[COPY_KEY] = viejaCopia;
+    };
+    let sesion = await abrir(movil, sitio);
+    expect(await sesion.buy('pantera')).toMatchObject({ ok: true });
+    const quedan = sesion.state;
+    // Menos de lo que tenía cualquiera de las dos: si se juntaran otra vez, se notaría.
+    expect(quedan.coins).toBeLessThan(1230);
+    for (let vez = 0; vez < 3; vez++) {
+      noLlega();
+      sesion = await abrir(movil, sitio);
+      expect(sesion.state, `vez ${vez}`).toEqual(quedan);
+    }
+    // Tampoco si entre medias el otro sitio no se deja leer.
+    noLlega();
+    const falla = cual === 'la principal' ? movil.falla : sitio.falla;
+    falla.leer = true;
+    await abrir(movil, sitio);
+    falla.leer = false;
+    expect((await abrir(movil, sitio)).state).toEqual(quedan);
+  });
+
+  it.each(['la principal', 'la copia'])('control: con las dos al día y %s sin leer, lo que se gasta sigue gastado', async (cual) => {
+    const buena = await sellada(rica, 20);
+    const [movil, sitio] = [android({ [MAIN]: buena }), navegador({ [COPY_KEY]: buena })];
+    const falla = cual === 'la principal' ? movil.falla : sitio.falla;
+    falla.leer = true;
+    const sesion = await abrir(movil, sitio);
+    expect(await sesion.buy('pantera')).toMatchObject({ ok: true });
+    falla.leer = false;
+    for (let vez = 0; vez < 2; vez++) expect((await abrir(movil, sitio)).state).toEqual(sesion.state);
+    expect(movil.datos[MAIN]).toBe(sitio.datos[COPY_KEY]);
+  });
+
+  it('control: seguida la copia al día, si luego no llega al disco lo de después, tampoco se devuelve nada', async () => {
+    const buena = await sellada(rica, 20);
+    const [movil, sitio] = [android({ [MAIN]: buena }), navegador({ [COPY_KEY]: buena })];
+    await sinPrincipal(movil, sitio, (s) => s.earnCoins(100));
+    const separada = sitio.datos[COPY_KEY]!;
+    const sesion = await abrir(movil, sitio);
+    expect(await sesion.buy('pantera')).toMatchObject({ ok: true });
+    sitio.datos[COPY_KEY] = separada;
+    expect((await abrir(movil, sitio)).state).toEqual(sesion.state);
+  });
+
+  it('control: sin haberse separado, gana la más nueva entera aunque la vieja tenga más monedas', async () => {
+    const gastada = con({ coins: 3 }) as SaveData;
+    const [movil, sitio] = [android({ [MAIN]: await sellada(gastada, 20) }), navegador({ [COPY_KEY]: await sellada(atrasada, 10) })];
+    const { data } = await SaveKeeper.open(movil2(movil), createWebStore(sitio));
+    expect(data).toEqual(gastada);
+  });
+
+  it('varias veces seguidas sin leer la principal: cuenta desde la primera', async () => {
+    const [movil, sitio] = [android({ [MAIN]: await sellada(rica, 12) }), navegador({ [COPY_KEY]: await sellada(atrasada, 10) })];
+    for (let vez = 0; vez < 3; vez++) await sinPrincipal(movil, sitio, async (s) => [await s.earnCoins(1), await s.earnCoins(1)]);
+    expect((await abrir(movil, sitio)).state).toEqual(rica.state);
+  });
+
+  it('seguida desde lo que se guardó aparte, sin poder leer la copia: al volver, las dos', async () => {
+    const copia = con({ coins: 10, counts: { ...rica.state.counts, panda: 0, pantera: 1 } }) as SaveData;
+    const [movil, sitio] = [android({ [BACKUP_KEY]: await sellada(rica, 5) }), navegador({ [COPY_KEY]: await sellada(copia, 3) })];
+    sitio.falla.leer = true;
+    await abrir(movil, sitio);
+    sitio.falla.leer = false;
+    expect((await abrir(movil, sitio)).state).toEqual({ ...rica.state, counts: { ...rica.state.counts, pantera: 1 } });
+  });
+
+  it('si en la que vuelve no se leen las monedas, no se junta: la otra entera', async () => {
+    const [movil, sitio] = await separadas();
+    const jugada = await sinPrincipal(movil, sitio, (s) => s.earnCoins(5));
+    movil.datos[MAIN] = movil.datos[MAIN]!.replace('"coins":1234', '"coins":"x"');
+    expect((await abrir(movil, sitio)).state).toEqual(jugada.state);
+  });
+
+  it('al revés: sin leer una copia que iba por delante, también se juntan', async () => {
+    const [movil, sitio] = [android({ [MAIN]: await sellada(atrasada, 10) }), navegador({ [COPY_KEY]: await sellada(rica, 20) })];
+    sitio.falla.leer = true;
+    await (await abrir(movil, sitio)).buy('pantera');
+    sitio.falla.leer = false;
+    expect((await abrir(movil, sitio)).state).toMatchObject({ coins: 1234, luna: true, counts: { cabra, panda, pantera: 1 } });
+  });
+
+  it('lo jugado en la 2.13.0 en una principal que no se deja leer, y lo seguido en la copia: las dos', async () => {
+    const [movil, sitio] = [android({ [MAIN]: texto(rica) }), navegador({ [COPY_KEY]: await sellada(atrasada, 10) })];
+    await sinPrincipal(movil, sitio, (s) => s.buy('pantera'));
+    expect((await abrir(movil, sitio)).state).toMatchObject({ coins: 1234, luna: true, counts: { cabra, panda, pantera: 1 } });
+  });
+
+  it('una principal de la 2.13.0 que se sigue sin leer una copia con más número: las dos', async () => {
+    const [movil, sitio] = [android({ [MAIN]: texto(rica) }), navegador({ [COPY_KEY]: await sellada(atrasada, 50) })];
+    sitio.falla.leer = true;
+    await (await abrir(movil, sitio)).earnCoins(6);
+    sitio.falla.leer = false;
+    expect((await abrir(movil, sitio)).state).toMatchObject({ coins: 1240, luna: true, counts: { cabra, panda } });
+  });
+
+  it.each([3, 11, 29, 71])('al azar, sin leer o sin escribir cualquiera de los dos (semilla %i): ningún animal se pierde y nada gastado vuelve', async (semilla) => {
+    const azar = (): number => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+    const buena = await sellada(con({ coins: 90_000, luna: false, clinic: false }) as SaveData, 20);
+    const [movil, sitio] = [android({ [MAIN]: buena }), navegador({ [COPY_KEY]: buena })];
+    const guardado = (raw: string): SaveData['state'] => (JSON.parse(raw) as SaveData).state;
+    const logrado: Record<string, number> = {};
+    let juntadas = 0;
+    /** Cómo quedó la sesión de antes, si leyó los dos sitios y guardó en alguno. */
+    let seguida: SaveData['state'] | null = null;
+    for (let vez = 0; vez < 150; vez++) {
+      vi.clearAllTimers(); // La sesión de antes se cerró: ya no reintenta nada.
+      const sinLeer = azar();
+      movil.falla.leer = sinLeer < 0.25;
+      sitio.falla.leer = sinLeer > 0.75;
+      const sinEscribir = azar();
+      movil.falla.escribir = sinEscribir < 0.3;
+      sitio.falla.escribir = sinEscribir > 0.7;
+      const leidas = !movil.falla.leer && !sitio.falla.leer;
+      const antes = [movil.datos[MAIN]!, sitio.datos[COPY_KEY]!].map(guardado);
+      const sesion = await abrir(movil, sitio);
+      if (leidas) {
+        for (const [id, cuantos] of Object.entries(logrado)) expect(sesion.state.counts[id as 'cabra'], `${id}, vez ${vez}`).toBeGreaterThanOrEqual(cuantos);
+        expect(sesion.state.luna, `Luna, vez ${vez}`).toBe(antes.some((state) => state.luna));
+        if (seguida) expect(sesion.state, `vez ${vez}`).toEqual(seguida);
+        else if (sesion.state.coins > Math.min(...antes.map((state) => state.coins))) juntadas++;
+      }
+      for (let i = 0; i < azar() * 4; i++) {
+        if (azar() < 0.15) await sesion.buy('luna');
+        else await sesion.buy(PEN_IDS[Math.floor(azar() * PEN_IDS.length)]!);
+        if (azar() < 0.5) await sesion.earnCoins(1);
+      }
+      seguida = leidas ? sesion.state : null;
+      for (const raw of [movil.datos[MAIN]!, sitio.datos[COPY_KEY]!]) {
+        for (const [id, cuantos] of Object.entries(guardado(raw).counts)) logrado[id] = Math.max(logrado[id] ?? 0, cuantos);
+      }
+    }
+    expect(juntadas).toBeGreaterThan(0);
+  });
+
+  describe('la principal con la suma mal', () => {
+    const cambia = (raw: string, coins: number): string => raw.replace('"coins":1234', `"coins":${coins}`);
+
+    it('monedas cambiadas por otro número y copia intacta atrasada: no se baja de lo que tenía la copia, tampoco al abrir dos veces', async () => {
+      const copia = con({ coins: 1250, counts: { ...rica.state.counts, panda: 1 } }) as SaveData;
+      const danada = cambia(await sellada(rica, 20), 50);
+      const [movil, sitio] = [android({ [MAIN]: danada }), navegador({ [COPY_KEY]: await sellada(copia, 18) })];
+      for (let vez = 0; vez < 2; vez++) {
+        expect((await abrir(movil, sitio)).state, `vez ${vez}`).toEqual({ ...rica.state, coins: 1250 });
+      }
+      expect((await abrir(android(), sitio)).state.coins).toBe(1250);
+      expect(movil.datos[BACKUP_KEY]).toBe(danada);
+    });
+
+    it('después de juntarlas, lo que se gasta sigue gastado', async () => {
+      const [movil, sitio] = [android({ [MAIN]: cambia(await sellada(rica, 20), 50) }), navegador({ [COPY_KEY]: await sellada(con({ coins: 1250 }) as SaveData, 18) })];
+      const sesion = await abrir(movil, sitio);
+      expect(await sesion.buy('pantera')).toMatchObject({ ok: true });
+      expect((await abrir(movil, sitio)).state).toEqual(sesion.state);
+    });
+
+    it('cortada en los ajustes: el idioma y los interruptores, de la que está entera', async () => {
+      const entera = await sellada({ ...rica, settings: { ...rica.settings, stats: true } }, 20);
+      const movil = android({ [MAIN]: entera.slice(0, entera.indexOf('"stats"')) });
+      const { data } = await SaveKeeper.open(movil2(movil), createWebStore(navegador({ [COPY_KEY]: await sellada(rica, 10) })));
+      expect(data.settings).toEqual(rica.settings);
+      expect(data.state).toEqual(rica.state);
+    });
+
+    it('con una suelta no se junta nunca', async () => {
+      const [movil, sitio] = [android({ [MAIN]: cambia(await sellada(rica, 20), 50) }), navegador()];
+      movil.falla.leer = true;
+      await (await abrir(movil, sitio)).earnCoins(500);
+      movil.falla.leer = false;
+      expect(sello(sitio.datos[COPY_KEY])).toHaveProperty('loose', true);
+      expect((await abrir(movil, sitio)).state).toEqual({ ...rica.state, coins: 50 });
+    });
+
+    it('una de la 2.13.0 con los ajustes rotos se abre como siempre: sin sello no hay suma que falle', async () => {
+      const [movil, sitio] = [android({ [MAIN]: texto({ ...con({ coins: 3 }), settings: 5 }) }), navegador({ [COPY_KEY]: await sellada(rica, 18) })];
+      expect((await abrir(movil, sitio)).state.coins).toBe(3);
+    });
+  });
+
+  it.each(['con sello', 'sin sello, de la 2.13.0'])('cortada por cualquier punto y sin copia (%s): las estadísticas apagadas siguen apagadas', async (cual) => {
+    const entera = cual === 'con sello' ? await sellada(rica, 5) : texto(rica);
+    for (let i = 0; i < entera.length; i++) {
+      const { data } = await SaveKeeper.open(createCapacitorStore(android({ [MAIN]: entera.slice(0, i) })), createWebStore(navegador()));
+      // Sin nada escrito es un niño nuevo o un fichero vacío: no hay de dónde saberlo, pero algo había.
+      expect(data.settings.stats, `corte en ${i}`).toBe(false);
+    }
+  });
+
+  it('una partida entera de antes de las estadísticas sigue como siempre: encendidas', async () => {
+    const { stats: _sin, ...ajustes } = rica.settings;
+    expect((await abrir(android({ [MAIN]: texto({ ...rica, settings: ajustes }) }))).settings.stats).toBe(true);
   });
 });

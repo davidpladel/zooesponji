@@ -35,13 +35,19 @@ Dos partidas, siempre: la **principal**, en el almacén y con la clave de siempr
 una y luego la otra, así que un cierre a mitad deja siempre una entera. Vive en `core/saveKeeper.ts`; leer y arreglar una partida, en `core/save.ts` (`readSave`).
 
 **Sello.** Cada una lleva `stamp`: `n` (número de guardado), `sum` (suma de comprobación), `over` (huella de la partida sin sello de la que salió) y `loose` (empezada sin poder leer lo que había).
+Solo cuando hace falta juntar, también `fork` (seguida sin poder leer el otro sitio: número del que se partió) y `joined` (huellas de las partidas que ya lleva dentro). En cuanto los dos sitios vuelven a estar iguales, desaparecen.
 El resto del formato no cambia: sigue siendo la versión 2 y la 2.13.0 la abre, porque ignora lo que no conoce.
 
 **Al abrir:**
 - Leer distingue «no hay nada» de «no se ha podido leer». Si no se puede, se reintenta: hasta unos 4 segundos si falla y unos 8 si no contesta. Después se juega igual.
 - Gana la más nueva que esté bien. Una sin sello la escribió una versión anterior: manda ella, salvo que sea justo la que la copia ya continuó (`over`).
-- Si la más nueva está dañada y la otra es del mismo momento o de un guardado antes, se usa la otra. Si la otra es más vieja, se salva la dañada, siempre que se lean monedas, animales, Luna y clínica.
-- **Salvar** es quedarse con cada dato que esté bien. Monedas ilegibles, 0; un recinto ilegible, como al empezar. Nada se inventa. Si está cortada, vale lo que quede antes del corte.
+- Si la más nueva está dañada y la otra es del mismo momento o de un guardado antes, se usa la otra. Si la otra es más vieja y en la dañada se leen monedas, animales, Luna y clínica, **se juntan**. Si no se leen, la otra.
+- **Juntar** (`join`) es quedarse con lo mejor de cada una, campo a campo. Solo en dos casos:
+  1. Un día no se pudo leer un sitio, se siguió con el otro, y el que no se leía tenía cosas de después de separarse.
+  2. La más nueva no cuadra con su suma y la otra está entera, pero se quedó dos guardados o más atrás.
+
+  En todos los demás gana una entera: **lo gastado sigue gastado**. Al juntar puede volver alguna moneda gastada; se acepta, porque lo contrario es perder avances.
+- **Salvar** es quedarse con cada dato que esté bien. Monedas ilegibles, 0; un recinto ilegible, como al empezar. Nada se inventa. Si está cortada, vale lo que quede antes del corte; si el corte se llevó el ajuste de estadísticas, apagadas.
 - Lo dañado se guarda tal cual en `zooesponji_v3_save_backup` antes de escribir encima; si ya hay otra, en `…_backup_2`. La primera no se pisa nunca. Si no queda nada mejor, el juego las usa.
 - **Donde no se ha podido leer no se escribe** en toda esa partida. Si no había otra copia, se juega una suelta (`loose`), que solo se guarda en el otro sitio y pierde siempre contra la de verdad.
 - **Estadísticas:** si no se sabe si estaban apagadas (no se leyó la partida, o el ajuste está roto), quedan apagadas.
@@ -114,6 +120,20 @@ Fuentes: [`StorageManager`](https://developer.android.com/reference/android/os/s
 
 Sin nombre ni cifras: no se manda cuánto espacio queda. En `resumen.mjs`, apartado «Móvil sin sitio para guardar».
 
+### Cómo se junta cada dato
+
+| Dato | Con qué se queda |
+|---|---|
+| Monedas; animales de cada recinto; visitas a la tienda y a la clínica | El mayor |
+| Luna, clínica, tienda; avisos del tutorial; silla, mapa y libro ya enseñados | Sí, si lo está en alguna |
+| Páginas leídas del libro | Las de las dos |
+| Último recinto comprado y página abierta del libro | Lo de la elegida; si no lo tiene, lo de la otra |
+| Estadísticas | Apagadas si lo están en alguna |
+| Música, sonidos, mando e idioma | Los de la elegida; si está dañada, los de la otra |
+| Sucios, malitos y charcos | Los de la elegida: no son un avance, y así no se mezclan dos momentos |
+
+Un dato nuevo de `SaveData` no compila hasta decidir en `join` cómo se junta (los opcionales, como `lastPen` o el idioma, no avisan: hay que acordarse).
+
 ## Cómo quedó (2026-12-29)
 
 Hecho, con tipos y unitarias en verde (1.203 en las relacionadas; 76 nuevas en `guardado.test.ts`). Falta lanzar las pruebas de juego y probarlo en el A52: los pasos están en el
@@ -122,6 +142,8 @@ Hecho, con tipos y unitarias en verde (1.203 en las relacionadas; 76 nuevas en `
 - **La 2.13.0 abre la partida nueva:** comprobado con su código de verdad, sacado de la etiqueta, y las 47 partidas de ejemplo. Al volver a actualizar manda lo jugado allí.
 - **Partidas de ejemplo:** de 32 a 47, escritas por el código de cada versión. Las nuevas llevan páginas reales del libro, dos malitos y compras hechas con las reglas y precios de esa versión. Las 32 de antes no han cambiado.
 - **Las pruebas muerden:** se rompió el guardián a propósito de 17 maneras y las 17 las caza alguna prueba.
+- **Tres fallos raros que sacó la revisión doble,** arreglados el mismo día: se perdía lo jugado con una copia atrasada mientras la principal no se leía (o lo de la principal, si se jugaba mucho); una principal con las monedas cambiadas ganaba a una copia entera
+  algo más vieja; y una partida cortada sin el ajuste de estadísticas se abría con ellas encendidas. 31 pruebas nuevas, ninguna de las de antes cambiada, y otras 15 roturas a propósito, todas cazadas. Entre ellas, cuatro partidas al azar de 150 aperturas sin poder leer o escribir uno de los dos sitios: ningún animal se pierde y nada gastado vuelve.
 - **De paso:** las monedas se paran en el máximo que JavaScript cuenta sin equivocarse. Y como el almacén ya no calla sus fallos, si no deja leer o escribir no se ofrecen anuncios ni se pide la valoración: es lo que ese código ya pretendía.
 
 **Pruebas que cambian porque lo ha pedido David, y por qué:**

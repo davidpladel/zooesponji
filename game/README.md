@@ -318,6 +318,7 @@ distintos del móvil, la principal en Preferences (`zooesponji_v3_save`, la de s
 - **Donde no se ha podido leer no se escribe,** y una partida que no se volvería a leer igual (`isSound`) no se guarda.
 - **Un dato nuevo del guardado** lleva su valor por defecto en `readSave`, que además tiene que marcar en `bad` si viene roto. Si es algo que se compra o se gana, también en `VALUABLE` y en `isSound`.
 - El campo `stamp` (número y suma) no es de la partida: no se toca a mano. Una prueba que edite lo guardado lo borra, como si la hubiera escrito una versión anterior.
+- Si las dos copias siguieron caminos distintos, `join` las junta. Un campo nuevo de la partida se añade también ahí: qué se queda si cada copia dice una cosa.
 - El juego no espera al disco: la `Session` cambia al momento y guarda por detrás.
 - **Sin sitio en el móvil no se juega** (solo Android): con menos de 10 MB libres (`core/space.ts`), `SpaceGuard` abre `NoSpaceScene` en la portada. Si no se sabe cuánto queda, se juega. El dato lo da `FreeSpacePlugin.java`, un
   plugin propio sin permisos, apuntado en `MainActivity`. En `npm run dev` se ve con `?movil-lleno`; en las pruebas, `window.__ZOO__.spaceFake(bytes)`, `spaceBack(bytes)` y `spacePos('retry' | 'exit')`.

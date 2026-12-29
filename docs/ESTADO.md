@@ -119,6 +119,7 @@ Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de
 ### Guardado de partidas: hecho el 2026-12-29
 
 Los tres fallos graves que encontró Astra (ya estaban en la 2.13.0) están arreglados: hay dos copias de la partida en dos sitios del móvil, un dato malo no tira lo demás y, si no se puede leer, no se escribe encima.
+La revisión doble sacó tres casos raros más, arreglados el mismo día: si cada copia siguió por su lado, o la más nueva está tocada y la otra se quedó atrás, se juntan con lo mejor de cada una; y una partida cortada no enciende las estadísticas.
 [Spec](superpowers/specs/2026-12-29-guardado-seguro-design.md) y [plan](superpowers/plans/2026-12-29-guardado-seguro.md).
 
 - [ ] Probarlo en el A52 (actualizar desde la 2.13.0, matar la app mientras guarda…): ocho pasos, en el plan.
