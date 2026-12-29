@@ -212,6 +212,7 @@ out.push('## Luna', '', 'Desde la 2.14.0. Solo puede tocarla quien la ha comprad
 
 out.push('## Mapa del zoo', '', 'Desde la 2.13.0. El botón del mapa sale desde el principio. «Va a» cuenta los toques en un sitio del mapa (la cuidadora va andando).', '', table(['Dato', 'Valor'], [
   ['Abre el mapa', n('plano-abre')],
+  ...[...(index.get('plano-abre')?.keys() ?? [])].filter(Boolean).sort().map((from) => [`… con ${from === 'boton' ? 'el botón' : `el ${from}`} (desde la 2.14.0)`, n('plano-abre', from)]),
   ['Lo cierra sin elegir sitio', n('plano-cierra')],
   ['Toca un sitio y va', n('plano-va')],
   ['Se abre solo al comprar', n('plano-compra')],

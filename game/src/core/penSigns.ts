@@ -7,13 +7,22 @@ import { isZoneId, type SignRef } from './signPages';
 import { readEnclosures, readProps, type EnclosureInfo, type PropInfo, type TiledMap } from './tiledmap';
 import { besideStanding } from './vista';
 
-/** Un cartel del zoo que se puede tocar: de quién es, dónde pisa y lo que mide de pie (px del mapa). */
-export interface SignSpot {
-  ref: SignRef;
+/** Algo de pie que se puede tocar: dónde pisa y lo que mide (px del mapa). */
+export interface StandingSpot {
   x: number;
   y: number;
   width: number;
   height: number;
+}
+
+/** Un cartel del zoo que se puede tocar, y de quién es. */
+export interface SignSpot extends StandingSpot {
+  ref: SignRef;
+}
+
+/** Un tablero con el mapa del zoo dibujado, de los que hay por los caminos: tocarlo abre el mapa. */
+export interface MapBoard extends StandingSpot {
+  id: 'entrada' | 'cascada' | 'mar' | 'granja';
 }
 
 /** Alto total del cartel redondo de siempre (medallón y poste), en px. */
@@ -64,12 +73,29 @@ export function readSigns(map: TiledMap, park: Pick<Park3dArt, 'puestos' | 'piez
   });
 }
 
+const MAP_BOARD = 'tablero_mapa';
+
+/** Los tableros con el mapa, donde los puso Blender: uno en cada punta del parque, y de ahí su nombre. Con el parque de siempre no hay. */
+export function readMapBoards(park: Pick<Park3dArt, 'puestos' | 'piezas' | 'porPx'> | null, mapWidth: number, mapHeight: number): MapBoard[] {
+  const piece = park?.piezas[MAP_BOARD];
+  if (!park || !piece) return [];
+  return (park.puestos ?? [])
+    .filter((s) => s.p === MAP_BOARD)
+    .map(({ x, y }) => ({
+      id: x < mapWidth / 4 ? 'mar' : y < mapHeight / 2 ? 'cascada' : x > (mapWidth * 2) / 3 ? 'granja' : 'entrada',
+      x,
+      y,
+      width: piece.w / park.porPx,
+      height: piece.py / park.porPx,
+    }));
+}
+
 /** Su caja, de pie, en las medidas del cartel (`besideStanding` pasa a ellas el dedo). */
-export const signBox = (s: SignSpot): Rect => ({ x: s.x - s.width / 2, y: s.y - s.height, width: s.width, height: s.height });
+export const signBox = (s: StandingSpot): Rect => ({ x: s.x - s.width / 2, y: s.y - s.height, width: s.width, height: s.height });
 
 /** El cartel que hay bajo el dedo, o a `margin` px; entre dos, el más cercano. */
-export function signAt(signs: readonly SignSpot[], at: Vec, ratio: number, margin = 0): SignSpot | null {
-  let best: SignSpot | null = null;
+export function signAt<T extends StandingSpot>(signs: readonly T[], at: Vec, ratio: number, margin = 0): T | null {
+  let best: T | null = null;
   let bestDistance = Number.POSITIVE_INFINITY;
   for (const sign of signs) {
     const p = besideStanding(at, sign.y, ratio);

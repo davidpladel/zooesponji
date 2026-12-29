@@ -155,9 +155,9 @@ export class GameTracker implements AnalyticsHooks {
     on('squirrel-tapped', () => this.send('parque', 'ardilla-toca'));
     on('luna-tapped', () => this.send('parque', 'luna-toca'));
     on('peacock-tapped', ({ kind, coins }) => this.send('parque', 'pavo-toca', kind, coins));
-    on('plan-opened', () => {
+    on('plan-opened', ({ from }) => {
       this.planAt = this.time();
-      this.send('plano', 'plano-abre');
+      this.send('plano', 'plano-abre', from);
     });
     on('plan-go', ({ place, locked }) => {
       this.planAt = null;

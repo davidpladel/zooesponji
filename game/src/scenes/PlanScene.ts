@@ -19,6 +19,7 @@ import {
   type PlanPlace,
   type PlanRect,
   planNearestPath,
+  type PlanFrom,
 } from '../core/zooPlan';
 import type { PenId } from '../data/pens';
 import { sfx } from '../systems/audio';
@@ -60,6 +61,8 @@ export interface PlanSceneData {
   again?: boolean;
   /** Se abre solo al salir de la tienda: no cuenta como descubrir el botón. */
   bought?: boolean;
+  /** Por dónde se ha abierto. */
+  from?: PlanFrom;
   openedAt?: number;
 }
 
@@ -79,6 +82,7 @@ export class PlanScene extends Phaser.Scene {
   private openedAt = 0;
   private again = false;
   private bought = false;
+  private from: PlanFrom = 'boton';
   /** Recintos con algo recién comprado, que parpadean. */
   private news: PenId[] = [];
   private icons: PlacedIcon[] = [];
@@ -100,6 +104,7 @@ export class PlanScene extends Phaser.Scene {
   init(data: PlanSceneData = {}): void {
     this.again = data.again === true;
     this.bought = data.bought === true;
+    this.from = data.from ?? 'boton';
     this.news = [];
     this.openedAt = data.openedAt ?? Date.now();
     this.icons = [];
@@ -249,7 +254,7 @@ export class PlanScene extends Phaser.Scene {
     restartOnResize(this, () => ({ again: true, bought: this.bought, openedAt: this.openedAt }));
     if (!this.again && this.bought) bus.emit('plan-bought', { pens: this.news.length });
     else if (!this.again) {
-      bus.emit('plan-opened', {});
+      bus.emit('plan-opened', { from: this.from });
       void getSession().markPlanOpened();
     }
   }

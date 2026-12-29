@@ -7,7 +7,7 @@ import type { UpdateKind } from '../core/updatePolicy';
 import type { AnimalId, Reaction } from '../data/animals';
 import type { FoodId } from '../data/foods';
 import type { PenId } from '../data/pens';
-import type { PlanPlace } from '../core/zooPlan';
+import type { PlanFrom, PlanPlace } from '../core/zooPlan';
 
 type Handler<T> = (payload: T) => void;
 
@@ -112,7 +112,8 @@ export interface GameEvents {
   'luna-tapped': Record<string, never>;
   'peacock-tapped': { kind: 'grano' | 'cola'; coins: number };
   /** Mapa del zoo (2.13.0): se abre, se toca un sitio (la cuidadora va) o se cierra sin elegir (segundos abierto). */
-  'plan-opened': Record<string, never>;
+  /** `from`: por dónde se abre: el botón o cuál de los tableros del parque. */
+  'plan-opened': { from?: PlanFrom };
   'plan-go': { place: PlanPlace; locked: boolean };
   'plan-closed': { seconds: number };
   /** El mapa se abre solo al salir de la tienda, con tantos recintos parpadeando, y se toca uno de ellos. */

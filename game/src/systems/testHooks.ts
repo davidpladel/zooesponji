@@ -201,6 +201,8 @@ export interface ZooTestApi {
   planOutsidePos(): Vec | null;
   /** Un punto del recinto o edificio de un sitio lejos de su icono. */
   planPlaceCornerPos(place: string): Vec | null;
+  /** Los tableros del parque con el mapa dibujado: dónde pisan y su centro en pantalla. */
+  mapBoards(): { id: string; x: number; y: number; screen: Vec }[];
   /** Un punto de césped del mapa, fuera de los sitios. */
   planGrassPos(): Vec | null;
   /** Un punto de camino del mapa, lejos de los sitios y de la cuidadora, con su casilla. */
@@ -612,6 +614,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     planClosePos: () => activeScene<PlanScene>('Plan')?.closeScreenPos() ?? null,
     planOutsidePos: () => activeScene<PlanScene>('Plan')?.outsidePos() ?? null,
     planPlaceCornerPos: (place) => activeScene<PlanScene>('Plan')?.placeCornerPos(place as PlanPlace) ?? null,
+    mapBoards: () => game.scene.getScene<WorldScene>('World').mapBoardSpots(),
     planGrassPos: () => activeScene<PlanScene>('Plan')?.grassScreenPos() ?? null,
     planPathPos: () => activeScene<PlanScene>('Plan')?.pathScreenPos() ?? null,
     planOpened: () => getSession().plan.opened,

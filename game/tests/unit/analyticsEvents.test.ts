@@ -908,6 +908,15 @@ describe('mapa del zoo (2.13.0)', () => {
     expect(t.sent).toContain('plano | plano-abre');
   });
 
+  it('dice por dónde se abrió: el botón o cuál de los tableros del parque (2.14.0)', async () => {
+    const t = setup();
+    await t.tracker.start();
+    for (const from of ['boton', 'tablero/entrada', 'tablero/cascada', 'tablero/mar', 'tablero/granja'] as const) {
+      t.events.emit('plan-opened', { from });
+      expect(t.sent.at(-1)).toBe(`plano | plano-abre | ${from}`);
+    }
+  });
+
   it('se toca un sitio y la cuidadora va: con /cerrado si no se tiene', async () => {
     const t = setup();
     await t.tracker.start();

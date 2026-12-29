@@ -5,11 +5,15 @@
 import { isPenOpen, type GameState } from './economy';
 import type { Vec } from './movement';
 import { buildWalkGrid, readAquarium, readBoard, readClinic, readEnclosures, readShop, readWater, type TiledMap } from './tiledmap';
+import type { MapBoard } from './penSigns';
 import { PEN_IDS, isBuildingPen, type PenId } from '../data/pens';
 
 /** A dónde se puede ir desde el mapa (el acuario es el recinto `acuario`). */
 /** Los sitios del mapa; `camino` es tocar cualquier casilla de camino (segunda prueba de David, 2026-12-20). */
 export type PlanPlace = PenId | 'tienda' | 'clinica' | 'tablon' | 'camino';
+
+/** Por dónde se abre el mapa: el botón de arriba o un tablero del parque (inventario del parque en 3D, 2026-12-25). */
+export type PlanFrom = 'boton' | `tablero/${MapBoard['id']}`;
 
 export type PlanCell = 'hierba' | 'camino' | 'agua' | 'recinto' | 'edificio';
 

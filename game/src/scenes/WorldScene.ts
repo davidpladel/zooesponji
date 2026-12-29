@@ -7,7 +7,7 @@ import { WORLD_RES, cosaTexture } from '../ui/cosas';
 import { newLook } from '../ui/look';
 import type { PlanSceneData } from './PlanScene';
 import type { SignSceneData } from './SignScene';
-import { SIGN_MARGIN, readSigns, signAt, type SignSpot } from '../core/penSigns';
+import { SIGN_MARGIN, readMapBoards, readSigns, signAt, type MapBoard, type SignSpot } from '../core/penSigns';
 import type { SignRef } from '../core/signPages';
 import { KEEPER_SPEED, MAPS, TEXTURES, TILE_SIZE } from '../config';
 import { fallSick, makeMuddy, pickTapScene, soil } from '../core/care';
@@ -163,6 +163,8 @@ export class WorldScene extends Phaser.Scene {
   private lookouts: Lookout[] = [];
   /** Los carteles redondos y los de zona: tocarlos abre sus hojas. */
   private signs: SignSpot[] = [];
+  /** Los tableros con el mapa del zoo dibujado; con el parque de siempre no hay. */
+  private mapBoards?: MapBoard[];
   private looking = false;
   private route: Vec[] = [];
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -282,6 +284,7 @@ export class WorldScene extends Phaser.Scene {
     camera.startFollow(this.keeper.object, true);
     this.lookouts = readLookouts(this.mapData);
     this.signs = readSigns(this.mapData, this.park ? park3d() : null);
+    this.mapBoards = readMapBoards(this.park ? park3d() : null, map.widthInPixels, map.heightInPixels);
     this.looking = false;
     this.applyZoom();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
@@ -996,6 +999,13 @@ export class WorldScene extends Phaser.Scene {
       this.openSign(sign.ref);
       return;
     }
+    // Un tablero con el mapa del zoo lo abre, igual que el botón y con las reglas de los carteles.
+    const boards = this.tutorialRunning() ? [] : (this.mapBoards ?? []);
+    const board = signAt(boards, world, ratio);
+    if (board) {
+      this.openPlanAt(board);
+      return;
+    }
     // Con el dedo en la fachada de un edificio no se toca a los animales que quedan detrás; a los de delante, sí.
     const building = this.buildingAt(world, ratio);
     const animal = this.pens.residentAt(world, state, TAP_REACH);
@@ -1029,6 +1039,11 @@ export class WorldScene extends Phaser.Scene {
     const beside = signAt(signs, world, ratio, SIGN_MARGIN);
     if (beside) {
       this.openSign(beside.ref);
+      return;
+    }
+    const besideBoard = signAt(boards, world, ratio, SIGN_MARGIN);
+    if (besideBoard) {
+      this.openPlanAt(besideBoard);
       return;
     }
     this.cancelFeedTarget();
@@ -1189,11 +1204,24 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Abre el mapa del zoo (2.13.0): el mundo queda en pausa debajo (montada, sigue encima del caballo). */
-  openPlan(bought = false): void {
+  openPlan(bought = false, from: PlanSceneData['from'] = 'boton'): void {
     if (this.scene.isActive('Plan') || this.busyRiding()) return;
     this.stopWalking();
     this.scene.pause();
-    this.scene.launch('Plan', { bought } satisfies PlanSceneData);
+    this.scene.launch('Plan', { bought, from } satisfies PlanSceneData);
+  }
+
+  private openPlanAt(board: MapBoard): void {
+    this.cancelFeedTarget();
+    this.openPlan(false, `tablero/${board.id}`);
+  }
+
+  /** Para pruebas: los tableros con el mapa, y dónde queda en pantalla el centro de cada uno. */
+  mapBoardSpots(): { id: MapBoard['id']; x: number; y: number; screen: Vec }[] {
+    return (this.mapBoards ?? []).map((b) => {
+      const foot = this.worldToScreen(b);
+      return { id: b.id, x: b.x, y: b.y, screen: { x: foot.x, y: foot.y - b.height * 0.6 * this.cameras.main.zoomX } };
+    });
   }
 
   /** Abre las hojas de un cartel. Ella se queda donde esté (montada, sigue montada) y al cerrar no sale ningún aviso ni anuncio. */
