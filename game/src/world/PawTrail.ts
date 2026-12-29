@@ -3,6 +3,7 @@ import { PAW } from '../core/guideArt';
 import type { Point } from '../core/pathfinding';
 import { pawRows, pawSteps, type PawFacing } from '../core/pawTrail';
 import { WORLD_RES, cosaTexture } from '../ui/cosas';
+import { newLook } from '../ui/look';
 import { pixelTexture } from '../ui/pixelArt';
 import { layFlat } from './standing';
 
@@ -12,14 +13,16 @@ const DEPTH = 3;
 const STEP_MS = 110;
 /** Px que se aparta cada huella del centro de la casilla. */
 const SIDE_PX = 3;
+/** Las de siempre, algo transparentes; las nuevas, no: tienen que destacar en la tierra, la hierba y la arena. */
 const ALPHA = 0.85;
 
 /** Lo que mide una huella (px de mapa) y hacia dónde se gira la nueva, que está dibujada mirando arriba. */
-const PAW_SIZE = 10;
+const PAW_SIZE = 13;
 const PAW_ANGLE: Readonly<Record<PawFacing, number>> = { up: 0, right: 90, down: 180, left: -90 };
 
 function pawPrint(scene: Phaser.Scene, x: number, y: number, facing: PawFacing): Phaser.GameObjects.Image {
-  const drawn = cosaTexture(scene, 'huella_clara', PAW_SIZE * WORLD_RES);
+  // La coral con borde marrón, la misma del bocadillo: la crema casi no se veía en el camino (David, 2026-12-29).
+  const drawn = cosaTexture(scene, 'huella_color', PAW_SIZE * WORLD_RES);
   if (drawn) return scene.add.image(x, y, drawn).setScale(1 / WORLD_RES).setAngle(PAW_ANGLE[facing]);
   return scene.add.image(x, y, pixelTexture(scene, `guide-paw-${facing}`, pawRows(PAW, facing)));
 }
@@ -59,8 +62,9 @@ export class PawTrail {
       const x = step.tile.x * t + t / 2 + (horizontal ? 0 : step.side * SIDE_PX);
       const y = step.tile.y * t + t / 2 + (horizontal ? step.side * SIDE_PX : 0);
       const print = layFlat(pawPrint(this.scene, Math.round(x), Math.round(y), step.facing)).setDepth(DEPTH).setAlpha(0);
+      const alpha = newLook() ? 1 : ALPHA;
       print.setData('tile', step.tile);
-      this.scene.tweens.add({ targets: print, alpha: ALPHA, duration: 200, delay: i * STEP_MS });
+      this.scene.tweens.add({ targets: print, alpha, duration: 200, delay: i * STEP_MS });
       this.prints.push(print);
     });
     this.timer = this.scene.time.delayedCall(lifeMs, () => this.fadeOut());
