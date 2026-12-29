@@ -62,6 +62,9 @@ Icono y ficha de Play (desde `game/store/`, Python + Pillow + numpy): `python ma
   las sombras ni los emojis); `markBox(texto, ancho, alto?)` apunta el sitio de un texto y `markText(texto, { small })`
   lo marca como pequeño a propósito (mínimo 12 px en vez de 16). `?textos-largos` repite cada texto tres veces para
   comprobar que el medidor encuentra fallos.
+- **Medidor de botones** (2026-12-29): en las mismas pantallas que el de textos, apunta los botones que tienen otro botón encima de su centro
+  (`core/touchCheck.ts`, `systems/touchReport.ts`). Sale al final del mismo informe y, de momento, avisa sin hacer fallar la prueba. No ve los
+  dibujos que tapan sin poderse tocar (un bocadillo, un globo) ni lo que solo roza el borde.
 - **Capturas de todas las pantallas por idioma:** `npm run capturas-idiomas` lanza `textos-caben.spec.ts` con
   `ZOO_CAPTURAS=<carpeta>`: cada pantalla que mide la guarda también como `<idioma>/<medida>-<nn>-<pantalla>.png`.
   Por defecto, los 7 idiomas nuevos de la 2.12.0 en baja y alargada, fuera del repo.

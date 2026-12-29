@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { LANGUAGES } from '../../src/systems/language';
 import { findTextProblems } from '../../src/core/textCheck';
+import { findCoveredButtons } from '../../src/core/touchCheck';
 
 // Spec 2026-12-09-siete-idiomas-nuevos, 6.2: ningún texto se sale, se pisa o queda pequeño, en ningún idioma ni
 // pantalla. El juego solo va en apaisado: se prueba en tres medidas apaisadas.
@@ -110,6 +111,12 @@ async function play(page: Page): Promise<void> {
 const CAPTURAS = process.env.ZOO_CAPTURAS;
 let shot: { dir: string; prefix: string; n: number } | null = null;
 
+/**
+ * Botones con otro botón encima, en las mismas pantallas (2026-12-29). De momento **avisan y no hacen fallar la prueba**: salen al final del
+ * informe. Cuando se haya mirado la primera tanda y no queden avisos falsos, se pasan a `out` como los textos.
+ */
+const covered: string[] = [];
+
 /** Mide lo que se ve ahora (cuando acaban las animaciones de entrada) y apunta los problemas. */
 async function measure(page: Page, screen: string, out: string[]): Promise<void> {
   await page.waitForFunction(() => !window.__ZOO__!.animating(), null, { timeout: 5_000 }).catch(() => undefined);
@@ -119,14 +126,16 @@ async function measure(page: Page, screen: string, out: string[]): Promise<void>
     const name = `${shot.prefix}-${String(shot.n).padStart(2, '0')}-${screen.replace(/[\\/:*?"<>|]/g, '_')}.png`;
     await page.screenshot({ path: join(shot.dir, name) });
   }
-  const { infos, w, h } = await page.evaluate(() => ({
+  const { infos, touch, w, h } = await page.evaluate(() => ({
     infos: window.__ZOO__!.textReport(),
+    touch: window.__ZOO__!.touchReport(),
     w: window.__GAME__!.scale.width,
     h: window.__GAME__!.scale.height,
   }));
   for (const p of findTextProblems(infos, { w, h })) {
     out.push(`${screen} › ${p.kind}: «${p.text.replace(/\s+/g, ' ')}» (${p.detail})`);
   }
+  for (const p of findCoveredButtons(touch)) covered.push(`${screen} › «${p.name.replace(/\s+/g, ' ')}» queda debajo de «${p.by.replace(/\s+/g, ' ')}» (${p.scene}, ${p.detail})`);
 }
 
 for (const lang of LANGUAGES) {
@@ -138,6 +147,7 @@ for (const lang of LANGUAGES) {
         test.setTimeout(600_000);
         page.setDefaultTimeout(20_000);
         const problems: string[] = [];
+        covered.length = 0;
         if (CAPTURAS) {
           shot = { dir: join(CAPTURAS, lang), prefix: sizeName, n: 0 };
           mkdirSync(shot.dir, { recursive: true });
@@ -417,7 +427,7 @@ for (const lang of LANGUAGES) {
         const dir = join(testInfo.project.outputDir, 'textos-caben');
         mkdirSync(dir, { recursive: true });
         const file = join(dir, `${lang}-${sizeName}.txt`);
-        writeFileSync(file, `${lang} ${sizeName} (${viewport.width}×${viewport.height})\n${problems.length ? problems.join('\n') : 'sin fallos'}\n`, 'utf8');
+        writeFileSync(file, `${lang} ${sizeName} (${viewport.width}×${viewport.height})\n${problems.length ? problems.join('\n') : 'sin fallos'}\n\nBotones tapados (avisa, no falla): ${covered.length ? `\n${covered.join('\n')}` : 'ninguno'}\n`, 'utf8');
         expect(problems.length, `fallos de textos: ver ${file}`).toBe(0);
       });
     });

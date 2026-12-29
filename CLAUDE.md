@@ -120,6 +120,9 @@ dominio y correo.
 
 - David trabaja en T3 Code. Cada bloque va en su propio hilo, en la carpeta donde ya está la rama abierta («New thread in this worktree»),
   **de uno en uno**. El hilo principal lo lanza, recibe el aviso al acabar, revisa y abre el siguiente. Siguen sin usarse subagentes.
+- **El límite es de todo el PC** (David, 2026-12-29): tres agentes trabajando a la vez como mucho, sumando los de otros proyectos, y uno solo
+  con navegador, Blender o midiendo. Antes de abrir un hilo o lanzar pruebas de juego se miran los hilos en marcha de todos los proyectos y la
+  memoria libre: si ya hay tres o quedan menos de 3 GB, se espera. Aquí sigue siendo un bloque cada vez.
 - No se usa «New worktree»: la copia nace sin los dibujos importados ni `prohibido.local`. La limpieza automática de worktrees, apagada: puede
   borrar esos ficheros, que git ignora.
 - Los botones del proyecto (jugar, pruebas rápidas, tanda entera) están en los ajustes de T3 Code, no en el repo.

@@ -122,6 +122,14 @@ Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de
 - [ ] Carteles y árboles que se transparentan al tapar a la cuidadora, a Luna o a un animal; saludos de los cuidadores y visitantes en los bancos.
 - [ ] Que un niño pequeño acierte al tocar el tablón, los carteles y los animales que se paran.
 
+### Medidor de botones tapados (2026-12-29)
+
+Va dentro de `textos-caben` y solo avisa. Hecho, con sus unitarias y los tipos; **sin lanzar en el navegador**: el PC estaba al 100 % con la web.
+
+- [ ] Con el PC libre, desde `game/`: `npx playwright test tests/e2e/textos-caben.spec.ts -g "los textos caben \(es," --workers=1`. Leer el final de los tres
+  informes (`test-results/textos-caben/es-*.txt`), arreglar lo que sea verdad, quitar los avisos falsos y, entonces, que haga fallar la prueba.
+  Antes del commit de la versión.
+
 ### Guardado de partidas: hecho el 2026-12-29
 
 Los tres fallos graves que encontró Astra (ya estaban en la 2.13.0) están arreglados: hay dos copias de la partida en dos sitios del móvil, un dato malo no tira lo demás y, si no se puede leer, no se escribe encima.

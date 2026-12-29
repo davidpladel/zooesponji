@@ -55,12 +55,16 @@ import { getLanguage, isLanguage } from './language';
 import type { Platform } from './platform';
 import { getSession } from './session';
 import type { TextInfo } from '../core/textCheck';
+import type { TouchInfo } from '../core/touchCheck';
 import { animating, textReport } from './textReport';
+import { touchReport } from './touchReport';
 
 export interface ZooTestApi {
   activeScenes(): string[];
   /** Los textos que se ven en las escenas activas, para el medidor de textos. */
   textReport(): TextInfo[];
+  /** Lo que se puede tocar en las escenas activas, para el medidor de botones. */
+  touchReport(): TouchInfo[];
   /** Hay animaciones de entrada todavía en marcha (se espera a que acaben antes de medir). */
   animating(): boolean;
   keeperPosition(): Vec | null;
@@ -489,6 +493,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
   window.__ZOO__ = {
     activeScenes: () => game.scene.getScenes(true).map((scene) => scene.scene.key),
     textReport: () => textReport(game),
+    touchReport: () => touchReport(game),
     animating: () => animating(game),
     keeperPosition: () => activeScene<WorldScene>('World')?.keeperPosition() ?? null,
     keeperTile: () => activeScene<WorldScene>('World')?.keeperTile() ?? null,
