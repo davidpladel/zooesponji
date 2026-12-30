@@ -176,6 +176,17 @@ test('si no llegan los dibujos: sala lisa, se encuentra el libro secreto y se pu
   expect(errors).toEqual([]);
 });
 
+/** Espera a que la cuidadora llegue y se pare: el tiempo que tarda depende de lo cargado que esté el PC. */
+async function keeperStill(page: Page): Promise<void> {
+  let last = '';
+  await expect.poll(async () => {
+    const now = JSON.stringify(await page.evaluate(() => window.__ZOO__!.shopKeeperScreenPos()));
+    const still = now === last;
+    last = now;
+    return still;
+  }, { timeout: 60_000, intervals: [500] }).toBe(true);
+}
+
 const FULL = { leon: 1, cabra: 5, pantera: 2, panda: 3, estanque: 5, ovejas: 5, cerdos: 5, establo: 8, pinguinos: 5, sabana: 8, 'elefantes-africanos': 2, 'elefantes-asiaticos': 2, acuario: 4 };
 
 for (const [width, height] of [[780, 360], [568, 320]] as const) {
@@ -194,7 +205,7 @@ for (const [width, height] of [[780, 360], [568, 320]] as const) {
     const coins = await page.evaluate(() => window.__ZOO__!.hudCoinsText());
     const empty = (await page.evaluate(() => window.__ZOO__!.shopPedestals()))[1]!.at;
     await page.mouse.click(empty.x, empty.y);
-    await page.waitForTimeout(1500);
+    await keeperStill(page);
     expect(await page.evaluate(() => window.__ZOO__!.shopActiveItem())).toBeNull();
     expect(await page.evaluate(() => window.__ZOO__!.hudCoinsText())).toBe(coins);
 
