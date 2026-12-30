@@ -111,6 +111,8 @@ Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de
 
 ### Por ver en el A52
 
+**Copia nueva del 2026-12-30 a mediodía** (`zoo-prueba.apk`, código de `3a6164f`: arranque, carga más corta, nombre de jaula y medidor nuevo; la de las 05:22, al lado, `zoo-prueba-0522.apk`). Sin instalar en ningún móvil. Lo de abajo es de la copia anterior.
+
 **Copia de prueba preparada el 2026-12-29 y rehecha el 30 a las 05:22** (código de `cfdc659`: lo del S25, las peanas vacías y las dos visitantas nuevas; la anterior, al lado, `zoo-prueba-0353.apk`) («Zoo PRUEBA», `npm run apk:prueba`; `game/README.md` › Copia de prueba para el móvil). Falta instalarla con David delante y pasar `medir-movil.ps1`: en el A52 no se ha podido todavía. No lleva tablón.
 Primera medida, en un S25 (2026-12-29): arrancó, sin perder los gráficos; la app, 505–650 MB, **sin contar la página** (el guion fallaba; corregido, falta repetirla). Por aclarar: al reabrir sin que muera el proceso quedan ventanas viejas vivas (1, 2, 3 y 3).
 
