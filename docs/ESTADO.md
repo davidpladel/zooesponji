@@ -18,7 +18,7 @@ la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-ani
 | Código y documentos de la 2.14.0 con todo nuevo | Rama `claude/3d-animals-game-fd2eec` | En GitHub. Lleva ya dentro los arreglos de `feat/release-2.14.0` (unión `9b67e77`) |
 | Arreglos de la 2.14.0 sueltos | Rama `feat/release-2.14.0` | 23 guardados solo en el PC; su contenido ya está en la rama 3D |
 | Dibujos, láminas y originales de Blender | Repo privado, `art-work/` | En GitHub hasta `abdadc9` |
-| Los 28 visitantes y los dos cuidadores, con todos los cambios del 29 | Repo privado, `8185bd8` | En GitHub (29) |
+| Los 28 visitantes y los dos cuidadores, con todos los cambios hasta el 30 | Repo privado, `1eb4d12` | En GitHub (30) |
 | Láminas de bocas y `.blend` de visitantes | Repo privado, `art-work/bocas/` y `art-work/visitantes-3d/modelo/` | En GitHub (28) |
 | Copia local anterior a la limpieza de textos | `refs/respaldo/antes-de-limpiar` | Solo en el PC. **No se sube nunca** |
 
@@ -50,7 +50,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Cascadas, viento, fuentes, tableros, nidos, carritos | Sí | Sí | Aprobados el 28; el poste de flechas que sobraba, quitado el 29 (bloque 4) |
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Aprobados el 28, con seis cambios (bloque 3) |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Aprobados el 28; falta suavizar la cruz verde |
-| 28 visitantes y los dos cuidadores | Sí; el 29, cinco corregidos y dos niños nuevos | Sí, importados el 29; vistos por Claude en el juego los dos niños de la mano, falta David | Caras, cejas y cómo andan, aprobadas el 28; bocas, velo y los dos niños (de la mano y a caballo), aprobados el 29 |
+| 28 visitantes y los dos cuidadores | Sí; el 29, cinco corregidos y dos niños nuevos | Sí, importados el 29; vistos por Claude en el juego los dos niños de la mano y a caballo y `trio-mujer` (30), falta David | Caras, cejas y cómo andan, aprobadas el 28; bocas, velo y los dos niños (de la mano y a caballo), aprobados el 29. **Diadema lila** de `duo3-nina`, elegida por David e importada el 30. **Pendiente de `trio-mujer`**, arreglado e importado el 30, puesto para que lo vea |
 | Repaso de bocas de 13 especies | Las seis que se salían, corregidas el 28 (cabras, cerdos, ovejas, caballos, cebras y jirafas); láminas nuevas | Sí, importadas el 28; en el móvil, sin ver | **Aprobadas el 29:** cabras, ovejas, caballos, cebras y jirafas. **Cerdos:** la lengua no se reconocía; rehecha el 29 y puesta para que David lo juegue, sin su visto bueno |
 
 Última cuenta de pruebas unitarias, según la sesión que las pasó el 26: 9.927 bien.
@@ -167,6 +167,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 
 **Bloque 1 · Bocas y velo, con Blender** (2026-12-28)
 - **Hecho el 2026-12-29 y aprobado por David:** las cuatro bocas, el velo y los dos niños (`duo3-nina` y `duo3-nino`), con todas sus hojas importadas, y el paso de 26 a 28 en el código. **Falta:** verlos en el juego, las pruebas de juego y medir en el A52. Detalles en la [spec de visitantes](superpowers/specs/2026-12-25-visitantes-3d-design.md) › «Cambios del 2026-12-29».
+- **Hecho el 2026-12-30:** `duo3-nina` con diadema lila y los pendientes en la oreja, y `trio-mujer` con el pendiente en la oreja, con todas sus hojas importadas. **Falta:** que David vea a `trio-mujer`. Lámina 11 y capturas en el repo privado, `art-work/visitantes-3d/cambios/` y `en-el-juego/`.
 - Cuatro muñecos tienen solo una raya por boca (`boca="cerrada"` en `visitantes_juego.py`): `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`. Ponerles la misma que al resto de niños y hombres (`"sonrisa"`), y volver a sacar todas sus hojas, también de la mano y a caballo.
 - **Dos niños visitantes más, que van juntos por el zoo** (David, 28): pasan de 26 a 28. Mismo estilo que los demás, boca incluida; lámina para David antes de ponerlos. Repasar la memoria, las pruebas que cuentan 26 y la spec de visitantes.
 - `laila`: que no asome piel por detrás del borde del velo; de paso, quitar las motitas oscuras de debajo de la barbilla.

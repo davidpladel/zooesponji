@@ -433,7 +433,7 @@ Láminas en el repo privado, `art-work/visitantes-3d/cambios/` (1 a 8). Importad
 
 | Archivo | Quién | Por lo que se le reconoce de lejos | Gesto propio (propuesta) | Alto (px) |
 |---|---|---|---|---|
-| `duo3-nina` | La mayor; pelo castaño, **suelto** y con raya en medio (David) | **Anorak negro abierto** sobre sudadera lila con un corazón liso; pantalón negro de campana, zapatillas rosas y pendientes de colores | Se balancea con las manos en el corazón y ríe | 29 |
+| `duo3-nina` | La mayor; pelo castaño, **suelto** y con raya en medio (David) | **Anorak negro abierto** sobre sudadera lila con un corazón liso; pantalón negro de campana, zapatillas rosas, **diadema lila** (David, 29) y pendientes de colores | Se balancea con las manos en el corazón y ríe | 29 |
 | `duo3-nino` | El pequeño; pelo castaño claro (David), muy corto y con flequillo | **Abrigo largo verde oscuro** con capucha y cremallera; pantalón gris y zapatillas blancas con tiras negras | Mira de reojo a un lado y a otro, pillín, y salta con los brazos arriba | 23 |
 
 **Aprobado por David para los dos (2026-12-29):**
@@ -445,9 +445,15 @@ Láminas en el repo privado, `art-work/visitantes-3d/cambios/` (1 a 8). Importad
 - [x] Dibujos importados: los cinco corregidos y los dos nuevos.
 - [x] `data/visitors3d.ts`: la pareja `duo3-nino` y `duo3-nina`, detrás de los otros grupos, y `VISITORS_MAX` a 28. El motor de grupos ya sabía hacer lo demás y no ha cambiado.
 - [x] Pruebas unitarias: la cuenta de 28 y, con los dos niños, la mano, el caballo (uno monta y el otro espera, y los dos), el banco, la granja y la valla. Se han cambiado las que contaban 26 y las que decían que solo los adultos van de la mano, porque David decidió otra cosa.
-- [ ] Pruebas de juego: en `visitantes3d.spec.ts`, la cuenta de 28 y dos casos nuevos (de la mano; uno monta y el otro espera). Escritas y sin lanzar.
+- [x] Pruebas de juego: en `visitantes3d.spec.ts`, la cuenta de 28 y dos casos nuevos (de la mano; uno monta y el otro espera). Pasadas en el PC el 29 (`ESTADO.md`), con los dibujos de antes de la diadema.
 - [ ] Verlos en el juego (David).
 - [ ] Memoria en el A52. Simulación con los mismos paseos, con y sin los dos niños (24 de 2 minutos, con las hojas de la mano y sin caballos): media 11,2 y 10,4 MB; pico 59,1 y 53,8 MB. Entre los dos suman como mucho 8,7 MB. El pico sale cuando coincide mucha gente cerca, y con 26 ya era de unos 55 MB. Las hojas se sueltan al alejarse, como las de todos.
+
+**Diadema y pendientes (2026-12-29 y 30):** láminas 9 a 11 en `cambios/`; capturas en el juego, en `art-work/visitantes-3d/en-el-juego/`.
+- [x] `duo3-nina` lleva una **diadema lila lisa** (la eligió David entre tres). El pelo pasa por detrás de las orejas y los pendientes cuelgan del lóbulo: antes parecían colgar del pelo. Sigue suelto y con la raya en medio.
+- [x] `trio-mujer`: la oreja asoma entre los rizos y el pendiente cuelga del lóbulo. David pidió arreglarlo; **el resultado, puesto para que lo vea, sin su visto bueno**.
+- [x] `volantes` se queda como está (David): el pelo le tapa los pendientes. `grupo-nina` ya los llevaba bien.
+- [x] Todas las hojas de las dos (a pie, de la mano y a caballo), importadas. No cambia el código ni hay eventos nuevos: es solo dibujo.
 
 **Estadísticas:** sin eventos nuevos. Los dos niños hacen lo mismo que los demás visitantes.
 
