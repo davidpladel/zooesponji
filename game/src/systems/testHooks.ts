@@ -319,6 +319,7 @@ export interface ZooTestApi {
   openShop(): void;
   shopCardScreenPos(itemId: string): Vec | null;
   shopCardStatus(itemId: string): string | null;
+  shopPedestals(): ReturnType<ShopScene['pedestalsSeen']>;
   shopBubble(): string | null;
   shopDoorScreenPos(): Vec | null;
   shopKeeperScreenPos(): Vec | null;
@@ -683,6 +684,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     },
     shopCardScreenPos: (itemId) => activeScene<ShopScene>('Shop')?.cardScreenPos(itemId) ?? null,
     shopCardStatus: (itemId) => activeScene<ShopScene>('Shop')?.cardStatus(itemId) ?? null,
+    shopPedestals: () => activeScene<ShopScene>('Shop')?.pedestalsSeen() ?? [],
     shopBubble: () => activeScene<ShopScene>('Shop')?.bubbleText() ?? null,
     shopDoorScreenPos: () => activeScene<ShopScene>('Shop')?.doorScreenPos() ?? null,
     shopKeeperScreenPos: () => activeScene<ShopScene>('Shop')?.keeperScreenPos() ?? null,

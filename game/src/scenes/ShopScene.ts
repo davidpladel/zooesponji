@@ -6,9 +6,9 @@ import { inJoystickZone } from '../core/joystick';
 import { tileCenter, type Vec } from '../core/movement';
 import { isWalkable, type WalkGrid } from '../core/pathfinding';
 import { bookPageAfterPurchase, bookStartPage, newlyUnlockedPages, showBookNotice, unreadPageIds } from '../core/book';
-import { onPedestal, roomStock, shopEntries, shopStock, type ShopEntry, type StockId } from '../core/shopEntries';
+import { onPedestal, roomStock, shopEntries, shopStock, type ShopEntry, type Stock } from '../core/shopEntries';
 import { addClinicCross } from '../ui/clinicCross';
-import { shopkeeperLine } from '../core/shopLine';
+import { greetingLine, shopkeeperLine } from '../core/shopLine';
 import { isTankSpecies, type AnimalId } from '../data/animals';
 import type { PenId } from '../data/pens';
 import { approachPoint, hintTarget, onDoorMat, pickShopSpot, productInReach, shopWalkGrid } from '../core/shopWalk';
@@ -81,7 +81,7 @@ type WasdKeys = Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
 export interface ShopSceneData {
   keeper?: Vec;
   /** Lo que había en las peanas (no cambia mientras se está dentro). */
-  stock?: StockId[];
+  stock?: Stock;
   /** Recintos de lo comprado en esta visita. */
   bought?: PenId[];
 }
@@ -107,6 +107,7 @@ export class ShopScene extends Phaser.Scene {
   /** ¿El dedo bajó aquí, y no en una ventana que se acaba de cerrar? */
   private ownTouch!: (pointer: Phaser.Input.Pointer) => boolean;
   private readonly products = new Map<string, Product>();
+  private pedestals: Phaser.GameObjects.GameObject[] = [];
   /** Las huellitas de cada peana (para pruebas). */
   private readonly paws = new Map<string, Phaser.GameObjects.Container>();
   private interior!: ShopInterior;
@@ -123,6 +124,8 @@ export class ShopScene extends Phaser.Scene {
   private activeId: string | null = null;
   private restored: Vec | null = null;
   private entering = false;
+  /** Con lo que ha saludado el tendero en esta visita. */
+  private greeting = '';
   /** La salida por el felpudo solo vale después de haberse apartado de él. */
   private armed = false;
   private idleMs = 0;
@@ -148,12 +151,16 @@ export class ShopScene extends Phaser.Scene {
   }
 
   /** Lo que hay en las peanas en esta visita: se decide al entrar. */
-  private stock: StockId[] = [];
+  private stock: Stock = [];
+  /** La base de cada peana, también las vacías. */
+  private bases: Vec[] = [];
   /** Recintos con algo comprado en esta visita: al salir, parpadean en el mapa. */
   private bought: PenId[] = [];
 
   init(data?: ShopSceneData): void {
     this.products.clear();
+    this.pedestals = [];
+    this.bases = [];
     this.buyBubble = null;
     this.activeId = null;
     this.restored = data?.keeper ?? null;
@@ -285,7 +292,8 @@ export class ShopScene extends Phaser.Scene {
     this.entering = true;
     this.shopkeeper.hop();
     this.shopkeeper.wave();
-    this.shopkeeper.say(t('shop.hello'), 2640);
+    this.greeting = t(greetingLine(shopEntries(getSession().state, this.stock)));
+    this.shopkeeper.say(this.greeting, 2640);
     // La primera vez, el tendero cuenta el secreto del libro (después del saludo). Otra visita, el tablón (solo si aún no ha votado).
     const community = getCommunity();
     const hint = !getSession().book.hinted
@@ -432,7 +440,7 @@ export class ShopScene extends Phaser.Scene {
     if (!this.entering) return;
     this.entering = false;
     this.keeper.stopRoute();
-    if (this.shopkeeper.message === t('shop.hello')) this.shopkeeper.hideBubble();
+    if (this.shopkeeper.message === this.greeting) this.shopkeeper.hideBubble();
   }
 
   /** Si toca y hay anuncio listo, se ofrece: la tienda queda en pausa debajo del panel. */
@@ -533,9 +541,15 @@ export class ShopScene extends Phaser.Scene {
     return { filled: (paws.list as Phaser.GameObjects.Image[]).map((p) => p.texture.key.endsWith('-llena')), rect: { x, y, width, height } };
   }
 
-  /** Estado de un producto (para pruebas): 'buy' | 'owned' | 'full'. */
+  /** Estado de un producto (para pruebas): 'buy', o null si no está en ninguna peana. */
   cardStatus(itemId: string): string | null {
     return this.products.get(itemId)?.entry.status ?? null;
+  }
+
+  /** Para pruebas: lo que hay en cada peana, por orden (null: vacía), y dónde está su base en pantalla. */
+  pedestalsSeen(): { item: string | null; at: Vec }[] {
+    const list = [...this.products.values()];
+    return this.bases.map((base) => ({ item: list.find((p) => p.base === base)?.entry.id ?? null, at: this.interior.screen(base) }));
   }
 
   bubbleText(): string | null {
@@ -655,15 +669,22 @@ export class ShopScene extends Phaser.Scene {
     this.paws.clear();
     const entries = shopEntries(getSession().state, this.stock);
     const { stands } = this.interior;
-    entries.forEach((entry, index) => this.addProduct(entry, stands[index] ?? pedestalFor(this.interior.spots, index, entries.length), stands[index]?.foot));
+    for (const part of this.pedestals) part.destroy();
+    this.bases = entries.map((_, index) => stands[index] ?? pedestalFor(this.interior.spots, index, entries.length));
+    this.pedestals = this.bases.flatMap((base) => this.interior.drawPedestal(base));
+    // Una peana sin nada que vender se queda vacía: ni animal, ni cartel, ni zona de tocar.
+    entries.forEach((entry, index) => {
+      if (entry) this.addProduct(entry, index, stands[index]?.foot);
+    });
     // En la sala en 3D las peanas no se mueven: ya cuentan.
-    this.grid = stands.length > 0 ? this.baseGrid : shopWalkGrid(this.baseGrid, [...this.products.values()].map((p) => p.base));
+    this.grid = stands.length > 0 ? this.baseGrid : shopWalkGrid(this.baseGrid, this.bases);
     this.keeper?.setGrid(this.grid);
     this.pet?.setGrid(this.grid);
   }
 
   /** `foot`: en la sala en 3D, dónde pisa el animal; en la de siempre, en la base. */
-  private addProduct(entry: ShopEntry, base: Vec, foot?: Vec): void {
+  private addProduct(entry: ShopEntry, index: number, foot?: Vec): void {
+    const base = this.bases[index]!;
     const s = this.interior.layout.scale;
     const pos = this.interior.screen(foot ?? base);
     const floor = this.interior.screen(base);
@@ -671,38 +692,25 @@ export class ShopScene extends Phaser.Scene {
     /** El centro del cartel del precio y donde acaba. */
     const signY = foot ? floor.y + PRICE_3D * s : pos.y + 12 * s + signH / 2;
     const signEnd = Math.round(signY + signH / 2);
-    const parts: Phaser.GameObjects.GameObject[] = this.interior.drawPedestal(base);
-    const done = entry.status !== 'buy';
+    const parts: Phaser.GameObjects.GameObject[] = [];
     const affordable = getSession().state.coins >= entry.cost;
 
     const animal = this.productPicture(entry, pos, s).setDepth(foot ? base.y + 0.3 : base.y);
-    if (done) {
-      animal.setAlpha(0.5);
-      if (animal instanceof Phaser.GameObjects.Sprite) animal.setTint(0x9e9e9e);
-    }
     // Bota suavecito, cada uno a su ritmo.
     this.tweens.add({ targets: animal, y: pos.y - 2 * s, duration: 520, yoyo: true, repeat: -1, delay: Phaser.Math.Between(0, 500), ease: 'Sine.InOut' });
     parts.push(animal);
 
     const fontSize = Math.round(Math.max(16, 6.5 * s));
-    // Como en otras tiendas: se compra → precio; no quedan → sello AGOTADO sobre el animal en gris.
-    if (done) {
-      const stampH = Math.round(Math.max(26, 9 * s));
-      // Algo por encima del animal: inclinado, un sello largo (ruso) rozaba el precio de 4 cifras de al lado (2026-12-20).
-      parts.push(addPillButton(this, pos.x, pos.y - 15 * s, stampH * 4.3, stampH, { color: 'red', label: t('shop.soldOut'), tilt: -12 }).setAngle(-12).setDepth(1500));
-    } else {
-      const cost = String(entry.cost);
-      const signW = signH * (1.9 + 0.36 * cost.length);
-      parts.push(addPillButton(this, pos.x, signY, signW, signH, { color: affordable ? 'green' : 'gray', coin: cost }).setDepth(1500));
-    }
+    const cost = String(entry.cost);
+    const signW = signH * (1.9 + 0.36 * cost.length);
+    parts.push(addPillButton(this, pos.x, signY, signW, signH, { color: affordable ? 'green' : 'gray', coin: cost }).setDepth(1500));
     if (entry.kind === 'clinic') {
       // La cruz sola no dice qué es: su nombre debajo, como la chapita de los extras.
-      parts.push(addUiText(this, pos.x, foot && !done ? signEnd + 1 : pos.y + (done ? 4 : 25) * s, t('shop.clinic.name'), textStyle(fontSize, '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500));
+      parts.push(addUiText(this, pos.x, foot ? signEnd + 1 : pos.y + 25 * s, t('shop.clinic.name'), textStyle(fontSize, '#fff8e1', '#4e342e')).setOrigin(0.5, 0).setDepth(1500));
     }
     if (entry.kind === 'extra') {
-      // Cuántos tienes ya, en huellitas bajo el precio (o el sello): informa, no pide nada.
-      // Debajo de la fila de precios, también con el sello: a la altura del precio pisaba el de al lado si tenía
-      // 4 cifras (el acuario, 2000; inglés en pantalla baja, 2026-12-20).
+      // Cuántos tienes ya, en huellitas debajo de la fila de precios: informa, no pide nada. A la altura del precio
+      // pisaba el de al lado si tenía 4 cifras (el acuario, 2000; inglés en pantalla baja, 2026-12-20).
       const paws = addPawCount(this, pos.x, signEnd + 1, entry.count ?? 0, entry.max ?? 0, pawRoom(entry.max ?? 0, foot !== undefined) * s, isRtl(getLanguage())).setDepth(1500);
       this.paws.set(entry.id, paws);
       parts.push(paws);
@@ -728,19 +736,17 @@ export class ShopScene extends Phaser.Scene {
     }
     if (entry.kind === 'pet') {
       // Sin su retrato, la peana se queda sin dibujo: el antiguo ya no existe.
-      return smallPortrait(this, 'luna-tienda', pos.x, pos.y, (roomy ? LUNA_3D : PORTRAIT) * s, entry.status !== 'buy') ?? this.add.image(pos.x, pos.y, '__DEFAULT').setVisible(false);
+      return smallPortrait(this, 'luna-tienda', pos.x, pos.y, (roomy ? LUNA_3D : PORTRAIT) * s) ?? this.add.image(pos.x, pos.y, '__DEFAULT').setVisible(false);
     }
     const resident = newLook() ? onPedestal(entry) : null;
     const box = (resident && roomy ? (PORTRAIT_3D[resident.species] ?? PORTRAIT_3D_REST) : PORTRAIT) * s;
-    const drawn = resident && smallPortrait(this, look3d({ resident }), pos.x, pos.y, box, entry.status !== 'buy');
+    const drawn = resident && smallPortrait(this, look3d({ resident }), pos.x, pos.y, box);
     if (drawn) return drawn;
     // Los delfines no tienen otro dibujo: mejor la peana vacía que un emoji.
     if (resident && isTankSpecies(resident.species)) return this.add.image(pos.x, pos.y, '__DEFAULT').setVisible(false);
     // Sin la lámina de retratos, la figurita; y sin ella, la peana vacía: el animal de píxeles no sale.
     if (resident && onlyNew()) {
-      const figure = standImage(this, look3d({ resident }), pos.x, pos.y, box);
-      if (figure && entry.status !== 'buy') figure.setTint(0x8a8a8a);
-      return figure ?? this.add.image(pos.x, pos.y, '__DEFAULT').setVisible(false);
+      return standImage(this, look3d({ resident }), pos.x, pos.y, box) ?? this.add.image(pos.x, pos.y, '__DEFAULT').setVisible(false);
     }
     const picture = animalPortrait(this, entry.species, pos.x, pos.y, 28 * s, entry.look);
     return picture.setOrigin(0.5, 1);
@@ -748,21 +754,21 @@ export class ShopScene extends Phaser.Scene {
 
   /** ¿Qué peana tiene a mano la cuidadora? Al cambiar, reacciona el animal y habla el tendero. */
   private updateReach(feet: Vec, quiet = false): void {
-    const list = [...this.products.values()];
-    const index = productInReach(feet, list.map((p) => p.base));
-    const id = index === null ? null : list[index]!.entry.id;
+    // Cuentan también las vacías: junto a una, no se ofrece lo de la peana de al lado.
+    const index = productInReach(feet, this.bases);
+    const id = index === null ? null : ([...this.products.values()].find((p) => p.base === this.bases[index])?.entry.id ?? null);
     if (id === this.activeId) return;
     this.activeId = id;
     this.hideBuyBubble();
     const product = id ? this.products.get(id) : undefined;
     if (!product) return;
-    if (!quiet && product.entry.status === 'buy') bus.emit('shop-look', { itemId: product.entry.id });
+    if (!quiet) bus.emit('shop-look', { itemId: product.entry.id });
     if (!quiet) {
       this.greet(product);
       const line = shopkeeperLine(product.entry, getSession().state.coins);
       this.shopkeeper.say(t(line.key, line.params), 2400);
     }
-    if (product.entry.status === 'buy') this.showBuyBubble(product);
+    this.showBuyBubble(product);
   }
 
   /** El animal se gira hacia la cuidadora, da un saltito y suelta un corazón. */
@@ -820,10 +826,11 @@ export class ShopScene extends Phaser.Scene {
   }
 
   private async onBuy(entry: ShopEntry): Promise<void> {
-    if (this.busy || this.closing || entry.status !== 'buy') return;
+    if (this.busy || this.closing) return;
     this.busy = true;
     this.idleMs = 0;
     const buySpot = this.buyRect;
+    const at = this.products.get(entry.id)?.hit;
     const s = this.interior.layout.scale;
     const before = getSession().state;
     const saving = getSession().buy(entry.id);
@@ -832,16 +839,15 @@ export class ShopScene extends Phaser.Scene {
     if (result.ok) {
       sfx.play('buy');
       this.bought = [...new Set([...this.bought, ...boughtPens(before, result.state)])];
-      // En la peana de un recinto recién comprado pasa a venderse su "otro animal"; si se completa, AGOTADO.
+      // En la peana de un recinto recién comprado pasa a venderse su "otro animal"; si se completa, se queda vacía.
       this.renderProducts();
       this.activeId = null;
       this.hideBuyBubble();
       this.updateReach(this.keeper.feet, true);
       const product = this.products.get(entry.id);
-      if (product) {
-        this.tweens.add({ targets: product.animal, y: product.animal.y - 12 * s, duration: 160, yoyo: true, ease: 'Quad.Out' });
-        this.coinShower(product.hit);
-      }
+      if (product) this.tweens.add({ targets: product.animal, y: product.animal.y - 12 * s, duration: 160, yoyo: true, ease: 'Quad.Out' });
+      // Las monedas caen también si la peana se ha quedado vacía.
+      if (at && entry.kind !== 'pen') this.coinShower(at);
       // Luna recién comprada sale de su peana y se pone a curiosear.
       if (entry.kind === 'pet') this.spawnPet(this.keeper.feet);
       this.walls?.bought(result.state);
@@ -890,7 +896,7 @@ export class ShopScene extends Phaser.Scene {
 
   /** Un corazón sube despacito desde un animal (al azar si no se dice cuál) y se desvanece. */
   private floatHeart(chosen?: Product): void {
-    const products = [...this.products.values()].filter((p) => p.entry.status !== 'full');
+    const products = [...this.products.values()];
     const product = chosen ?? products[Phaser.Math.Between(0, products.length - 1)];
     if (!product) return;
     const s = this.interior.layout.scale;

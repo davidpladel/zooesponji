@@ -6,6 +6,11 @@ export interface ShopLine {
   params?: Record<string, number>;
 }
 
+/** El saludo al entrar. Con todo comprado no pregunta qué animal quiere: ya no caben más. */
+export function greetingLine(entries: readonly (ShopEntry | null)[]): StringKey {
+  return entries.some((e) => e !== null) ? 'shop.hello' : 'shop.full';
+}
+
 /**
  * Lo que dice la tendera al mirar un animal de la tienda. Si no llega el dinero, en vez de la curiosidad del
  * animal dice cuántas monedas faltan y cómo se ganan (los jugadores no sabían de dónde sacarlas).

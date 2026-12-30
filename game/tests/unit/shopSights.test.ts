@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { initialState, type GameState } from '../../src/core/economy';
-import { onPedestal, shopEntries } from '../../src/core/shopEntries';
+import { onPedestal, shopEntries, type ShopEntry } from '../../src/core/shopEntries';
 import { FILLERS, onShelves, shopSights } from '../../src/core/shopSights';
 import { PEN_IDS, PENS, penCapacity, type PenId } from '../../src/data/pens';
 
@@ -51,11 +51,11 @@ describe('qué se ve en la tienda', () => {
     expect(onShelves(slots, new Set(['leon', 'panda']))).toEqual({ ...first, panda: 'peluche-panda' });
   });
   it('en la peana va el animal que llegaría, o el último si no cabe más', () => {
-    const extra = shopEntries(withCounts({}), ['cabra']).find((e) => e.id === 'extra-cabra')!;
+    const extra = shopEntries(withCounts({}), ['cabra']).find((e) => e?.id === 'extra-cabra')!;
     expect(onPedestal(extra)?.look).toBe(extra.look);
-    const full = shopEntries(withCounts({ cabra: 5 }), ['cabra'])[0]!;
-    expect(full.status).toBe('full');
-    expect(onPedestal(full)?.look).toBe(full.look);
+    // Completo ya no tiene peana; si se pregunta por él, el último del recinto.
+    expect(shopEntries(withCounts({ cabra: 5 }), ['cabra'])).toEqual([null]);
+    expect(onPedestal({ ...extra, status: 'full', count: 5 } as ShopEntry)?.look).toBe(PENS.cabra.residents[4]!.look);
     expect(onPedestal({ kind: 'pet', id: 'luna', look: 'luna', cost: 1, status: 'buy' })).toBeNull();
   });
 });

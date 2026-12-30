@@ -63,7 +63,7 @@ describe('acuario: compra', () => {
 
   it('en la tienda sale detrás de los elefantes asiáticos', () => {
     const done = { cabra: 5, pantera: 2, panda: 3, estanque: 5, ovejas: 5, cerdos: 5, establo: 8, pinguinos: 5, sabana: 8, 'elefantes-africanos': 2 };
-    const ids = shopEntries(withCoins(0, done)).map((e) => e.id);
+    const ids = shopEntries(withCoins(0, done)).map((e) => e?.id);
     expect(ids.indexOf('elefantes-asiaticos')).toBeGreaterThanOrEqual(0);
     expect(ids.indexOf('acuario')).toBe(ids.indexOf('elefantes-asiaticos') + 1);
   });

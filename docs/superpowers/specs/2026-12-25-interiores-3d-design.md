@@ -185,7 +185,7 @@ en la camilla, se quedan quietos.
 
 - Los carteles de tienda y clínica pasan a ser un dibujo. El nombre del sitio ya se ve al entrar desde el parque.
 - **Ninguna pieza lleva letras.** Así no hay nada que traducir a los 18 idiomas ni que dar la vuelta en árabe.
-- Los textos de hoy (el saludo, el botón de comprar, AGOTADO, el nombre del animal malito) no cambian.
+- Los textos de hoy (el saludo, el botón de comprar, AGOTADO, el nombre del animal malito) no cambian. (Desde el 2026-12-30 no sale AGOTADO: la peana sin nada que vender se queda vacía.)
 - Los cerdos siguen dentro del juego en todos los idiomas, como hoy; lo que se evita es solo en las capturas de Play de algunos países.
 
 ## Inventario y tamaños

@@ -30,6 +30,10 @@ export type ShopEntry =
 
 /** Lo que puede ir en una peana: un recinto (su artículo), Luna o la clínica. */
 export type StockId = PenId | typeof LUNA_ITEM_ID | typeof CLINIC_ITEM_ID;
+/** Lo que hay en cada peana, por orden; null, vacía. */
+export type Stock = readonly (StockId | null)[];
+
+const padded = (ids: readonly StockId[], slots: number): Stock => Array.from({ length: slots }, (_, i) => ids[i] ?? null);
 
 function lunaEntry(state: GameState): ShopEntry {
   return { id: LUNA_ITEM_ID, kind: 'pet', look: 'luna', cost: LUNA_COST, status: state.luna ? 'owned' : 'buy' };
@@ -45,7 +49,7 @@ function stockEntry(state: GameState, id: StockId): ShopEntry | null {
   return entryFor(state, id);
 }
 
-/** Artículos que se enseñan a la vez en la tienda de siempre: uno por peana. */
+/** Peanas de la tienda de siempre. */
 export const SHOP_SLOTS = 5;
 /** Peanas de la tienda en 3D: tres detrás y, delante, las otras cuatro. */
 export const ROOM_SLOTS = 7;
@@ -78,22 +82,19 @@ function entryFor(state: GameState, penId: PenId): ShopEntry | null {
 }
 
 /**
- * Lo que la tienda pone en sus peanas al entrar: como mucho `SHOP_SLOTS` recintos, los de los artículos
- * más baratos que se pueden comprar (recintos por abrir y "otro animal" de los abiertos, mezclados), de
- * menor a mayor precio. Solo cuando quedan menos cosas que peanas, los recintos ya completos rellenan
- * los huecos, para que la tienda no se quede vacía.
+ * Lo que la tienda pone en sus peanas al entrar: los `SHOP_SLOTS` artículos más baratos que se pueden comprar
+ * (recintos por abrir y "otro animal" de los abiertos, mezclados), de menor a mayor precio. Lo que ya está completo
+ * no sale: las peanas que sobran se quedan vacías (David, 2026-12-30).
  */
-export function shopStock(state: GameState): StockId[] {
+export function shopStock(state: GameState): Stock {
   const ids: StockId[] = [...PEN_IDS, LUNA_ITEM_ID, CLINIC_ITEM_ID];
   const entries = ids.flatMap((id) => {
     const entry = stockEntry(state, id);
     return entry ? [{ id, entry }] : [];
   });
   // `sort` es estable: a igual precio se queda el orden de los recintos.
-  const buyable = entries.filter((e) => e.entry.status === 'buy').sort((a, b) => a.entry.cost - b.entry.cost).slice(0, SHOP_SLOTS);
-  // Luna y la clínica compradas no rellenan huecos: no son animales de una peana con AGOTADO.
-  const done = entries.filter((e) => e.entry.status !== 'buy' && e.entry.kind !== 'pet' && e.entry.kind !== 'clinic').slice(0, SHOP_SLOTS - buyable.length);
-  return [...buyable, ...done].map((e) => e.id);
+  const buyable = entries.filter((e) => e.entry.status === 'buy').sort((a, b) => a.entry.cost - b.entry.cost);
+  return padded(buyable.map((e) => e.id), SHOP_SLOTS);
 }
 
 /** El recinto del que se ofrece "otro animal": el de la última compra o, en una partida de antes, el más caro de los abiertos con sitio. */
@@ -105,10 +106,11 @@ function penToFill(state: GameState): PenId | null {
 
 /**
  * El reparto de las siete peanas (aprobado el 2026-12-28; spec 2026-12-25-sin-leer-design.md §3): Luna, las dos jaulas cerradas más
- * baratas aunque no llegue el dinero, otro animal de la última jaula, un premio para quien ahorra y, el resto, lo más barato. Lo completo
- * solo rellena huecos. Va por orden de peana: las tres de detrás, para lo que se abre; las cuatro de delante, para Luna y los segundos.
+ * baratas aunque no llegue el dinero, otro animal de la última jaula, un premio para quien ahorra y, el resto, lo más barato. Va por orden
+ * de peana: las tres de detrás, para lo que se abre; las cuatro de delante, para Luna y los segundos. Lo completo no sale: las que sobran
+ * se quedan vacías (David, 2026-12-30).
  */
-export function roomStock(state: GameState): StockId[] {
+export function roomStock(state: GameState): Stock {
   const entries = ([...PEN_IDS, LUNA_ITEM_ID, CLINIC_ITEM_ID] as StockId[]).flatMap((id) => {
     const entry = stockEntry(state, id);
     return entry ? [{ id, entry }] : [];
@@ -122,24 +124,25 @@ export function roomStock(state: GameState): StockId[] {
   if (more) chosen.add(more);
   const prize = opens.filter((e) => !chosen.has(e.id) && e.entry.cost <= state.coins).pop();
   if (prize) chosen.add(prize.id);
-  // Luna y la clínica compradas no rellenan huecos.
-  const done = entries.filter((e) => e.entry.status !== 'buy' && e.entry.kind !== 'pet' && e.entry.kind !== 'clinic');
-  for (const e of [...buyable, ...done]) if (chosen.size < ROOM_SLOTS) chosen.add(e.id);
+  for (const e of buyable) if (chosen.size < ROOM_SLOTS) chosen.add(e.id);
 
   const isOpening = (id: StockId): boolean => opens.some((e) => e.id === id);
   const back = [...chosen].filter(isOpening).slice(0, BACK_SLOTS);
   const front = [...chosen].filter((id) => !back.includes(id));
-  // Sin bastantes jaulas por abrir, detrás va lo último de la lista.
-  if (back.length < BACK_SLOTS) back.push(...front.splice(front.length - (BACK_SLOTS - back.length)));
-  return [...back, ...front];
+  // Lo que no cabe delante va detrás.
+  back.push(...front.splice(ROOM_SLOTS - BACK_SLOTS));
+  return [...padded(back, BACK_SLOTS), ...padded(front, ROOM_SLOTS - BACK_SLOTS)];
 }
 
 /**
- * Los artículos de las peanas. `stock` es lo que se puso al entrar en la tienda: mientras se está
- * dentro no cambia, así cada animal sigue en su peana aunque se compre. Si se completa, se queda ahí
- * con su sello AGOTADO en vez de dejar el sitio a otro (que se compraría sin querer con el mismo toque).
- * Lo siguiente sale en la próxima visita.
+ * El artículo de cada peana, o null si está vacía. `stock` es lo que se puso al entrar en la tienda: mientras se
+ * está dentro no cambia, así cada animal sigue en su peana aunque se compre otro. Al comprar el último, la suya se
+ * queda vacía en vez de dejar el sitio a otro (que se compraría sin querer con el mismo toque). Lo siguiente sale en
+ * la próxima visita.
  */
-export function shopEntries(state: GameState, stock: readonly StockId[] = shopStock(state)): ShopEntry[] {
-  return stock.flatMap((id) => stockEntry(state, id) ?? []);
+export function shopEntries(state: GameState, stock: Stock = shopStock(state)): (ShopEntry | null)[] {
+  return stock.map((id) => {
+    const entry = id && stockEntry(state, id);
+    return entry && entry.status === 'buy' ? entry : null;
+  });
 }

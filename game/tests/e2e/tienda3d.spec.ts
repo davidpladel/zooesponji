@@ -33,6 +33,8 @@ async function buy(page: Page, item: string): Promise<void> {
 const room = (page: Page) => page.evaluate(() => window.__ZOO__!.shopRoom());
 
 const FIRST = ['pantera', 'panda', 'estanque', 'luna', 'extra-cabra', 'ovejas', 'cerdos'];
+/** Lo que hay en cada peana, por orden; null, vacía. */
+const pedestals = (page: Page) => page.evaluate(() => window.__ZOO__!.shopPedestals().map((p) => p.item));
 const cards = (page: Page, ids: string[]) => page.evaluate((list) => list.map((id) => window.__ZOO__!.shopCardScreenPos(id)), ids);
 
 test('la primera visita: siete peanas, tres detrás y cuatro delante; al comprar nada cambia de sitio y sale su peluche', async ({ page }) => {
@@ -54,7 +56,17 @@ test('la primera visita: siete peanas, tres detrás y cuatro delante; al comprar
   await expect.poll(async () => (await room(page))!.shelves, { timeout: 15_000 }).toContain('peluche-pantera');
 
   await buy(page, 'extra-pantera');
-  await expect.poll(() => page.evaluate(() => window.__ZOO__!.shopCardStatus('extra-pantera'))).toBe('full');
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.counts().pantera)).toBe(2);
+  // Completa: su peana se vacía en el momento y las demás no se mueven.
+  await expect.poll(async () => (await pedestals(page))[0]).toBeNull();
+  expect(await pedestals(page)).toEqual([null, ...withPrize.slice(1)]);
+  expect(await cards(page, ['extra-pantera', ...withPrize.slice(1)])).toEqual([null, ...before.slice(1)]);
+  // Junto a la vacía no se ofrece nada, tampoco lo de al lado.
+  expect(await page.evaluate(() => window.__ZOO__!.shopActiveItem())).toBeNull();
+  expect(await page.evaluate(() => window.__ZOO__!.shopBuyBubblePos())).toBeNull();
+  // Al cambiar el tamaño sigue vacía; al volver a entrar, la ocupa otra cosa.
+  await page.setViewportSize({ width: 780, height: 360 });
+  await expect.poll(() => pedestals(page)).toEqual([null, ...withPrize.slice(1)]);
   expect(errors).toEqual([]);
 });
 
@@ -163,3 +175,38 @@ test('si no llegan los dibujos: sala lisa, se encuentra el libro secreto y se pu
   await expect.poll(() => page.evaluate(() => window.__ZOO__!.shopCardStatus('extra-pantera'))).toBe('buy');
   expect(errors).toEqual([]);
 });
+
+const FULL = { leon: 1, cabra: 5, pantera: 2, panda: 3, estanque: 5, ovejas: 5, cerdos: 5, establo: 8, pinguinos: 5, sabana: 8, 'elefantes-africanos': 2, 'elefantes-asiaticos': 2, acuario: 4 };
+
+for (const [width, height] of [[780, 360], [568, 320]] as const) {
+  test(`casi todo comprado: solo sale lo que queda; al comprarlo, todas vacías (${width}×${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const errors = await enter(page);
+    await page.evaluate(async (counts) => {
+      await window.__ZOO__!.addCoins(5000);
+      await window.__ZOO__!.setCounts({ ...counts, panda: 2 });
+    }, FULL);
+    await openShop(page);
+    // Detrás, la clínica; delante, Luna y el panda que falta.
+    expect(await pedestals(page)).toEqual(['clinic', null, null, 'luna', 'extra-panda', null, null]);
+    expect(await page.evaluate(() => window.__ZOO__!.shopAnimalRects().length)).toBe(3);
+    // Tocar una vacía no abre nada ni compra.
+    const coins = await page.evaluate(() => window.__ZOO__!.hudCoinsText());
+    const empty = (await page.evaluate(() => window.__ZOO__!.shopPedestals()))[1]!.at;
+    await page.mouse.click(empty.x, empty.y);
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => window.__ZOO__!.shopActiveItem())).toBeNull();
+    expect(await page.evaluate(() => window.__ZOO__!.hudCoinsText())).toBe(coins);
+
+    await buy(page, 'extra-panda');
+    await expect.poll(() => pedestals(page)).toEqual(['clinic', null, null, 'luna', null, null, null]);
+    await buy(page, 'luna');
+    await expect.poll(() => pedestals(page)).toEqual(['clinic', null, null, null, null, null, null]);
+    await buy(page, 'clinic');
+    await expect.poll(() => pedestals(page)).toEqual(Array(7).fill(null));
+    // Luna pasea por la tienda y el libro secreto sigue ahí.
+    await expect.poll(() => page.evaluate(() => window.__ZOO__!.shopBookPos())).not.toBeNull();
+    expect(await page.evaluate(() => window.__ZOO__!.shopAnimalRects().length)).toBe(0);
+    expect(errors).toEqual([]);
+  });
+}

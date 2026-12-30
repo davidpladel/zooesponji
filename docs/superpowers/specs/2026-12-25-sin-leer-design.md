@@ -53,7 +53,7 @@ jaulas nuevas tiene que comprar de relleno: 31 veces hasta llegar al acuario. La
 | 2 y 3 | **Las dos jaulas cerradas más baratas,** aunque no lleguen las monedas: son la meta | Si solo queda una, la siguiente más barata |
 | 4 | **Otro animal de la última jaula en la que se compró** | Si está completa, la siguiente más barata |
 | 5 | **Premio a quien ahorra:** lo más caro que ya se puede pagar y no está en otra peana, entre jaulas cerradas y la clínica | La siguiente más barata |
-| 6 y 7 | **Lo más barato de lo demás** | Jaulas completas, con su AGOTADO, como hoy |
+| 6 y 7 | **Lo más barato de lo demás** | Vacía (David, 2026-12-30; antes, jaulas completas con su AGOTADO) |
 
 - No se repite nada, y dentro de la tienda no cambian de sitio al comprar, como hoy.
 - Las jaulas nuevas, juntas y detrás; los segundos animales, delante: se distinguen sin leer.
@@ -65,6 +65,12 @@ jaulas nuevas tiene que comprar de relleno: 31 veces hasta llegar al acuario. La
 
 **Cómo quedó** (2026-12-29): `roomStock` en `core/shopEntries.ts`, solo con la sala en 3D; la de siempre sigue con sus cinco. La última jaula es `lastPen` del guardado, opcional: un valor
 raro se ignora y se lee como una partida de antes. Pruebas en `roomStock.test.ts`, con todos los casos de arriba, y en `save.test.ts`. El premio sale detrás, en el sitio de la tercera jaula; si no hay nada que premiar, ahí va la tercera más barata.
+
+**Peanas vacías** (pedido por David el 2026-12-30: «a lo mejor debería salir vacíos los pilares cuando no hay ya animales para comprar»): lo completo ya no sale. Lo que queda por comprar conserva su fila (detrás, lo que se abre;
+delante, Luna y los segundos) y las peanas que sobran se quedan sin animal, precio, huellitas ni zona de tocar. Al comprar el último, su peana se vacía en el momento y las demás no se mueven; junto a una vacía no se ofrece lo de al lado.
+Con todo comprado, el tendero saluda con «¡Ya no caben más!» (texto que ya existía) en vez de preguntar qué animal quieres; Luna mira la estantería y al tendero, y la mano señala la puerta. Vale también para la tienda de siempre, con sus cinco.
+Estadísticas: sin eventos nuevos, porque una peana vacía no se puede tocar; `mira` y `compra` siguen igual. El texto `shop.soldOut` (AGOTADO) ya no lo usa nadie: sigue en los 18 idiomas hasta que David diga si se borra.
+Pruebas: `roomStock`, `shopEntries`, `shopPedestals`, `shopLine` y, de juego, `tienda3d` y `polish`.
 
 ## 4. El tablón
 
