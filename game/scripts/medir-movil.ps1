@@ -4,8 +4,41 @@
 # Para probarlo sin móvil: -Adb <programa que haga de adb> -SinPausas
 param(
   [string]$Adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe",
-  [switch]$SinPausas
+  [switch]$SinPausas,
+  # De uso interno: el propio guion se lanza aparte con esto para ir copiando el registro (ver «Copia del registro»).
+  [string]$Copiar,
+  [string]$Desde,
+  [int]$Padre
 )
+
+# Copia del registro. A veces se corta sola a media prueba (pasó el 2026-12-30, a los 5 minutos y sin aviso): si el proceso acaba, o lleva
+# MUDO segundos sin traer nada, se lanza otro desde la última línea copiada. Cada intento va a su fichero: <Copiar>.0, <Copiar>.1…
+$MUDO = 30
+$FormaHora = '^\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}'
+
+if ($Copiar) {
+  $parte = 0
+  while (-not (Test-Path "$Copiar.fin") -and (Get-Process -Id $Padre -ErrorAction SilentlyContinue)) {
+    $fichero = "$Copiar.$parte"
+    $adb1 = Start-Process -FilePath $Adb -ArgumentList @('logcat', '-b', 'main,system,crash,events', '-v', 'threadtime', '-T', "`"$Desde`"", 'View:S', '*:V') -RedirectStandardOutput $fichero -RedirectStandardError "$fichero.avisos" -WindowStyle Hidden -PassThru
+    $tamano = -1
+    $cambio = Get-Date
+    while (-not $adb1.HasExited -and -not (Test-Path "$Copiar.fin") -and (Get-Process -Id $Padre -ErrorAction SilentlyContinue)) {
+      Start-Sleep -Milliseconds 500
+      # Con el fichero abierto, Windows no pone al día su tamaño en la carpeta: hay que preguntárselo a él.
+      $ahora = 0
+      try { $f = [IO.File]::Open($fichero, 'Open', 'Read', 'ReadWrite'); $ahora = $f.Length; $f.Close() } catch {}
+      if ($ahora -ne $tamano) { $tamano = $ahora; $cambio = Get-Date }
+      elseif (((Get-Date) - $cambio).TotalSeconds -gt $MUDO) { break }
+    }
+    if (-not $adb1.HasExited) { Stop-Process -Id $adb1.Id -Confirm:$false -ErrorAction SilentlyContinue; $adb1.WaitForExit() }
+    $ultima = Get-Content $fichero -Tail 50 | Where-Object { $_ -match $FormaHora } | Select-Object -Last 1
+    if ($ultima) { $Desde = $ultima.Substring(0, 18) }
+    $parte++
+    if (-not (Test-Path "$Copiar.fin")) { Start-Sleep -Seconds 1 }
+  }
+  exit
+}
 
 $App = 'com.davidpladel.zooesponji.prueba'
 $Resumen = @()
@@ -107,6 +140,45 @@ function Select-Juego([string]$Bruto, [int[]]$Conocidos, [string]$Usuario) {
   }
 }
 
+function ConvertTo-Hora([string]$Linea) { [datetime]::ParseExact($Linea.Substring(0, 18), 'MM-dd HH:mm:ss.fff', [cultureinfo]::InvariantCulture) }
+
+# Junta los trozos de la copia en $Bruto, sin repetir lo que se pidió dos veces, y devuelve los ratos que no cubre ninguno.
+function Join-Registro([string]$Bruto, [string]$Desde, [string]$Hasta) {
+  $huecos = @()
+  $antes = ConvertTo-Hora $Desde
+  $vistas = [System.Collections.Generic.HashSet[string]]::new()
+  $salida = [IO.StreamWriter]::new($Bruto, $false)
+  # Al empezar y al acabar el móvil puede callar un poco sin que falte nada; entre un trozo y el siguiente, no.
+  $margen = 10
+  for ($n = 0; Test-Path "$Bruto.$n"; $n++) {
+    $nuevas = [System.Collections.Generic.Queue[string]]::new()
+    $primera = $true
+    # Compartido: si adb (o su servidor) aún lo tiene abierto, también se lee.
+    $entrada = [IO.StreamReader]::new([IO.File]::Open("$Bruto.$n", 'Open', 'Read', 'ReadWrite'))
+    while ($null -ne ($l = $entrada.ReadLine())) {
+      if ($l -notmatch $FormaHora) { continue }
+      if ($primera) {
+        $hora = ConvertTo-Hora $l
+        if (($hora - $antes).TotalSeconds -gt $margen) { $huecos += [pscustomobject]@{ Desde = $antes; Hasta = $hora } }
+        $primera = $false
+      }
+      $nuevas.Enqueue($l)
+      if ($nuevas.Count -gt 5000) { [void]$nuevas.Dequeue() }
+      if (-not $vistas.Contains($l)) { $salida.WriteLine($l) }
+      $final = $l
+    }
+    $entrada.Close()
+    if ($primera) { continue }
+    $antes = ConvertTo-Hora $final
+    $margen = 3
+    $vistas = [System.Collections.Generic.HashSet[string]]::new($nuevas)
+  }
+  $salida.Close()
+  $fin = ConvertTo-Hora $Hasta
+  if (($fin - $antes).TotalSeconds -gt 10) { $huecos += [pscustomobject]@{ Desde = $antes; Hasta = $fin } }
+  $huecos
+}
+
 if (-not (Test-Path $Adb)) { Write-Host "No encuentro adb en $Adb" -ForegroundColor Red; exit 1 }
 $listos = @((Invoke-Movil @('devices')) | Where-Object { $_ -match '\tdevice$' })
 if ($listos.Count -ne 1) {
@@ -139,7 +211,8 @@ if ($YaAbierta) { Write-Host '  Sigue viva en el móvil. Se mide igual, pero «A
 $Registro = Join-Path $Carpeta 'registro.txt'
 $Bruto = Join-Path $env:TEMP "zoo-prueba-registro-$PID.txt"
 $desde = ((Invoke-Movil @('shell', "date '+%m-%d %H:%M:%S.000'")) -join '').Trim()
-$copia = Start-Process -FilePath $Adb -ArgumentList @('logcat', '-b', 'main,system,crash,events', '-v', 'threadtime', '-T', "`"$desde`"", 'View:S', '*:V') -RedirectStandardOutput $Bruto -RedirectStandardError (Join-Path $Carpeta 'registro-avisos.txt') -WindowStyle Hidden -PassThru
+$copia = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Adb', "`"$Adb`"", '-Copiar', "`"$Bruto`"", '-Desde', "`"$desde`"", '-Padre', $PID) -WindowStyle Hidden -PassThru
+$Huecos = @()
 
 try {
   Wait-David '1) Abre «Zoo PRUEBA», entra a jugar y espera a ver a la cuidadora en el zoo.'
@@ -160,13 +233,20 @@ try {
   Measure-Juego 'Dos minutos después'
   Start-Sleep -Seconds 2
 } finally {
-  if ($copia -and -not $copia.HasExited) { Stop-Process -Id $copia.Id -Confirm:$false; $copia.WaitForExit() }
+  $hasta = ((Invoke-Movil @('shell', "date '+%m-%d %H:%M:%S.000'")) -join '').Trim()
+  if ($hasta -notmatch $FormaHora) { $hasta = Get-Date -Format 'MM-dd HH:mm:ss.fff' }
+  [void](New-Item -ItemType File -Force "$Bruto.fin")
+  if ($copia -and -not $copia.WaitForExit(15000)) { Stop-Process -Id $copia.Id -Confirm:$false }
   $lineas = @()
+  $Huecos = @(Join-Registro $Bruto $desde $hasta)
+  $avisos = @(Get-ChildItem "$Bruto.*.avisos" | Get-Content)
+  $avisos | Out-File -Encoding utf8 (Join-Path $Carpeta 'registro-avisos.txt')
   if (Test-Path $Bruto) {
     $lineas = @(Select-Juego $Bruto $Suyos $Usuario)
     $lineas | Out-File -Encoding utf8 $Registro
     Remove-Item $Bruto -Confirm:$false
   }
+  Get-ChildItem "$Bruto.*" | Remove-Item -Confirm:$false
 }
 
 # Por qué se cerró cada vez, según Android (11 o más): memoria (LOW_MEMORY), fallo (CRASH), cerrada a mano (USER_REQUESTED)…
@@ -186,8 +266,11 @@ $informe += ($Resumen | Format-Table -AutoSize | Out-String -Width 200).TrimEnd(
 $informe += 'Ventanas y WebViews: las que Android cuenta vivas en la app; una de más tras reabrir es una ventana cerrada que aún no se ha soltado.'
 if ($YaAbierta) { $informe += 'OJO: el juego ya estaba abierto al empezar; «Al arrancar» no es un arranque limpio.' }
 $informe += '', "Mensajes del juego en el registro: $($consola.Count)."
+if ($Huecos.Count -eq 0) { $informe += 'Registro completo, sin ratos perdidos.' }
+foreach ($h in $Huecos) { $informe += "OJO: SIN REGISTRO de {0:HH:mm:ss} a {1:HH:mm:ss} ({2} s). Lo que pasara en ese rato no está en las cuentas de abajo." -f $h.Desde, $h.Hasta, [math]::Round(($h.Hasta - $h.Desde).TotalSeconds) }
 if ($consola.Count -eq 0) { $informe += 'OJO: no ha llegado ninguno. El número de gráficos perdidos de abajo NO VALE.' }
-$informe += '', "Gráficos perdidos («WebGL Context lost»): $($perdidos.Count). Recuperados: $($recuperados.Count)."
+$parcial = if ($Huecos.Count -gt 0) { ' (SOLO de los ratos con registro)' } else { '' }
+$informe += '', "Gráficos perdidos («WebGL Context lost»): $($perdidos.Count)$parcial. Recuperados: $($recuperados.Count)."
 $informe += $perdidos
 $informe += '', "Fallos en el registro del juego: $($pagina.Count)."
 $informe += $pagina
