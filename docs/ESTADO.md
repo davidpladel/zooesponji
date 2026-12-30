@@ -50,7 +50,7 @@ Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale
 | Cascadas, viento, fuentes, tableros, nidos, carritos | Sí | Sí | Aprobados el 28; el poste de flechas que sobraba, quitado el 29 (bloque 4) |
 | Comidas, baño, medicinas, monedas, caritas y señales | Sí | Sí | Aprobados el 28, con seis cambios (bloque 3) |
 | Menús, mapa y libro de madera y papel | Sí | Sí | Aprobados el 28; falta suavizar la cruz verde |
-| 28 visitantes y los dos cuidadores | Sí; el 29, cinco corregidos y dos niños nuevos | Sí, importados el 29; vistos por Claude en el juego los dos niños de la mano y a caballo y `trio-mujer` (30), falta David | Caras, cejas y cómo andan, aprobadas el 28; bocas, velo y los dos niños (de la mano y a caballo), aprobados el 29. **Diadema lila** de `duo3-nina`, elegida por David e importada el 30. **Pendiente de `trio-mujer`**, arreglado e importado el 30, puesto para que lo vea |
+| 28 visitantes y los dos cuidadores | Sí; el 29, cinco corregidos y dos niños nuevos | Sí, importados el 29; vistos por Claude en el juego los dos niños de la mano y a caballo y `trio-mujer` (30), falta David | Caras, cejas y cómo andan, aprobadas el 28; bocas, velo y los dos niños (de la mano y a caballo), aprobados el 29. **Diadema lila** de `duo3-nina`, elegida por David e importada el 30. **Pendiente de `trio-mujer`**, arreglado e importado el 30, aprobado por David ese día |
 | Repaso de bocas de 13 especies | Las seis que se salían, corregidas el 28 (cabras, cerdos, ovejas, caballos, cebras y jirafas); láminas nuevas | Sí, importadas el 28; en el móvil, sin ver | **Aprobadas el 29:** cabras, ovejas, caballos, cebras y jirafas. **Cerdos:** la lengua no se reconocía; rehecha el 29 y puesta para que David lo juegue, sin su visto bueno |
 
 Última cuenta de pruebas unitarias, según la sesión que las pasó el 26: 9.927 bien.
@@ -134,13 +134,13 @@ Jugando la copia de prueba. Pruebas: `penGrid`, `tapada`, `zooPlan`, `penSigns`,
 - [x] **Tocar caminos en el mapa:** con margen para el dedo; en el césped, al camino más cercano.
 - [ ] **«Todo comprado» con jaulas cerradas: sin reproducir.** Partida nueva y dos viejas con 20.000 monedas: la tienda vende con su precio, el mapa pone los candados y el libro abre bien. Preguntar a David en qué pantalla lo vio.
 - [x] **El precio de una jaula asomaba bajo el contador de monedas:** el cartel del parque que toca el contador no se ve mientras pasa por debajo; al salir, vuelve.
-- [ ] **El nombre de una jaula («Estanque») asoma a trozos entre el contador y los botones redondos.** No se ha tocado: con la vista nueva ese nombre no es un cartel de los que lleva la regla (`placeSign`), va pintado con su poste (`Park3d.label`) y se ordena con lo demás del parque. Añadir las cajas de los botones no lo arregla: habría que llevar también los nombres a la regla y decidir si se quitan enteros o se transparentan, porque la zona de los botones es grande y haría desaparecer nombres que se leen.
+- [ ] **El nombre de una jaula («Estanque») asoma a trozos entre el contador y los botones redondos.** No se ha tocado: con la vista nueva ese nombre no es un cartel de los que lleva la regla (`placeSign`), va pintado con su poste (`Park3d.label`) y se ordena con lo demás del parque. Añadir las cajas de los botones no lo arregla: habría que llevar también los nombres a la regla y decidir si se quitan enteros o se transparentan, porque la zona de los botones es grande y haría desaparecer nombres que se leen. **David, el 30: «arregla».** Sin empezar: pidió no cambiar código hasta que pruebe en el móvil.
 - [ ] **Lo que cambia frente a la 2.13.0,** para que David diga si lo echa de menos: el animal que asoma en fantasma en una jaula cerrada casi no se distingue sobre la hierba nueva; los pósteres de la tienda ya no se desenrollan y la cruz de la
   clínica no late por dentro (decidido el 28); el tablón de la comunidad se abre al tocarlo, no al llegar andando. No falta ningún gancho, aviso ni acción de las pruebas de la 2.13.0.
 
 ### Tienda con peanas vacías (pedido por David el 2026-12-30)
 
-- **Hecho en el código; falta que David lo vea.** Lo que ya está completo no sale, y al comprar el último su peana se vacía en el momento. Cómo queda, en la [spec](superpowers/specs/2026-12-25-sin-leer-design.md) › «Peanas vacías».
+- **Hecho en el código y aprobado por David el 30** con las capturas, también con las siete peanas vacías: se queda así, sin adorno. Lo que ya está completo no sale, y al comprar el último su peana se vacía en el momento. Cómo queda, en la [spec](superpowers/specs/2026-12-25-sin-leer-design.md) › «Peanas vacías».
 - **A confirmar por David:** con todo comprado, el tendero saluda con «¡Ya no caben más!»; y si se borra de los 18 idiomas el texto AGOTADO, que ya no usa nadie.
 - **Pruebas de juego sin lanzar** (el navegador lo usaba otro proyecto): `tienda3d` y `polish`, cambiadas, y las vecinas `shop`, `sin-leer`, `luna`, `retoques-213` y `textos-caben`. **Sin hacer:** las capturas de la tienda a 780×360 y 568×320.
 - **Los cinco fallos apuntados** (caballo malito, lección de montar, cura y limpieza al cambiar el tamaño, estadísticas y la mano) ya estaban arreglados desde el 26 y el 29; repasados en el código y con sus unitarias. Su prueba de juego, `arreglos-214`, la pasó GitHub el 29 (5 de 5).
@@ -149,7 +149,7 @@ Jugando la copia de prueba. Pruebas: `penGrid`, `tapada`, `zooPlan`, `penSigns`,
 
 Pasadas de una en una sobre `cfdc659`: `tienda3d`, `polish`, `shop`, `sin-leer`, `luna`, `retoques-213`, `acuario`, `visitantes3d`, `david-s25` y `textos-caben` (español en las tres medidas; árabe, en baja). Tres fallos salieron con los gráficos perdidos (`WebGL Context lost`) y pasan repetidos solos. Capturas de la tienda en el repo privado, `art-work/revision-2026-12-30/tienda/`.
 
-- [ ] **La prueba «casi todo comprado» de `tienda3d` falla siempre (780×360 y 568×320), y el fallo es de la prueba, no del juego.** Tras tocar una peana vacía mira a los 1,5 s fijos, cuando la cuidadora aún pasa andando por delante del panda; al pararse no se le ofrece nada. Arreglo propuesto, sin aplicar hasta contárselo a David: esperar a que se pare. Con una copia que lo hace, pasa entera en los dos tamaños.
+- [ ] **La prueba «casi todo comprado» de `tienda3d` falla siempre (780×360 y 568×320), y el fallo es de la prueba, no del juego.** Tras tocar una peana vacía mira a los 1,5 s fijos, cuando la cuidadora aún pasa andando por delante del panda; al pararse no se le ofrece nada. Arreglo: esperar a que se pare. **David, el 30: «ok».** Sin aplicar todavía: pidió no cambiar código hasta que pruebe en el móvil. Con una copia que lo hace, pasa entera en los dos tamaños.
 
 ### Medidor de botones tapados (2026-12-29)
 
@@ -174,7 +174,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 
 **Bloque 1 · Bocas y velo, con Blender** (2026-12-28)
 - **Hecho el 2026-12-29 y aprobado por David:** las cuatro bocas, el velo y los dos niños (`duo3-nina` y `duo3-nino`), con todas sus hojas importadas, y el paso de 26 a 28 en el código. **Falta:** verlos en el juego, las pruebas de juego y medir en el A52. Detalles en la [spec de visitantes](superpowers/specs/2026-12-25-visitantes-3d-design.md) › «Cambios del 2026-12-29».
-- **Hecho el 2026-12-30:** `duo3-nina` con diadema lila y los pendientes en la oreja, y `trio-mujer` con el pendiente en la oreja, con todas sus hojas importadas. **Falta:** que David vea a `trio-mujer`. Lámina 11 y capturas en el repo privado, `art-work/visitantes-3d/cambios/` y `en-el-juego/`.
+- **Hecho el 2026-12-30:** `duo3-nina` con diadema lila y los pendientes en la oreja, y `trio-mujer` con el pendiente en la oreja, con todas sus hojas importadas. `trio-mujer`, **aprobada por David el 30**. Lámina 11 y capturas en el repo privado, `art-work/visitantes-3d/cambios/` y `en-el-juego/`.
 - Cuatro muñecos tienen solo una raya por boca (`boca="cerrada"` en `visitantes_juego.py`): `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`. Ponerles la misma que al resto de niños y hombres (`"sonrisa"`), y volver a sacar todas sus hojas, también de la mano y a caballo.
 - **Dos niños visitantes más, que van juntos por el zoo** (David, 28): pasan de 26 a 28. Mismo estilo que los demás, boca incluida; lámina para David antes de ponerlos. Repasar la memoria, las pruebas que cuentan 26 y la spec de visitantes.
 - `laila`: que no asome piel por detrás del borde del velo; de paso, quitar las motitas oscuras de debajo de la barbilla.
