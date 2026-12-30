@@ -62,6 +62,14 @@ export interface ParkWater extends ImageInfo {
   py?: number;
 }
 
+/** El tablero con el mapa llama la atención con un saltito cada pocos segundos, solo si ella está cerca: es el único mueble que se mueve así. */
+const HOP = { every: 3500, ms: 450, px: 4, near: 90 };
+/** Cuánto se levanta ahora (px). `away`: a cuánto está la cuidadora. */
+export function boardHop(time: number, away: number): number {
+  const t = time % HOP.every;
+  return away > HOP.near || t > HOP.ms ? 0 : HOP.px * Math.sin((t / HOP.ms) * Math.PI);
+}
+
 /** Una tela al viento: sus dibujos, que se repiten sin salto, y cuánto dura cada uno. */
 export interface ParkWave {
   p: string[];

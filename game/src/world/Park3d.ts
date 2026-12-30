@@ -2,8 +2,9 @@ import * as Phaser from 'phaser';
 import { artUrl, park3d, park3dKey } from '../art/art';
 import { depthForY, FLAT_DEPTH } from '../core/depth';
 import type { Rect } from '../core/interaction';
-import { cellsNear, gateOpen, type Park3dArt, type ParkSpot, type ParkWave } from '../core/park3d';
+import { boardHop, cellsNear, gateOpen, type Park3dArt, type ParkSpot, type ParkWave } from '../core/park3d';
 import { windAt } from '../core/parkWind';
+import { MAP_BOARD } from '../core/penSigns';
 import { smoothOnce } from '../core/leon3d';
 import { SheetUse } from '../core/sheetUse';
 import { PENS, isPenId, type PenId } from '../data/pens';
@@ -93,6 +94,7 @@ export class Park3d {
   private readonly shownChunks = new Map<number, Phaser.GameObjects.Image | null>();
   private shownCells = new Set<number>();
   private readonly gates: Gate[] = [];
+  private readonly boards: { image: Phaser.GameObjects.Image; spot: ParkSpot }[] = [];
   /** Por cuadro, lo que mueve el viento y lo que flota. */
   private readonly moving: { image: Phaser.GameObjects.Image; lean: number; floats: boolean; turns: number; waves: ParkWave | null; y: number }[][];
   private readonly alive: ParkAlive | null = null;
@@ -131,6 +133,8 @@ export class Park3d {
     this.showCells(new Set(cellsNear(view, this.grid, PIECE_REACH)));
     this.alive?.update(time, view);
     if (this.alive && !this.alive.still) this.sway(time);
+    // Con «reducir movimiento», los tableros tampoco saltan.
+    if (!this.alive?.still) for (const { image, spot } of this.boards) image.setY(spot.y - boardHop(time, Math.hypot(keeper.x - spot.x, keeper.y - spot.y)));
     for (const gate of this.gates) {
       const pen = gate.spot.de;
       const open = pen !== undefined && isPenId(pen) && isOpen(pen) && gateOpen(gate.spot, [keeper]);
@@ -225,6 +229,7 @@ export class Park3d {
     if (spot.t) layFlat(image).setDepth(FLAT_DEPTH);
     else standUp(image, spot.y).setDepth(depthForY(spot.d ?? spot.y));
     if (spot.rol === 'puerta' && spot.abierta) this.gates.push({ image, spot, open: false });
+    if (spot.p === MAP_BOARD) this.boards.push({ image, spot });
     this.keep(spot, image);
     const floats = this.park.vivo?.flota.includes(spot.p) ?? false;
     const lean = this.park.vivo?.dobla[spot.p] ?? 0;

@@ -107,7 +107,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       demás; los animalitos del agua nadan o flotan de verdad; la cascada cae sin parar, con espuma. Muestras hechas el 2026-12-25; falta que David las vea y medirlo en el móvil.
 - [ ] **Pasar el juego a la vista B, antes de poner piezas:** posiciones, toques, joystick, cámara y pruebas. Las partidas viejas siguen valiendo. El cómo, en `2026-12-25-parque-3d-design.md`.
 - [x] **Parque nuevo, tres láminas para David antes de construir:** entrada con arco y puente, plaza y una jaula con su rincón. Hechas el 2026-12-25 con la vista A (repo privado, `art-work/parque-3d/laminas/estilo-*.png`); falta que David las vea.
-- [x] (Hecho el 2026-12-29; falta el saltito al acercarse.) **Tableros con el mapa** (idea de David, 2026-12-25): repartidos por caminos alejados entre sí, para el niño que no ve el icono de arriba. Al tocarlos sale
+- [x] (Hecho el 2026-12-29; el saltito al acercarse, el 30.) **Tableros con el mapa** (idea de David, 2026-12-25): repartidos por caminos alejados entre sí, para el niño que no ve el icono de arriba. Al tocarlos sale
       **el mismo mapa que con el botón**, sin añadirle nada. Con sus estadísticas.
 - [x] (Hecho el 2026-12-26, falta que David lo vea: es la cabeza.) **El mapa, con el diseño nuevo del parque**, y en él la cuidadora nueva en pequeño (la cabeza o algo de cuerpo) en vez de la muñequita de ahora, para saber
       dónde está el niño.

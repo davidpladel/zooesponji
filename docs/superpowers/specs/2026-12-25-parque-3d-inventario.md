@@ -308,7 +308,7 @@ El aviso `plan-opened` lleva de dónde viene; cambian su traducción y su prueba
 **Pruebas:** una por cada caso de la tabla y una por cada tablero, con su nombre en las estadísticas.
 
 **Cómo quedó (2026-12-29):** se tocan los cuatro y abren el mapa, en el zoo grande con la vista nueva (`readMapBoards` en `core/penSigns.ts`). Los nombres salen de en qué punta del parque está cada uno.
-Pruebas en `penSigns.test.ts`, `analyticsEvents.test.ts` y `david-s25.spec.ts`. **Falta** el saltito cuando la cuidadora está cerca, que no se ha hecho.
+Pruebas en `penSigns.test.ts`, `analyticsEvents.test.ts` y `david-s25.spec.ts`. El saltito cuando la cuidadora está cerca (`boardHop`, en `core/park3d.ts`), hecho el 2026-12-30: 4 px cada 3,5 segundos, y ninguno con «reducir movimiento».
 
 ### El mapa, al día con el parque
 

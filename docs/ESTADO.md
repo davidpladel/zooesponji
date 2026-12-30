@@ -125,15 +125,15 @@ Primera medida, en un S25 (2026-12-29): arrancó, sin perder los gráficos; la a
 
 ### Lo que vio David en el S25 (2026-12-29)
 
-Jugando la copia de prueba. Pruebas: `penGrid`, `tapada`, `zooPlan`, `penSigns`, `analyticsEvents` y, de juego, `david-s25`. Capturas de antes y después en el repo privado, `art-work/revision-2026-12-29/david-s25/`. **Falta que David lo vea.**
+Jugando la copia de prueba. Pruebas: `penGrid`, `tapada`, `zooPlan`, `penSigns`, `signs`, `park3d`, `analyticsEvents` y, de juego, `david-s25`. Capturas de antes y después en el repo privado, `art-work/revision-2026-12-29/david-s25/`. **Falta que David lo vea.**
 
 - [x] **Jaulas cerradas en las que se medio entraba:** la puerta era camino siempre. Ahora, con el candado, no se pisa ni a pie ni a caballo, en ningún recinto.
 - [x] **Patitas que no se veían:** ahora son las corales con borde marrón, las del bocadillo, algo más grandes.
 - [x] **Metida en las rocas:** se cierran por regla general las casillas donde un dibujo la taparía más de la mitad (`game/README.md` › El zoo grande). En las jaulas tampoco entran ahí los animales.
-- [x] **Tableros con el mapa:** se tocan y lo abren. Falta el saltito que da el tablero al acercarse, del inventario.
+- [x] **Tableros con el mapa:** se tocan y lo abren. Con la cuidadora cerca dan un saltito cada pocos segundos; con «reducir movimiento», no.
 - [x] **Tocar caminos en el mapa:** con margen para el dedo; en el césped, al camino más cercano.
 - [ ] **«Todo comprado» con jaulas cerradas: sin reproducir.** Partida nueva y dos viejas con 20.000 monedas: la tienda vende con su precio, el mapa pone los candados y el libro abre bien. Preguntar a David en qué pantalla lo vio.
-- [ ] **El precio de una jaula queda tapado por el contador de monedas** al pasar por debajo. Pasa con cualquier cartel del parque que caiga en esa esquina; no se ha tocado.
+- [x] **El precio de una jaula asomaba bajo el contador de monedas:** el cartel del parque que toca el contador no se ve mientras pasa por debajo; al salir, vuelve.
 - [ ] **Lo que cambia frente a la 2.13.0,** para que David diga si lo echa de menos: el animal que asoma en fantasma en una jaula cerrada casi no se distingue sobre la hierba nueva; los pósteres de la tienda ya no se desenrollan y la cruz de la
   clínica no late por dentro (decidido el 28); el tablón de la comunidad se abre al tocarlo, no al llegar andando. No falta ningún gancho, aviso ni acción de las pruebas de la 2.13.0.
 

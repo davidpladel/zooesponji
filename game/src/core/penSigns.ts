@@ -73,7 +73,7 @@ export function readSigns(map: TiledMap, park: Pick<Park3dArt, 'puestos' | 'piez
   });
 }
 
-const MAP_BOARD = 'tablero_mapa';
+export const MAP_BOARD = 'tablero_mapa';
 
 /** Los tableros con el mapa, donde los puso Blender: uno en cada punta del parque, y de ahí su nombre. Con el parque de siempre no hay. */
 export function readMapBoards(park: Pick<Park3dArt, 'puestos' | 'piezas' | 'porPx'> | null, mapWidth: number, mapHeight: number): MapBoard[] {

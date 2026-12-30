@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '../../src/art/manifest';
-import { cellsNear, gateOpen, parsePark3d } from '../../src/core/park3d';
+import { boardHop, cellsNear, gateOpen, parsePark3d } from '../../src/core/park3d';
 import { alongLine, swimAt, windAt, WIND_MAX } from '../../src/core/parkWind';
 import { ANIMAL_IDS } from '../../src/data/animals';
 
@@ -133,5 +133,21 @@ describe('la puerta se abre a quien la cruza', () => {
     expect(gateOpen(gate, [{ x: 608, y: 500 }])).toBe(false);
     expect(gateOpen(gate, [{ x: 650, y: 568 }])).toBe(false);
     expect(gateOpen(gate, [])).toBe(false);
+  });
+});
+
+describe('el tablero con el mapa da un saltito para llamarla', () => {
+  const heights = (away: number) => Array.from({ length: 700 }, (_, i) => boardHop(i * 10, away));
+
+  it('cerca, salta un poco cada pocos segundos y casi todo el rato está quieto', () => {
+    const near = heights(40);
+    expect(Math.max(...near)).toBeGreaterThan(3);
+    expect(Math.max(...near)).toBeLessThanOrEqual(4);
+    expect(Math.min(...near)).toBeGreaterThanOrEqual(0);
+    expect(near.filter((h) => h === 0).length).toBeGreaterThan(near.length * 0.8);
+  });
+
+  it('lejos, quieto', () => {
+    expect(Math.max(...heights(200))).toBe(0);
   });
 });
