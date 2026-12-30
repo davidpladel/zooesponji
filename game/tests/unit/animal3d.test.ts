@@ -279,9 +279,9 @@ describe('leones malitos en 3D (sanos, llevan su código propio)', () => {
   });
 });
 
-it('al arrancar no se cargan las hojas de malito de los leones: se piden al hacer falta', () => {
-  expect(['leon-paseo', 'leona-comida', 'cuidadora-parque'].every(atStart3d)).toBe(true);
-  expect(['leon-cuidado', 'leona-cuidado', 'cabra-paseo', 'cabra-gordi-comida'].some(atStart3d)).toBe(false);
+it('al arrancar no se cargan las hojas de malito ni las de comer de los leones: se piden al hacer falta', () => {
+  expect(['leon-paseo', 'leona-paseo', 'cuidadora-parque'].every(atStart3d)).toBe(true);
+  expect(['leon-comida', 'leona-comida', 'leon-cuidado', 'leona-cuidado', 'cabra-paseo', 'cabra-gordi-comida'].some(atStart3d)).toBe(false);
 });
 
 describe('panteras en 3D', () => {

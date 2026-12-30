@@ -100,10 +100,33 @@ export const sfx = new AudioSystem(() => {
   }
 });
 
-/** Encola los audios en el loader (ogg para efectos; música en ogg + mp3, Phaser elige). */
+/** Lo que Phaser usa donde hay Web Audio (el móvil, siempre): abre un audio por su cuenta. */
+type Decoder = Phaser.Sound.BaseSoundManager & { decodeAudio?(key: string, data: ArrayBuffer): void };
+
+/** Encola los efectos en el loader. La música no: tarda en abrirse y retrasaría la portada (`loadMusic`). Sin Web Audio, sí. */
 export function queueAudio(scene: Phaser.Scene): void {
   for (const id of SOUND_IDS) scene.load.audio(soundKey(id), [withVersion(soundFile(id))]);
-  scene.load.audio(MUSIC_KEY, [withVersion('audio/music.ogg'), withVersion('audio/music.mp3')]);
+  if (!(scene.sound as Decoder).decodeAudio) scene.load.audio(MUSIC_KEY, [withVersion('audio/music.ogg'), withVersion('audio/music.mp3')]);
+}
+
+/** Con la portada ya puesta: trae la música y, si toca, la pone. Si falla, se juega sin ella. */
+export async function loadMusic(game: Phaser.Game, audio: AudioSystem = sfx): Promise<void> {
+  const sound = game.sound as Decoder;
+  if (!sound.decodeAudio || game.cache.audio.exists(MUSIC_KEY)) return;
+  try {
+    const answer = await fetch(withVersion(`audio/music.${game.device.audio.ogg ? 'ogg' : 'mp3'}`));
+    if (!answer.ok) return;
+    const data = await answer.arrayBuffer();
+    const ready = (key: string): void => {
+      if (key !== MUSIC_KEY) return;
+      sound.off('decoded', ready);
+      audio.attach(phaserBackend(game));
+    };
+    sound.on('decoded', ready);
+    sound.decodeAudio(MUSIC_KEY, data);
+  } catch {
+    // Sin música antes que un error.
+  }
 }
 
 export function phaserBackend(game: Phaser.Game): SoundBackend {

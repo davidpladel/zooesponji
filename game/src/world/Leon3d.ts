@@ -130,13 +130,15 @@ export function headingOf(base: Phaser.GameObjects.Sprite): () => Facing8 {
   };
 }
 
-/** Lo viste ya, si su hoja llegó al arrancar; si falló, en cuanto llegue. Falso si el arte no la trae: se queda con el de siempre. */
+/** Lo viste ya, si su hoja está; si no, en cuanto llegue. Falso si el arte no la trae: se queda con el de siempre. */
 function dressWhenReady(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, kind: LionKind, sheet: LionSheet, next: Parameters<typeof dress>[4], place: Parameters<typeof dress>[5]): boolean {
   const [sheets, frames] = sheetsOf(kind, sheet);
-  if (dress(scene, base, sheets, frames, next, place)) return true;
   const has = getArt()?.dibujos3d[sheets[0]!]?.frames;
-  if (!has || !frames.every((name) => has.includes(name))) return false;
-  void holdUntil(scene, base, [sheets[0]!]).then((ok) => {
+  // Suya desde ya, aunque esté: las de comer se sueltan cuando no las usa nadie.
+  const held = has ? holdUntil(scene, base, [sheets[0]!]) : null;
+  if (dress(scene, base, sheets, frames, next, place)) return true;
+  if (!held || !frames.every((name) => has!.includes(name))) return false;
+  void held.then((ok) => {
     if (ok) dress(scene, base, sheets, frames, next, place);
   });
   return true;

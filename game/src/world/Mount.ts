@@ -64,7 +64,7 @@ export class Mount implements Walker {
     who: string | null = null,
   ) {
     this.horse = createAnimal(scene, 'caballo', x, y, look, null);
-    if (piece && getArt()?.caballos?.[piece] && this.horse.object instanceof Phaser.GameObjects.Sprite) {
+    if (piece && scene.textures.exists(horseArtKey(piece)) && this.horse.object instanceof Phaser.GameObjects.Sprite) {
       this.drawn = standUp(scene.add.sprite(x, y, horseArtKey(piece))).setOrigin(0.5, MOUNTED_ORIGIN_Y).setVisible(false);
       scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.sync);
       scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.stopSync);

@@ -528,7 +528,7 @@ export class BookScene extends Phaser.Scene {
       obj = this.add.sprite(x, y, ART_KEYS.keeper, idleFrame('down'));
     } else if (pic.kind === 'logo' && this.textures.exists('logo')) {
       obj = this.add.image(x, y, 'logo');
-    } else if (art && pic.kind === 'gate' && art.props['park-gate']) {
+    } else if (art && pic.kind === 'gate' && this.textures.exists(propKey('park-gate'))) {
       obj = this.add.image(x, y, propKey('park-gate'));
     } else {
       const side = Math.min(maxH, maxW) * 0.8;

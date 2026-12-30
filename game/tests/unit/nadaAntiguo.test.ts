@@ -234,6 +234,24 @@ describe('al comer, en el baño, en la camilla y al curarlo', () => {
     expect(seen(scene).sheet).toBeGreaterThan(0);
   });
 
+  it('la hoja de comer del león se suelta al cerrar la ventana; si se abre otra enseguida, no se le va de debajo', async () => {
+    const scene = newScene();
+    scene.putStands();
+    const open = (): any => { const base = portrait(scene, 'leon'); dressMealLion(scene, base, 'leon', () => false); return base; };
+    const first = open();
+    await settle();
+    tick(scene);
+    expect(seen(scene)).toEqual(READY);
+    first.destroy();
+    const second = open();
+    await settle(5000);
+    tick(scene);
+    expect(scene.textures.exists('3d-leon-comida')).toBe(true);
+    second.destroy();
+    await settle(5000);
+    expect(scene.textures.exists('3d-leon-comida')).toBe(false);
+  });
+
   it('al cerrar la ventana a medias deja de pedir', async () => {
     const scene = newScene();
     net.ok = false;
