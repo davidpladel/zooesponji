@@ -111,7 +111,7 @@ Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de
 
 ### Por ver en el A52
 
-**Copia de prueba preparada el 2026-12-29** («Zoo PRUEBA», `npm run apk:prueba`; `game/README.md` › Copia de prueba para el móvil). Falta instalarla con David delante y pasar `medir-movil.ps1`: en el A52 no se ha podido todavía. No lleva tablón.
+**Copia de prueba preparada el 2026-12-29 y rehecha el 30 a las 05:22** (código de `cfdc659`: lo del S25, las peanas vacías y las dos visitantas nuevas; la anterior, al lado, `zoo-prueba-0353.apk`) («Zoo PRUEBA», `npm run apk:prueba`; `game/README.md` › Copia de prueba para el móvil). Falta instalarla con David delante y pasar `medir-movil.ps1`: en el A52 no se ha podido todavía. No lleva tablón.
 Primera medida, en un S25 (2026-12-29): arrancó, sin perder los gráficos; la app, 505–650 MB, **sin contar la página** (el guion fallaba; corregido, falta repetirla). Por aclarar: al reabrir sin que muera el proceso quedan ventanas viejas vivas (1, 2, 3 y 3).
 
 - [ ] Fluidez y memoria con todo a la vez: visitantes, acuario con los cuatro delfines y paseo largo por todo el zoo (en el PC la página se cerró sola una vez).
@@ -134,6 +134,7 @@ Jugando la copia de prueba. Pruebas: `penGrid`, `tapada`, `zooPlan`, `penSigns`,
 - [x] **Tocar caminos en el mapa:** con margen para el dedo; en el césped, al camino más cercano.
 - [ ] **«Todo comprado» con jaulas cerradas: sin reproducir.** Partida nueva y dos viejas con 20.000 monedas: la tienda vende con su precio, el mapa pone los candados y el libro abre bien. Preguntar a David en qué pantalla lo vio.
 - [x] **El precio de una jaula asomaba bajo el contador de monedas:** el cartel del parque que toca el contador no se ve mientras pasa por debajo; al salir, vuelve.
+- [ ] **El nombre de una jaula («Estanque») asoma a trozos entre el contador y los botones redondos.** No se ha tocado: con la vista nueva ese nombre no es un cartel de los que lleva la regla (`placeSign`), va pintado con su poste (`Park3d.label`) y se ordena con lo demás del parque. Añadir las cajas de los botones no lo arregla: habría que llevar también los nombres a la regla y decidir si se quitan enteros o se transparentan, porque la zona de los botones es grande y haría desaparecer nombres que se leen.
 - [ ] **Lo que cambia frente a la 2.13.0,** para que David diga si lo echa de menos: el animal que asoma en fantasma en una jaula cerrada casi no se distingue sobre la hierba nueva; los pósteres de la tienda ya no se desenrollan y la cruz de la
   clínica no late por dentro (decidido el 28); el tablón de la comunidad se abre al tocarlo, no al llegar andando. No falta ningún gancho, aviso ni acción de las pruebas de la 2.13.0.
 
@@ -143,6 +144,12 @@ Jugando la copia de prueba. Pruebas: `penGrid`, `tapada`, `zooPlan`, `penSigns`,
 - **A confirmar por David:** con todo comprado, el tendero saluda con «¡Ya no caben más!»; y si se borra de los 18 idiomas el texto AGOTADO, que ya no usa nadie.
 - **Pruebas de juego sin lanzar** (el navegador lo usaba otro proyecto): `tienda3d` y `polish`, cambiadas, y las vecinas `shop`, `sin-leer`, `luna`, `retoques-213` y `textos-caben`. **Sin hacer:** las capturas de la tienda a 780×360 y 568×320.
 - **Los cinco fallos apuntados** (caballo malito, lección de montar, cura y limpieza al cambiar el tamaño, estadísticas y la mano) ya estaban arreglados desde el 26 y el 29; repasados en el código y con sus unitarias. Su prueba de juego, `arreglos-214`, la pasó GitHub el 29 (5 de 5).
+
+### Pruebas de juego de la noche del 29 al 30
+
+Pasadas de una en una sobre `cfdc659`: `tienda3d`, `polish`, `shop`, `sin-leer`, `luna`, `retoques-213`, `acuario`, `visitantes3d`, `david-s25` y `textos-caben` (español en las tres medidas; árabe, en baja). Tres fallos salieron con los gráficos perdidos (`WebGL Context lost`) y pasan repetidos solos. Capturas de la tienda en el repo privado, `art-work/revision-2026-12-30/tienda/`.
+
+- [ ] **La prueba «casi todo comprado» de `tienda3d` falla siempre (780×360 y 568×320), y el fallo es de la prueba, no del juego.** Tras tocar una peana vacía mira a los 1,5 s fijos, cuando la cuidadora aún pasa andando por delante del panda; al pararse no se le ofrece nada. Arreglo propuesto, sin aplicar hasta contárselo a David: esperar a que se pare. Con una copia que lo hace, pasa entera en los dos tamaños.
 
 ### Medidor de botones tapados (2026-12-29)
 
