@@ -137,6 +137,13 @@ Jugando la copia de prueba. Pruebas: `penGrid`, `tapada`, `zooPlan`, `penSigns`,
 - [ ] **Lo que cambia frente a la 2.13.0,** para que David diga si lo echa de menos: el animal que asoma en fantasma en una jaula cerrada casi no se distingue sobre la hierba nueva; los pósteres de la tienda ya no se desenrollan y la cruz de la
   clínica no late por dentro (decidido el 28); el tablón de la comunidad se abre al tocarlo, no al llegar andando. No falta ningún gancho, aviso ni acción de las pruebas de la 2.13.0.
 
+### Tienda con peanas vacías (pedido por David el 2026-12-30)
+
+- **Hecho en el código; falta que David lo vea.** Lo que ya está completo no sale, y al comprar el último su peana se vacía en el momento. Cómo queda, en la [spec](superpowers/specs/2026-12-25-sin-leer-design.md) › «Peanas vacías».
+- **A confirmar por David:** con todo comprado, el tendero saluda con «¡Ya no caben más!»; y si se borra de los 18 idiomas el texto AGOTADO, que ya no usa nadie.
+- **Pruebas de juego sin lanzar** (el navegador lo usaba otro proyecto): `tienda3d` y `polish`, cambiadas, y las vecinas `shop`, `sin-leer`, `luna`, `retoques-213` y `textos-caben`. **Sin hacer:** las capturas de la tienda a 780×360 y 568×320.
+- **Los cinco fallos apuntados** (caballo malito, lección de montar, cura y limpieza al cambiar el tamaño, estadísticas y la mano) ya estaban arreglados desde el 26 y el 29; repasados en el código y con sus unitarias. Su prueba de juego, `arreglos-214`, la pasó GitHub el 29 (5 de 5).
+
 ### Medidor de botones tapados (2026-12-29)
 
 Va dentro de `textos-caben` y hace fallar la prueba. Pasado en el PC en español (baja, alargada y tableta) y en árabe (baja): sin fallos de textos ni

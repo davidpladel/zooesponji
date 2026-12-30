@@ -28,7 +28,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       Los objetos del parque sí pueden taparla; los avisos y mensajes del juego, no. Revisarlos todos.
       Visto en el código: precios y nombres de tienda, clínica, acuario y jaulas van en la capa de arriba del todo (10000), también en la vista de siempre, la de Play.
       Hecho el 2026-12-26 con una sola regla para todos (`world/placeSigns.ts`): si tapan a la cuidadora, a Luna o a un animal, se transparentan mientras está detrás. Cambia también lo de siempre. Falta que David lo vea.
-- [ ] **Viento más espectacular** (David, jugando): se ve bien en algunos árboles; añadir banderines u otras cosas que se muevan.
+- [x] (Hecho; aprobado por David el 2026-12-28.) **Viento más espectacular** (David, jugando): se ve bien en algunos árboles; añadir banderines u otras cosas que se muevan.
       Hechos: banderines, estandartes que ondean, molinillos, y árboles y flores que se doblan más. Puestos también en el zoo grande. Aprobado por David el 28.
 - [x] **Pato en la barca de la entrada** (David, 2026-12-25): a su hijo no le gusta. Quitarlo de la barca; los patos, nadando.
       Hecho en el zoo grande: barca vacía en el río y patos nadando.
@@ -45,7 +45,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
       - [x] Silla de montar del establo: en 3D en el zoo grande (la de píxeles, en el mapa de hoy). Cartel del establo: gallina puesta en el del zoo grande.
       - [x] Postes con flechas y dibujos en los cruces del zoo grande, y claros con sus rincones (casa del árbol, campamento, tobogán, molino). Tres cruces se quedan sin poste: no cabe. Falta que David lo vea.
       - [x] Botones de tienda y mapa: con el dibujo del parque nuevo, en rodajas de madera ([menús y libro](../specs/2026-12-26-menus-y-libro-design.md)). Falta que David los vea.
-      - [ ] **Cruz de la clínica: verde con una huella blanca** (decidido por David, 2026-12-25), en la fachada y en todo el juego (`game/src/ui/clinicCross.ts`).
+      - [x] (Hecho también el icono del botón, el 2026-12-29: `CLINIC_ICON` es verde con huella y pasa `guia.test.ts`. Falta que David lo vea.) **Cruz de la clínica: verde con una huella blanca** (decidido por David, 2026-12-25), en la fachada y en todo el juego (`game/src/ui/clinicCross.ts`).
             Hecho el 2026-12-26 en la fachada, la comida, la tienda, el tutorial, el edificio de siempre y el letrero de dentro. **Queda rojo el iconito a píxeles del botón de la clínica**, porque una
             prueba lo exige y David tiene que saberlo antes. Cuando diga que sí, las dos cosas juntas: en `core/guideArt.ts`, un color nuevo en la paleta (`#2e9650`), `CLINIC_ICON` con ese color en
             vez de `l` y una huella blanca; y en `tests/unit/guia.test.ts`, «roja por dentro» pasa a «verde por dentro», mirando el color nuevo en vez de `l`.
@@ -62,21 +62,21 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Cambios de David a las jaulas grandes** (2026-12-26). Leones y patos, aprobados.
       Hechas y puestas en el zoo grande (2026-12-26). **Aprobadas por David** (2026-12-26): `laminas/propuestas/jaula-grande-*.png`.
       - [x] Sabana: menos simétrica, y acacias más altas que las jirafas para que coman de ellas.
-      - [ ] Jirafas: el gesto de comer de lo alto (coger hojas con la lengua y masticar con la cabeza arriba). Dónde cuelgan las ramas, en `repisas.json` → `ramas`.
+      - [x] (Hecho, `17b7569`; aprobado por David el 2026-12-28.) Jirafas: el gesto de comer de lo alto (coger hojas con la lengua y masticar con la cabeza arriba). Dónde cuelgan las ramas, en `repisas.json` → `ramas`.
       - [x] Elefantes: la charca a la izquierda en una jaula y a la derecha en la otra, con formas distintas.
       - [x] Cerdos y ovejas: más cosas.
-      - [ ] Ovejas que suben a la loma y a los fardos: las repisas están medidas; falta el código, y ver cómo se acarician estando arriba.
+      - [x] (Hecho, `599e61e`; aprobado por David el 2026-12-28.) Ovejas que suben a la loma y a los fardos: las repisas están medidas; falta el código, y ver cómo se acarician estando arriba.
       - [x] Caballos: la silla de montar cerca de la entrada, en 3D.
 - [x] **Ojos de los elefantes:** A, confirmado por David tras verlos junto a los A2 (2026-12-26).
 - [ ] **Al crecer el zoo, ningún niño pierde sus avances** (David): monedas, animales, jaulas abiertas y todo lo guardado. Con pruebas que abran partidas de versiones publicadas.
       Pruebas hechas (32 partidas escritas por el código de ocho versiones, y una de la 1.1): pasan con el mapa de hoy y con el nuevo en borrador. Abiertas también dentro del juego con el mapa grande (`mapa-grande.spec.ts`).
 - [ ] **Charca de los elefantes** (David): mucho más grande, para que se mojen dentro.
 - [x] **Ojos de los elefantes** (David): los A, pequeños y dulces. Rehechas las hojas de los cuatro y los dos carteles, y puestos en el juego (2026-12-26).
-- [ ] **Cabras** (David): relieve de montaña para que suban, mirando cómo es en los zoos, y una cueva que parezca una cueva.
+- [x] (Hecho, `2834581`; aprobado por David el 2026-12-28.) **Cabras** (David): relieve de montaña para que suban, mirando cómo es en los zoos, y una cueva que parezca una cueva.
       Dibujadas y montadas en su jaula. Ya suben (zoo grande, apagado): spec `2026-12-25-trepar-y-jugar-design.md`.
-- [ ] **Pandas** (David): bambú y cosas para jugar y subirse, mirando cómo son sus jaulas en los zoos.
+- [x] (Hecho, `2834581` y `c399fdc`; aprobado por David el 2026-12-28.) **Pandas** (David): bambú y cosas para jugar y subirse, mirando cómo son sus jaulas en los zoos.
       Dibujadas y montadas en su jaula. Ya suben a las tarimas, cruzan el tronco, se columpian y empujan la pelota. Misma spec.
-- [ ] **Cascadas de panteras y pingüinos** (David): quedan feas; mejor agua. La de las panteras acaba en un río, no en un charquito; la de los pingüinos empieza raro por arriba.
+- [x] (Hecho, en el zoo grande; aprobadas por David el 2026-12-28.) **Cascadas de panteras y pingüinos** (David): quedan feas; mejor agua. La de las panteras acaba en un río, no en un charquito; la de los pingüinos empieza raro por arriba.
       Agua rehecha y dos bocetos en movimiento (2026-12-25); riscos dibujados y agua con espuma. Hechos también el final del río, que se mete en una roca, y el tobogán, mayor y hasta el agua. Falta que David los vea.
       La puerta y el cartel, donde están. Dibujado y simulado con los cinco el 2026-12-25; falta ponerlo en el juego.
 - [ ] **Originales de Blender:** script y `.blend` de cada animal (hechos los 53) y de cada pieza del parque. Volver a sacar los de lo que cambie.
@@ -119,7 +119,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 - [ ] **Parque nuevo, recintos:** todas las jaulas con el mismo estilo. En el establo, que los caballos no tapen a las gallinas en la puerta.
   - [x] Dibujadas y montadas las doce por dentro (2026-12-25), fuera del juego. Falta que David las vea.
   - [ ] Elefantes: que se bañen en la charca grande, de uno en uno. Chapotear y revolcarse ya están dibujados; falta que usen esa charca y el agua de delante que les tape las patas.
-  - [ ] Cartel de la sabana con jirafa, cebra y gacela (sí de David, 2026-12-28).
+  - [x] (Hecho el 2026-12-29; falta que David lo vea.) Cartel de la sabana con jirafa, cebra y gacela (sí de David, 2026-12-28).
   - [ ] Ponerlas en el juego, después de la vista B («Los recintos por dentro» en `2026-12-25-parque-3d-design.md`).
 - [ ] Foto del zoo entero para el histórico del mapa, al acabar el parque.
 - [x] **Luna, la perrita, en 3D** (2026-12-26): aprobada por David y puesta en el juego ([spec](../specs/2026-12-26-luna-3d-design.md)).
@@ -148,7 +148,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 
 ## Para las pruebas finales
 
-- [ ] **Churro en el baño:** su prueba (`cerdos3d.spec.ts`) falla porque la risa dura un instante y no llega a verla. Que mire sin parar, como la de los
+- [x] (La prueba mira sin parar desde `1914c84` y pasa, `docs/ESTADO.md`. Verlo reír a ojo, con lo de probar en el móvil.) **Churro en el baño:** su prueba (`cerdos3d.spec.ts`) falla porque la risa dura un instante y no llega a verla. Que mire sin parar, como la de los
       elefantes, sin dejar de exigir que se ría. David lo deja para el final (2026-12-25); comprobar también a ojo que se ríe.
 - [ ] Tanda completa de pruebas de juego con todos los animales (lista en el plan, «Tanda final completa»), incluidas limpieza, montar y visitantes.
   - Por la clínica en 3D (2026-12-26), sin pasar con el código nuevo: `cuidados`, `leon3d-malito`, `sasha-malita`, `cruz-enfermo` y `tienda3d` (usa `Room3d`, que ha cambiado un poco). Se cortaron a medias, sin resultado. `clinica3d` sí pasó, sus tres casos, con los dibujos de muestra.
@@ -158,7 +158,7 @@ de gusto, con más detalle, en la spec `2026-12-24-animales-3d-design.md` («Dud
 
 ## Visitantes (David, 2026-12-28)
 
-- [ ] Dos niños más: de 26 a 28. Detalle en `docs/ESTADO.md`, bloque 1.
+- [x] (Hecho y aprobado por David el 2026-12-29, `3450819`.) Dos niños más: de 26 a 28. Detalle en `docs/ESTADO.md`, bloque 1.
 
 ## Cambios de las piezas pequeñas (David, 2026-12-28)
 
@@ -195,25 +195,25 @@ En marcha desde el 2026-12-25, en su propia sesión: specs y planes de carteles 
 - [ ] Visto bueno de David al plan de los arreglos.
 
 **Novedad**
-- [ ] **Carteles de los recintos y de zona:** al tocarlos se abren las páginas del libro de sus animales, con su recuento. Falta también el cartel del acuario. **Aprobado el 2026-12-28:** el del acuario, junto a la puerta.
-- [ ] **Libro sin números de página** en ningún sitio (David, 2026-12-28).
+- [x] (Hecho el 2026-12-29, `83ac04b`, con el del acuario; falta que David lo vea.) **Carteles de los recintos y de zona:** al tocarlos se abren las páginas del libro de sus animales, con su recuento. Falta también el cartel del acuario. **Aprobado el 2026-12-28:** el del acuario, junto a la puerta.
+- [x] (Hecho el 2026-12-29, `83ac04b`; falta que David lo vea.) **Libro sin números de página** en ningún sitio (David, 2026-12-28).
 
 **Fallos**
 - [x] Sasha no se ponía malita nunca. Falta que David la vea.
-- [ ] Los visitantes pueden montar un caballo malito.
-- [ ] Si un caballo se pone malito en la lección de montar, la lección se queda parada.
-- [ ] Al cambiar el tamaño de la ventana, la cura y la limpieza empiezan de cero.
-- [ ] Tres avisos de estadísticas no salen si se cierra la app con el plano, la tienda o el libro abiertos.
+- [x] (Hecho el 2026-12-26, `825f016`; comprobado el 2026-12-30: `Pens.startRides` pide `isRideable`, y pasa `caballoMalito.test.ts`.) Los visitantes pueden montar un caballo malito.
+- [x] (Hecho el 2026-12-26, `825f016`; comprobado el 2026-12-30: durante esa lección se para el reloj de las enfermedades, y pasa `caballoMalito.test.ts`.) Si un caballo se pone malito en la lección de montar, la lección se queda parada.
+- [x] (Hecho el 2026-12-26, `f0da5ad`; comprobado el 2026-12-30: pasa `cuidadosTamano.test.ts`.) Al cambiar el tamaño de la ventana, la cura y la limpieza empiezan de cero.
+- [x] (Hecho el 2026-12-26, `b4a918a`; comprobado el 2026-12-30: salen al volver a abrir el juego, y pasan `openWindows` y `analyticsEvents`.) Tres avisos de estadísticas no salen si se cierra la app con el plano, la tienda o el libro abiertos.
 - [ ] Pruebas que a veces fallan: `zoo-grande` («sin comprar las ovejas…») y `cuidados` («comer con un malito…»): repetirlas con el PC libre.
 
 **Manejo, para quien no lee**
-- [ ] La mano sigue señalando el botón de la tienda cuando ya hay huellas.
-- [ ] Animales que se paran al acercarse la cuidadora, para poder tocarlos.
-- [ ] El acuario no sale en la tienda hasta casi el final.
+- [x] (Hecho el 2026-12-29, `2335658`; comprobado el 2026-12-30: con huellas, la mano va a la siguiente; si no se ve ninguna, al botón, que las vuelve a sacar. Pasa `sinLeer.test.ts`. Falta que David lo vea.) La mano sigue señalando el botón de la tienda cuando ya hay huellas.
+- [x] (Hecho el 2026-12-29, `2335658`; falta que David lo vea.) Animales que se paran al acercarse la cuidadora, para poder tocarlos.
+- [x] (Hecho el 2026-12-29 con las siete peanas, `ad4beea`: quien ahorra 2.000 monedas lo ve. Falta que David lo vea.) El acuario no sale en la tienda hasta casi el final.
 - [ ] El tablón no se entiende sin leer.
-- [ ] El «Tienes 1 de 5» de la tienda no se entiende sin leer.
-- [ ] No se ve adónde va el animal recién comprado.
-- [ ] El contador de monedas se confunde con lo que tiene detrás.
+- [x] (Hecho el 2026-12-29 con las huellitas, `2335658`; falta que David lo vea.) El «Tienes 1 de 5» de la tienda no se entiende sin leer.
+- [x] (Hecho: al salir de la tienda se abre el mapa y parpadea su recinto, `mapa-compra.spec.ts`; falta que David lo vea.) No se ve adónde va el animal recién comprado.
+- [x] (Hecho: lleva fondo, `a81fa47`, y los precios del parque no asoman debajo, `3568fca`; falta que David lo vea.) El contador de monedas se confunde con lo que tiene detrás.
 
 **Para sacarla:** los pasos están en su lista. Decidir antes si el 3D entra en la 2.14.0 o en otra versión.
 
@@ -236,7 +236,7 @@ Pedido por David el 29: «lo vital es no perder la partida anterior guardada o p
 - [x] **Un solo dato malo** ya no tira la partida: se usa la copia o se salva dato a dato. Lo dañado se guarda aparte y no se pisa.
 - [x] **Si no se puede guardar,** se reintenta solo, y hay dos copias en dos sitios del móvil.
 - [x] Contador de monedas descomunal, y pruebas con páginas reales del libro, compras recién hechas y cada cantidad de animales.
-- [ ] Lanzar `guardado.spec.ts` (guardar y reabrir, también en el zoo grande) en la tanda final.
+- [x] (Pasada el 2026-12-29, `docs/ESTADO.md` › Tanda entera.) Lanzar `guardado.spec.ts` (guardar y reabrir, también en el zoo grande) en la tanda final.
 - [ ] Probarlo en el A52: [pasos](2026-12-29-guardado-seguro.md).
 - [x] **La copia automática de Google se queda encendida** (David, 2026-12-29).
 - [ ] **Cambiar la página de privacidad** (David, 2026-12-29), en la web y dentro del juego, en español e inglés, con la 2.14.0: hoy dice que la partida se borra al desinstalar. Borrador en la spec.
