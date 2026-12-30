@@ -17,7 +17,8 @@
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <!-- Fondo de la ventana, no de las vistas (`android:background`): ese se estira en cada una. -->
+        <item name="android:windowBackground">@drawable/arranque</item>
         <item name="windowSplashScreenBackground">#58B0F0</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>

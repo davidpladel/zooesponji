@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo primero que se ve al abrir (Android 11 o menos): el azul de la portada y las letras a su tamaño. Nada aquí se estira. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <color android:color="#58B0F0" />
+    </item>
+    <item>
+        <bitmap android:src="@drawable/letras_arranque" android:gravity="center" />
+    </item>
+</layer-list>

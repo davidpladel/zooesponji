@@ -1,6 +1,6 @@
 # Icono de la app a partir del dibujo de ChatGPT (noviembre 2026: el león con la moneda, fondo azul).
 # Genera el icono de Play 512 y los mipmaps de Android (normal, redondo y adaptable: fondo + primer plano).
-# Las pantallas de splash y el león del gráfico de funciones siguen saliendo de make_icon.py.
+# Las letras de la pantalla de arranque y el león del gráfico de funciones siguen saliendo de make_icon.py.
 # El original (1254x1254) está en zooesponji-private/art-work/terminados/icono-app-2026-11.png.
 # Uso (desde game/store):  python icono_app.py <ruta del original>
 import os

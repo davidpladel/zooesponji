@@ -1,5 +1,5 @@
 # Dibuja el león del icono (vectorial propio, con degradados para dar volumen) y genera:
-# icono de Play 512, mipmaps de Android (launcher, round, foreground, background) y pantallas de splash.
+# icono de Play 512, mipmaps de Android (launcher, round, foreground, background) y las letras de la pantalla de arranque.
 # Uso: python make_icon.py   (desde game/store)
 import math
 import os
@@ -8,7 +8,6 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 RES = '../android/app/src/main/res/'
 SPLASH_FONT = 'fonts/Baloo2.ttf'  # variable; se fija el peso 800
-SKY = (88, 176, 240, 255)  # #58B0F0, el cielo de la portada
 S = 2048  # lienzo de trabajo; el león ocupa ~80 %
 C = S // 2
 
@@ -192,6 +191,21 @@ def circle_mask(size):
     return m.resize((size, size), Image.LANCZOS)
 
 
+def letras_arranque():
+    """Las letras de la pantalla de arranque (288 dp de ancho a xxxhdpi, sin fondo): `drawable/arranque.xml` las centra sobre el azul."""
+    ancho = 288 * 4
+    f = ImageFont.truetype(SPLASH_FONT, 180)
+    f.set_variation_by_axes([800])
+    borde = 21
+    x0, y0, x1, y1 = f.getbbox('Zoo Esponji', stroke_width=borde)
+    im = Image.new('RGBA', (x1 - x0 + 4, y1 - y0 + 4), (138, 59, 18, 0))
+    ImageDraw.Draw(im).text((2 - x0, 2 - y0), 'Zoo Esponji', font=f, fill=(255, 210, 60), stroke_width=borde, stroke_fill=(138, 59, 18))
+    im = im.resize((ancho, round(im.height * ancho / im.width)), Image.LANCZOS)
+    d = RES + 'drawable-xxxhdpi/'
+    os.makedirs(d, exist_ok=True)
+    im.save(d + 'letras_arranque.png', optimize=True)
+
+
 def main():
     lion_img = to_img(lion())
     lion_img.save('out/leon-icono-master.png')
@@ -215,25 +229,7 @@ def main():
         rnd.putalpha(circle_mask(ic_size))
         rnd.save(d + 'ic_launcher_round.png')
 
-    # Splash: azul cielo de la portada + león + título
-    def splash(w, h, path):
-        im = Image.new('RGBA', (w, h), SKY)
-        side = int(min(w, h) * 0.56)
-        canvas = Image.new('RGBA', (side, side), (0, 0, 0, 0))
-        place(canvas, lion_img, 0.96)
-        im.alpha_composite(canvas, ((w - side) // 2, int(h * 0.5 - side * 0.66)))
-        d = ImageDraw.Draw(im)
-        f = ImageFont.truetype(SPLASH_FONT, int(min(w, h) * 0.12))
-        f.set_variation_by_axes([800])
-        d.text((w / 2, h * 0.5 + side * 0.6), 'Zoo Esponji', font=f, fill=(255, 210, 60), anchor='mm',
-               stroke_width=max(2, int(min(w, h) * 0.014)), stroke_fill=(138, 59, 18))
-        im.convert('RGB').save(path)
-
-    for dirname in os.listdir(RES):
-        p = RES + dirname + '/splash.png'
-        if dirname.startswith('drawable') and os.path.exists(p):
-            w, h = Image.open(p).size
-            splash(w, h, p)
+    letras_arranque()
     print('ok')
 
 
