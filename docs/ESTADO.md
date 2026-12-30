@@ -114,6 +114,15 @@ Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de
 **Copia de prueba preparada el 2026-12-29 y rehecha el 30 a las 05:22** (código de `cfdc659`: lo del S25, las peanas vacías y las dos visitantas nuevas; la anterior, al lado, `zoo-prueba-0353.apk`) («Zoo PRUEBA», `npm run apk:prueba`; `game/README.md` › Copia de prueba para el móvil). Falta instalarla con David delante y pasar `medir-movil.ps1`: en el A52 no se ha podido todavía. No lleva tablón.
 Primera medida, en un S25 (2026-12-29): arrancó, sin perder los gráficos; la app, 505–650 MB, **sin contar la página** (el guion fallaba; corregido, falta repetirla). Por aclarar: al reabrir sin que muera el proceso quedan ventanas viejas vivas (1, 2, 3 y 3).
 
+Segunda medida, en un Redmi Note 8T (Android 11, 3,6 GB; 2026-12-30), con la misma copia:
+
+- App y página juntas, 715–801 MB jugando, con 850–1.045 MB libres en el móvil. No crece al entrar y salir de tienda, clínica y acuario.
+- Android no apunta ningún cierre por fallo ni por falta de memoria en toda la sesión: los que hay son de la limpieza de MIUI con la app en segundo plano (`OneKeyClean`, `SwipeUpClean`, `cch-empty`).
+- **El registro se cortó a las 10:04**, sin saber por qué. Gráficos perdidos: ninguno hasta ahí ni desde las 10:12:39 (leído del móvil); entre medias (compras, tienda, clínica y acuario) no se sabe. El «0» del informe no cubre ese rato.
+- Al salir del juego y volver sin que muera el proceso quedan páginas viejas vivas (hasta 4 con una sola ventana). Se van al cerrarla desde recientes. Sin mirar en el código.
+- Orden: se compró todo durante el paseo, así que «Tras el paseo» no vale como medida antes de comprar. «Al arrancar» tampoco es un arranque limpio, y la primera reapertura quedó sin medir.
+- [ ] El guion tiene que avisar si el registro se corta a medias, y seguir copiándolo.
+
 - [ ] Fluidez y memoria con todo a la vez: visitantes, acuario con los cuatro delfines y paseo largo por todo el zoo (en el PC la página se cerró sola una vez).
 - [ ] Memoria de los visitantes. Simulada el 29 (24 paseos de 2 minutos, solo sus dibujos, sin caballos): con 28, media de 11 MB y pico de 59; sin los dos niños, 10 y 54. El pico sale cuando coincide mucha gente cerca.
 - [ ] Que los visitantes se distingan, y las rayas de las cebras no parpadeen y las jirafas se vean nítidas.
