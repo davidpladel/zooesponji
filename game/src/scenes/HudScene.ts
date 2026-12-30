@@ -146,6 +146,11 @@ export class HudScene extends Phaser.Scene {
     return this.coins.container.getBounds().right;
   }
 
+  /** Lo que ocupa el contador de monedas en pantalla. */
+  coinBox(): { x: number; y: number; width: number; height: number } {
+    return this.coins.container.getBounds();
+  }
+
   coinsLabel(): string {
     return this.coins.label();
   }

@@ -268,3 +268,66 @@ for (const size of [S25, LOW])
     expect(await aim()).toEqual({ x: door.x * 16 + 8, y: door.y * 16 + 8 });
     expect(errors).toEqual([]);
   });
+
+for (const size of [S25, LOW])
+  test(`${size.width}×${size.height}: el precio de una jaula que pasa por debajo del contador de monedas no asoma; al salir, se vuelve a ver`, async ({ page }) => {
+    const errors = await enter(page, 'vacia', AT_START, size);
+    // La cámara, quieta, con el cartel asomando por la derecha del contador; y después, apartada.
+    const aim = (dx: number) =>
+      page.evaluate(async (away) => {
+        const { scene } = (window as unknown as Lab).__GAME__;
+        const world = scene.getScene('World');
+        const box = (scene.getScene('Hud') as unknown as { coins: { container: Phaser.GameObjects.Container } }).coins.container.getBounds();
+        // El candado con su precio: el primero que se ve.
+        const sign = world.children.list.find((o) => o.type === 'Container' && (o as Phaser.GameObjects.Container).depth === 10000 && (o as Phaser.GameObjects.Container).visible) as Phaser.GameObjects.Container;
+        const camera = world.cameras.main;
+        camera.stopFollow();
+        camera.removeBounds();
+        const [cx, cy] = [camera.width / 2, camera.height / 2];
+        const of = sign.getBounds();
+        camera.centerOn(of.centerX + (cx - box.centerX - away) / camera.zoomX, of.centerY + (cy - box.centerY) / camera.zoomY);
+        await new Promise((done) => world.time.delayedCall(300, done));
+        const { worldView: v } = camera;
+        return { alpha: sign.alpha, visible: sign.visible, x: (sign.getBounds().centerX - v.x) * camera.zoomX, wants: box.centerX + away, half: box.width / 2 };
+      }, dx);
+    const under = await aim(70);
+    await photo(page, `6-precio-debajo-${size.width}`);
+    const aside = await aim(size.width / 2);
+    await photo(page, `6-precio-fuera-${size.width}`);
+    if (process.env.SOLO_FOTOS) return;
+    expect(under.x).toBeCloseTo(under.wants, 0);
+    expect(under.alpha).toBe(0);
+    expect(aside).toMatchObject({ alpha: 1, visible: true });
+    expect(errors).toEqual([]);
+  });
+
+for (const calm of [false, true])
+  test(calm ? 'con «reducir movimiento», el tablero con el mapa no salta' : 'el tablero con el mapa da saltitos cuando ella está cerca; lejos, quieto', async ({ page }) => {
+    test.skip(!!process.env.SOLO_FOTOS);
+    if (calm) await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors = await enter(page, 'con-todo');
+    const board = (await page.evaluate(() => window.__ZOO__!.mapBoards())).find((b) => b.id === 'entrada')!;
+    /** Lo más que se levanta en 4,5 s: más de una vuelta del saltito. */
+    const lift = () =>
+      page.evaluate(
+        ({ x, y }) =>
+          new Promise<number>((done) => {
+            const world = (window as unknown as Lab).__GAME__.scene.getScene('World') as Phaser.Scene & { park: { cells: Phaser.GameObjects.Image[][] } };
+            const image = world.park.cells.flat().find((o) => o.type === 'Image' && o.frame.name === 'tablero_mapa' && o.x === x && Math.abs(o.y - y) < 5)!;
+            let top = 0;
+            const look = (): void => void (top = Math.max(top, y - image.y));
+            world.events.on('postupdate', look);
+            world.time.delayedCall(4500, () => (world.events.off('postupdate', look), done(top)));
+          }),
+        board,
+      );
+    const [tx, ty] = [Math.floor(board.x / 16), Math.floor(board.y / 16) + 2];
+    await stand(page, tx, ty);
+    await page.waitForTimeout(500);
+    if (calm) expect(await lift()).toBe(0);
+    else expect(await lift()).toBeGreaterThan(1);
+    await stand(page, tx, ty - 9);
+    await page.waitForTimeout(500);
+    expect(await lift()).toBe(0);
+    expect(errors).toEqual([]);
+  });

@@ -368,7 +368,7 @@ export class WorldScene extends Phaser.Scene {
     this.lookAround();
     this.watchPeacock();
     this.updatePet(delta);
-    clearSigns(this, [this.keeper.object, ...(this.pet ? [this.pet.object] : []), ...this.pens.bodies()]);
+    clearSigns(this, [this.keeper.object, ...(this.pet ? [this.pet.object] : []), ...this.pens.bodies()], this.underCounter());
     const pos = this.keeperPosition();
     this.watchPens(pos, delta);
     if (this.reachResident(pos)) return;
@@ -740,6 +740,14 @@ export class WorldScene extends Phaser.Scene {
   /** Prueba: lo que hay en el parque sin decir si va de pie o tumbado (tiene que salir vacío). */
   undeclared(): string[] {
     return undeclared(this);
+  }
+
+  /** El trozo de suelo que tapa el contador de monedas. */
+  private underCounter(): ReturnType<HudScene['coinBox']> | null {
+    if (!this.scene.isActive('Hud')) return null;
+    const box = this.scene.get<HudScene>('Hud').coinBox();
+    const { worldView: v, zoomX, zoomY } = this.cameras.main;
+    return { x: v.x + box.x / zoomX, y: v.y + box.y / zoomY, width: box.width / zoomX, height: box.height / zoomY };
   }
 
   worldToScreen(world: Vec): Vec {

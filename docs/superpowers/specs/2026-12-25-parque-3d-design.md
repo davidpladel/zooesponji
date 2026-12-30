@@ -435,7 +435,7 @@ Rutas dentro del repo privado, en `art-work/parque-3d/`.
   eso se habla antes con David. Lámina: `laminas/propuestas/acuario-cupula.png`.
 - **Parcela del acuario en el zoo grande:** de 10×8 a 14×12 casillas, creciendo por el césped de detrás y los lados. La puerta no se ha movido.
 - **Cruz de la clínica:** verde con huella en todo menos el iconito a píxeles de su botón, por la prueba que lo exige rojo (lista de pendientes).
-- **Carteles, precios y candados:** se quedan por encima, pero se transparentan (al 45 %) mientras tapan a la cuidadora, a Luna o a un animal. Vale también para la vista de siempre. No lleva estadísticas: no es nada
+- **Carteles, precios y candados:** se quedan por encima, pero se transparentan (al 45 %) mientras tapan a la cuidadora, a Luna o a un animal, y debajo del contador de monedas no se ven (2026-12-30). Vale también para la vista de siempre. No lleva estadísticas: no es nada
   que el niño toque.
 - **Seis jaulas cambiadas, aprobadas por David** (2026-12-26): `laminas/propuestas/jaula-grande-{sabana,elefantes-africanos,elefantes-asiaticos,cerdos,ovejas,establo}.png`.
 - **Las mismas dentro del juego:** `laminas/propuestas/en-el-juego-*.png`.

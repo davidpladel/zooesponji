@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { covers, uprightBox } from '../../src/core/signs';
+import { covers, SIGN_SEE_THROUGH, signAlpha, uprightBox } from '../../src/core/signs';
 
 /** Los nombres, precios y candados del mapa no tapan a nadie: se transparentan cuando hay alguien detrás. */
 describe('carteles que no tapan', () => {
@@ -25,5 +25,24 @@ describe('carteles que no tapan', () => {
     const behind = { x: 120, y: 0, width: 20, height: 22 };
     expect(covers(name, uprightBox(behind, 22, 0.68))).toBe(true);
     expect(covers(uprightBox({ x: 100, y: 40, width: 60, height: 10 }, 100, 1), uprightBox(behind, 22, 1))).toBe(false);
+  });
+});
+
+/** David, en el S25 (2026-12-29): el 650 de una jaula asomaba debajo del contador de monedas y parecía suyo. */
+describe('los carteles que pasan por debajo del contador de monedas', () => {
+  const sign = { x: 100, y: 100, width: 44, height: 15 };
+  const keeper = { x: 112, y: 90, width: 20, height: 30 };
+  const far = { x: 0, y: 0, width: 60, height: 20 };
+
+  it('debajo del contador no se ve, ni entero ni a medias, aunque tape a alguien', () => {
+    expect(signAlpha(sign, [], { x: 90, y: 90, width: 80, height: 40 })).toBe(0);
+    expect(signAlpha(sign, [], { x: 60, y: 90, width: 50, height: 40 })).toBe(0);
+    expect(signAlpha(sign, [keeper], { x: 60, y: 90, width: 50, height: 40 })).toBe(0);
+  });
+
+  it('fuera del contador, o sin contador, como siempre', () => {
+    expect(signAlpha(sign, [], far)).toBe(1);
+    expect(signAlpha(sign, [], null)).toBe(1);
+    expect(signAlpha(sign, [keeper], far)).toBe(SIGN_SEE_THROUGH);
   });
 });
