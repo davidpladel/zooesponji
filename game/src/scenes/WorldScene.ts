@@ -53,7 +53,7 @@ import { keepPortraits } from '../ui/bookArt';
 import { frame3d } from '../world/Leon3d';
 import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
-import { clearSigns, signAlphas } from '../world/placeSigns';
+import { clearNames, clearSigns, signAlphas } from '../world/placeSigns';
 import { Mount } from '../world/Mount';
 import { saddleStandImage } from '../ui/saddle';
 import { trackOwnTouches } from '../ui/ownTouch';
@@ -369,6 +369,7 @@ export class WorldScene extends Phaser.Scene {
     this.watchPeacock();
     this.updatePet(delta);
     clearSigns(this, [this.keeper.object, ...(this.pet ? [this.pet.object] : []), ...this.pens.bodies()], this.underCounter());
+    if (this.park && this.scene.isActive('Hud')) clearNames(this, this.park.names, this.scene.get<HudScene>('Hud').covers(), delta);
     const pos = this.keeperPosition();
     this.watchPens(pos, delta);
     if (this.reachResident(pos)) return;

@@ -1,6 +1,7 @@
 import { placeClearAll, type Rect } from '../core/bubbleLayout';
 import * as Phaser from 'phaser';
 import { dodgeHudCorner, edgeHint } from '../core/guideArt';
+import type { Disc } from '../core/signs';
 import { clinicButtonVisible, dismountButtonVisible, gearVisible, planButtonVisible } from '../core/hud';
 import { saddleIconTexture } from '../ui/saddle';
 import { JOYSTICK_RADIUS, inJoystickZone, joystickVector, knobOffset, stickLetsGo, walkScene, type WalkScene } from '../core/joystick';
@@ -149,6 +150,15 @@ export class HudScene extends Phaser.Scene {
   /** Lo que ocupa el contador de monedas en pantalla. */
   coinBox(): { x: number; y: number; width: number; height: number } {
     return this.coins.container.getBounds();
+  }
+
+  /** Lo que tapa el mapa: el contador, el engranaje y cada botón redondo con su círculo. */
+  covers(): (Phaser.Geom.Rectangle | Disc)[] {
+    const boxes = [this.coins.container, this.gear].filter((b) => b.visible).map((b) => b.getBounds());
+    const discs = [this.shopButton, this.planButton, this.clinicButton, this.dismountButton, this.shopEdge]
+      .filter((b) => b.visible)
+      .map((b) => ({ x: b.x, y: b.y, r: (b.list[0] as Phaser.GameObjects.Image).displayWidth / 2 }));
+    return [...boxes, ...discs];
   }
 
   coinsLabel(): string {

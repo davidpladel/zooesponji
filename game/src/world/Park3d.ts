@@ -128,6 +128,9 @@ export class Park3d {
     });
   }
 
+  /** Los nombres de jaulas y zonas. */
+  readonly names: Phaser.GameObjects.Text[] = [];
+
   update(time: number, view: Rect, keeper: { x: number; y: number }, isOpen: (pen: PenId) => boolean): void {
     this.showChunks(new Set(cellsNear(view, this.park.suelo)));
     this.showCells(new Set(cellsNear(view, this.grid, PIECE_REACH)));
@@ -237,7 +240,10 @@ export class Park3d {
     const waves = this.park.vivo?.ondea[spot.p] ?? null;
     if (floats || lean > 0 || turns > 0 || waves) this.moving[this.cellOf(spot)]!.push({ image, lean, floats, turns, waves, y: spot.y });
     const name = this.nameOf(spot);
-    if (name) this.keep(spot, this.label(spot, name, spot.y - this.park.piezas[spot.p]!.py * image.scaleY - 1));
+    if (!name) return;
+    const label = this.label(spot, name, spot.y - this.park.piezas[spot.p]!.py * image.scaleY - 1);
+    this.names.push(label);
+    this.keep(spot, label);
   }
 
   private keep(spot: ParkSpot, object: Phaser.GameObjects.GameObject): void {

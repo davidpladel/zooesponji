@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { covers, SIGN_SEE_THROUGH, signAlpha, uprightBox } from '../../src/core/signs';
+import { covers, nameAlpha, nameCut, SIGN_SEE_THROUGH, signAlpha, uprightBox } from '../../src/core/signs';
 
 /** Los nombres, precios y candados del mapa no tapan a nadie: se transparentan cuando hay alguien detrás. */
 describe('carteles que no tapan', () => {
@@ -44,5 +44,34 @@ describe('los carteles que pasan por debajo del contador de monedas', () => {
     expect(signAlpha(sign, [], far)).toBe(1);
     expect(signAlpha(sign, [], null)).toBe(1);
     expect(signAlpha(sign, [keeper], far)).toBe(SIGN_SEE_THROUGH);
+  });
+});
+
+/** David, en el Redmi (2026-12-30): «Estanque» asomaba a trozos detrás del contador y de los botones redondos. */
+describe('los nombres de jaulas y zonas que pasan por detrás del contador y los botones', () => {
+  const name = { x: 100, y: 100, width: 80, height: 16 };
+  const counter = { x: 0, y: 90, width: 120, height: 40 };
+  const button = (x: number, y: number) => ({ x, y, r: 32 });
+
+  it('tapado en parte por el contador o por un botón, no se deja a trozos', () => {
+    expect(nameCut(name, [counter])).toBe(true);
+    expect(nameCut(name, [button(200, 108)])).toBe(true);
+    expect(nameCut(name, [button(140, 108)])).toBe(true);
+    expect(nameCut(name, [{ x: 0, y: 0, width: 10, height: 10 }, button(200, 108)])).toBe(true);
+  });
+
+  it('entre dos botones, o rozando la esquina que un círculo no llena, se lee y se queda', () => {
+    expect(nameCut(name, [button(60, 108), button(220, 108)])).toBe(false);
+    expect(nameCut(name, [button(206, 142)])).toBe(false);
+    expect(nameCut(name, [])).toBe(false);
+  });
+
+  it('se va y vuelve poco a poco, sin pasarse', () => {
+    const going = nameAlpha(1, true, 16);
+    expect(going).toBeGreaterThan(0.8);
+    expect(going).toBeLessThan(1);
+    expect(nameAlpha(0.05, true, 16)).toBe(0);
+    expect(nameAlpha(0.95, false, 16)).toBe(1);
+    expect(nameAlpha(0, false, 16)).toBeGreaterThan(0);
   });
 });

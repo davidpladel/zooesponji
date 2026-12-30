@@ -301,6 +301,42 @@ for (const size of [S25, LOW])
     expect(errors).toEqual([]);
   });
 
+for (const size of [S25, LOW])
+  test(`${size.width}×${size.height}: el nombre de una jaula no queda a trozos detrás del contador ni de un botón redondo; al salir, se vuelve a ver`, async ({ page }) => {
+    const errors = await enter(page, 'con-todo', undefined, size);
+    /** La cámara, quieta, con el nombre a `dx` px del centro del contador (`coins`) o del botón de la tienda (`shopButton`). */
+    const aim = (over: 'coins' | 'shopButton', dx: number, dy = 0) =>
+      page.evaluate(async ([part, awayX, awayY]) => {
+        const { scene } = (window as unknown as Lab).__GAME__;
+        const world = scene.getScene('World') as Phaser.Scene & { park: { cells: Phaser.GameObjects.GameObject[][] } };
+        const hud = scene.getScene('Hud') as unknown as { coins: { container: Phaser.GameObjects.Container }; shopButton: Phaser.GameObjects.Container };
+        const box = (part === 'coins' ? hud.coins.container : hud.shopButton).getBounds();
+        const all = world.park.cells.flat();
+        const at = all.findIndex((o) => o.type === 'Text' && (o as Phaser.GameObjects.Text).text === 'Estanque');
+        const name = all[at] as Phaser.GameObjects.Text;
+        const camera = world.cameras.main;
+        camera.stopFollow();
+        camera.removeBounds();
+        const of = name.getBounds();
+        const [toX, toY] = [box.centerX + awayX, box.centerY + awayY];
+        // De pie donde su cartel (la pieza de antes): lo que sube desde ahí no se aplasta con la vista tumbada.
+        const foot = (all[at - 1] as Phaser.GameObjects.Image).y;
+        camera.centerOn(of.centerX + (camera.width / 2 - toX) / camera.zoomX, foot + (of.centerY - foot) * (camera.zoomX / camera.zoomY) + (camera.height / 2 - toY) / camera.zoomY);
+        await new Promise((done) => world.time.delayedCall(700, done));
+        return name.alpha;
+      }, [over, dx, dy] as const);
+    const seen: Record<string, number> = {};
+    seen.contador = await aim('coins', 60);
+    await photo(page, `7-nombre-contador-${size.width}`);
+    seen.boton = await aim('shopButton', 45);
+    await photo(page, `7-nombre-boton-${size.width}`);
+    seen.fuera = await aim('shopButton', 180, 30);
+    await photo(page, `7-nombre-fuera-${size.width}`);
+    if (process.env.SOLO_FOTOS) return;
+    expect(seen).toEqual({ contador: 0, boton: 0, fuera: 1 });
+    expect(errors).toEqual([]);
+  });
+
 for (const calm of [false, true])
   test(calm ? 'con «reducir movimiento», el tablero con el mapa no salta' : 'el tablero con el mapa da saltitos cuando ella está cerca; lejos, quieto', async ({ page }) => {
     test.skip(!!process.env.SOLO_FOTOS);

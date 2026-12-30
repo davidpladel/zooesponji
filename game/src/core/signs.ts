@@ -19,6 +19,35 @@ export function signAlpha(sign: Rect, bodies: readonly Rect[], counter: Rect | n
   return bodies.some((b) => covers(sign, b)) ? SIGN_SEE_THROUGH : 1;
 }
 
+/** Un botón redondo de la pantalla: centro y radio. */
+export interface Disc {
+  x: number;
+  y: number;
+  r: number;
+}
+
+/** Lo que tarda un nombre en irse o en volver, en milisegundos. */
+const NAME_FADE = 140;
+
+/**
+ * ¿Algo de la pantalla (el contador o un botón) tapa un trozo de este nombre? Con los redondos cuenta el círculo, no su cuadrado: un nombre que
+ * pasa rozando la esquina se lee entero y se queda.
+ */
+export function nameCut(name: Rect, over: readonly (Rect | Disc)[]): boolean {
+  return over.some((o) => {
+    if (!('r' in o)) return rectsOverlap(name, o);
+    const x = Math.max(name.x, Math.min(o.x, name.x + name.width));
+    const y = Math.max(name.y, Math.min(o.y, name.y + name.height));
+    return Math.hypot(o.x - x, o.y - y) < o.r;
+  });
+}
+
+/** Cuánto se ve un nombre un momento después: se va y vuelve poco a poco, nunca de golpe. */
+export function nameAlpha(now: number, cut: boolean, delta: number): number {
+  const step = delta / NAME_FADE;
+  return cut ? Math.max(0, now - step) : Math.min(1, now + step);
+}
+
 /** ¿El cartel tapa a ese personaje? */
 export function covers(sign: Rect, body: Rect): boolean {
   const airX = body.width * AIR;

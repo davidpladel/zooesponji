@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { signAlpha, uprightBox } from '../core/signs';
+import { nameAlpha, nameCut, signAlpha, uprightBox, type Disc } from '../core/signs';
 import type { Rect } from '../core/interaction';
 import { footOf, ratioOf } from './standing';
 
@@ -37,6 +37,20 @@ export function clearSigns(scene: Phaser.Scene, bodies: readonly Body[], counter
     if (now === was || scene.tweens.getTweensOf(sign).length > 0) continue;
     signs.get(scene)!.set(sign, now);
     sign.setAlpha(now);
+  }
+}
+
+/** Cada fotograma: los nombres del parque que quedarían a trozos detrás del contador o de un botón (`over`, en pantalla) se van; al salir, vuelven. */
+export function clearNames(scene: Phaser.Scene, names: readonly Phaser.GameObjects.Text[], over: readonly (Rect | Disc)[], delta: number): void {
+  const ratio = ratioOf(scene);
+  const { worldView: v, zoomX, zoomY } = scene.cameras.main;
+  for (const name of names) {
+    // Los de las zonas que no se ven están fuera de la lista de dibujo.
+    if (!name.displayList) continue;
+    const box = boxOf(name, ratio);
+    const onScreen = { x: (box.x - v.x) * zoomX, y: (box.y - v.y) * zoomY, width: box.width * zoomX, height: box.height * zoomY };
+    const alpha = nameAlpha(name.alpha, nameCut(onScreen, over), delta);
+    if (alpha !== name.alpha) name.setAlpha(alpha);
   }
 }
 
