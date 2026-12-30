@@ -119,9 +119,16 @@ Segunda medida, en un Redmi Note 8T (Android 11, 3,6 GB; 2026-12-30), con la mis
 - App y página juntas, 715–801 MB jugando, con 850–1.045 MB libres en el móvil. No crece al entrar y salir de tienda, clínica y acuario.
 - Android no apunta ningún cierre por fallo ni por falta de memoria en toda la sesión: los que hay son de la limpieza de MIUI con la app en segundo plano (`OneKeyClean`, `SwipeUpClean`, `cch-empty`).
 - **El registro se cortó a las 10:04**, sin saber por qué. Gráficos perdidos: ninguno hasta ahí ni desde las 10:12:39 (leído del móvil); entre medias (compras, tienda, clínica y acuario) no se sabe. El «0» del informe no cubre ese rato.
-- Al salir del juego y volver sin que muera el proceso quedan páginas viejas vivas (hasta 4 con una sola ventana). Se van al cerrarla desde recientes. Sin mirar en el código.
+- Al salir del juego y volver sin que muera el proceso quedan páginas viejas vivas (hasta 4 con una sola ventana). Se van al cerrarla desde recientes. **Mirado el 30, sin tocar:** el juego sale con `App.exitApp`, que cierra la ventana, y Capacitor destruye su página al cerrarse; con las ventanas ya soltadas, las
+  páginas que sobran parecen de otra librería (sospecha, sin demostrar: los anuncios). La memoria es parecida con proceso nuevo (751 frente a 763–801 MB). Para demostrarlo hace falta un volcado de memoria con una copia depurable.
 - Orden: se compró todo durante el paseo, así que «Tras el paseo» no vale como medida antes de comprar. «Al arrancar» tampoco es un arranque limpio, y la primera reapertura quedó sin medir.
-- [ ] El guion tiene que avisar si el registro se corta a medias, y seguir copiándolo.
+- [x] El guion avisa si el registro se corta a medias, y sigue copiándolo (30; prueba `medirMovil.test.ts`, con un móvil simulado: falta verlo con uno de verdad).
+
+### Arranque (pedido por David el 2026-12-30, tras el Redmi)
+
+- **Pantalla de arranque:** en Android 11 o menos el dibujo se estiraba y el león salía deforme. Ahora, las letras «Zoo Esponji» centradas sobre el azul, sin nada que se pueda estirar. En Android 12 o más no cambia: solo el azul. Los 11 `drawable*/splash.png` se quedan sin uso y sin borrar. **Falta que David lo vea en el móvil.**
+- **Tardaba en llegar al botón de jugar:** en el Redmi, unos 5 s de dibujos y 0,6 s más esperando a la música. Se deja de cargar al arrancar lo que no se usa y se aplaza lo que no hace falta (`game/README.md` › En pantalla). En el PC, con el procesador a la mitad y 3 veces cada una: de 15,0 a 8,3 s, de 299 a 155 ficheros y de 258 a 192 MB de dibujos. **Es una comparación, no el tiempo del móvil: falta medirlo allí.**
+- **Se podría hacer más, sin hacer por su tamaño o su riesgo:** juntar los animales viejos y otros dibujos pequeños en una lámina (0,5–0,6 s en el Redmi, estimado), abrir la hoja de la cuidadora fuera del hilo del juego, no abrir dos veces los retratos, más descargas a la vez y enseñar la portada antes de tener el zoo.
 
 - [ ] Fluidez y memoria con todo a la vez: visitantes, acuario con los cuatro delfines y paseo largo por todo el zoo (en el PC la página se cerró sola una vez).
 - [ ] Memoria de los visitantes. Simulada el 29 (24 paseos de 2 minutos, solo sus dibujos, sin caballos): con 28, media de 11 MB y pico de 59; sin los dos niños, 10 y 54. El pico sale cuando coincide mucha gente cerca.
@@ -143,7 +150,7 @@ Jugando la copia de prueba. Pruebas: `penGrid`, `tapada`, `zooPlan`, `penSigns`,
 - [x] **Tocar caminos en el mapa:** con margen para el dedo; en el césped, al camino más cercano.
 - [ ] **«Todo comprado» con jaulas cerradas: sin reproducir.** Partida nueva y dos viejas con 20.000 monedas: la tienda vende con su precio, el mapa pone los candados y el libro abre bien. Preguntar a David en qué pantalla lo vio.
 - [x] **El precio de una jaula asomaba bajo el contador de monedas:** el cartel del parque que toca el contador no se ve mientras pasa por debajo; al salir, vuelve.
-- [ ] **El nombre de una jaula («Estanque») asoma a trozos entre el contador y los botones redondos.** No se ha tocado: con la vista nueva ese nombre no es un cartel de los que lleva la regla (`placeSign`), va pintado con su poste (`Park3d.label`) y se ordena con lo demás del parque. Añadir las cajas de los botones no lo arregla: habría que llevar también los nombres a la regla y decidir si se quitan enteros o se transparentan, porque la zona de los botones es grande y haría desaparecer nombres que se leen. **David, el 30: «arregla».** Sin empezar: pidió no cambiar código hasta que pruebe en el móvil.
+- [x] **El nombre de una jaula («Estanque») asomaba a trozos entre el contador y los botones redondos** (30). Si uno lo tapa en parte, el nombre se desvanece y vuelve al salir; se mira botón a botón, así que los que se leen enteros se quedan. Capturas en el repo privado, `art-work/revision-2026-12-30/nombre-jaula/`. **Falta que David lo vea.**
 - [ ] **Lo que cambia frente a la 2.13.0,** para que David diga si lo echa de menos: el animal que asoma en fantasma en una jaula cerrada casi no se distingue sobre la hierba nueva; los pósteres de la tienda ya no se desenrollan y la cruz de la
   clínica no late por dentro (decidido el 28); el tablón de la comunidad se abre al tocarlo, no al llegar andando. No falta ningún gancho, aviso ni acción de las pruebas de la 2.13.0.
 
@@ -158,7 +165,7 @@ Jugando la copia de prueba. Pruebas: `penGrid`, `tapada`, `zooPlan`, `penSigns`,
 
 Pasadas de una en una sobre `cfdc659`: `tienda3d`, `polish`, `shop`, `sin-leer`, `luna`, `retoques-213`, `acuario`, `visitantes3d`, `david-s25` y `textos-caben` (español en las tres medidas; árabe, en baja). Tres fallos salieron con los gráficos perdidos (`WebGL Context lost`) y pasan repetidos solos. Capturas de la tienda en el repo privado, `art-work/revision-2026-12-30/tienda/`.
 
-- [ ] **La prueba «casi todo comprado» de `tienda3d` falla siempre (780×360 y 568×320), y el fallo es de la prueba, no del juego.** Tras tocar una peana vacía mira a los 1,5 s fijos, cuando la cuidadora aún pasa andando por delante del panda; al pararse no se le ofrece nada. Arreglo: esperar a que se pare. **David, el 30: «ok».** Sin aplicar todavía: pidió no cambiar código hasta que pruebe en el móvil. Con una copia que lo hace, pasa entera en los dos tamaños.
+- [x] **La prueba «casi todo comprado» de `tienda3d`** fallaba porque miraba a los 1,5 s fijos, con la cuidadora aún andando por delante del panda. Ahora espera a que se pare y comprueba lo mismo (30, con el sí de David).
 
 ### Medidor de botones tapados (2026-12-29)
 

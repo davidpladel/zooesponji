@@ -153,6 +153,10 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **Comportamiento:** `core/animal3d.ts`, sin Phaser: `PenLife` (recinto), `MealLife` (comida) y `CareLife` (clínica y cura).
 - **En pantalla:** `world/Animal3d.ts`. Las hojas se cargan al hacer falta (`hold3d`) y se sueltan cuando no las usa nadie; mientras llegan, o si falta un solo
   dibujo, con la vista de siempre sale el de siempre y con la nueva, su figurita. A mitad de un gesto no echa a andar; si la cuidadora va a verlo, lo deja.
+- **Lo que se carga al arrancar** (`PreloadScene`, `queueArt` y `unusedArt` de `art/art.ts`): solo lo que hace falta para la portada y entrar al zoo. Con la vista nueva no se cargan los
+  dibujos viejos que ya no salen (veterinarios, interiores, jinetes y objetos quitados del mapa); con la de siempre, todo como antes. La hoja de comer de los leones se pide al darles de comer, y la música se
+  abre con la portada ya puesta. Para comparar dos compilaciones en el PC, `node scripts/medir-arranque.mjs <carpeta> <carpeta>`: vale como comparación, no como tiempo del móvil. Prueba: `arranque.test.ts`.
+- **Los nombres de jaulas y zonas** (`Park3d.label`): si el contador o un botón de arriba tapa un trozo, el nombre se desvanece entero y vuelve al salir (`nameCut`, en `core/signs.ts`; de los botones redondos cuenta el círculo).
 - **El exterior del parque en 3D** (`world/Park3d.ts`, `world/ParkAlive.ts`): solo con la vista tumbada y con el arte importado; si falta algo, sale el parque de siempre. El suelo va en
   trozos que se cargan al acercarse y las piezas, en una lámina. Dónde va cada cosa sale de `parque.json`, que hace `parque.py` (repo privado) leyendo `zoo.tmj`; el del zoo grande, `parque_grande.py`: **si cambia el mapa, hay que volver a
   lanzarlo** (`art:import` avisa). Lo que se mueve no se toca, y se queda quieto con «reducir movimiento». Pruebas: `park3d.test.ts` y `parque3d.spec.ts`.
@@ -462,7 +466,7 @@ Anuncios con premio de AdMob, en modo infantil. Sin configuración no hay public
 - Anuncios de prueba de Google, sin estadísticas y sin tablón (para no mezclar nada con los jugadores), y 20.000 monedas de regalo. El aviso de actualizar y la valoración no salen: Play no conoce la copia.
 - Tipo de compilación `prueba` de Gradle: igual que `release` (R8 incluido). Cambia también que los avisos del juego salen en el registro del móvil y que se puede inspeccionar desde Chrome.
 - Al acabar se borra el juego copiado en `android/app/src/main/assets`: antes de compilar para Play, `npm run build` y `npx cap sync android`, como siempre. Si aun así se colara, `npm run check:aab` lo rechaza.
-- **Medir:** `medir-movil.ps1` (junto al APK; el original, en `scripts/`) guía a quien juega y mide la memoria con adb, solo leyendo; apunta si se pierden los gráficos o el sistema cierra la app. La página del juego se reconoce por su dueño (si no se puede, «sin medir»), distingue reabrir con el mismo proceso o con uno nuevo y del registro del móvil guarda solo lo del juego.
+- **Medir:** `medir-movil.ps1` (junto al APK; el original, en `scripts/`) guía a quien juega y mide la memoria con adb, solo leyendo; apunta si se pierden los gráficos o el sistema cierra la app. La página del juego se reconoce por su dueño (si no se puede, «sin medir»), distingue reabrir con el mismo proceso o con uno nuevo y del registro del móvil guarda solo lo del juego. Si la copia del registro se corta, la reanuda donde iba; si aun así falta un rato, el informe dice de qué hora a qué hora.
 
 ## Comunidad (tablón)
 
