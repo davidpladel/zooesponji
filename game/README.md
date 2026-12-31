@@ -140,7 +140,7 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
 - **Luna en 3D** (en las dos vistas): hojas `luna-paseo` y `luna-corre`, y retratos `luna` y `luna-tienda` en la lámina del libro. Tocarla en el parque la pone contenta (`parque | luna-toca`). Spec: `2026-12-26-luna-3d-design.md`.
 - **Visitantes y cuidadores en 3D** (vista nueva): fichas en `data/visitors3d.ts`; qué hacen, en `core/crowd3d.ts`, `group.ts`, `visitor3d.ts` y `staff.ts`; se visten en `world/Crowd3d.ts`,
   `StaffCrew.ts` y `Visitor3d.ts`. El reparto de la 2.14.0 tiene 33 visitantes. Los dos hermanos forman un grupo y llevan sus hojas `-mano`. Los accesorios asimétricos usan fotogramas `-derecha` en la hoja del parque y de monta.
-  Sin su hoja no se ven: nunca sale el dibujo de siempre. Para mirarlos: `?vista=b&mapa=grande`. Detalles en la [spec](../docs/superpowers/specs/2026-12-25-visitantes-3d-design.md).
+  Sin su hoja no se ven: nunca sale el dibujo de siempre. Detalles en la [spec](../docs/superpowers/specs/2026-12-25-visitantes-3d-design.md).
 - **La cuidadora corre y trota** (`core/pace.ts`, sin dibujo; spec `2026-12-25-correr-y-trotar-design.md`): corre si el camino llega al 20 % del borde de lo que se ve o si lleva 5 s seguidos con el mando (`STICK_RUN_AFTER_MS`). Dentro
   de las jaulas y en el tutorial, anda. Los pasos van con la distancia (`Stride`), no con el reloj. Montada (`Monta3d.ts`), caballo y jinete son dos dibujos con el mismo nombre (`caballo-*-trote` y `monta-cuidadora`). Se decide al subirse:
   si una hoja no llega, no hay paseo (el caballo de siempre no se ve nunca); solo sin el arte 3D importado va con el dibujo y la velocidad de siempre.
@@ -213,7 +213,7 @@ siguiente de la lista del recinto al precio de su especie. Las especies grandes 
 
 Todo el mapa sale de `scripts/make-zoo-map.mjs` (`npm run make:zoo-map` → `public/assets/maps/zoo.tmj`, 117×75 casillas).
 
-**El zoo grande** (184×111, David 2026-12-25) va al lado: `make-zoo-map-grande.mjs` → `zoo-grande.tmj`. Solo se carga en desarrollo, con `?vista=b&mapa=grande`; al encender el parque en 3D sustituye al de hoy.
+**El zoo grande** (184×111, David 2026-12-25) va al lado: `make-zoo-map-grande.mjs` → `zoo-grande.tmj`. Es el del juego desde la 2.14.0; el anterior solo se carga en desarrollo, con `?vista=a&mapa=antes`. Sustituye al de hoy.
 Sus objetos `mirador` dicen qué se mira desde el camino: allí la cámara se aleja y vuelve sola (`core/lookout.ts`). Pruebas: `zoo-grande.test.ts`, `lookout.test.ts`, `mapa-grande.spec.ts`, `david-s25.spec.ts`.
 **Donde quedaría metida en un dibujo no se pisa** (2026-12-29). `medir-cuerpos.py` mide lo que ocupa cada pieza maciza (rocas, refugios, montaña, fachadas; los árboles no cuentan) y lo deja en `scripts/cuerpos.json`; el guion del mapa cierra toda
 casilla donde se la taparía más de la mitad (`scripts/tapada.ts`): césped en los caminos y, en las jaulas, un `tapa` sin dibujo. Si cambia el parque dibujado: `python scripts/medir-cuerpos.py`, `npm run make:zoo-map-grande` y `tapada.test.ts`.

@@ -9,7 +9,7 @@ const errors: string[] = [];
 
 async function open(page: Page): Promise<void> {
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'), undefined, { timeout: 90_000 });
   await page.evaluate(async () => {
     const w = window as any;

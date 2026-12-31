@@ -15,7 +15,7 @@ interface Lab { __PEN__: () => PenLike; __GAME__: Phaser.Game; __PUT__: (id: str
 async function start(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = (await page.locator('canvas').boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
@@ -132,7 +132,7 @@ test('las cuatro con su hoja: Miel bebe sin pisar el agua, Salto bota al andar y
     const [pipa, lola] = ['pipa', 'lola'].map((id) => (window as unknown as Lab).__PEN__().animals.find((a) => a.residentId === id)!.walker as Vec) as [Vec, Vec];
     const world = (window as unknown as Lab).__GAME__.scene.getScene('World');
     const feet = window.__ZOO__!.residentScreenPos('pipa')!;
-    return { dx: Math.abs(pipa.x - lola.x), dy: lola.y - pipa.y, at: { x: feet.x, y: feet.y - 8 * world.cameras.main.zoom } };
+    return { dx: Math.abs(pipa.x - lola.x), dy: lola.y - pipa.y, at: { x: feet.x, y: feet.y - 8 * world.cameras.main.zoomX } };
   });
   expect(spot.dy).toBeGreaterThan(0);
   expect(spot.dx).toBeGreaterThan(16);

@@ -120,11 +120,12 @@ describe('el zoo grande', () => {
 });
 
 describe('qué mapa se carga', () => {
-  it('el de siempre, salvo que en desarrollo se pida el grande', () => {
-    expect(zooMapFile('', false)).toBe('zoo');
-    expect(zooMapFile('?mapa=grande', false)).toBe('zoo');
-    expect(zooMapFile('', true)).toBe('zoo');
-    expect(zooMapFile('?vista=b', true)).toBe('zoo');
+  it('el grande, salvo que en desarrollo se pida el de antes', () => {
+    expect(zooMapFile('', false)).toBe('zoo-grande');
+    expect(zooMapFile('?mapa=antes', false)).toBe('zoo-grande');
+    expect(zooMapFile('', true)).toBe('zoo-grande');
+    expect(zooMapFile('?vista=b', true)).toBe('zoo-grande');
+    expect(zooMapFile('?mapa=antes', true)).toBe('zoo');
     expect(zooMapFile('?vista=b&mapa=grande', true)).toBe('zoo-grande');
   });
 });

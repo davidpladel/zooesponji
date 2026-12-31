@@ -8,7 +8,11 @@ import { GROUND_RATIO, RATIO_B, besideStanding, groundRatio, mapToScreen, seenDi
 const EIGHT = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]] as const;
 
 describe('qué vista toca', () => {
-  it('sin pedir nada, la del juego', () => expect(groundRatio('', true)).toBe(GROUND_RATIO));
+  it('la del juego es la nueva, para todos', () => {
+    expect(GROUND_RATIO).toBe(RATIO_B);
+    expect(groundRatio('', true)).toBe(GROUND_RATIO);
+    expect(groundRatio('', false)).toBe(GROUND_RATIO);
+  });
   it('en desarrollo se puede probar la B y la de siempre', () => {
     expect(groundRatio('?vista=b', true)).toBe(RATIO_B);
     expect(groundRatio('?sin-tutorial&vista=a', true)).toBe(1);
@@ -30,15 +34,15 @@ describe('la versión de prueba para el móvil', () => {
     ['la vista con los anuncios de verdad', { VITE_ADMOB_TESTING: '0', VITE_VISTA_PRUEBA: '1' }],
     ['solo los anuncios de prueba', { VITE_ADMOB_TESTING: '1' }],
     ['un valor raro', { VITE_ADMOB_TESTING: '1', VITE_VISTA_PRUEBA: 'true' }],
-  ])('con %s, el juego es el de siempre', (_name, env) => {
+  ])('con %s no es la copia de prueba, y el juego es el mismo', (_name, env) => {
     const trial = trialView(env);
     expect(trial).toBe(false);
     expect(groundRatio('', false, trial)).toBe(GROUND_RATIO);
-    expect(zooMapFile('', false, trial)).toBe('zoo');
+    expect(zooMapFile('', false, trial)).toBe('zoo-grande');
   });
-  it('una compilación normal, que no pasa nada, sigue apagada', () => {
-    expect(groundRatio('', false)).toBe(GROUND_RATIO);
-    expect(zooMapFile('', false)).toBe('zoo');
+  it('una compilación normal, que no pasa nada, la lleva encendida', () => {
+    expect(groundRatio('', false)).toBe(RATIO_B);
+    expect(zooMapFile('', false)).toBe('zoo-grande');
   });
 });
 

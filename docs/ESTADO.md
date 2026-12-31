@@ -22,11 +22,11 @@ la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-ani
 | Láminas de bocas y `.blend` de visitantes | Repo privado, `art-work/bocas/` y `art-work/visitantes-3d/modelo/` | En GitHub (28) |
 | Copia local anterior a la limpieza de textos | `refs/respaldo/antes-de-limpiar` | Solo en el PC. **No se sube nunca** |
 
-La versión sigue siendo 2.13.0 (17) en `package.json` y en Android: se cambia al sacarla.
+La versión ya es 2.14.0 (18) en `package.json` y en Android (31). David pidió subirla ese día a prueba cerrada y producción, con la ficha a la vez y sin la revisión doble final.
 
 ## Cómo se ve lo nuevo
 
-Apagado para todos. En desarrollo, `npm run dev` y `?vista=b&mapa=grande`. Para encenderlo hay que cambiar a la vez dos cosas de `game/src/core/vista.ts`: `GROUND_RATIO` y `zooMapFile`.
+**Encendido para todos desde el 2026-12-31** (`GROUND_RATIO` y `zooMapFile` en `game/src/core/vista.ts`). En desarrollo, `?vista=a&mapa=antes` enseña el aspecto y el mapa de la 2.13.0. Unas 26 pruebas de juego, atadas a casillas del mapa anterior, piden `?mapa=antes` y siguen en ese mapa, casi todas con el aspecto nuevo; el resto va en el zoo grande.
 Con ellas, en el mismo cambio (segunda revisión, 2026-12-29): la prueba «qué mapa se carga» de `zoo-grande.test.ts`, que espera `'zoo'`, y las de juego de cebras, gacelas y jirafas, que tienen que medir con `zoomX`.
 La 2.14.0 sale con el aspecto nuevo (David). Por eso no se arregla un fallo que solo sale con el de siempre: en la tienda, la peana de Luna se ve sin su dibujo (`ShopScene.ts` no carga `madera-retratos`). Si algún día se publicara con el de siempre, habría que arreglarlo antes.
 Sin los dibujos importados (`npm run art:import`, desde el repo privado) no sale. En GitHub no hay dibujos.
@@ -185,7 +185,7 @@ La revisión doble sacó tres casos raros más, arreglados el mismo día: si cad
 
 - [ ] Probarlo en el A52 (actualizar desde la 2.13.0, matar la app mientras guarda…): ocho pasos, en el plan.
 - [x] La copia automática de Google se queda encendida (David, 2026-12-29).
-- [ ] Con la 2.14.0: cambiar la privacidad (web y juego, español e inglés) y repasar «Seguridad de los datos» en Play. Borrador en la spec.
+- [ ] Con la 2.14.0: privacidad cambiada en los cuatro ficheros (31, con el sí de David), falta publicar la web y davidpladel.com; y repasar «Seguridad de los datos» en Play. Borrador en la spec.
 - [ ] **Sin sitio en el móvil no se juega** (David, 2026-12-29): programado; falta que David vea la pantalla y probarlo en el A52. Sin lanzar: `sitio` (nueva) y el paso nuevo de `textos-caben`.
 
 ## Cambios pedidos por David al validar

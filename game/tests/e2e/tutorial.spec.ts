@@ -11,7 +11,7 @@ async function canvasBox(page: Page) {
 
 /** Partida nueva, sin `?sin-tutorial`: al llegar al mapa sale el aviso. */
 async function startGame(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/?mapa=antes');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = await canvasBox(page);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);

@@ -1,0 +1,231 @@
+<es-ES>
+¡El zoo se ve como nunca!
+• Todo nuevo: animales, cuidadora, tienda, clínica y acuario, con dibujos en 3D.
+• Un zoo mucho más grande.
+• 33 visitantes distintos: pasean, se sientan, saludan y montan a caballo.
+• Los animales trepan, juegan y se bañan. ¡Y Luna corre contigo!
+• La cuidadora ya corre y el caballo trota.
+• Más fácil de jugar.
+• Mejorado el proceso de guardado.
+• Corregidos errores menores.
+</es-ES>
+<es-419>
+¡El zoo se ve como nunca!
+• Todo nuevo: animales, cuidadora, tienda, clínica y acuario, con dibujos en 3D.
+• Un zoo mucho más grande.
+• 33 visitantes distintos: pasean, se sientan, saludan y montan a caballo.
+• Los animales trepan, juegan y se bañan. ¡Y Luna corre contigo!
+• La cuidadora ya corre y el caballo trota.
+• Más fácil de jugar.
+• Mejoramos el guardado de la partida.
+• Corregimos errores menores.
+</es-419>
+<en-US>
+The zoo has never looked better!
+• All new: animals, zookeeper, shop, clinic and aquarium, with 3D art.
+• A much bigger zoo.
+• 33 different visitors: they stroll, sit down, wave and ride horses.
+• Animals climb, play and take baths. And Luna runs with you!
+• The zookeeper can now run and the horse trots.
+• Easier to play.
+• Improved game saving.
+• Minor bugs fixed.
+</en-US>
+<en-GB>
+The zoo has never looked better!
+• All new: animals, zookeeper, shop, clinic and aquarium, with 3D art.
+• A much bigger zoo.
+• 33 different visitors: they stroll, sit down, wave and ride horses.
+• Animals climb, play and take baths. And Luna runs with you!
+• The zookeeper can now run and the horse trots.
+• Easier to play.
+• Improved game saving.
+• Minor bugs fixed.
+</en-GB>
+<en-IN>
+The zoo has never looked better!
+• All new: animals, zookeeper, shop, clinic and aquarium, with 3D art.
+• A much bigger zoo.
+• 33 different visitors: they stroll, sit down, wave and ride horses.
+• Animals climb, play and take baths. And Luna runs with you!
+• The zookeeper can now run and the horse trots.
+• Easier to play.
+• Improved game saving.
+• Minor bugs fixed.
+</en-IN>
+<fr-FR>
+Le zoo n'a jamais été aussi beau !
+• Tout est nouveau : animaux, soigneuse, boutique, clinique et aquarium, en dessins 3D.
+• Un zoo beaucoup plus grand.
+• 33 visiteurs différents : ils se promènent, s'assoient, saluent et montent à cheval.
+• Les animaux grimpent, jouent et se baignent. Et Lune court avec toi !
+• La soigneuse court et le cheval trotte.
+• Plus facile à jouer.
+• Sauvegarde améliorée.
+• Petits bugs corrigés.
+</fr-FR>
+<it-IT>
+Lo zoo non è mai stato così bello!
+• Tutto nuovo: animali, guardiana, negozio, clinica e acquario, con disegni in 3D.
+• Uno zoo molto più grande.
+• 33 visitatori diversi: passeggiano, si siedono, salutano e vanno a cavallo.
+• Gli animali si arrampicano, giocano e fanno il bagno. E Luna corre con te!
+• Ora la guardiana corre e il cavallo trotta.
+• Più facile da giocare.
+• Salvataggio migliorato.
+• Corretti piccoli errori.
+</it-IT>
+<pt-BR>
+O zoológico nunca esteve tão bonito!
+• Tudo novo: animais, tratadora, loja, clínica e aquário, com desenhos em 3D.
+• Um zoológico muito maior.
+• 33 visitantes diferentes: passeiam, sentam, acenam e andam a cavalo.
+• Os animais escalam, brincam e tomam banho. E a Luna corre com você!
+• A tratadora agora corre e o cavalo trota.
+• Mais fácil de jogar.
+• Salvamento do jogo melhorado.
+• Pequenos erros corrigidos.
+</pt-BR>
+<pt-PT>
+O zoo nunca esteve tão bonito!
+• Tudo novo: animais, tratadora, loja, clínica e aquário, com desenhos em 3D.
+• Um zoo muito maior.
+• 33 visitantes diferentes: passeiam, sentam-se, acenam e andam a cavalo.
+• Os animais trepam, brincam e tomam banho. E a Luna corre contigo!
+• A tratadora já corre e o cavalo trota.
+• Mais fácil de jogar.
+• Gravação do jogo melhorada.
+• Pequenos erros corrigidos.
+</pt-PT>
+<ru-RU>
+Зоопарк ещё никогда не был таким красивым!
+• Всё новое: животные, смотрительница, магазин, клиника и аквариум с 3D-графикой.
+• Зоопарк стал намного больше.
+• 33 разных посетителя: гуляют, сидят, машут рукой и катаются на лошадях.
+• Животные лазают, играют и купаются. А Луна бегает с тобой!
+• Смотрительница теперь бегает, а лошадь скачет рысью.
+• Играть стало проще.
+• Улучшено сохранение игры.
+• Исправлены мелкие ошибки.
+</ru-RU>
+<ar>
+حديقة الحيوان أجمل من أي وقت مضى!
+• كل شيء جديد: الحيوانات والحارسة والمتجر والعيادة وحوض الأسماك برسومات ثلاثية الأبعاد.
+• حديقة أكبر بكثير.
+• 33 زائرًا مختلفًا: يتنزهون ويجلسون ويلوّحون ويركبون الخيل.
+• الحيوانات تتسلق وتلعب وتستحم. وقمر تركض معك!
+• الحارسة تركض الآن والحصان يخبّ.
+• اللعب أسهل.
+• تحسين حفظ اللعبة.
+• إصلاح أخطاء بسيطة.
+</ar>
+<hi-IN>
+चिड़ियाघर पहले कभी इतना सुंदर नहीं दिखा!
+• सब कुछ नया: जानवर, देखभाल करने वाली, दुकान, क्लिनिक और एक्वेरियम, 3D चित्रों के साथ।
+• पहले से बहुत बड़ा चिड़ियाघर।
+• 33 अलग-अलग मेहमान: टहलते हैं, बैठते हैं, हाथ हिलाते हैं और घुड़सवारी करते हैं।
+• जानवर चढ़ते हैं, खेलते हैं और नहाते हैं। और चंदा तुम्हारे साथ दौड़ती है!
+• देखभाल करने वाली अब दौड़ती है और घोड़ा दुलकी चलता है।
+• खेलना और आसान।
+• गेम सेव करना बेहतर हुआ।
+• छोटी गड़बड़ियाँ ठीक कीं।
+</hi-IN>
+<ja-JP>
+どうぶつえんが、かつてないほどきれいに！
+• 動物も飼育員もお店も病院も水族館も、すべて新しい3Dの絵に。
+• 動物園がずっと広くなりました。
+• 33人のお客さん：散歩したり、座ったり、手をふったり、馬に乗ったり。
+• 動物たちが登って、遊んで、水浴び。ツキもいっしょに走ります！
+• 飼育員が走り、馬が速足で進みます。
+• もっと遊びやすく。
+• セーブを改善。
+• 細かな不具合を修正。
+</ja-JP>
+<zh-CN>
+动物园从未如此漂亮！
+• 全新面貌：动物、饲养员、商店、诊所和水族馆，全部换上 3D 画面。
+• 动物园变得更大了。
+• 33 位不同的游客：散步、坐下休息、挥手、骑马。
+• 动物们会攀爬、玩耍和洗澡，月亮也会跟着你跑！
+• 饲养员会跑了，马儿会小跑了。
+• 更容易上手。
+• 改进了游戏存档。
+• 修复了一些小问题。
+</zh-CN>
+<zh-TW>
+動物園從來沒有這麼漂亮！
+• 全新面貌：動物、保育員、商店、診所和水族館，全部換上 3D 畫面。
+• 動物園變得更大了。
+• 33 位不同的遊客：散步、坐下休息、揮手、騎馬。
+• 動物們會攀爬、玩耍和洗澡，月亮也會跟著你跑！
+• 保育員會跑了，馬兒會小跑了。
+• 更容易上手。
+• 改進了遊戲存檔。
+• 修正了一些小問題。
+</zh-TW>
+<de-DE>
+So schön war der Zoo noch nie!
+• Alles neu: Tiere, Tierpflegerin, Laden, Klinik und Aquarium, mit 3D-Bildern.
+• Ein viel größerer Zoo.
+• 33 verschiedene Besucher: Sie spazieren, setzen sich, winken und reiten.
+• Die Tiere klettern, spielen und baden. Und Luna rennt mit dir!
+• Die Tierpflegerin kann jetzt rennen und das Pferd trabt.
+• Einfacher zu spielen.
+• Speichern verbessert.
+• Kleine Fehler behoben.
+</de-DE>
+<id>
+Kebun binatang belum pernah seindah ini!
+• Semua baru: hewan, penjaga, toko, klinik, dan akuarium, dengan gambar 3D.
+• Kebun binatang jauh lebih besar.
+• 33 pengunjung berbeda: berjalan-jalan, duduk, melambai, dan menunggang kuda.
+• Hewan memanjat, bermain, dan mandi. Bulan juga berlari bersamamu!
+• Penjaga kini bisa berlari dan kudanya berderap.
+• Lebih mudah dimainkan.
+• Penyimpanan permainan ditingkatkan.
+• Perbaikan bug kecil.
+</id>
+<ko-KR>
+동물원이 그 어느 때보다 예뻐졌어요!
+• 동물, 사육사, 가게, 병원, 수족관까지 모두 새로운 3D 그림으로 바뀌었어요.
+• 동물원이 훨씬 넓어졌어요.
+• 서로 다른 방문객 33명: 산책하고, 앉고, 손을 흔들고, 말을 타요.
+• 동물들이 기어오르고, 놀고, 목욕해요. 달이도 함께 달려요!
+• 이제 사육사는 달리고 말은 속보로 가요.
+• 더 쉽게 놀 수 있어요.
+• 게임 저장을 개선했어요.
+• 작은 오류를 고쳤어요.
+</ko-KR>
+<tr-TR>
+Hayvanat bahçesi hiç bu kadar güzel olmamıştı!
+• Her şey yeni: hayvanlar, bakıcı, dükkân, klinik ve akvaryum, 3D çizimlerle.
+• Çok daha büyük bir hayvanat bahçesi.
+• 33 farklı ziyaretçi: geziyor, oturuyor, el sallıyor ve ata biniyor.
+• Hayvanlar tırmanıyor, oynuyor ve yıkanıyor. Luna da seninle koşuyor!
+• Bakıcı artık koşuyor, at da tırıs gidiyor.
+• Oynaması daha kolay.
+• Oyun kaydı iyileştirildi.
+• Küçük hatalar düzeltildi.
+</tr-TR>
+<pl-PL>
+Zoo jeszcze nigdy nie było tak piękne!
+• Wszystko nowe: zwierzęta, opiekunka, sklep, klinika i akwarium, z grafiką 3D.
+• Dużo większe zoo.
+• 33 różnych gości: spacerują, siadają, machają i jeżdżą konno.
+• Zwierzęta wspinają się, bawią i kąpią. A Luna biega z tobą!
+• Opiekunka już biega, a koń kłusuje.
+• Łatwiejsza gra.
+• Ulepszony zapis gry.
+• Naprawiono drobne błędy.
+</pl-PL>
+<nl-NL>
+De dierentuin was nog nooit zo mooi!
+• Alles nieuw: dieren, verzorger, winkel, kliniek en aquarium, met 3D-tekeningen.
+• Een veel grotere dierentuin.
+• 33 verschillende bezoekers: ze wandelen, gaan zitten, zwaaien en rijden paard.
+• De dieren klimmen, spelen en gaan in bad. En Maan rent met je mee!
+• De verzorger kan nu rennen en het paard draaft.
+• Makkelijker te spelen.
+• Opslaan verbeterd.
+• Kleine fouten opgelost.
+</nl-NL>

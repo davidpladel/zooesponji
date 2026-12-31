@@ -115,7 +115,7 @@ describe('con la vista nueva, en el libro no sale nunca un animal de píxeles', 
 });
 
 describe('lo que no cambia', () => {
-  it.each([['la vista de siempre', '', {}], ['la vista nueva sin dibujos importados (GitHub)', '?vista=b', { dibujos3d: {} }]])('%s: el dibujo de siempre', (_name, search, extra) => {
+  it.each([['la vista de siempre', '?vista=a', {}], ['la vista nueva sin dibujos importados (GitHub)', '?vista=b', { dibujos3d: {} }]])('%s: el dibujo de siempre', (_name, search, extra) => {
     vi.stubGlobal('window', { location: { search } });
     setArt(manifest(extra));
     expect(pixels(open('bills', { stands: true }))).toEqual(['art-animal-leon']);
@@ -123,7 +123,7 @@ describe('lo que no cambia', () => {
 });
 
 describe('el libro no lleva números de página (David, 2026-12-28)', () => {
-  it.each([['', false], ['', true], ['?vista=b', false], ['?vista=b', true]] as const)('en ninguna página (vista «%s», todo comprado: %s)', (search, full) => {
+  it.each([['?vista=a', false], ['?vista=a', true], ['?vista=b', false], ['?vista=b', true]] as const)('en ninguna página (vista «%s», todo comprado: %s)', (search, full) => {
     vi.stubGlobal('window', { location: { search } });
     now.full = full;
     for (const page of BOOK_PAGES) {

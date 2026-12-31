@@ -20,7 +20,7 @@ interface Lab { __GAME__: Phaser.Game }
 async function enter(page: Page, vista: 'a' | 'b', mapa: 'hoy' | 'grande' = 'hoy'): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`/?sin-tutorial&vista=${vista}${mapa === 'grande' ? '&mapa=grande' : ''}`);
+  await page.goto(`/?sin-tutorial&vista=${vista}${mapa === 'grande' ? '' : '&mapa=antes'}`);
   const manifest = await page.request.get('/art/manifest.json');
   test.skip(!manifest.ok() || !(await manifest.json())[mapa === 'grande' ? 'parque3dGrande' : 'parque3d'], 'Solo con el parque en 3D importado');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));

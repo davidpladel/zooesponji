@@ -15,7 +15,7 @@ interface Lab { __PEN__: () => PenLike; __GAME__: Phaser.Game; __PUT__: (id: str
 async function start(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = (await page.locator('canvas').boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
@@ -120,7 +120,7 @@ test('las dos con su hoja; Zigzag bebe en la charca de la sabana sin pisar el ag
   const head = await page.evaluate(() => {
     const world = (window as unknown as Lab).__GAME__.scene.getScene('World');
     const feet = window.__ZOO__!.residentScreenPos('raya')!;
-    return { x: feet.x, y: feet.y - 24 * world.cameras.main.zoom };
+    return { x: feet.x, y: feet.y - 24 * world.cameras.main.zoomX };
   });
   const box = (await page.locator('canvas').boundingBox())!;
   await page.mouse.click(box.x + head.x, box.y + head.y);

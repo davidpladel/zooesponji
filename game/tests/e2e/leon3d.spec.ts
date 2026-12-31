@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /** Prueba del león y la leona en 3D: solo con sus dibujos importados (GitHub no los tiene). */
 async function start(page: Page): Promise<void> {
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = (await page.locator('canvas').boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);

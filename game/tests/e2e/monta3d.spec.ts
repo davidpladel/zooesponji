@@ -8,7 +8,7 @@ interface Lab { __GAME__: Phaser.Game; __VISTO__: string[] }
 async function start(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   const manifest = await page.request.get('/art/manifest.json');
   test.skip(!manifest.ok() || !('monta-cuidadora' in ((await manifest.json()).dibujos3d ?? {})), 'Solo con los dibujos en 3D importados');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));

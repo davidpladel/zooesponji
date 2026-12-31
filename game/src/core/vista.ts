@@ -1,11 +1,12 @@
 import type { Vec } from './movement';
 
 /**
- * La vista del parque: cuánto se ve de alto el suelo (1, visto desde arriba como siempre; 0,68, la vista B, más tumbada). Lo que está
+ * La vista del parque: cuánto se ve de alto el suelo (1, visto desde arriba, hasta la 2.13.0; 0,68, la vista B, más tumbada). Lo que está
  * de pie no se aplasta. El mapa, las rutas y el guardado no saben nada de esto. Spec: 2026-12-25-parque-3d-design.md.
  */
-export const GROUND_RATIO = 1;
 export const RATIO_B = 0.68;
+/** La del juego: la nueva, para todos desde la 2.14.0. */
+export const GROUND_RATIO: number = RATIO_B;
 
 export interface TrialViewEnv {
   VITE_ADMOB_TESTING?: string;
@@ -28,11 +29,11 @@ export function groundRatio(search: string, dev: boolean, trial = TRIAL): number
 }
 
 /**
- * El mapa de esta partida. El zoo grande lleva dentro piezas que solo existen dibujadas en Blender: mientras el parque en 3D esté
- * apagado se prueba en desarrollo con `?vista=b&mapa=grande`. Nada de lo guardado depende de cuál sea.
+ * El mapa de esta partida: el zoo grande, para todos desde la 2.14.0. En desarrollo, `?vista=a&mapa=antes` enseña el de la 2.13.0.
+ * Nada de lo guardado depende de cuál sea.
  */
 export function zooMapFile(search: string, dev: boolean, trial = TRIAL): 'zoo' | 'zoo-grande' {
-  return trial || (dev && new URLSearchParams(search).get('mapa') === 'grande') ? 'zoo-grande' : 'zoo';
+  return !trial && dev && new URLSearchParams(search).get('mapa') === 'antes' ? 'zoo' : 'zoo-grande';
 }
 
 export interface MapView {

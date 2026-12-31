@@ -7,7 +7,7 @@ test.setTimeout(150_000);
 
 const luna = (page: Page) => page.evaluate(() => window.__ZOO__!.luna3d());
 
-async function start(page: Page, query = '/?sin-tutorial'): Promise<void> {
+async function start(page: Page, query = '/?mapa=antes&sin-tutorial'): Promise<void> {
   await page.goto(query);
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = (await page.locator('canvas').boundingBox())!;
@@ -20,7 +20,7 @@ async function buyLuna(page: Page): Promise<void> {
   expect(await page.evaluate(() => window.__ZOO__!.buy('luna'))).toBe(true);
 }
 
-for (const query of ['/?sin-tutorial', '/?sin-tutorial&vista=b']) {
+for (const query of ['/?mapa=antes&sin-tutorial', '/?mapa=antes&sin-tutorial&vista=b']) {
   test(`en el parque sale en 3D, anda detrás de la cuidadora y, parada, se sienta (${query})`, async ({ page }) => {
     await start(page, query);
     expect(await luna(page)).toBeNull();

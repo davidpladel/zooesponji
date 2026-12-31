@@ -63,7 +63,7 @@ describe('dibujos antes de la portada, con la vista nueva', () => {
 });
 
 it('con la vista de siempre se carga todo lo de siempre', () => {
-  at('');
+  at('?vista=a&mapa=antes');
   const files = asked(art());
   expect(files).toEqual(expect.arrayContaining(['interior-floor.png', 'vet-0.png', 'montada.png', 'visitante-1.png', 'prop-banco.png', 'prop-viejo.png', 'prop-puesto.png', 'terrain.png']));
   expect(files).not.toContain('lejos.webp');

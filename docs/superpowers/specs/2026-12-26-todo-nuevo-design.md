@@ -275,7 +275,7 @@ Un solo Blender, y el juego de una sesión en una. Mientras no toca, cada sesió
 3. **Lunes 28:** fichas, capturas y notas de versión, y se sube a producción, todo en un solo envío. El envío lleva su permiso ese día, con la app ya comprobada.
 
 - [x] Juntar la 2.14.0 con el 3D y resolver los choques (2026-12-26, en GitHub).
-- [ ] Encender la vista nueva y el zoo grande para todos (`GROUND_RATIO` y el mapa).
+- [x] Encender la vista nueva y el zoo grande para todos (`GROUND_RATIO` y el mapa) (2026-12-31).
 - [ ] **Prueba «nada antiguo a la vista»:** con los dibujos importados y el zoo grande, recorre todas las pantallas y falla si se ve una textura de la lista de antiguas o un emoji que hace de dibujo.
 - [ ] Quitar del paquete los dibujos que ya no se usan y medir cuánto pesa la app.
 - [ ] Cambiar las pruebas viejas que miran lo antiguo (tres de caballos, tres de medidas de cebras, gacelas y jirafas, las del mapa y la de la cruz).

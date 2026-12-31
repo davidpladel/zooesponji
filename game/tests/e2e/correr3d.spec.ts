@@ -10,7 +10,7 @@ interface World { grid: { width: number; height: number; cells: Uint8Array }; pa
 async function start(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   const manifest = await page.request.get('/art/manifest.json');
   test.skip(!manifest.ok() || !('cuidadora-corre' in ((await manifest.json()).dibujos3d ?? {})), 'Solo con los dibujos en 3D importados');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));

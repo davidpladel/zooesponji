@@ -267,7 +267,7 @@ describe('al comer, en el baño, en la camilla y al curarlo', () => {
 
 describe('lo que no cambia', () => {
   it.each([
-    ['con la vista de siempre', '', (): any => art()],
+    ['con la vista de siempre', '?vista=a', (): any => art()],
     ['con la vista nueva y sin dibujos importados (GitHub)', '?vista=b', (): any => ({ ...art(), dibujos3d: {} })],
   ])('%s se ve el dibujo de siempre', (_name, search, manifest) => {
     vi.stubGlobal('window', { location: { search } });

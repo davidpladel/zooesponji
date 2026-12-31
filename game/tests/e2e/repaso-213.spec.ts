@@ -16,7 +16,7 @@ test.beforeAll(async ({ browser }) => {
   page.on('console', (m) => {
     if (m.text().includes('not found in texture')) missing.push(m.text());
   });
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   await run(async () => {
     const w = window as any;

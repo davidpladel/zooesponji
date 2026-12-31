@@ -7,7 +7,7 @@ interface Vec { x: number; y: number }
 interface Guts { pens: { pens: { id: string; animals: { residentId: string; roam: { pos: Vec; target: Vec | null; rest: number }; walker: { moveTo(x: number, y: number): void } }[] }[] } }
 
 async function enter(page: Page): Promise<void> {
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = (await page.locator('canvas').boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
