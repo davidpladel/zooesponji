@@ -152,6 +152,17 @@ final class WebTest extends TestCase
         }
     }
 
+    /** Lo que enseña cada página existe de verdad: con imágenes de nombre nuevo, un despiste sería un hueco. */
+    public function testNoFaltaNingunaImagenNiDescarga(): void
+    {
+        foreach (glob(self::WEB . '/paginas/*.html') ?: [] as $pagina) {
+            preg_match_all('#(?:src|href|content)="(?:https://www\.zooesponji\.com)?(/assets/[^"?]+)#', (string) file_get_contents($pagina), $m);
+            foreach (array_unique($m[1]) as $ruta) {
+                self::assertFileExists(self::WEB . '/public' . $ruta, basename($pagina));
+            }
+        }
+    }
+
     public function testLaPortadaDice21IdiomasYVariantes(): void
     {
         foreach (['inicio.html' => '· 21 idiomas y variantes', 'home.html' => '· 21 languages and variants'] as $pagina => $texto) {
@@ -173,7 +184,8 @@ final class WebTest extends TestCase
             foreach ($textos as $texto) {
                 self::assertStringContainsString($texto, $html, $pagina);
             }
-            foreach (['comer-2', 'tienda-2', 'libro-2', 'leones-2', 'banar-2'] as $img) {
+            foreach (['comer-3', 'tienda-3', 'libro-3', 'leones-3', 'banar-3', 'sabana-1'] as $img) {
+                $img .= $pagina === 'home.html' ? '-en' : '';
                 self::assertStringContainsString('src="/assets/img/' . $img . '.webp"', $html, $pagina);
                 self::assertFileExists(self::WEB . '/public/assets/img/' . $img . '.webp');
             }

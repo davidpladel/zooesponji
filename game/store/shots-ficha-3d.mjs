@@ -108,6 +108,14 @@ const TAKES = {
       if (p && w) { await drag(p, w); await burst(`${name}-${toy}`, 8, 450); }
     }
   },
+  // La de la web y la prensa: con los cerdos ya comprados, para que no salga ninguno en las peanas.
+  async 'tienda-web'(name) {
+    await zoo(async () => { for (const p of ['extra-cerdos']) for (let i = 0; i < 6; i++) if (!(await window.__ZOO__.buy(p))) break; });
+    await zoo(() => window.__ZOO__.openShop());
+    await scene('Shop');
+    await wait(4500);
+    await burst(name, 3, 1200);
+  },
   async tienda(name) {
     await zoo(() => window.__ZOO__.openShop());
     await scene('Shop');
