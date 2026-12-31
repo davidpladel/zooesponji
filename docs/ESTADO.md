@@ -7,11 +7,11 @@ la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-ani
 
 ## En dos líneas
 
-- **Publicado en Google Play:** la 2.13.0 (versionCode 17), desde el 2026-12-23.
-- **Enviada a revisión el 2026-12-31:** la 2.14.0 (versionCode 18), a prueba cerrada y producción, con la ficha nueva (21 idiomas, imágenes en 3D y vídeos) en el mismo envío. Privacidad publicada en
-  zooesponji.com el mismo día. David decidió enviarla antes de acabar las pruebas de GitHub: **el paquete con R8 no se ha probado en el móvil**.
-- **Falta tras publicarse:** subir `ultima` a 18 en el servidor cuando esté al 100 % (`minima` 0, `grande` true); vigilar «Fallos y errores ANR»; poner al día 9 pruebas de juego que esperan lo antiguo
-  (`parque` 5, `retoques-213` 2, `mapa` 2) y repetir la tanda; README raíz con la 2.14.0 como versión actual.
+- **Publicada en Google Play el 2026-12-31:** la 2.14.0 (versionCode 18), con la ficha nueva (21 idiomas, imágenes en 3D y vídeos). **El paquete con R8 no se probó en un móvil antes de enviarlo.**
+- **Aviso para actualizar, encendido el 2026-12-31:** `minima` 0, `ultima` 18, `grande` true (dos veces se puede dejar para luego; a la tercera, obliga).
+- **Web publicada el 2026-12-31:** portada y kit de prensa `20261231` con el juego en 3D; las ediciones viejas de prensa redirigen a la nueva.
+- **Falta:** probar la 2.14.0 de Google Play en el móvil; vigilar «Fallos y errores ANR»; poner al día las pruebas de juego que esperan lo antiguo
+  (`parque` 5, `retoques-213` 2, `mapa` 2, `vista` 2, `zoo-grande` 1, `recorrido` 2) y repetir la tanda; fusionar con `main` cuando David lo pida.
 
 ## Dónde está cada cosa
 

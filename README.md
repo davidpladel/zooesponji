@@ -2,7 +2,7 @@
 
 Creado por y para Daniela y Adrián, con la ayuda de su padre y de Claude + OpenCode + DeepSeek + ChatGPT.
 
-**Versión actual: 2.13.0** (2026-12-23, versionCode 17, en `main` desde el 2026-12-23, etiqueta `v2.13.0`) · Juega en la web: https://davidpladel.com/zoo/ (aún con una versión anterior) · Android: **publicada en Google Play** el 2026-12-23 · 🏅 **Aprobada por profesores** en Google Play desde el 2026-11-16
+**Versión actual: 2.14.0** (2026-12-31, versionCode 18, en la rama `claude/3d-animals-game-fd2eec`, sin fusionar aún con `main`) · Juega en la web: https://davidpladel.com/zoo/ (aún con una versión anterior) · Android: **publicada en Google Play** el 2026-12-31 · 🏅 **Aprobada por profesores** en Google Play desde el 2026-11-16
 
 ## La idea
 
@@ -36,6 +36,7 @@ Pensado para niños de 5 a 12 años: sin textos largos y sin perder. En Android 
 | Versión | Fecha | Qué trajo |
 |---|---|---|
 | **2.13.0** | 2026-12-23 | Acuario con 4 delfines (Burbuja, Ola, Perla y Sam), montar a caballo (la cuidadora y los visitantes), ardillas y pavos reales sueltos por el parque, mapa del zoo sin palabras y tutorial de montar |
+| **2.14.0** | 2026-12-31 | Todo el juego en 3D: animales, parque, cuidadora, Luna y visitantes; zoo más grande |
 | **2.12.0** | 2026-12-15 | El juego en 18 idiomas: se añaden alemán, neerlandés, polaco, turco, indonesio, coreano y chino tradicional |
 | **2.11.0** | 2026-11-24 | Icono nuevo (el león con su moneda), aviso para actualizar el juego (Play, sin salir del juego), petición de valoración en Google Play, cruz del animal malito más visible, el tendero ya no queda tapado por el botón de comprar, el aviso de página nueva del libro dura más y va a la derecha, «¡A votar!» solo con votación abierta y cada herramienta de limpiar suena al elegirla. Notas en `game/store/notas-version-2.11.0.txt`. |
 | **2.10.0** | 2026-11-11 | Cerdos (Rosita, Morrito, Trufa, Bellota y Churro), barro y baño de cerdos y elefantes, clínica para curar a los malitos, tutoriales de bañar y curar con huellas en el suelo, zoo más grande con plaza y fuente del león, paisaje y cartel en cada recinto, camino automático a la tienda y la clínica, monedas de cada animal en el libro y sonidos nuevos al comer, bañar y curar (CC0). Notas en `game/store/notas-version-2.10.0.txt`. |
