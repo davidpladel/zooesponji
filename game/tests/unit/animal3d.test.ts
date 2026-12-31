@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '../../src/art/manifest';
 import { CareLife, MealLife, treatFrames, PenLife, portraitPlace, sizeOf, type Species3d } from '../../src/core/animal3d';
-import { BATH_FRAMES, bathGrow, bathLook, hasBath } from '../../src/core/bath3d';
+import { BATH_FRAMES, bathGrow, bathPool, bathLook, hasBath } from '../../src/core/bath3d';
 import { CLEAN_EFFORT, type CleaningState } from '../../src/core/cleaning';
 import { SheetLoader } from '../../src/core/sheetLoader';
 import { ANIMAL_IDS, ANIMALS, type AnimalId } from '../../src/data/animals';
@@ -844,5 +844,22 @@ describe('el baño en 3D', () => {
     for (const name of [...names, ...BATH_FRAMES]) expect(SPECIES_3D.cerdo!.sheets.cuidado).toContain(name);
     expect(hasBath(SPECIES_3D.cerdo!)).toBe(true);
     expect(hasBath(goat)).toBe(false);
+  });
+});
+
+describe('el charco del baño con los dibujos nuevos', () => {
+  it('es liso, con orilla clara y sin el borde azul oscuro de píxeles', () => {
+    const layers = bathPool(100);
+    expect(layers.map((l) => l.color)).not.toContain(0x3e6f9e);
+    expect(layers[0].rx).toBeGreaterThan(layers[1].rx);
+    // Todo queda dentro de la orilla, y es más ancho que alto.
+    for (const l of layers) {
+      expect(Math.abs(l.dx) + l.rx).toBeLessThanOrEqual(layers[0].rx);
+      expect(Math.abs(l.dy) + l.ry).toBeLessThanOrEqual(layers[0].ry);
+      expect(l.rx).toBeGreaterThan(l.ry);
+    }
+  });
+  it('crece con el animal', () => {
+    expect(bathPool(200)[1].rx).toBeCloseTo(bathPool(100)[1].rx * 2);
   });
 });

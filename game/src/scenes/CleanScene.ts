@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { idleFrame } from '../art/art';
-import { bathGrow } from '../core/bath3d';
+import { bathGrow, bathPool } from '../core/bath3d';
 import { CLEAN_EFFORT, CLEAN_STEPS, FACES, faceFacing, isDone, isStepEnabled, startCleaning, stroke, type CleanStep, type CleaningState } from '../core/cleaning';
 import { TOOL_COSA, TRAIL_COSA } from '../core/cosas';
 import type { Vec } from '../core/movement';
@@ -390,6 +390,11 @@ export class CleanScene extends Phaser.Scene {
   private drawPool(): void {
     const rx = this.animal.displayWidth * 0.75;
     const y = this.home.y + this.animal.displayHeight * 0.35;
+    if (onlyNew()) {
+      this.pool.clear();
+      for (const l of bathPool(rx)) this.pool.fillStyle(l.color, l.alpha).fillEllipse(this.home.x + l.dx, y + l.dy, l.rx * 2, l.ry * 2, 64);
+      return;
+    }
     // A píxeles del retrato, fila a fila, como el charco del mundo.
     const px = Math.max(2, this.animal instanceof Phaser.GameObjects.Sprite ? Math.round(this.baseScale) : 3);
     const spans = (cx: number, cy: number, ax: number, ay: number, color: number): void => {

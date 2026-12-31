@@ -35,3 +35,18 @@ export function bathLook(state: CleaningState, clock: number, rubbed: boolean): 
   if (step === 'cepillo') return { name: POSE[face], flip: face === 'lateral-derecho', mud: 1 - progress / CLEAN_EFFORT.cepillo };
   return { name: rubbed ? `bano-risa${Math.floor(clock / LAUGH_MS) % 2}` : POSE.frente, flip: false, mud: 0 };
 }
+
+/** Una mancha del charco: dónde va respecto al centro, sus radios y su color. */
+export interface PoolLayer { dx: number; dy: number; rx: number; ry: number; color: number; alpha: number }
+
+/** El charco del baño con los dibujos nuevos, de abajo arriba: orilla clara, agua, un fondo más claro y dos brillos. Liso, como el agua del parque. */
+export function bathPool(rx: number): PoolLayer[] {
+  const layer = (dx: number, dy: number, w: number, h: number, color: number, alpha = 1): PoolLayer => ({ dx: dx * rx, dy: dy * rx, rx: w * rx, ry: h * rx, color, alpha });
+  return [
+    layer(0, 0, 1.06, 0.44, 0xd6f3fb),
+    layer(0, 0, 1, 0.39, 0x46a9dc),
+    layer(0, 0.03, 0.86, 0.31, 0x5cbce8),
+    layer(-0.5, -0.17, 0.22, 0.03, 0xffffff, 0.55),
+    layer(0.55, 0.16, 0.16, 0.025, 0xffffff, 0.45),
+  ];
+}
