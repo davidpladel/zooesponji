@@ -9,7 +9,7 @@ import type { Vec } from '../core/movement';
 import type { WalkGrid } from '../core/pathfinding';
 import { readParkMap } from '../core/parkMap';
 import type { TiledMap } from '../core/tiledmap';
-import { HAND_FRAMES, VISITOR_FRAMES, VisitorLife } from '../core/visitor3d';
+import { HAND_FRAMES, visitorFrameFor, visitorFramesFor, VisitorLife } from '../core/visitor3d';
 import type { PenId } from '../data/pens';
 import { partiesFor, VISITORS_MAX } from '../data/visitors3d';
 import { ratioOf } from './standing';
@@ -45,7 +45,7 @@ export const inView = (scene: Phaser.Scene) => (at: Vec): boolean => rectContain
 export const fromView = (scene: Phaser.Scene, at: Vec): number => rectsDistance(scene.cameras.main.worldView, { x: at.x, y: at.y, width: 0, height: 0 });
 
 /**
- * Los 28 visitantes del parque nuevo. Quién va con quién y qué hace lo decide `core/crowd3d.ts`; aquí se visten. Un grupo sale cuando
+ * Los visitantes del parque nuevo. Quién va con quién y qué hace lo decide `core/crowd3d.ts`; aquí se visten. Un grupo sale cuando
  * están las hojas de todos: mientras tanto pasea sin verse. Sin dibujos (GitHub), no hay nadie.
  */
 export class Crowd3d {
@@ -60,7 +60,7 @@ export class Crowd3d {
     private readonly tutorial: () => boolean,
     private readonly beasts: () => Vec[],
   ) {
-    const cards = partiesFor(VISITORS_MAX).filter((p) => p.rows.flat().every((c) => hasSheet(`${c.who}-parque`, VISITOR_FRAMES)));
+    const cards = partiesFor(VISITORS_MAX).filter((p) => p.rows.flat().every((c) => hasSheet(`${c.who}-parque`, visitorFramesFor(c.who))));
     this.crowd = new Crowd(parkFor(scene, map), cards);
     this.troupes = this.crowd.parties.map((party) => this.enter(party));
     this.actors = this.troupes.flatMap((t) => t.actors);
@@ -71,7 +71,7 @@ export class Crowd3d {
       const { who, height, chair } = member.card;
       const life = new VisitorLife(height, chair, Math.random, () => this.actors.filter((a) => a.life.showing && a.figure.base.visible && inView(this.scene)(a.member.pos)).length < OWN_AT_ONCE);
       const next = (delta: number) =>
-        life.update(delta, {
+        visitorFrameFor(who, life.update(delta, {
           walking: member.walking,
           facing: member.facing,
           px: member.px,
@@ -81,7 +81,7 @@ export class Crowd3d {
           hand: member.hand,
           keeperNear: Math.hypot(this.keeper().x - member.pos.x, this.keeper().y - member.pos.y) < WAVE_NEAR,
           calm: this.tutorial(),
-        });
+        }));
       return { member, party, life, figure: new Figure(this.scene, member.pos.x, member.pos.y, [`${who}-parque`, `${who}-mano`], next) };
     });
     const row = party.card.couple === undefined ? [] : party.card.rows[party.card.couple]!;

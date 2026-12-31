@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import type { Facing } from '../core/facing';
-import { VISITOR_FRAMES, VisitorLife } from '../core/visitor3d';
+import { visitorFrameFor, visitorFramesFor, VisitorLife } from '../core/visitor3d';
 import { FIGURE_SCALE, PARTIES, type VisitorCard } from '../data/visitors3d';
 import { dress } from './Leon3d';
 import { hasSheet, Wardrobe } from './Visitor3d';
@@ -9,7 +9,7 @@ import { hasSheet, Wardrobe } from './Visitor3d';
 export const ROOM_CARDS: readonly VisitorCard[] = PARTIES.filter((p) => p.rows.flat().length === 1).map((p) => p.rows[0]![0]!);
 
 /** Los que se pueden vestir con el arte importado. */
-export const roomCards = (): VisitorCard[] => ROOM_CARDS.filter((c) => hasSheet(`${c.who}-parque`, VISITOR_FRAMES));
+export const roomCards = (): VisitorCard[] => ROOM_CARDS.filter((c) => hasSheet(`${c.who}-parque`, visitorFramesFor(c.who)));
 
 /**
  * Un visitante en 3D dentro de una sala. `base` es un punto invisible que mueve la escena (sitio, orden, transparencia); encima va su dibujo,
@@ -77,7 +77,7 @@ export class RoomFigure {
       (delta) => {
         const px = Math.hypot(base.x - this.last.x, base.y - this.last.y) / this.zoom;
         this.last = { x: base.x, y: base.y };
-        return life.update(delta, { walking: this.walking, facing: this.facing, px, pose: 'mira', calm: true });
+        return visitorFrameFor(this.card.who, life.update(delta, { walking: this.walking, facing: this.facing, px, pose: 'mira', calm: true }));
       },
       (skin, info) => void skin.setOrigin(0.5, info.suelo ?? 1).setPosition(base.x, base.y).setScale(FIGURE_SCALE * this.zoom).setTint(this.tint),
     );

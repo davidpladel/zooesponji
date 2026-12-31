@@ -40,7 +40,7 @@ const follow = (page: Page, who: string): Promise<void> =>
   }, who);
 const one = (page: Page, who: string) => page.evaluate((name) => window.__ZOO__!.visitors3d().find((v) => v.who === name)!, who);
 
-test('son 28 distintos, miran hacia donde van y los grupos no se separan en 20 s', async ({ page }) => {
+test('son 33 distintos, miran hacia donde van y los grupos no se separan en 20 s', async ({ page }) => {
   const errors = await start(page);
   await follow(page, 'grupo-nina');
   await expect.poll(async () => (await one(page, 'grupo-nina')).shown, { timeout: 30_000 }).toBe(true);
@@ -64,7 +64,7 @@ test('son 28 distintos, miran hacia donde van y los grupos no se separan en 20 s
     }
     return { who: first.map((v) => v.who), wrong, apart, classic };
   });
-  expect(new Set(seen.who).size).toBe(28);
+  expect(new Set(seen.who).size).toBe(33);
   expect(seen.wrong).toBe(0);
   expect(seen.classic).toBe(0);
   expect(seen.apart).toBeLessThan(96);
@@ -82,19 +82,28 @@ test('los abuelos van a un banco, se sientan y se levantan', async ({ page }) =>
   expect(errors).toEqual([]);
 });
 
-test('los dos niños que van juntos: van de la mano andando, con su hoja', async ({ page }) => {
-  const errors = await start(page);
-  // El sorteo de darse la mano sale siempre que sí: la prueba no depende del azar.
-  await page.evaluate(() => {
-    const world = (window as unknown as Lab).__GAME__.scene.getScene('World') as unknown as { visitors: { crowd: { parties: { members: { card: { who: string } }[]; hands: { next(): boolean } }[] } } };
-    world.visitors.crowd.parties.find((p) => p.members[0]!.card.who === 'duo3-nino')!.hands.next = () => true;
+for (const [label, prefix, first] of [['los dos amigos', 'duo3-', 'duo3-nino'], ['los dos hermanos', 'hermanos-', 'hermanos-nina']] as const) {
+  test(`${label} van de la mano andando, con su hoja`, async ({ page }) => {
+    const errors = await start(page);
+    // El sorteo de darse la mano sale siempre que sí: la prueba no depende del azar.
+    await page.evaluate((name) => {
+      const world = (window as unknown as Lab).__GAME__.scene.getScene('World') as unknown as { visitors: { crowd: { parties: { members: { card: { who: string } }[]; hands: { next(): boolean } }[] } } };
+      world.visitors.crowd.parties.find((p) => p.members[0]!.card.who === name)!.hands.next = () => true;
+    }, first);
+    await follow(page, first);
+    await expect.poll(async () => (await one(page, first)).shown, { timeout: 30_000 }).toBe(true);
+    await page.waitForFunction((family) => {
+      const pair = window.__ZOO__!.visitors3d().filter((v) => v.who.startsWith(family));
+      return pair.length === 2 && pair[0]!.party === pair[1]!.party && pair.every((v) => v.shown && v.walking && v.frame?.startsWith('mano|')) && pair[0]!.frame === pair[1]!.frame;
+    }, prefix, { timeout: 90_000 });
+    expect(errors).toEqual([]);
   });
-  await follow(page, 'duo3-nino');
-  await expect.poll(async () => (await one(page, 'duo3-nino')).shown, { timeout: 30_000 }).toBe(true);
-  await page.waitForFunction(() => {
-    const pair = window.__ZOO__!.visitors3d().filter((v) => v.who.startsWith('duo3-'));
-    return pair.length === 2 && pair.every((v) => v.shown && v.walking && v.frame?.startsWith('mano|')) && pair[0]!.frame === pair[1]!.frame;
-  }, undefined, { timeout: 90_000 });
+}
+
+test('el chico de blanco muestra la vista derecha dibujada en el parque', async ({ page }) => {
+  const errors = await start(page);
+  await follow(page, 'joven-blanco');
+  await expect.poll(async () => (await one(page, 'joven-blanco')).frame, { timeout: 90_000 }).toMatch(/^anda-.*-derecha$/);
   expect(errors).toEqual([]);
 });
 

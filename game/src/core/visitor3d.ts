@@ -1,4 +1,4 @@
-import { strideFor } from '../data/visitors3d';
+import { hasRightViews, strideFor } from '../data/visitors3d';
 import type { Facing8 } from './facing';
 import { range, Strip, times, toRight, VIEW, WALK_VIEWS, type LionFrame, type Step } from './leon3d';
 import { Stride } from './pace';
@@ -10,6 +10,15 @@ export const VISITOR_FRAMES: readonly string[] = [
   'parpadea0', ...range('saluda', 3), ...range('senala', 2), ...range('rie', 2), ...range('acaricia', 2), ...range('propio', 3),
   ...range('sienta-abajo', 3), ...range('sienta-lado', 2), 'sienta-arriba0',
 ];
+const RIGHT_FRAMES = VISITOR_FRAMES.filter((name) => /-(lado|bajando|subiendo)\d$|^(senala|acaricia)/.test(name)).map((name) => `${name}-derecha`);
+const ALL_VISITOR_FRAMES = [...VISITOR_FRAMES, ...RIGHT_FRAMES];
+
+export const visitorFramesFor = (who: string): readonly string[] => hasRightViews(who) ? ALL_VISITOR_FRAMES : VISITOR_FRAMES;
+
+/** Usa la vista dibujada desde el otro lado cuando el detalle es asimétrico. */
+export function visitorFrameFor(who: string, frame: LionFrame): LionFrame {
+  return frame.flip && hasRightViews(who) ? { name: `${frame.name}-derecha`, flip: false } : frame;
+}
 /** Los de su hoja `<quien>-mano`. */
 export const HAND_FRAMES: readonly string[] = WALK_VIEWS.flatMap((v) => [...range(`anda-${v}`, 6), `pie-${v}0`]);
 /** Un dibujo de otra hoja que se llama igual: `mano|anda-lado0`. */

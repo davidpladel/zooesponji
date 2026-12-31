@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Facing8 } from '../../src/core/facing';
-import { HAND, HAND_FRAMES, strideOf, VISITOR_FRAMES, VisitorLife, type VisitorNow } from '../../src/core/visitor3d';
+import { HAND, HAND_FRAMES, strideOf, VISITOR_FRAMES, visitorFrameFor, visitorFramesFor, VisitorLife, type VisitorNow } from '../../src/core/visitor3d';
 import { PARTIES, partiesFor, STAFF, VISITORS_MAX } from '../../src/data/visitors3d';
 
 const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -10,11 +10,11 @@ const kinds = (names: string[]): string[] => names.map((n) => n.replace(/\d$/, '
 
 describe('fichas', () => {
   const people = PARTIES.flatMap((p) => p.rows.flat());
-  it('son 28 y dos cuidadores, sin repetir', () => {
-    expect(people).toHaveLength(28);
-    expect(new Set([...people, ...STAFF].map((p) => p.who)).size).toBe(30);
+  it('son 33 y dos cuidadores, sin repetir', () => {
+    expect(people).toHaveLength(33);
+    expect(new Set([...people, ...STAFF].map((p) => p.who)).size).toBe(35);
   });
-  it.each([[28, 28, 6], [26, 26, 6], [17, 17, 6], [15, 15, 5], [14, 14, 5]])('con tope %i salen %i, y ningún grupo se parte', (max, total, groups) => {
+  it.each([[33, 33, 7], [30, 30, 7], [29, 29, 6], [28, 28, 6], [26, 26, 6], [17, 17, 6], [15, 15, 5], [14, 14, 5]])('con tope %i salen %i, y ningún grupo se parte', (max, total, groups) => {
     const out = partiesFor(max);
     expect(out.flatMap((p) => p.rows.flat())).toHaveLength(total);
     for (const p of out) expect(PARTIES).toContain(p);
@@ -28,17 +28,33 @@ describe('fichas', () => {
     for (const p of PARTIES) {
       if (p.couple === undefined) continue;
       const kids = p.rows[p.couple]!.map((c) => c.child ?? false);
-      expect(kids).toEqual(p.rows.flat().some((c) => c.who === 'duo3-nino') ? [true, true] : [false, false]);
+      expect(kids).toEqual(p.rows.flat().some((c) => c.who === 'duo3-nino' || c.who === 'hermanos-nina') ? [true, true] : [false, false]);
     }
-    expect(VISITORS_MAX).toBe(28);
+    expect(VISITORS_MAX).toBe(33);
   });
   it('los dos niños que van juntos: primero el más bajo, los dos montan y se sientan', () => {
     const pair = PARTIES.find((p) => p.rows.flat().some((c) => c.who === 'duo3-nino'))!;
     expect(pair.rows).toEqual([[{ who: 'duo3-nino', height: 23, child: true }, { who: 'duo3-nina', height: 29, child: true }]]);
   });
+  it('los hermanos van juntos y los tres adultos nuevos pasean por separado', () => {
+    const pair = PARTIES.find((p) => p.rows[0]![0]!.who === 'hermanos-nina');
+    expect(pair).toMatchObject({ rows: [[{ who: 'hermanos-nina', height: 23, child: true }, { who: 'hermanos-nino', height: 30, child: true }]], couple: 0 });
+    for (const who of ['mayor-amarillo', 'chica-mono', 'joven-blanco']) {
+      expect(PARTIES.find((p) => p.rows[0]![0]!.who === who)?.rows).toEqual([[expect.objectContaining({ who })]]);
+    }
+    expect(people.find((c) => c.who === 'joven-blanco')?.height).toBe(Math.max(...people.map((c) => c.height)));
+  });
 });
 
 describe('qué dibujo toca', () => {
+  it.each(['mayor-amarillo', 'joven-blanco'])('conserva los accesorios de %s al girar, sentarse y montar', (who) => {
+    for (const name of ['anda-lado0', 'anda-bajando3', 'pie-subiendo0', 'senala1', 'acaricia0', 'sienta-lado1']) {
+      expect(visitorFrameFor(who, { name, flip: true })).toEqual({ name: `${name}-derecha`, flip: false });
+      expect(visitorFramesFor(who)).toContain(`${name}-derecha`);
+      expect(visitorFrameFor(who, { name, flip: false })).toEqual({ name, flip: false });
+    }
+    expect(visitorFrameFor('chica-mono', { name: 'anda-lado0', flip: true })).toEqual({ name: 'anda-lado0', flip: true });
+  });
   it.each([
     ['down', 'abajo', false], ['up', 'arriba', false], ['left', 'lado', false], ['right', 'lado', true],
     ['down-left', 'bajando', false], ['down-right', 'bajando', true], ['up-left', 'subiendo', false], ['up-right', 'subiendo', true],

@@ -12,7 +12,7 @@ npm run dev          # juego en http://localhost:5173
 npm test             # tests de lógica (Vitest)
 npm run test:e2e     # pruebas de juego en el navegador (Playwright; en local usa el Chrome instalado; la de capturas en inglés, solo a mano con CAPTURAS=1; si alguna falla por tiempo, --workers=1). Ver «Pruebas de juego» abajo
 npm run build        # build de producción en dist/
-npm run check:manifest # comprueba el manifiesto fusionado de Android (sin identificador de publicidad, con el de AdMob); con `-- --publicar` exige el identificador real. Compilar antes con Gradle
+npm run check:manifest # comprueba el manifiesto fusionado de Android (sin identificador de publicidad, con el de AdMob); con `-- --publicar` exige el identificador real y que app, bloques y `app-ads.txt` sean de la misma cuenta. Compilar antes con Gradle
 npm run apk:prueba     # copia de prueba para el móvil («Zoo PRUEBA», al lado del juego de Play): ver «Copia de prueba para el móvil»
 npm run check:aab      # comprueba que el AAB de publicación salió de R8 (con `r8.json` y el archivo de desofuscación, sin reglas que lo apaguen) y enseña lo que pesa el código Android. Compilar antes con Gradle
 npm run make:ui-assets # copia la letra y los iconos de la interfaz a public/ (solo si cambian)
@@ -139,7 +139,8 @@ pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llev
   la carita de malito y los corazones salen junto a su cabeza. **Montados por un visitante** (`Mount.ts`), los caballos van con el dibujo de siempre: `createAnimal` con `skin` a null no viste en 3D (con la vista nueva, si faltan sus hojas no hay paseo). Si el visitante es de los nuevos (`who`), van los dos en 3D.
 - **Luna en 3D** (en las dos vistas): hojas `luna-paseo` y `luna-corre`, y retratos `luna` y `luna-tienda` en la lámina del libro. Tocarla en el parque la pone contenta (`parque | luna-toca`). Spec: `2026-12-26-luna-3d-design.md`.
 - **Visitantes y cuidadores en 3D** (vista nueva): fichas en `data/visitors3d.ts`; qué hacen, en `core/crowd3d.ts`, `group.ts`, `visitor3d.ts` y `staff.ts`; se visten en `world/Crowd3d.ts`,
-  `StaffCrew.ts` y `Visitor3d.ts`. Sin su hoja no se ven: nunca sale el dibujo de siempre. Para mirarlos: `?vista=b&mapa=grande`. Detalles en la [spec](../docs/superpowers/specs/2026-12-25-visitantes-3d-design.md), «Cómo quedó».
+  `StaffCrew.ts` y `Visitor3d.ts`. El reparto de la 2.14.0 tiene 33 visitantes. Los dos hermanos forman un grupo y llevan sus hojas `-mano`. Los accesorios asimétricos usan fotogramas `-derecha` en la hoja del parque y de monta.
+  Sin su hoja no se ven: nunca sale el dibujo de siempre. Para mirarlos: `?vista=b&mapa=grande`. Detalles en la [spec](../docs/superpowers/specs/2026-12-25-visitantes-3d-design.md).
 - **La cuidadora corre y trota** (`core/pace.ts`, sin dibujo; spec `2026-12-25-correr-y-trotar-design.md`): corre si el camino llega al 20 % del borde de lo que se ve o si lleva 5 s seguidos con el mando (`STICK_RUN_AFTER_MS`). Dentro
   de las jaulas y en el tutorial, anda. Los pasos van con la distancia (`Stride`), no con el reloj. Montada (`Monta3d.ts`), caballo y jinete son dos dibujos con el mismo nombre (`caballo-*-trote` y `monta-cuidadora`). Se decide al subirse:
   si una hoja no llega, no hay paseo (el caballo de siempre no se ve nunca); solo sin el arte 3D importado va con el dibujo y la velocidad de siempre.

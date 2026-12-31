@@ -116,6 +116,16 @@ dominio y correo.
   `git log -1 --stat` para comprobar que el commit es el tuyo.
 - Mensajes de commit en español con prefijo (`feat(tutorial): …`, `docs: …`, `fix: …`).
 
+## Qué modelo usar hasta el 4 de enero de 2027 a las 14:00 (David, 30/12/2026)
+
+Queda poco Claude esta semana. Hasta esa hora, esto manda sobre cualquier «Opus» o «Sonnet» escrito en los planes. Después se vuelve a ellos.
+
+- **Normal:** Codex, GPT-6.2 Sol (`gpt-6.2-sol`), esfuerzo medio. Un fallo difícil: el mismo, en alto.
+- **Pequeño o repetitivo:** GPT-6.1 Terra (`gpt-6.1-terra`), esfuerzo medio.
+- **Solo si Sol en alto no basta, y para la revisión de Codex:** GPT-6.3 Astra (`gpt-6.3-astra`), esfuerzo medio. Gasta cuatro veces más que Sol.
+- Al lanzar un hilo o un agente se indica siempre el modelo. Nunca en modo rápido (`priority`): gasta el doble.
+- Claude, solo si David lo pide. La segunda revisión, la de Opus, espera al 4 de enero o a que David la autorice.
+
 ## T3 Code (desde el 2026-12-28)
 
 - David trabaja en T3 Code. Cada bloque va en su propio hilo, en la carpeta donde ya está la rama abierta («New thread in this worktree»),

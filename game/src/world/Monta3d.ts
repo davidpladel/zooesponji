@@ -4,7 +4,9 @@ import type { Sheet3d } from '../art/manifest';
 import { toRight, VIEW, WALK_VIEWS, type LionFrame } from '../core/leon3d';
 import { Stride, TROT_STRIDE } from '../core/pace';
 import { seenDistance } from '../core/vista';
+import { visitorFrameFor } from '../core/visitor3d';
 import { HEIGHT_3D } from '../data/looks3d';
+import { hasRightViews } from '../data/visitors3d';
 import { drop3d, hold3d } from './Animal3d';
 import { dress, headingOf, scaleFor } from './Leon3d';
 import { ratioOf } from './standing';
@@ -34,6 +36,8 @@ export const mountSheets = (look: string, who: string): string[] => [`${look}-pa
 /** Un visitante va al paso: no hace falta la de trote, y su hoja trae un dibujo sentado por vista. */
 export const strollSheets = (look: string, who: string): string[] => [`${look}-paseo`, riderSheet(who)];
 const SEATED = WALK_VIEWS.map((v) => `pie-${v}0`);
+const SEATED_BOTH = [...SEATED, ...['lado', 'bajando', 'subiendo'].map((view) => `pie-${view}0-derecha`)];
+const seatedFramesFor = (who: string): string[] => hasRightViews(who) ? SEATED_BOTH : SEATED;
 /** Lo que sube y baja al paso, en px del mundo. */
 const SWAY = 0.6;
 
@@ -41,7 +45,7 @@ const SWAY = 0.6;
 export function canStroll3d(look: string, who: string): boolean {
   const art = getArt()?.dibujos3d;
   const [walk, rider] = strollSheets(look, who).map((name) => art?.[name]);
-  return walk !== undefined && rider !== undefined && HEIGHT_3D[look] !== undefined && SEATED.every((name) => rider.frames.includes(name));
+  return walk !== undefined && rider !== undefined && HEIGHT_3D[look] !== undefined && seatedFramesFor(who).every((name) => rider.frames.includes(name));
 }
 
 /** ¿Están las tres en el arte y son de fiar? (Los nombres de la jinete tienen que ser los del trote.) */
@@ -108,7 +112,7 @@ export class MountSkin {
 
   /** El dibujo de la jinete que se ve ahora (para pruebas). */
   get riderFrame(): string | null {
-    return this.ready && this.pose !== 'nadie' ? this.riderName() : null;
+    return this.ready && this.pose !== 'nadie' ? this.rider().name : null;
   }
 
   /** Se ha acabado el paseo, o no ha llegado a empezar: se sueltan las hojas. */
@@ -118,9 +122,11 @@ export class MountSkin {
     if (this.base.scene as Phaser.Scene | undefined) drop3d(this.scene, this.base, this.sheets);
   }
 
-  private riderName(): string {
-    if (this.slow) return this.frame.name.replace(/^[a-z]+-([a-z]+)\d$/, 'pie-$10');
-    return this.pose === 'silla' ? this.frame.name.replace(/^[a-z]+-([a-z]+)\d$/, 'silla-$10') : this.frame.name;
+  private rider(): LionFrame {
+    const { name, flip } = this.frame;
+    const view = /^[a-z]+-([a-z]+)\d$/;
+    if (this.slow) return visitorFrameFor(this.who, { name: name.replace(view, 'pie-$10'), flip });
+    return { name: this.pose === 'silla' ? name.replace(view, 'silla-$10') : name, flip };
   }
 
   private horse: Sheet3d | null = null;
@@ -163,7 +169,7 @@ export class MountSkin {
   private dressRider(): boolean {
     const { scene, base, look } = this;
     const height = HEIGHT_3D[look]!;
-    return dress(scene, base, riderSheet(this.who), this.slow ? SEATED : ['trota-lado0', 'pie-abajo0'], () => ({ name: this.gone || this.pose === 'nadie' ? '' : this.riderName(), flip: this.frame.flip }), (skin) => {
+    return dress(scene, base, riderSheet(this.who), this.slow ? seatedFramesFor(this.who) : ['trota-lado0', 'pie-abajo0'], () => this.gone || this.pose === 'nadie' ? { name: '', flip: false } : this.rider(), (skin) => {
       const { horse } = this;
       if (!horse) return;
       const scale = scaleFor(horse, height);

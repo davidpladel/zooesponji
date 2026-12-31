@@ -106,7 +106,9 @@ Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de
 
 ### Cuando David diga de compilar para producción
 
-- [ ] **Antes de compilar, recordarle la cuenta de AdMob.** Tiene pendiente revisarlo; mientras, se sigue con la de ahora (28). Pasos en la tarea 6 de los [arreglos](superpowers/plans/2026-12-23-arreglos-2-14.md).
+- [x] **Cuenta de AdMob:** cambiada el 31. La 2.14.0 sale ya con la nueva; los identificadores están en los dos archivos privados de la carpeta principal. Pasos en la tarea 6 de los [arreglos](superpowers/plans/2026-12-23-arreglos-2-14.md).
+- [ ] **Copiar esos dos archivos** (`game/.env.production.local` y `game/android/admob.properties`) a la carpeta desde la que se compile: git no los lleva. Después de compilar, `npm run check:manifest -- --publicar`.
+- [ ] **Mirar en AdMob** que la app está verificada y «Lista» antes de enviar a Play.
 - [ ] Repasar los pendientes privados (`docs/privado/pendientes.md`, carpeta principal).
 
 ### Por ver en el A52
@@ -193,6 +195,10 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 **Bloque 1 · Bocas y velo, con Blender** (2026-12-28)
 - **Hecho el 2026-12-29 y aprobado por David:** las cuatro bocas, el velo y los dos niños (`duo3-nina` y `duo3-nino`), con todas sus hojas importadas, y el paso de 26 a 28 en el código. **Falta:** verlos en el juego, las pruebas de juego y medir en el A52. Detalles en la [spec de visitantes](superpowers/specs/2026-12-25-visitantes-3d-design.md) › «Cambios del 2026-12-29».
 - **Hecho el 2026-12-30:** `duo3-nina` con diadema lila y los pendientes en la oreja, y `trio-mujer` con el pendiente en la oreja, con todas sus hojas importadas. `trio-mujer`, **aprobada por David el 30**. Lámina 11 y capturas en el repo privado, `art-work/visitantes-3d/cambios/` y `en-el-juego/`.
+- **Últimos visitantes de la 2.14.0 (2026-12-30):** tres adultos y dos hermanos en pareja, para un total de 33 visitantes. Importadas 18 hojas, con el vestuario acordado de la familia existente y los 613 fotogramas revisados. Tipos y 199 unitarias relacionadas en verde al repetir con un solo trabajador y un límite de 15 s por prueba. Las pruebas de `visitantes3d.spec.ts` se guardan para la tanda de la versión. David confirmó que la copia de las 13:13 iba bien en el móvil, antes de este bloque. Falta la prueba en móvil con los 33 visitantes. [Plan](superpowers/plans/2026-12-30-ultimos-visitantes.md).
+- **31 de diciembre:** David aprobó las láminas de los cinco visitantes nuevos. Se regeneró el suelo, el plano y el escenario 3D con el mapa grande actual. Coinciden las huellas y el importador ya no muestra el aviso. Pasaron 83 unitarias de mapa, parque y recintos.
+- **QA de mapa en el navegador (31):** partida nueva de prueba con 60 monedas extra, perfil de 10 años que lee, en tamaño 640×360. Objetivo alcanzado en 3 min 15 s desde la primera captura. La cuidadora fue a la tienda desde el mapa, compró el recinto de la pantera por 50, fue al recinto desde el mapa y abrió la ficha de Noche tocando su cartel. El precio de la peana no abrió la compra al primer toque. Al tocar la figura apareció «¡Comprar!». Pruebas completas y móvil siguen pendientes.
+- **APK de prueba del 31:** `2026-12-31-mapa/zoo-prueba.apk` en la carpeta de copias de prueba. Versión 2.14.0-prueba, código 17, 45,0 MB. Verificados dentro del paquete el mapa, 42 recursos del parque y las 18 hojas de visitantes de este bloque. Se instala como «Zoo PRUEBA» con anuncios de prueba. Pendiente de instalar y medir en el móvil.
 - Cuatro muñecos tienen solo una raya por boca (`boca="cerrada"` en `visitantes_juego.py`): `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`. Ponerles la misma que al resto de niños y hombres (`"sonrisa"`), y volver a sacar todas sus hojas, también de la mano y a caballo.
 - **Dos niños visitantes más, que van juntos por el zoo** (David, 28): pasan de 26 a 28. Mismo estilo que los demás, boca incluida; lámina para David antes de ponerlos. Repasar la memoria, las pruebas que cuentan 26 y la spec de visitantes.
 - `laila`: que no asome piel por detrás del borde del velo; de paso, quitar las motitas oscuras de debajo de la barbilla.
@@ -292,7 +298,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 
 ## Fuera del 3D
 
-- **AdMob, cambio de cuenta:** el primer paso es de David, preguntar al soporte.
+- **AdMob, cambio de cuenta (31):** cuenta anterior cancelada por David, app y dos bloques creados en la nueva, `app-ads.txt` publicado solo con la nueva e identificadores puestos. Las versiones viejas se quedan sin anuncios hasta que se actualicen (David: no pasa nada). `check:manifest -- --publicar` avisa si se mezclan cuentas. Falta que Google verifique la app.
 - **Web:** el año del copyright está cambiado en el código y sin publicar. Los tráileres de la web y del kit de prensa son de la 2.6.0.
 - **Al publicar la 2.14.0:** subir `ultima` en el servidor (aviso para actualizar), poner al día el muro del tablón y hacer la foto del zoo para el histórico.
 - **Comunidad:** la votación de diciembre está cerrada y no hay otra abierta. Quedaron como ideas los animales que se escapan y la heladería.

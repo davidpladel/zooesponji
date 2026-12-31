@@ -30,7 +30,7 @@ const WALK = 28;
 const alone = (card: VisitorCard): PartyCard => ({ rows: [[card]], speed: WALK });
 const couple = (a: VisitorCard, b: VisitorCard, speed = WALK): PartyCard => ({ rows: [[a, b]], speed, couple: 0 });
 
-/** En orden de llegada: uno suelto (el que usan las pruebas), los seis grupos y el resto de sueltos. */
+/** En orden de llegada, con los grupos juntos. */
 export const PARTIES: readonly PartyCard[] = [
   alone(kid('amara', 27)),
   { rows: [[kid('grupo-nino', 19), kid('grupo-nina', 30)], [one('grupo-mujer', 36), one('grupo-hombre', 40)]], speed: WALK, couple: 1 },
@@ -53,10 +53,17 @@ export const PARTIES: readonly PartyCard[] = [
   alone(one('hiro', 36)),
   alone(kid('omar', 27)),
   alone(one('mateo', 38)),
+  couple(kid('hermanos-nina', 23), kid('hermanos-nino', 30)),
+  alone(one('mayor-amarillo', 37)),
+  alone(one('chica-mono', 36)),
+  alone(one('joven-blanco', 42)),
 ];
 
 /** Visitantes a la vez en el parque nuevo (los cuidadores, aparte). */
-export const VISITORS_MAX = 28;
+export const VISITORS_MAX = 33;
+
+/** Estos visitantes tienen detalles que deben quedarse en su lado. */
+export const hasRightViews = (who: string): boolean => who === 'joven-blanco' || who === 'mayor-amarillo';
 
 /** Los que salen con ese tope: por orden, y sin partir ningún grupo. */
 export function partiesFor(max: number): PartyCard[] {

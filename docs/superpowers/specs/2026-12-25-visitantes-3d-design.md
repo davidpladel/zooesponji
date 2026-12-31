@@ -462,3 +462,24 @@ Láminas en el repo privado, `art-work/visitantes-3d/cambios/` (1 a 8). Importad
 - ~~¿Le gustan los nuevos y que sean 26?~~ Sí a las caras, las cejas y cómo andan (David, 2026-12-28). Cambios: boca como la del resto para `cuidador-bajo`, `grupo-nino`, `grupo-hombre` y `mayores-el`, que solo tienen una raya; y en `laila`, que no asome piel tras el borde del velo.
 - ¿Le gustan las dos formas de saludar de cada cuidador, y que saluden una de cada dos veces?
 - ¿Se sientan bastante, o quiere los bancos más llenos?
+
+## Últimos visitantes de la 2.14.0 (2026-12-30)
+
+El parque pasa de 28 a 33 visitantes, más los dos cuidadores. Llegan tres adultos
+por separado y dos hermanos como una sola pareja infantil, con la hermana menor
+primero para que quede visible de lado. Reutilizan los paseos, bancos, gestos y
+montas del resto. El chico de blanco es el más alto del reparto. Él y el hombre
+mayor tienen vistas derechas propias para que los accesorios permanezcan en su
+lado. Los retoques de vestuario de la familia existente se hacen en Blender. Los
+modelos y las láminas se guardan en privado.
+
+Importadas las 18 hojas. Se corrigieron los zapatos del chico de blanco al
+sentarse de frente y los pétalos del vestido, ahora redondos y con un centro
+visible. Las hojas de los cinco nuevos ocupan 22,29 MiB en RGBA si se cargan
+todas a la vez. El juego sigue cargándolas por cercanía y según la actividad.
+Queda medir la memoria en el móvil con los 33 visitantes.
+
+### Estadísticas (Matomo)
+
+Los visitantes usan los comportamientos existentes y sus eventos. El bloque no
+crea acciones ni guarda datos adicionales.
