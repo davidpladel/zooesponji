@@ -17,15 +17,15 @@ CUIDADO = (614, 214, 1306, 660)
 
 # toma: (fichero, recorte)
 TOMAS = {
-    'leon': ('leon-5', VENTANA), 'jirafa': ('jirafa-1', VENTANA), 'panda': ('panda-5', VENTANA),
+    'leon': ('leon-5', VENTANA), 'jirafa': ('jirafa-1', (650, 178, 1262, 572)), 'panda': ('panda-3', (560, 90, 1360, 1010)),
     'banar': ('banar-2-cepillo-4', (700, 270, 1220, 600)), 'curar': ('curar-1-1', CUIDADO),
     'caballo': ('caballo-3', (560, 170, 1360, 620)), 'delfines': ('acuario-pelota-2', (640, 30, 1280, 390)),
-    'tienda': ('tienda-2', (240, 70, 1680, 880)), 'libro': ('libro-luna', (170, 130, 1750, 1019)),
-    'carino': ('banar-fin-1', (440, 0, 1480, 585)), 'sabana': ('zonas-sabana-2', (520, 82, 1600, 690)),
-    'elefante': ('zonas-elefantes-africanos-3', (560, 200, 1440, 695)),
+    'tienda': ('tienda-2', (240, 70, 1680, 880)), 'libro': ('libro-luna', (170, 60, 1750, 1040)),
+    'carino': ('banar-fin-1', (440, 0, 1480, 585)), 'sabana': ('zonas-sabana-3', (330, 40, 1760, 930)),
+    'elefante': ('elefante-19', (650, 215, 1570, 680)),
 }
 # Sin texto a la vista: la misma toma vale para todos los idiomas (los animales se mueven y no siempre salen igual de bien).
-SIN_TEXTO = {'caballo', 'delfines', 'sabana', 'elefante', 'curar', 'banar', 'carino'}
+SIN_TEXTO = {'caballo', 'delfines', 'elefante', 'curar', 'banar', 'carino'}
 ROTULOS = {
     'es': {
         'leon': ('PARA NIÑOS DE 2-5 AÑOS', '¡Y TAMBIÉN DE 5 A 12!'), 'jirafa': ('LA JIRAFA', '¡LE ENCANTAN LOS PLÁTANOS!'),
@@ -33,7 +33,7 @@ ROTULOS = {
         'caballo': ('MONTA A CABALLO', 'Y RECORRE TODO EL ZOO'), 'delfines': ('JUEGA', 'CON LOS DELFINES DEL ACUARIO'),
         'tienda': ('VISITA LA TIENDA', 'Y TRAE ANIMALES NUEVOS'), 'carino': ('HECHO CON CARIÑO', 'POR DANIELA (9) Y ADRIÁN (5)'),
         'panda': ('DA DE COMER', 'Y DESCUBRE QUÉ LE GUSTA A CADA UNO'), 'sabana': ('EXPLORA', 'UN ZOO LLENO DE ANIMALES'),
-        'libro': ('LIBRO SECRETO', 'LLENO DE CURIOSIDADES'), 'elefante': ('DESCUBRE', 'A QUÉ JUEGA CADA ANIMAL'),
+        'libro': ('LIBRO SECRETO', 'LLENO DE CURIOSIDADES'), 'elefante': ('DESCUBRE', 'CÓMO VIVE CADA ANIMAL'),
     },
     'en': {
         'leon': ('TODDLER GAMES', 'FOR AGES 2-5, AND 5-12 TOO!'), 'jirafa': ('THE GIRAFFE', 'LOVES BANANAS!'),
@@ -41,7 +41,7 @@ ROTULOS = {
         'caballo': ('RIDE A HORSE', 'ALL AROUND THE ZOO'), 'delfines': ('PLAY', 'WITH THE AQUARIUM DOLPHINS'),
         'tienda': ('VISIT THE SHOP', 'AND BRING NEW ANIMALS'), 'carino': ('MADE WITH LOVE', 'BY DANIELA (9) & ADRIÁN (5)'),
         'panda': ('FEED', 'AND DISCOVER WHAT EACH ONE LIKES'), 'sabana': ('EXPLORE', 'A ZOO FULL OF ANIMALS'),
-        'libro': ('SECRET BOOK', 'FULL OF FUN FACTS'), 'elefante': ('DISCOVER', 'HOW EACH ANIMAL PLAYS'),
+        'libro': ('SECRET BOOK', 'FULL OF FUN FACTS'), 'elefante': ('DISCOVER', 'HOW EACH ANIMAL LIVES'),
     },
 }
 MOVIL = ['leon', 'jirafa', 'banar', 'curar', 'caballo', 'delfines', 'tienda', 'carino']

@@ -134,6 +134,13 @@ const TAKES = {
     await zoo(({ x, y }) => window.__ZOO__.goToTile(x, y), t);
     await burst(name, 30, 800);
   },
+  // Muchas seguidas: hay que pillarlo jugando con el agua y sin que el rótulo le tape las patas.
+  async elefante(name) {
+    const g = await zoo(() => window.__ZOO__.gateApproachTile('elefantes-africanos'));
+    await zoo(([x, y]) => window.__ZOO__.lookAtTile(x, y), [g.x, g.y - 6]);
+    await wait(3000);
+    await burst(name, 30, 900);
+  },
   async zonas(name) {
     for (const [pen, dy] of [['leon', -6], ['pantera', -6], ['sabana', -6], ['elefantes-africanos', -6], ['pinguinos', -6], ['panda', -6]]) {
       const g = await zoo((p) => window.__ZOO__.gateApproachTile(p), pen);
