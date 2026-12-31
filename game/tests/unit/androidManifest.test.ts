@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TEST_APP_ID, envProblems, manifestProblems } from '../../scripts/manifestRules.ts';
+import { TEST_APP_ID, envProblems, manifestProblems, publisherProblems } from '../../scripts/manifestRules.ts';
 
 const manifest = (inside: string, permissions = '', application = '<application android:appCategory="game">'): string =>
   `<manifest xmlns:android="http://schemas.android.com/apk/res/android">${application}${inside}</application>${permissions}</manifest>`;
@@ -82,5 +82,36 @@ describe('configuración de anuncios al publicar (.env.production.local)', () =>
 
   it('avisa si solo hay uno de los dos huecos', () => {
     expect(envProblems(`${REWARDED}\n`)).toHaveLength(1);
+  });
+});
+
+describe('una sola cuenta de AdMob al publicar', () => {
+  const env = (rewarded = '1234567890123456', interstitial = '1234567890123456'): string =>
+    `VITE_ADMOB_REWARDED=ca-app-pub-${rewarded}/1111111111\r\nVITE_ADMOB_REWARDED_INTERSTITIAL=ca-app-pub-${interstitial}/2222222222\r\n`;
+  const OTHER = '6543210987654321';
+  const line = (publisher: string): string => `google.com, pub-${publisher}, DIRECT, f08c47fec0942fa0\n`;
+  const ADS = line(OTHER) + line('1234567890123456');
+  const xml = manifest(appId(REAL) + DELAY);
+
+  it('app, bloques y app-ads.txt de la misma cuenta: sin problemas', () => {
+    expect(publisherProblems(xml, env(), ADS)).toEqual([]);
+  });
+
+  it.each([
+    ['tienda de otra cuenta', env(OTHER), ADS, /VITE_ADMOB_REWARDED\b(?!_)/],
+    ['pausa de otra cuenta', env(undefined, OTHER), ADS, /VITE_ADMOB_REWARDED_INTERSTITIAL/],
+    ['la cuenta no está en app-ads.txt', env(), line(OTHER), /app-ads\.txt/],
+    ['la cuenta solo está en un comentario', env(), `# ${line('1234567890123456')}`, /app-ads\.txt/],
+    ['sin app-ads.txt', env(), '', /app-ads\.txt/],
+  ])('avisa sin enseñar identificadores: %s', (_label, text, ads, expected) => {
+    const problems = publisherProblems(xml, text, ads);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(expected);
+    expect(problems.join()).not.toMatch(/\d{10}/);
+  });
+
+  it('lo que falta ya lo avisan las otras reglas', () => {
+    expect(publisherProblems(xml, null, ADS)).toEqual([]);
+    expect(publisherProblems(manifest(DELAY), env(), ADS)).toEqual([]);
   });
 });

@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { envProblems, manifestProblems } from './manifestRules.ts';
+import { envProblems, manifestProblems, publisherProblems } from './manifestRules.ts';
 
 const ROOT = fileURLToPath(new URL('../android/app/build/intermediates/', import.meta.url));
 
@@ -23,10 +23,13 @@ if (files.length === 0) {
 }
 const newest = files.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]!;
 const release = process.argv.includes('--publicar');
-const problems = manifestProblems(readFileSync(newest, 'utf8'), { release });
+const xml = readFileSync(newest, 'utf8');
+const problems = manifestProblems(xml, { release });
 if (release) {
   const envFile = fileURLToPath(new URL('../.env.production.local', import.meta.url));
-  problems.push(...envProblems(existsSync(envFile) ? readFileSync(envFile, 'utf8') : null));
+  const env = existsSync(envFile) ? readFileSync(envFile, 'utf8') : null;
+  const adsFile = fileURLToPath(new URL('../../web/public/app-ads.txt', import.meta.url));
+  problems.push(...envProblems(env), ...publisherProblems(xml, env, existsSync(adsFile) ? readFileSync(adsFile, 'utf8') : ''));
 }
 if (problems.length > 0) {
   console.error(`El manifiesto no pasa (${newest}):\n- ${problems.join('\n- ')}`);
