@@ -21,9 +21,11 @@ TOMAS = {
     'banar': ('banar-2-cepillo-4', (700, 270, 1220, 600)), 'curar': ('curar-1-1', CUIDADO),
     'caballo': ('caballo-3', (560, 170, 1360, 620)), 'delfines': ('acuario-pelota-2', (640, 30, 1280, 390)),
     'tienda': ('tienda-2', (240, 70, 1680, 880)), 'libro': ('libro-luna', (170, 130, 1750, 1019)),
-    'carino': ('banar-fin-1', (440, 0, 1480, 585)), 'sabana': ('zonas-sabana-2', (400, 60, 1600, 735)),
-    'elefante': ('zonas-elefantes-africanos-3', (500, 180, 1440, 709)),
+    'carino': ('banar-fin-1', (440, 0, 1480, 585)), 'sabana': ('zonas-sabana-2', (520, 82, 1600, 690)),
+    'elefante': ('zonas-elefantes-africanos-3', (560, 200, 1440, 695)),
 }
+# Sin texto a la vista: la misma toma vale para todos los idiomas (los animales se mueven y no siempre salen igual de bien).
+SIN_TEXTO = {'caballo', 'delfines', 'sabana', 'elefante', 'curar', 'banar', 'carino'}
 ROTULOS = {
     'es': {
         'leon': ('PARA NIÑOS DE 2-5 AÑOS', '¡Y TAMBIÉN DE 5 A 12!'), 'jirafa': ('LA JIRAFA', '¡LE ENCANTAN LOS PLÁTANOS!'),
@@ -63,7 +65,7 @@ def montar(idioma, toma):
     fichero, recorte = TOMAS[toma]
     grande, pequeno = ROTULOS[idioma][toma]
     img = fondo()
-    m = enmarcada(Image.open(f'out/3d/{idioma}-{fichero}.png').convert('RGB').crop(recorte))
+    m = enmarcada(Image.open(f'out/3d/{"es" if toma in SIN_TEXTO else idioma}-{fichero}.png').convert('RGB').crop(recorte))
     img.alpha_composite(m, ((W - m.width) // 2, 8))
     banda(img)
     letras(img, (W // 2, 880), grande, ajustada(grande, 168, 1760), (255, 255, 255), MADERA_OSC, 14)
