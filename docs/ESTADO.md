@@ -7,9 +7,11 @@ la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-ani
 
 ## En dos líneas
 
-- **Publicado en Google Play:** la 2.13.0 (versionCode 17), desde el 2026-12-23. No ha cambiado nada de lo publicado.
-- **En marcha:** la 2.14.0 (será el versionCode 18), con todos los gráficos nuevos sacados de Blender. Está casi todo dibujado y programado, **con la tanda de pruebas pasada (29), sin ver en el
-  móvil y apagado**. La subida prevista para el lunes 28 no se ha hecho.
+- **Publicado en Google Play:** la 2.13.0 (versionCode 17), desde el 2026-12-23.
+- **Enviada a revisión el 2026-12-31:** la 2.14.0 (versionCode 18), a prueba cerrada y producción, con la ficha nueva (21 idiomas, imágenes en 3D y vídeos) en el mismo envío. Privacidad publicada en
+  zooesponji.com el mismo día. David decidió enviarla antes de acabar las pruebas de GitHub: **el paquete con R8 no se ha probado en el móvil**.
+- **Falta tras publicarse:** subir `ultima` a 18 en el servidor cuando esté al 100 % (`minima` 0, `grande` true); vigilar «Fallos y errores ANR»; poner al día 9 pruebas de juego que esperan lo antiguo
+  (`parque` 5, `retoques-213` 2, `mapa` 2) y repetir la tanda; README raíz con la 2.14.0 como versión actual.
 
 ## Dónde está cada cosa
 
