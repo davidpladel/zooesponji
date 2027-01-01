@@ -76,7 +76,7 @@ Tráiler (43 s, español e inglés): guion, pasos y piezas en [`trailer/README.m
 
 ## Arte
 
-El arte (packs de VectoRaith) **no está en este repositorio** por licencia. Para jugar con él:
+La 2.14.0 estrenó dibujos propios en 3D, hechos con Blender y ayuda de la IA. Hasta la 2.13.0, el juego usaba packs de VectoRaith comprados con licencia comercial. Algunos archivos antiguos siguen dentro del paquete de la 2.14.0. Los dibujos propios y los packs se guardan en el repositorio privado. La licencia de VectoRaith prohíbe redistribuir sus packs en este repositorio público. Para jugar con los dibujos:
 
 1. Tener clonado el repo privado `zooesponji-private` **al lado** de este (`C:\Projects\games\zooesponji-private`).
 2. Desde `game/`: `npm run art:import`. Lee los zips de `packs/` y los dibujos de `art-work/terminados/`, y deja todo en `public/art/` (ignorado por git).
@@ -437,7 +437,7 @@ En `public/audio/` (CC0, créditos en `CREDITS.md`): un `.ogg` por efecto de int
 
 ## Publicar en la web
 
-Se publica en https://davidpladel.com/zoo/ (la v1.1 sigue en `/zooesponji/`). Hay que compilar en local: el arte de VectoRaith no está en git, así que el servidor no puede hacer `git pull` y compilar.
+Se publica en https://davidpladel.com/zoo/ (la v1.1 sigue en `/zooesponji/`). Se compila en local con el arte importado del repositorio privado.
 
 1. En `game/`: `npm run build; tar -czf zoo-web.tgz -C dist .` (`zoo-web.tgz` está en `.gitignore`).
 2. Subir `zoo-web.tgz` con WinSCP a la carpeta pública del dominio en el servidor.

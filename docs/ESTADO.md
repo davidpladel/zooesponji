@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Fecha: 2026-12-28 · **En marcha otra vez:** David quitó la pausa el mismo 28. Lo primero, un hilo con todo lo que él tiene que validar.
+Actualizado el 1-1-2027.
 
 Punto de entrada para quien retome el trabajo. El detalle está en los documentos enlazados. Manda la spec [2.14.0 con todo nuevo](superpowers/specs/2026-12-26-todo-nuevo-design.md);
 la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-animales-3d-pendientes.md).
@@ -10,6 +10,8 @@ la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-ani
 - **Publicada en Google Play el 2026-12-31:** la 2.14.0 (versionCode 18), con la ficha nueva (21 idiomas, imágenes en 3D y vídeos). **El paquete con R8 no se probó en un móvil antes de enviarlo.**
 - **Aviso para actualizar, encendido el 2026-12-31:** `minima` 0, `ultima` 18, `grande` true (dos veces se puede dejar para luego; a la tercera, obliga).
 - **Web publicada el 2026-12-31:** portada y kit de prensa `20261231` con el juego en 3D; las ediciones viejas de prensa redirigen a la nueva.
+- **AdMob, 2027-01-01:** la app fue aprobada y figura como «Lista».
+- **Pendiente:** quitar del paquete los dibujos antiguos sin uso.
 - **Falta:** probar la 2.14.0 de Google Play en el móvil; vigilar «Fallos y errores ANR»; poner al día las pruebas de juego que esperan lo antiguo
   (`parque` 5, `retoques-213` 2, `mapa` 2, `vista` 2, `zoo-grande` 1, `recorrido` 2) y repetir la tanda; fusionar con `main` cuando David lo pida.
 
@@ -110,7 +112,7 @@ Mientras Blender trabaja o David mira muestras, los bloques 4, 5 y 6, que son de
 
 - [x] **Cuenta de AdMob:** cambiada el 31. La 2.14.0 sale ya con la nueva; los identificadores están en los dos archivos privados de la carpeta principal. Pasos en la tarea 6 de los [arreglos](superpowers/plans/2026-12-23-arreglos-2-14.md).
 - [ ] **Copiar esos dos archivos** (`game/.env.production.local` y `game/android/admob.properties`) a la carpeta desde la que se compile: git no los lleva. Después de compilar, `npm run check:manifest -- --publicar`.
-- [ ] **Mirar en AdMob** que la app está verificada y «Lista» antes de enviar a Play.
+- [x] **AdMob:** la app quedó «Lista» el 2027-01-01, después de la publicación en Play.
 - [ ] Repasar los pendientes privados (`docs/privado/pendientes.md`, carpeta principal).
 
 ### Por ver en el A52
@@ -300,7 +302,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 
 ## Fuera del 3D
 
-- **AdMob, cambio de cuenta (31):** cuenta anterior cancelada por David, app y dos bloques creados en la nueva, `app-ads.txt` publicado solo con la nueva e identificadores puestos. Las versiones viejas se quedan sin anuncios hasta que se actualicen (David: no pasa nada). `check:manifest -- --publicar` avisa si se mezclan cuentas. Falta que Google verifique la app.
+- **AdMob, cambio de cuenta (31):** cuenta anterior cancelada por David, app y dos bloques creados en la nueva, `app-ads.txt` publicado solo con la nueva e identificadores puestos. Las versiones viejas se quedan sin anuncios hasta que se actualicen (David: no pasa nada). `check:manifest -- --publicar` avisa si se mezclan cuentas. La app quedó «Lista» el 2027-01-01.
 - **Web:** el año del copyright está cambiado en el código y sin publicar. Los tráileres de la web y del kit de prensa son de la 2.6.0.
 - **Al publicar la 2.14.0:** subir `ultima` en el servidor (aviso para actualizar), poner al día el muro del tablón y hacer la foto del zoo para el histórico.
 - **Comunidad:** la votación de diciembre está cerrada y no hay otra abierta. Quedaron como ideas los animales que se escapan y la heladería.

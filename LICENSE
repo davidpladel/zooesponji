@@ -27,8 +27,11 @@ LICENCIA DE CÓDIGO VISIBLE (SOURCE-AVAILABLE) — NO ES SOFTWARE LIBRE
 4. Material de terceros
    Este proyecto usa componentes de terceros que conservan sus propias
    licencias (ver THIRD_PARTY_NOTICES.md). Esta licencia no se aplica a
-   ellos. El arte de VectoRaith no forma parte de este repositorio ni se
-   licencia aquí.
+   ellos. Hasta la versión 2.13.0, el juego usaba arte de VectoRaith con
+   licencia comercial. Algunos archivos de ese arte siguen en el paquete
+   de la 2.14.0, que estrenó dibujos propios hechos con Blender y ayuda
+   de la IA. El arte de VectoRaith queda fuera de esta licencia y del
+   repositorio público.
 
 5. Versiones anteriores
    Las versiones publicadas antes de este cambio se ofrecieron bajo la

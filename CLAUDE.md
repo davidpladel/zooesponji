@@ -24,9 +24,10 @@ Más comandos (arte, mapa, tráiler, jugadores con IA) en `game/README.md`.
 ## Invariantes que no se tocan
 
 **Nada privado en GitHub.** El repo es público. Nunca van aquí:
-- Arte de los packs de VectoRaith (la licencia prohíbe redistribuirlo), ni recortes de ellos para documentar, ni los
-  dibujos propios: todo eso va al repo privado `zooesponji-private`. Las capturas del juego para revisar se guardan
-  fuera del repo.
+- Arte de los packs de VectoRaith, que se usó con licencia comercial hasta la 2.13.0 y sigue en archivos del paquete
+  de la 2.14.0. La licencia prohíbe redistribuir los packs o sus recortes. Los dibujos propios hechos con Blender y
+  ayuda de la IA, estrenados en la 2.14.0, también van al repo privado `zooesponji-private`. Las capturas del juego
+  para revisar se guardan fuera del repo.
 - Datos del servidor: IP, usuarios, rutas, nombres de base de datos, cifras de los frenos. Los hooks
   `.githooks/pre-commit` y `pre-push` (con gitleaks y la lista ignorada `.githooks/prohibido.local`) lo vigilan. Si
   aparece un dato del servidor nuevo, se **añade a esa lista**. En una carpeta de `.claude/worktrees/` hay que

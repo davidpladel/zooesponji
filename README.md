@@ -104,25 +104,26 @@ El juego se ha hecho por hitos: spec de diseño → plan → ejecución.
 
 ## Hoja de ruta
 
-⏸️ **En pausa desde el 2026-12-28**, a petición de David. Qué está hecho, dónde y por dónde seguir: [estado del proyecto](docs/ESTADO.md).
+Qué está hecho, dónde y por dónde seguir: [estado del proyecto](docs/ESTADO.md).
 
 1. ✅ Esqueleto: Phaser 4 + TS + Vite + Capacitor + CI
 2. ✅ Núcleo: reacciones, economía, guardado (con migración desde 1.1), caminos A\*
 3. ✅ Dar de comer arrastrando
 4. ✅ Tienda y desbloqueos, visitantes, joystick
-5. ✅ Arte (VectoRaith + panda y pantera de los niños) y decoración (5b)
+5. ✅ Arte y decoración de las primeras versiones, con packs de VectoRaith y el panda y la pantera de Daniela y Adrián
 6. ✅ 6a Pulido: agua, extras, menú, sonido, móvil, errores → **2.0.0**, publicada en la web
 7. ✅ 6b Publicación en Google Play: privacidad, ficha, firma, prueba cerrada y producción (en la tienda desde la 2.6.0, 2026-10-17)
 
-🎨 **La 2.14.0 sale con todo nuevo** (decidido por David el 2026-12-26; sin fecha por ahora): los gráficos en 3D para todos y nada del diseño antiguo a la vista. Qué falta, cada pieza definida y el orden, en [2.14.0 con todo nuevo](docs/superpowers/specs/2026-12-26-todo-nuevo-design.md).
+🎨 **2.14.0 en 3D**, publicada en Google Play el 31-12-2026. La portada de la web y el nuevo kit de prensa se publicaron el mismo día. El 1-1-2027 la app quedó aprobada en AdMob, con el estado «Lista». El diseño está en [2.14.0 con todo nuevo](docs/superpowers/specs/2026-12-26-todo-nuevo-design.md).
 
 - [x] **1. Preparar** (hecho el 2026-12-26): guiones de Blender y código de cada parte. Visitantes, tienda, clínica y acuario por dentro, delfines, Luna, pavos y ardillas, comidas, baño, medicinas, monedas y señales. También el código de los visitantes y los dos cuidadores.
 - [ ] **2. Blender:** David aprobó las láminas de los [últimos cinco visitantes](docs/superpowers/plans/2026-12-30-ultimos-visitantes.md), tres adultos y dos hermanos que pasean juntos. Queda ver la risa de Churro en el móvil.
-- [ ] **3. Juntar** con los arreglos de la 2.14.0 (hecho el 2026-12-26) y encender la vista nueva y el zoo grande.
+- [x] **3. Juntar** con los arreglos de la 2.14.0 y encender la vista nueva y el zoo grande.
 - [ ] **4. Pruebas:** todas las unitarias, las de juego, «nada antiguo a la vista», partidas viejas y el móvil de David.
-- [ ] **5. Sacarla:** visto bueno de David, capturas y notas de versión, y su permiso para Play.
+- [x] **5. Publicar en Google Play.**
+- [ ] Quitar del paquete los dibujos antiguos sin uso.
 
-⏳ **Siguiente versión, 2.14.0** (rama `feat/release-2.14.0`, será el versionCode 18): plan abierto en `docs/superpowers/plans/2026-12-23-version-2-14.md`, con lo que entra y las candidatas. **Año del copyright, hecho el 2026-12-25** («© 2026-2027» en los 18 idiomas, la privacidad y la web, con su prueba; la web, sin publicar). **Carteles que abren las páginas de sus animales, programados el 2026-12-29** (`2026-12-25-carteles-recintos.md`), con cartel para el acuario y el libro sin números de página: falta que David los vea y sus pruebas de juego. **Escritos el 2026-12-25:** las mejoras para quien no lee (`2026-12-25-sin-leer.md`) y la propuesta de qué va en cada versión (`2026-12-25-orden-de-versiones.md`); si el 3D va en la 2.14.0 está por decidir. **Arreglos aprobados el 2026-12-25 y programados el 2026-12-26** (`2026-12-23-arreglos-2-14.md`): caballos malitos, cura y limpieza al cambiar el tamaño, y estadísticas al cerrar la app, con sus unitarias; faltan sus pruebas de juego. Cómo unir con el 3D: `2026-12-26-unir-con-el-3d.md`.
+El [plan original de la 2.14.0](docs/superpowers/plans/2026-12-23-version-2-14.md) recoge los arreglos y las propuestas de diciembre. Las comprobaciones que quedan tras la publicación están en el [estado del proyecto](docs/ESTADO.md).
 
 🧪 **Para quien no lee** (2026-12-29, rama del 3D, sin ver por David; [spec](docs/superpowers/specs/2026-12-25-sin-leer-design.md)): el animal más cercano espera a la cuidadora, el tablón solo se abre al tocarlo, huellitas en la tienda, la mano del tutorial sigue las huellas y la cruz de la clínica, suavizada.
 
@@ -194,7 +195,7 @@ Pendiente, por orden: R8 ya va en Play desde la 2.9.0 ([spec](docs/superpowers/s
 
 ## Arte y créditos
 
-Arte de **VectoRaith** (https://vectoraith.itch.io/), comprado con licencia comercial:
+La 2.14.0 estrenó dibujos propios en 3D, hechos con Blender y ayuda de la IA. Hasta la 2.13.0 el juego usaba arte de **VectoRaith** (https://vectoraith.itch.io/), comprado con licencia comercial. Estos son los packs históricos:
 
 - [Top-Down RPG Sprite Pack – NPC](https://vectoraith.itch.io/top-down-rpg-npc-sprite-pack) — cuidadora, tendero y visitantes
 - [Top-Down RPG Sprite Pack – Wild Animals](https://vectoraith.itch.io/wild-animals-top-down-sprite-pack) — león, y bases del panda (oso polar) y la pantera (leopardo de las nieves)
@@ -204,9 +205,9 @@ Arte de **VectoRaith** (https://vectoraith.itch.io/), comprado con licencia come
 - Interior Tileset Pack – Essentials — suelo, pared y muebles de la tienda por dentro
 - y más packs de VectoRaith para la decoración (árboles, bancos, farolas, catarata…)
 
-**Los archivos de arte no están en este repositorio**: la licencia prohíbe redistribuirlos. Viven en un repositorio privado. Sin ellos el juego funciona con arte provisional (emojis). Si quieres el arte para tu propia versión, cómpralo en la página del autor.
+El paquete de la 2.14.0 aún contiene archivos de los dibujos antiguos. Los dibujos propios y los packs se guardan en un repositorio privado. La licencia comercial de VectoRaith prohíbe redistribuir sus packs en este repositorio público. Sin los dibujos importados, el juego funciona con arte provisional (emojis). Si quieres usar los packs de VectoRaith en tu propia versión, cómpralos en la página del autor.
 
-El panda y la pantera negra los pintaron **Daniela y Adrián** a partir de los sprites originales.
+Para las primeras versiones, **Daniela y Adrián** pintaron el panda y la pantera negra a partir de los sprites originales.
 
 La mano que señala del tutorial es del [Pixel Hand Gesture Cursor Asset](https://lintnaya.itch.io/pixel-hand-gesture-asset) de **Lintnaya** (CC0), en [`game/public/assets/ui/hand.png`](game/public/assets/ui/hand.png). La tiendita, el bocadillo, las huellas de Luna y los medallones de los carteles están dibujados en el propio código (`game/src/core/guideArt.ts`, `game/src/world/Medallion.ts`).
 
