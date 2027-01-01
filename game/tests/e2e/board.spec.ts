@@ -44,7 +44,7 @@ async function canvasBox(page: Page) {
 }
 
 async function startGame(page: Page): Promise<void> {
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = await canvasBox(page);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
@@ -188,14 +188,19 @@ test('se pasa al muro de ideas y el QR se cuenta', async ({ page }) => {
   await expect.poll(() => log(page)).toContain('board-qr');
 });
 
-test('andando a la casilla del tablón se abre', async ({ page }) => {
+// Hasta la 2.13.0 se abría al pisar su casilla. Desde la 2.14.0, solo al tocarlo (David, 2026-12-28).
+test('andando a la casilla del tablón no se abre; al tocarlo, sí', async ({ page }) => {
   await fakeServer(page);
   await startGame(page);
   await page.evaluate((b) => window.__ZOO__!.communityStart(b), BASE);
   await closeNoticeIfAny(page);
   const tile = (await page.evaluate(() => window.__ZOO__!.boardTile()))!;
   await page.evaluate(({ x, y }) => window.__ZOO__!.goToTile(x, y), tile);
-  await expect.poll(() => scenes(page), { timeout: 30_000 }).toContain('Board');
+  await page.waitForFunction(({ x, y }) => { const k = window.__ZOO__!.keeperTile(); return k?.x === x && k?.y === y; }, tile, { timeout: 30_000 });
+  await page.waitForTimeout(500);
+  expect(await scenes(page)).not.toContain('Board');
+  await click(page, await page.evaluate(() => window.__ZOO__!.boardScreenPos()));
+  await expect.poll(() => scenes(page)).toContain('Board');
 });
 
 test('el aviso no salta encima del panel del anuncio, y sale al cerrarlo', async ({ page }) => {

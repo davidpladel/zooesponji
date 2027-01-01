@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { LANGUAGES } from '../../src/systems/language';
 import { findTextProblems } from '../../src/core/textCheck';
+import { findCoveredButtons } from '../../src/core/touchCheck';
 
 // Spec 2026-12-09-siete-idiomas-nuevos, 6.2: ningún texto se sale, se pisa o queda pequeño, en ningún idioma ni
 // pantalla. El juego solo va en apaisado: se prueba en tres medidas apaisadas.
@@ -110,6 +111,9 @@ async function play(page: Page): Promise<void> {
 const CAPTURAS = process.env.ZOO_CAPTURAS;
 let shot: { dir: string; prefix: string; n: number } | null = null;
 
+/** El libro secreto sale encima de su propia estantería, y las dos cosas lo abren. */
+const ownBook = (p: { scene: string; by: string }): boolean => p.scene === 'Shop' && /📕|libro_secreto/u.test(p.by);
+
 /** Mide lo que se ve ahora (cuando acaban las animaciones de entrada) y apunta los problemas. */
 async function measure(page: Page, screen: string, out: string[]): Promise<void> {
   await page.waitForFunction(() => !window.__ZOO__!.animating(), null, { timeout: 5_000 }).catch(() => undefined);
@@ -119,14 +123,16 @@ async function measure(page: Page, screen: string, out: string[]): Promise<void>
     const name = `${shot.prefix}-${String(shot.n).padStart(2, '0')}-${screen.replace(/[\\/:*?"<>|]/g, '_')}.png`;
     await page.screenshot({ path: join(shot.dir, name) });
   }
-  const { infos, w, h } = await page.evaluate(() => ({
+  const { infos, touch, w, h } = await page.evaluate(() => ({
     infos: window.__ZOO__!.textReport(),
+    touch: window.__ZOO__!.touchReport(),
     w: window.__GAME__!.scale.width,
     h: window.__GAME__!.scale.height,
   }));
   for (const p of findTextProblems(infos, { w, h })) {
     out.push(`${screen} › ${p.kind}: «${p.text.replace(/\s+/g, ' ')}» (${p.detail})`);
   }
+  for (const p of findCoveredButtons(touch).filter((c) => !ownBook(c))) out.push(`${screen} › botón tapado: «${p.name.replace(/\s+/g, ' ')}» queda debajo de «${p.by.replace(/\s+/g, ' ')}» (${p.scene}, ${p.detail})`);
 }
 
 for (const lang of LANGUAGES) {
@@ -282,6 +288,25 @@ for (const lang of LANGUAGES) {
             await measure(page, `libro (${id})`, problems);
           }
           await home(page);
+          // `openBook` abre el libro sin pasar por la tienda y deja el zoo en pausa: al cerrarlo hay que reanudarlo.
+          await page.evaluate(() => window.__GAME__!.scene.resume('World'));
+          await until(page, () => window.__ZOO__!.activeScenes().includes('World'), 'el zoo');
+        });
+
+        // --- Carteles: el recuento de un recinto y la portadilla de una zona (las demás hojas son las del libro) ---
+        await step('carteles', async () => {
+          for (const [kind, id] of [['pen', 'cabra'], ['pen', 'establo'], ['zone', 'granja']] as const) {
+            await page.evaluate(([k, i]) => window.__ZOO__!.openSign(k as 'pen' | 'zone', i!), [kind, id]);
+            await until(page, () => window.__ZOO__!.signPage() !== null, 'el cartel');
+            await measure(page, `cartel ${id} (primera hoja)`, problems);
+            const pages = await zoo(page, () => window.__ZOO__!.signPages());
+            for (let i = 1; i < pages.length; i++) {
+              await zoo(page, () => window.__ZOO__!.signNext());
+              await page.waitForTimeout(300);
+              if (pages[i]!.startsWith('count-')) await measure(page, `cartel ${id} (${pages[i]})`, problems);
+            }
+            await home(page);
+          }
         });
 
         // --- Comida, limpieza, clínica y cura ---
@@ -367,6 +392,15 @@ for (const lang of LANGUAGES) {
           await measure(page, 'aviso de actualizar (bloqueo)', problems);
         });
 
+        // --- Móvil sin sitio para guardar (juego recién abierto) ---
+        await step('móvil sin sitio', async () => {
+          server.status = status();
+          await boot(page);
+          await zoo(page, () => window.__ZOO__!.spaceFake(0));
+          await until(page, () => window.__ZOO__!.spacePos('retry') !== null, 'la pantalla');
+          await measure(page, 'móvil sin sitio', problems);
+        });
+
         // --- Partida nueva: oferta de tutorial; después, el primer paso de cada lección ---
         await step('oferta de tutorial', async () => {
           server.status = status();
@@ -390,7 +424,7 @@ for (const lang of LANGUAGES) {
         mkdirSync(dir, { recursive: true });
         const file = join(dir, `${lang}-${sizeName}.txt`);
         writeFileSync(file, `${lang} ${sizeName} (${viewport.width}×${viewport.height})\n${problems.length ? problems.join('\n') : 'sin fallos'}\n`, 'utf8');
-        expect(problems.length, `fallos de textos: ver ${file}`).toBe(0);
+        expect(problems.length, `fallos de textos o botones: ver ${file}`).toBe(0);
       });
     });
   }

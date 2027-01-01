@@ -1,11 +1,14 @@
 import type * as Phaser from 'phaser';
-import { ART_KEYS, animalKey, aquariumKey, idleFrame, lookOr } from '../art/art';
+import { ART_KEYS, animalKey, aquariumKey, idleFrame, key3d, lookOr, park3d } from '../art/art';
 import { TEXTURES } from '../config';
 import { MEDALLION, medallionAnimal, type Pixels } from '../core/medallion';
 import type { PlanPlace } from '../core/zooPlan';
 import { ANIMALS } from '../data/animals';
 import { PENS, isBuildingPen } from '../data/pens';
 import { dolphinSignTexture } from '../world/AquariumBuilding';
+import { smooth } from './paint';
+import { WOOD } from './theme';
+import { fitted, parkCut, type Cut } from './parkCut';
 import { clinicIconTexture, shopIconTexture } from './pixelArt';
 
 /**
@@ -106,13 +109,21 @@ function boardIconTexture(scene: Phaser.Scene): string {
   return key;
 }
 
-/** Textura del icono de un sitio, o el emoji que lo representa si no hay dibujo cargado. */
-export function placeIcon(scene: Phaser.Scene, place: PlanPlace, locked: boolean): { texture: string } | { emoji: string } {
+/** La pieza del parque nuevo de ese sitio: la cara redonda del cartel de su jaula o la fachada. Null con el parque de siempre. */
+function parkIcon(scene: Phaser.Scene, place: PlanPlace): Cut | null {
+  const name = place === 'tienda' || place === 'clinica' ? `${place}_fachada` : place === 'tablon' || place === 'camino' ? 'tablon' : isBuildingPen(place) ? 'acuario_fachada' : `jaula_${place}`;
+  return parkCut(scene, name);
+}
+
+/** Textura del icono de un sitio, o el emoji que lo representa si no hay dibujo cargado. `frame`: del parque nuevo, un recorte de su lámina, en color aunque esté cerrado. */
+export function placeIcon(scene: Phaser.Scene, place: PlanPlace, locked: boolean): { texture: string; frame?: string } | { emoji: string } {
+  const drawn = parkIcon(scene, place);
+  if (drawn) return drawn;
   const suffix = locked ? 'gris' : 'color';
   if (place === 'tienda' || place === 'clinica') {
     const base = place === 'tienda' ? shopIconTexture(scene) : clinicIconTexture(scene);
     const src = framePixels(scene, base);
-    return src ? { texture: outlined(scene, `plano-${place}-${suffix}`, src, locked) } : { emoji: place === 'tienda' ? '🏪' : '🏥' };
+    return src ? { texture: outlined(scene, `plano-${place}-${suffix}`, src, locked) } : { emoji: place === 'tienda' ? '🏪' : '🐾' };
   }
   if (place === 'tablon' || place === 'camino') return { texture: boardIconTexture(scene) };
   if (isBuildingPen(place)) {
@@ -127,11 +138,62 @@ export function placeIcon(scene: Phaser.Scene, place: PlanPlace, locked: boolean
   return { texture: outlined(scene, `plano-${place}-${suffix}`, medallionAnimal(frame, MEDALLION.inner), locked) };
 }
 
+/** La cabeza de la cuidadora nueva en un círculo de papel con aro amarillo, de `size` px. Null sin su dibujo. Es lo de arriba de su primer dibujo de pie. */
+function keeperHead(scene: Phaser.Scene, size: number): string | null {
+  const sheet = key3d('cuidadora-parque');
+  if (!scene.textures.exists(sheet)) return null;
+  const D = Math.round(size);
+  const key = `${sheet}-cabeza-${D}`;
+  if (scene.textures.exists(key)) return key;
+  const src = framePixels(scene, sheet, 0);
+  const canvas = src && scene.textures.createCanvas(key, D, D);
+  if (!canvas) return null;
+  const body = trim(src);
+  const small = document.createElement('canvas');
+  small.width = body.width;
+  small.height = body.height;
+  small.getContext('2d')!.putImageData(new ImageData(body.data as Uint8ClampedArray<ArrayBuffer>, body.width, body.height), 0, 0);
+  const ctx = canvas.getContext();
+  const c = D / 2;
+  const disc = (r: number, color: string): void => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(c, c, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  disc(c, WOOD.edge);
+  disc(c * 0.96, WOOD.yellow);
+  disc(c * 0.82, WOOD.paper);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(c, c, c * 0.82, 0, Math.PI * 2);
+  ctx.clip();
+  const head = body.height * 0.56;
+  const k = (D * 0.86) / Math.max(body.width, head);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(small, 0, 0, body.width, head, c - (body.width * k) / 2, D * 0.94 - head * k, body.width * k, head * k);
+  ctx.restore();
+  canvas.refresh();
+  smooth(scene, key);
+  return key;
+}
+
+/** Con los menús nuevos, la cabeza de la cuidadora y, montada, la cara redonda de su caballo al lado. Null si falta el dibujo. */
+export function keeperBadge(scene: Phaser.Scene, size: number, riding: boolean): { head: string; horse: string | null } | null {
+  const head = keeperHead(scene, size);
+  if (!head) return null;
+  const cut = riding ? parkCut(scene, 'jaula_establo') : null;
+  return { head, horse: cut && fitted(scene, cut, size * 0.8) };
+}
+
 /** La cuidadora de frente (y debajo el caballo de lado, que de frente casi no se ve, si va montada). */
 export function keeperIcon(scene: Phaser.Scene, horseLook: string | null): { keeper: string; keeperFrame?: number; horse?: string; horseFrame?: number } {
   const art = scene.textures.exists(ART_KEYS.keeper);
   const keeper = art ? { keeper: ART_KEYS.keeper, keeperFrame: idleFrame('down') } : { keeper: TEXTURES.keeper };
-  if (!horseLook) return keeper;
+  const dressed = key3d('cuidadora-parque');
+  // A caballo sigue la de siempre, como en el zoo.
+  if (!horseLook) return park3d() && scene.textures.exists(dressed) ? { keeper: dressed, keeperFrame: 0 } : keeper;
   const horse = animalKey(lookOr(horseLook, 'caballo'));
   return scene.textures.exists(horse) ? { ...keeper, horse, horseFrame: idleFrame('right') } : keeper;
 }

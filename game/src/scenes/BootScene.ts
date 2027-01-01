@@ -4,7 +4,8 @@ import { withVersion } from '../core/cacheBust';
 import { loadUiFont } from '../ui/font';
 import { smooth } from '../ui/paint';
 import { UI } from '../ui/theme';
-import { TITLE_BG } from '../ui/titleBackdrop';
+import { newLook } from '../ui/look';
+import { TITLE_BG, TITLE_BG_3D } from '../ui/titleBackdrop';
 
 /** Genera el arte provisional (hasta que llegue el pack en el hito 5). */
 export class BootScene extends Phaser.Scene {
@@ -15,14 +16,20 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     // Azul cielo desde el primer fotograma: sin rastro del verde oscuro mientras cargan el fondo y la letra.
     this.cameras.main.setBackgroundColor(UI.sky);
-    this.load.image(TITLE_BG, withVersion('assets/ui/title-bg.webp'));
+    const usual = (): unknown => this.load.image(TITLE_BG, withVersion('assets/ui/title-bg.webp'));
+    if (!newLook()) usual();
+    else {
+      // La entrada del zoo nuevo, lo primero de todo. Sin el dibujo importado, el fondo de siempre.
+      this.load.image(TITLE_BG_3D, withVersion('art/portada.webp'));
+      this.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, usual);
+    }
   }
 
   create(): void {
     this.makeTiles();
     this.makeKeeper();
     this.makeMarker();
-    if (this.textures.exists(TITLE_BG)) smooth(this, TITLE_BG);
+    for (const key of [TITLE_BG, TITLE_BG_3D]) if (this.textures.exists(key)) smooth(this, key);
     // La letra tiene que estar antes del primer texto; si no llega en 2 s, se sigue sin ella.
     void loadUiFont().then(() => this.scene.start('Preload'));
   }

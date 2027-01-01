@@ -3,6 +3,7 @@ import { isLanguage, type Language } from '../systems/language';
 import { emptyCare, sanitizeCare, type CareState } from './care';
 import { initialCounts, initialState, type GameState } from './economy';
 
+/** Leer o escribir puede fallar, y entonces se rechaza: `null` es solo «no hay nada guardado». */
 export interface KeyValueStore {
   get(key: string): Promise<string | null>;
   set(key: string, value: string): Promise<void>;
@@ -107,7 +108,9 @@ export interface SaveData {
 }
 
 export const SAVE_KEY = 'zooesponji_v3_save';
+/** Partidas dañadas, tal cual estaban. La primera no se pisa nunca; las siguientes van a la segunda. */
 export const BACKUP_KEY = 'zooesponji_v3_save_backup';
+export const BACKUP_KEY_2 = 'zooesponji_v3_save_backup_2';
 export const LEGACY_COINS_KEY = 'zooesponji_coins';
 export const LEGACY_PURCHASES_KEY = 'zooesponji_purchases';
 
@@ -117,22 +120,30 @@ function isObject(value: unknown): value is Loose {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Conteos válidos: enteros entre 0 y la capacidad del recinto; los recintos de inicio, al menos 1. */
-function sanitizeCounts(raw: Partial<Record<PenId, unknown>>): Record<PenId, number> {
+/** Un número entero entre 0 y `max`. Si no lo es, lo que se entienda sin inventar nada: «"12"» es 12 y lo ilegible, 0. */
+function wholeNumber(raw: unknown, max: number): { value: number; ok: boolean } {
+  if (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw <= max) return { value: raw, ok: true };
+  const n = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : raw;
+  return { value: typeof n === 'number' && Number.isFinite(n) ? Math.min(max, Math.max(0, Math.floor(n))) : 0, ok: false };
+}
+
+/** Conteos válidos: enteros entre 0 y la capacidad del recinto; los recintos de inicio, al menos 1. Sin dato, como al empezar. */
+function sanitizeCounts(raw: Partial<Record<PenId, unknown>>): { counts: Record<PenId, number>; ok: boolean } {
   const base = initialCounts();
   const counts = {} as Record<PenId, number>;
+  let ok = true;
   for (const id of PEN_IDS) {
-    const value = raw[id];
-    const n = typeof value === 'number' && Number.isInteger(value) ? value : 0;
-    counts[id] = Math.min(penCapacity(id), Math.max(base[id], n));
+    const read = raw[id] === undefined ? { value: 0, ok: true } : wholeNumber(raw[id], penCapacity(id));
+    counts[id] = Math.max(base[id], read.value);
+    ok &&= read.ok;
   }
-  return counts;
+  return { counts, ok };
 }
 
 function countsFromUnlocked(ids: readonly PenId[]): Record<PenId, number> {
   const raw: Partial<Record<PenId, number>> = {};
   for (const id of ids) raw[id] = 1;
-  return sanitizeCounts(raw);
+  return sanitizeCounts(raw).counts;
 }
 
 export function defaultSettings(): Settings {
@@ -185,53 +196,87 @@ export function defaultSave(): SaveData {
   };
 }
 
-export function parseSave(value: unknown): SaveData | null {
-  if (!isObject(value) || (value.version !== 1 && value.version !== SAVE_VERSION)) return null;
-  const state = value.state;
-  if (!isObject(state)) return null;
+/** Lo que estaba mal en una partida. Con los de `VALUABLE`, lo que se pierde son monedas, animales, Luna o la clínica. */
+export type Damage = 'version' | 'state' | 'coins' | 'counts' | 'luna' | 'clinic' | 'settings' | 'progress';
+export const VALUABLE: readonly Damage[] = ['state', 'coins', 'counts', 'luna', 'clinic'];
 
-  const coins = state.coins;
-  if (typeof coins !== 'number' || !Number.isInteger(coins) || coins < 0) return null;
+export interface ReadSave {
+  data: SaveData;
+  /** Vacío: la partida estaba entera. */
+  bad: Damage[];
+}
 
-  let counts: Record<PenId, number>;
-  if (value.version === 1) {
-    // Migración: cada animal desbloqueado de la v1 pasa a tener 1 en su recinto.
-    if (!Array.isArray(state.unlocked)) return null;
-    counts = countsFromUnlocked(
-      state.unlocked.filter((id): id is PenId => typeof id === 'string' && isPenId(id)),
-    );
-  } else {
-    if (!isObject(state.counts)) return null;
-    counts = sanitizeCounts(state.counts);
-  }
-  const rawSettings = isObject(value.settings) ? value.settings : {};
+/**
+ * Lee una partida de cualquier versión y salva cada dato que esté bien: uno malo no tira los demás. Nunca regala: lo
+ * ilegible queda a cero, como al empezar. `null` si no se parece a una partida.
+ */
+export function readSave(value: unknown): ReadSave | null {
+  if (!isObject(value) || (!isObject(value.state) && !isObject(value.settings))) return null;
+  const bad = new Set<Damage>();
+  if (value.version !== 1 && value.version !== SAVE_VERSION) bad.add('version');
+
+  // Desde el 2026-11-02 la tienda está abierta para todos, también en partidas de antes.
+  let state: GameState = initialState();
+  if (isObject(value.state)) {
+    const raw = value.state;
+    const coins = wholeNumber(raw.coins, Number.MAX_SAFE_INTEGER);
+    if (!coins.ok) bad.add('coins');
+    let counts = initialCounts();
+    if (isObject(raw.counts)) {
+      const read = sanitizeCounts(raw.counts);
+      counts = read.counts;
+      if (!read.ok) bad.add('counts');
+    } else if (Array.isArray(raw.unlocked)) {
+      // Migración: cada animal desbloqueado de la v1 pasa a tener 1 en su recinto.
+      counts = countsFromUnlocked(raw.unlocked.filter((id): id is PenId => typeof id === 'string' && isPenId(id)));
+    } else bad.add('counts');
+    for (const key of ['luna', 'clinic'] as const) if (raw[key] !== undefined && typeof raw[key] !== 'boolean') bad.add(key);
+    state = { coins: coins.value, counts, shopUnlocked: true, luna: raw.luna === true, clinic: raw.clinic === true };
+    // Solo dice qué ofrecer en la tienda: si no se entiende, como en una partida de antes.
+    if (typeof raw.lastPen === 'string' && isPenId(raw.lastPen) && counts[raw.lastPen] > 0) state = { ...state, lastPen: raw.lastPen };
+  } else bad.add('state');
+
+  const rawSettings: Loose = isObject(value.settings) ? value.settings : {};
+  if (!isObject(value.settings)) bad.add('settings');
   const defaults = defaultSettings();
-  const bool = (key: ToggleKey): boolean =>
-    typeof rawSettings[key] === 'boolean' ? (rawSettings[key] as boolean) : defaults[key];
+  const bool = (key: ToggleKey, broken: boolean): boolean => {
+    const setting = rawSettings[key];
+    if (typeof setting === 'boolean') return setting;
+    if (setting === undefined) return defaults[key];
+    bad.add('settings');
+    return broken;
+  };
   // Cualquier otro valor se ignora: el idioma vuelve a ser automático.
   const language = isLanguage(rawSettings.language) ? rawSettings.language : undefined;
 
-  const luna = state.luna === true;
-  const clinic = state.clinic === true;
-  return {
+  for (const key of ['book', 'tutorial', 'shop', 'clinic', 'care', 'horses', 'plan']) if (value[key] !== undefined && !isObject(value[key])) bad.add('progress');
+  const seen = isObject(value.book) ? value.book.seen : undefined;
+  if (seen !== undefined && (!Array.isArray(seen) || seen.some((id) => typeof id !== 'string'))) bad.add('progress');
+
+  const data: SaveData = {
     version: SAVE_VERSION,
-    // Desde el 2026-11-02 la tienda está abierta para todos, también en partidas de antes.
-    state: { coins, counts, shopUnlocked: true, luna, clinic },
+    state,
     settings: {
-      music: bool('music'),
-      sfx: bool('sfx'),
-      joystick: bool('joystick'),
-      stats: bool('stats'),
+      music: bool('music', defaults.music),
+      sfx: bool('sfx', defaults.sfx),
+      joystick: bool('joystick', defaults.joystick),
+      // Si no se sabe si las apagaron, apagadas.
+      stats: isObject(value.settings) && bool('stats', false),
       ...(language ? { language } : {}),
     },
     book: parseBook(value.book),
     tutorial: parseTutorial(value.tutorial),
-    shop: parseShop(value.shop, { luna, counts }),
+    shop: parseShop(value.shop, state),
     clinic: parseClinic(value.clinic),
-    care: sanitizeCare(value.care, counts),
+    care: sanitizeCare(value.care, state.counts),
     horses: parseHorses(value.horses),
     plan: parsePlan(value.plan),
   };
+  return { data, bad: [...bad] };
+}
+
+export function parseSave(value: unknown): SaveData | null {
+  return readSave(value)?.data ?? null;
 }
 
 export function migrateLegacy(coinsRaw: string | null, purchasesRaw: string | null): SaveData | null {
@@ -267,25 +312,4 @@ export function migrateLegacy(coinsRaw: string | null, purchasesRaw: string | nu
     horses: { saddleHinted: false },
     plan: { opened: false },
   };
-}
-
-export async function loadSave(store: KeyValueStore): Promise<SaveData> {
-  const raw = await store.get(SAVE_KEY);
-  if (raw !== null) {
-    let parsed: SaveData | null = null;
-    try {
-      parsed = parseSave(JSON.parse(raw));
-    } catch {
-      parsed = null;
-    }
-    if (parsed) return parsed;
-    await store.set(BACKUP_KEY, raw);
-    return defaultSave();
-  }
-  const legacy = migrateLegacy(await store.get(LEGACY_COINS_KEY), await store.get(LEGACY_PURCHASES_KEY));
-  return legacy ?? defaultSave();
-}
-
-export async function writeSave(store: KeyValueStore, data: SaveData): Promise<void> {
-  await store.set(SAVE_KEY, JSON.stringify(data));
 }

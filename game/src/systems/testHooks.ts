@@ -11,7 +11,7 @@ import type { Vec } from '../core/movement';
 import type { Settings, ToggleKey } from '../core/save';
 import { BOOK_CHAPTERS } from '../data/book';
 import type { FoodId } from '../data/foods';
-import { findResident, type PenId } from '../data/pens';
+import { findResident, isPenId, type PenId } from '../data/pens';
 import type { AdOfferScene } from '../scenes/AdOfferScene';
 import type { BoardScene, BoardZone, PollView } from '../scenes/BoardScene';
 import type { CleanScene } from '../scenes/CleanScene';
@@ -28,6 +28,8 @@ import type { PlanScene } from '../scenes/PlanScene';
 import type { PlanPlace } from '../core/zooPlan';
 import type { HudScene } from '../scenes/HudScene';
 import type { BookScene } from '../scenes/BookScene';
+import type { SignScene } from '../scenes/SignScene';
+import { isZoneId, type SignRef } from '../core/signPages';
 import type { QuitScene } from '../scenes/QuitScene';
 import type { SettingsScene } from '../scenes/SettingsScene';
 import type { ShopScene } from '../scenes/ShopScene';
@@ -45,18 +47,24 @@ import { createFakePlayUpdater, type PlayUpdateResult } from './appUpdate';
 import { getUpdateNotice, startUpdateNotice } from './updateNoticeInstall';
 import type { UpdateMemory } from '../core/updatePolicy';
 import type { UpdateNoticeScene } from '../scenes/UpdateNoticeScene';
+import type { NoSpaceScene } from '../scenes/NoSpaceScene';
+import { getSpaceGuard, startSpaceGuard } from './spaceGuardInstall';
 import { bus, type GameEvents } from './events';
 import { sfx } from './audio';
 import { getLanguage, isLanguage } from './language';
 import type { Platform } from './platform';
 import { getSession } from './session';
 import type { TextInfo } from '../core/textCheck';
+import type { TouchInfo } from '../core/touchCheck';
 import { animating, textReport } from './textReport';
+import { touchReport } from './touchReport';
 
 export interface ZooTestApi {
   activeScenes(): string[];
   /** Los textos que se ven en las escenas activas, para el medidor de textos. */
   textReport(): TextInfo[];
+  /** Lo que se puede tocar en las escenas activas, para el medidor de botones. */
+  touchReport(): TouchInfo[];
   /** Hay animaciones de entrada todavía en marcha (se espera a que acaben antes de medir). */
   animating(): boolean;
   keeperPosition(): Vec | null;
@@ -101,6 +109,12 @@ export interface ZooTestApi {
   hudClinicButtonPos(): Vec | null;
   /** ¿Se ve el bocadillo del borde que señala la tienda? */
   hudShopEdgeVisible(): boolean;
+  /** El animal que se ha parado a esperar a la cuidadora (null si ninguno). */
+  stoppedAnimal(): string | null;
+  /** Huellitas de una peana de la tienda (rellenas o no) y lo que ocupan. Null si no lleva. */
+  shopPaws(itemId: string): { filled: boolean[]; rect: { x: number; y: number; width: number; height: number } } | null;
+  /** Dónde está el bocadillo del borde que señala la tienda (null si no se ve). */
+  hudShopEdgePos(): Vec | null;
   /** Aviso de arriba del HUD: texto y si lleva la tiendita. Null si no se ve. */
   hudToast(): { text: string; shopIcon: boolean } | null;
   /** Casillas con huellas de Luna hasta la tienda. */
@@ -120,6 +134,19 @@ export interface ZooTestApi {
   /** El engranaje de ajustes se ve (solo andando por el zoo). */
   hudGearVisible(): boolean;
   openFeed(residentId: string): void;
+  /** Prueba del león en 3D: el dibujo que se ve en el recinto y al comer (null = el de siempre). */
+  penLion3d(residentId: string): string | null;
+  feedLion3d(): string | null;
+  /** Dibujo del amigo que sale a saludar al darle de comer (el conejo); null si no hay o es el quieto. */
+  feedFriend3d(): string | null;
+  keeper3d(): string | null;
+  /** Dibujo 3D que lleva Luna donde esté (parque, tienda o clínica); null si no se ve. */
+  luna3d(): string | null;
+  /** Cura a un animal al momento, sin ir a la clínica. */
+  cureResident(residentId: string): Promise<void>;
+  /** El dibujo 3D del animal de una camilla de la clínica, y del que se está curando (null = el de siempre). */
+  clinicAnimal3d(index: number): string | null;
+  cureAnimal3d(): string | null;
   feedTargets(): { animal: Vec; foods: Partial<Record<FoodId, Vec>> } | null;
   /** Suciedad, enfermedades y charcos tal como están guardados. */
   care(): CareState;
@@ -174,11 +201,15 @@ export interface ZooTestApi {
   planOutsidePos(): Vec | null;
   /** Un punto del recinto o edificio de un sitio lejos de su icono. */
   planPlaceCornerPos(place: string): Vec | null;
+  /** Los tableros del parque con el mapa dibujado: dónde pisan y su centro en pantalla. */
+  mapBoards(): { id: string; x: number; y: number; screen: Vec }[];
   /** Un punto de césped del mapa, fuera de los sitios. */
   planGrassPos(): Vec | null;
   /** Un punto de camino del mapa, lejos de los sitios y de la cuidadora, con su casilla. */
   planPathPos(): { pos: Vec; tile: { x: number; y: number } } | null;
   planOpened(): boolean;
+  /** Recintos que parpadean en el mapa abierto. */
+  planBlinking(): string[];
   /** Monedas de la partida. */
   coins(): number;
   /** ¿Va sentada en el caballo? (no aparcada dentro de un sitio ni subiéndose) */
@@ -198,12 +229,23 @@ export interface ZooTestApi {
     drawnBottom: number | null;
     horseFrame: string;
     drawnFrame: string | null;
+    /** El dibujo del caballo montado en 3D; null si va con el de siempre. */
+    horse3d: string | null;
+    /** El dibujo de la jinete en 3D (`pie-…`, `trota-…`, o `silla-…` si el caballo la espera), o null. */
+    rider3d: string | null;
+    /** ¿Se ve ahora el caballo de siempre, suelto o con ella encima? */
+    classic: boolean;
   } | null;
   /** Visitantes a caballo en el establo: los caballos que han montado y los paseos en marcha. */
   visitorRideHorses(): string[];
   visitorRidesNow(): number;
   /** Cómo se ve cada visitante montado ahora (como `riderLook`): su dibujo (`caballos-visitante-…`) o por capas. */
   visitorRideLooks(): NonNullable<ReturnType<ZooTestApi['riderLook']>>[];
+  /** Con el parque nuevo: cada visitante, su grupo, dónde está y qué dibujo lleva; y los dos cuidadores. */
+  visitors3d(): ReturnType<WorldScene['visitors3d']>;
+  staff3d(): ReturnType<WorldScene['staff3d']>;
+  /** Ese visitante, con los suyos, va a sentarse a un banco. */
+  sendVisitorToBench(who: string): boolean;
   aquariumLocked(): boolean;
   openAquarium(): void;
   /** Dentro del acuario: dónde tocar el cristal y la puerta. */
@@ -223,6 +265,12 @@ export interface ZooTestApi {
   tankDolphins(): string[] | null;
   /** El dibujo, el alto y la ampliación de cada delfín de la pecera. */
   tankDolphinArt(): { key: string; height: number; scale: number }[] | null;
+  /** El dibujo que lleva un delfín en 3D (`nada3`, `salta1`…); null si no va en 3D. */
+  tankDolphinFrame(id: string): string | null;
+  /** Las piezas de la sala del acuario en 3D y si algo se mueve; null, sala de siempre. */
+  aquariumRoom(): { pieces: string[]; moving: boolean } | null;
+  /** Peces de fondo de la pecera en 3D (0: la de siempre). */
+  tankFish(): number | null;
   tankToysInWater(): Toy[] | null;
   tankToyPos(toy: Toy): Vec | null;
   /** El juguete se ve en la bandeja (se puede volver a arrastrar). */
@@ -241,12 +289,16 @@ export interface ZooTestApi {
   toastAquariumLocked(): void;
   /** Página del libro: bloqueada o no (sin abrir el libro). */
   bookPageState(pageId: string): 'locked' | 'unlocked' | null;
+  /** Lo que la partida guarda del libro: por dónde iba y lo ya visto. */
+  bookState(): unknown;
   /** Da la clínica como comprada (sin pasar por la tienda ni pagar). */
   giveClinic(): Promise<void>;
   /** Entra en la clínica sin andar hasta su puerta. */
   openClinic(): void;
   /** Quién hay en cada camilla de la clínica abierta. */
   clinicBeds(): (string | null)[] | null;
+  /** La clínica por dentro en 3D: piezas puestas y si se mueve algún adorno. Null: sala lisa, o cerrada. */
+  clinicRoom(): ReturnType<ClinicScene['roomSeen']>;
   /** Dónde tocar una camilla de la clínica abierta. */
   clinicBedPos(index: number): Vec | null;
   /** En la cura abierta: dosis dadas, y dónde están el animal y las medicinas. */
@@ -259,18 +311,23 @@ export interface ZooTestApi {
   /** Paso de la limpieza abierta (null si no lo está). */
   cleanState(): CleaningState | null;
   /** Dónde están el animal y la herramienta que toca en la limpieza. */
+  /** En la limpieza: el dibujo en 3D y cuánto barro lleva; null con el de siempre. */
+  cleanAnimal3d(): { name: string; mud: number } | null;
   cleanTargets(): { animal: Vec; tool: Vec | null } | null;
   isFeedBusy(): boolean;
   feedFoodsHome(): boolean;
   openShop(): void;
   shopCardScreenPos(itemId: string): Vec | null;
   shopCardStatus(itemId: string): string | null;
+  shopPedestals(): ReturnType<ShopScene['pedestalsSeen']>;
   shopBubble(): string | null;
   shopDoorScreenPos(): Vec | null;
   shopKeeperScreenPos(): Vec | null;
   shopBuyBubblePos(): Vec | null;
   shopBuyBubbleRect(): { x: number; y: number; w: number; h: number } | null;
   shopBubbleRect(): { x: number; y: number; w: number; h: number } | null;
+  /** Lo que ocupa cada animal de las peanas de la tienda. */
+  shopAnimalRects(): { x: number; y: number; w: number; h: number }[];
   shopBubbleAbove(): boolean;
   /** El tendero dice el mensaje `key` (con `params`), para revisar todos sus mensajes. */
   shopSay(key: string, params?: Record<string, number>): void;
@@ -283,11 +340,21 @@ export interface ZooTestApi {
   shopBookOut(): boolean;
   /** El libro está a la vista parpadeando (3.ª visita sin haberlo abierto). */
   shopBookNotice(): boolean;
+  /** Lo que se ve en la tienda en 3D; null con la de siempre o la lisa. */
+  shopRoom(): ReturnType<ShopScene['roomSeen']>;
   bookPage(): string | null;
   bookText(): string | null;
   bookNext(): void;
   /** Abre el libro por una página, sin pasar por la estantería de la tienda. */
   openBook(page?: string): void;
+  /** Carteles del zoo: abrir uno, dónde está en pantalla, sus hojas, la abierta y, si es un recuento, sus dibujos. */
+  openSign(kind: SignRef['kind'], id: string): void;
+  signPos(kind: SignRef['kind'], id: string): Vec | null;
+  signPages(): string[];
+  signPage(): string | null;
+  signText(): string | null;
+  signNext(): void;
+  signCount(): ReturnType<SignScene['countSheet']>;
   /** Con el índice abierto: dónde tocar para abrir un capítulo. */
   bookIndexPos(chapter: string): Vec | null;
   unlocked(): string[];
@@ -316,8 +383,8 @@ export interface ZooTestApi {
   residentScreenPos(residentId: string): Vec | null;
   keeperInPen(penId: PenId): boolean;
   visitorsInPen(penId: PenId): number;
-  /** Un visitante aparece delante de la puerta del recinto y entra a acariciar. */
-  sendVisitorInside(penId: PenId): boolean;
+  /** Un visitante aparece delante de la puerta del recinto y entra a acariciar. Con la vista nueva, `who` (y los suyos). */
+  sendVisitorInside(penId: PenId, who?: string): boolean;
   petHearts(): number;
   goToTile(x: number, y: number): boolean;
   artMode(): boolean;
@@ -365,6 +432,11 @@ export interface ZooTestApi {
   updateCheck(): Promise<void>;
   updateState(): { mode: 'suave' | 'bloqueo' | null; memory: UpdateMemory | null; immediate: PlayUpdateResult[] };
   updatePos(key: 'yes' | 'no' | 'exit'): Vec | null;
+  /** Sitio libre de mentira, en bytes (`null` = el móvil no contesta), y se mira al momento. */
+  spaceFake(bytes: number | null): Promise<void>;
+  /** Como volver al juego desde otra app, con otro sitio libre. */
+  spaceBack(bytes: number | null): Promise<void>;
+  spacePos(key: 'retry' | 'exit'): Vec | null;
   updateTitleFit(): { width: number; max: number; size: number } | null;
   boardTile(): { x: number; y: number } | null;
   boardScreenPos(): Vec | null;
@@ -408,19 +480,23 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     'review-requested', 'review-failed', 'ad-offered', 'ad-accepted', 'ad-declined', 'ad-watched', 'ad-cut', 'ad-failed', 'ad-empty', 'ad-closed',
     'board-opened', 'board-voted', 'board-qr', 'board-offline', 'poll-notice', 'poll-winner-notice',
     'update-offered', 'update-accepted', 'update-later', 'update-forced', 'update-failed',
+    'space-full', 'space-retry', 'space-freed',
     'tutorial-offered', 'tutorial-answered', 'tutorial-started', 'tutorial-step', 'tutorial-ended', 'tutorial-prepared',
-    'plan-opened', 'plan-go', 'plan-closed',
-    'saddle-hint', 'ride-started', 'ride-ended', 'squirrel-tapped', 'peacock-tapped',
+    'plan-opened', 'plan-go', 'plan-closed', 'plan-bought', 'plan-bought-go',
+    'sign-opened', 'sign-page', 'sign-count', 'sign-closed',
+    'saddle-hint', 'ride-started', 'ride-ended', 'squirrel-tapped', 'luna-tapped', 'peacock-tapped',
     'aquarium-locked', 'aquarium-opened', 'aquarium-closed', 'tank-opened', 'tank-closed', 'dolphin-ate', 'dolphin-played', 'tank-water-tapped',
   ];
   const busLog: string[] = [];
   let reviewCalls = 0;
+  let freeBytes: number | null = null;
   for (const name of logged) bus.on(name, () => busLog.push(name));
 
   window.__GAME__ = game;
   window.__ZOO__ = {
     activeScenes: () => game.scene.getScenes(true).map((scene) => scene.scene.key),
     textReport: () => textReport(game),
+    touchReport: () => touchReport(game),
     animating: () => animating(game),
     keeperPosition: () => activeScene<WorldScene>('World')?.keeperPosition() ?? null,
     keeperTile: () => activeScene<WorldScene>('World')?.keeperTile() ?? null,
@@ -459,6 +535,9 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       return hud?.shopButtonVisible() ? hud.shopButtonPos() : null;
     },
     hudClinicButtonPos: () => activeScene<HudScene>('Hud')?.clinicButtonPos() ?? null,
+    stoppedAnimal: () => activeScene<WorldScene>('World')?.stoppedAnimal() ?? null,
+    shopPaws: (itemId) => activeScene<ShopScene>('Shop')?.pawsOf(itemId) ?? null,
+    hudShopEdgePos: () => activeScene<HudScene>('Hud')?.shopEdgePos() ?? null,
     hudShopEdgeVisible: () => activeScene<HudScene>('Hud')?.shopEdgeVisible() ?? false,
     hudToast: () => activeScene<HudScene>('Hud')?.toastShown() ?? null,
     hudToastRect: () => activeScene<HudScene>('Hud')?.toastRect() ?? null,
@@ -473,6 +552,11 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       if (game.scene.isActive('World')) game.scene.pause('World');
       game.scene.start('Feed', { residentId });
     },
+    penLion3d: (residentId) => game.scene.getScene<WorldScene>('World').penLion3d(residentId),
+    luna3d: () => (activeScene<ShopScene>('Shop') ?? activeScene<ClinicScene>('Clinic') ?? activeScene<WorldScene>('World'))?.luna3d() ?? null,
+    keeper3d: () => activeScene<WorldScene>('World')?.keeper3d() ?? null,
+    feedLion3d: () => activeScene<FeedScene>('Feed')?.lion3d() ?? null,
+    feedFriend3d: () => activeScene<FeedScene>('Feed')?.friend3d() ?? null,
     feedTargets: () => activeScene<FeedScene>('Feed')?.targetsOnScreen() ?? null,
     care: () => getSession().care,
     forceMuddy: async (penId) => {
@@ -510,6 +594,9 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     visitorRideHorses: () => game.scene.getScene<WorldScene>('World').visitorRideHorses(),
     visitorRidesNow: () => game.scene.getScene<WorldScene>('World').visitorRidesNow(),
     visitorRideLooks: () => game.scene.getScene<WorldScene>('World').visitorRideLooks(),
+    visitors3d: () => activeScene<WorldScene>('World')?.visitors3d() ?? [],
+    staff3d: () => activeScene<WorldScene>('World')?.staff3d() ?? [],
+    sendVisitorToBench: (who) => activeScene<WorldScene>('World')?.sendVisitorToBench(who) ?? false,
     riderSeated: () => game.scene.getScene<WorldScene>('World').riderSeated(),
     rideHorse: () => game.scene.getScene<WorldScene>('World').rideHorse(),
     keeperVisible: () => game.scene.getScene<WorldScene>('World').keeperVisible(),
@@ -528,9 +615,11 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     planClosePos: () => activeScene<PlanScene>('Plan')?.closeScreenPos() ?? null,
     planOutsidePos: () => activeScene<PlanScene>('Plan')?.outsidePos() ?? null,
     planPlaceCornerPos: (place) => activeScene<PlanScene>('Plan')?.placeCornerPos(place as PlanPlace) ?? null,
+    mapBoards: () => game.scene.getScene<WorldScene>('World').mapBoardSpots(),
     planGrassPos: () => activeScene<PlanScene>('Plan')?.grassScreenPos() ?? null,
     planPathPos: () => activeScene<PlanScene>('Plan')?.pathScreenPos() ?? null,
     planOpened: () => getSession().plan.opened,
+    planBlinking: () => activeScene<PlanScene>('Plan')?.blinking() ?? [],
     coins: () => getSession().state.coins,
     dismountButtonPos: () => activeScene<HudScene>('Hud')?.dismountButtonPos() ?? null,
     aquariumLocked: () => getSession().state.counts.acuario === 0,
@@ -544,6 +633,9 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     aquariumReactions: () => activeScene<AquariumScene>('Aquarium')?.visitorReactions() ?? 0,
     tankDolphins: () => activeScene<TankScene>('Tank')?.dolphinIds() ?? null,
     tankDolphinArt: () => activeScene<TankScene>('Tank')?.dolphinArt() ?? null,
+    tankDolphinFrame: (id) => activeScene<TankScene>('Tank')?.dolphinFrame(id) ?? null,
+    tankFish: () => activeScene<TankScene>('Tank')?.fishCount() ?? null,
+    aquariumRoom: () => activeScene<AquariumScene>('Aquarium')?.room3d() ?? null,
     tankToysInWater: () => activeScene<TankScene>('Tank')?.toysInWater() ?? null,
     tankToyPos: (toy) => activeScene<TankScene>('Tank')?.toyTrayPos(toy) ?? null,
     tankToyOnTray: (toy) => activeScene<TankScene>('Tank')?.toyOnTray(toy) ?? null,
@@ -558,6 +650,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       game.scene.getScene<WorldScene>('World').refresh();
     },
     toastAquariumLocked: () => bus.emit('toast', { text: t('toast.needAquarium'), icon: 'shop' }),
+    bookState: () => getSession().book,
     bookPageState: (pageId) => {
       const page = BOOK_PAGES.find((p) => p.id === pageId);
       if (!page) return null;
@@ -568,8 +661,12 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     },
     openClinic: () => game.scene.getScene<WorldScene>('World').openClinic(),
     clinicBeds: () => activeScene<ClinicScene>('Clinic')?.bedResidents() ?? null,
+    clinicRoom: () => activeScene<ClinicScene>('Clinic')?.roomSeen() ?? null,
     clinicBedPos: (index) => activeScene<ClinicScene>('Clinic')?.bedScreenPos(index) ?? null,
     openCure: (id) => activeScene<ClinicScene>('Clinic')?.openCure(id),
+    cureResident: async (residentId) => void (await getSession().cureAnimal(residentId)),
+    clinicAnimal3d: (index) => activeScene<ClinicScene>('Clinic')?.animal3d(index) ?? null,
+    cureAnimal3d: () => activeScene<CureScene>('Cure')?.animal3d() ?? null,
     cureDoses: () => activeScene<CureScene>('Cure')?.dosesGiven() ?? null,
     cureTargets: () => activeScene<CureScene>('Cure')?.targetsOnScreen() ?? null,
     openClean: (residentId) => {
@@ -577,6 +674,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       game.scene.start('Clean', { residentId });
     },
     cleanState: () => activeScene<CleanScene>('Clean')?.state() ?? null,
+    cleanAnimal3d: () => activeScene<CleanScene>('Clean')?.animal3d() ?? null,
     cleanTargets: () => activeScene<CleanScene>('Clean')?.targetsOnScreen() ?? null,
     isFeedBusy: () => activeScene<FeedScene>('Feed')?.isBusy() ?? false,
     feedFoodsHome: () => activeScene<FeedScene>('Feed')?.foodsAtHome() ?? false,
@@ -586,12 +684,14 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     },
     shopCardScreenPos: (itemId) => activeScene<ShopScene>('Shop')?.cardScreenPos(itemId) ?? null,
     shopCardStatus: (itemId) => activeScene<ShopScene>('Shop')?.cardStatus(itemId) ?? null,
+    shopPedestals: () => activeScene<ShopScene>('Shop')?.pedestalsSeen() ?? [],
     shopBubble: () => activeScene<ShopScene>('Shop')?.bubbleText() ?? null,
     shopDoorScreenPos: () => activeScene<ShopScene>('Shop')?.doorScreenPos() ?? null,
     shopKeeperScreenPos: () => activeScene<ShopScene>('Shop')?.keeperScreenPos() ?? null,
     shopBuyBubblePos: () => activeScene<ShopScene>('Shop')?.buyBubblePos() ?? null,
     shopBuyBubbleRect: () => activeScene<ShopScene>('Shop')?.buyBubbleRect() ?? null,
     shopBubbleRect: () => activeScene<ShopScene>('Shop')?.keeperBubbleRect() ?? null,
+    shopAnimalRects: () => activeScene<ShopScene>('Shop')?.animalBoxes() ?? [],
     shopBubbleAbove: () => activeScene<ShopScene>('Shop')?.keeperBubbleAbove() ?? false,
     shopSay: (key, params) => activeScene<ShopScene>('Shop')?.keeperSay(key as StringKey, params),
     shopHintVisible: () => activeScene<ShopScene>('Shop')?.hintVisible() ?? false,
@@ -599,9 +699,20 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     shopBookPos: () => activeScene<ShopScene>('Shop')?.bookScreenPos() ?? null,
     shopBookOut: () => activeScene<ShopScene>('Shop')?.bookIsOut() ?? false,
     shopBookNotice: () => activeScene<ShopScene>('Shop')?.bookNotice() ?? false,
+    shopRoom: () => activeScene<ShopScene>('Shop')?.roomSeen() ?? null,
     bookPage: () => activeScene<BookScene>('Book')?.pageId() ?? null,
     bookText: () => activeScene<BookScene>('Book')?.pageText() ?? null,
     bookNext: () => activeScene<BookScene>('Book')?.next(),
+    openSign: (kind, id) => {
+      const ref: SignRef | null = kind === 'zone' ? (isZoneId(id) ? { kind: 'zone', id } : null) : isPenId(id) ? { kind: 'pen', id } : null;
+      if (ref) activeScene<WorldScene>('World')?.openSign(ref);
+    },
+    signPos: (kind, id) => activeScene<WorldScene>('World')?.signScreenPos(kind, id) ?? null,
+    signPages: () => activeScene<SignScene>('Sign')?.pageIds() ?? [],
+    signPage: () => activeScene<SignScene>('Sign')?.pageId() ?? null,
+    signText: () => activeScene<SignScene>('Sign')?.pageText() ?? null,
+    signNext: () => activeScene<SignScene>('Sign')?.next(),
+    signCount: () => activeScene<SignScene>('Sign')?.countSheet() ?? null,
     openBook: (page) => {
       if (game.scene.isActive('World')) game.scene.pause('World');
       game.scene.start('Book', { page });
@@ -636,7 +747,7 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
     // Con getScene: se consulta también con el mundo en pausa (ventana de comer abierta).
     keeperInPen: (penId) => game.scene.getScene<WorldScene>('World').keeperInPen(penId),
     visitorsInPen: (penId) => activeScene<WorldScene>('World')?.visitorsInPen(penId) ?? 0,
-    sendVisitorInside: (penId) => activeScene<WorldScene>('World')?.sendVisitorInside(penId) ?? false,
+    sendVisitorInside: (penId, who) => activeScene<WorldScene>('World')?.sendVisitorInside(penId, who) ?? false,
     petHearts: () => activeScene<WorldScene>('World')?.petHearts() ?? 0,
     goToTile: (x, y) => activeScene<WorldScene>('World')?.goToTile(x, y) ?? false,
     artMode: () => getArt() !== null,
@@ -722,6 +833,18 @@ export function installTestHooks(game: Phaser.Game, platform: Platform): void {
       immediate: [...updateCalls],
     }),
     updateTitleFit: () => activeScene<UpdateNoticeScene>('UpdateNotice')?.titleFit() ?? null,
+    spaceFake: async (bytes) => {
+      freeBytes = bytes;
+      await (getSpaceGuard() ?? startSpaceGuard(game, async () => freeBytes)).check();
+    },
+    spaceBack: async (bytes) => {
+      freeBytes = bytes;
+      await getSpaceGuard()?.back();
+    },
+    spacePos: (key) => {
+      const scene = activeScene<NoSpaceScene>('NoSpace');
+      return (key === 'retry' ? scene?.retryPos() : scene?.exitPos()) ?? null;
+    },
     updatePos: (key) => {
       const scene = activeScene<UpdateNoticeScene>('UpdateNotice');
       if (!scene) return null;

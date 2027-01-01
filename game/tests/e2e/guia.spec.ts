@@ -10,7 +10,7 @@ async function canvasBox(page: Page) {
 }
 
 async function startGame(page: Page): Promise<void> {
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = await canvasBox(page);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
@@ -99,7 +99,7 @@ test('tocar una comida enseña a arrastrarla; arrastrar quita la mano y el toque
 test('pantalla pequeña (640x360): botón de la tienda, ✕ del tutorial y engranaje no se pisan', async ({ page }) => {
   // El juego es apaisado (en vertical pide girar el móvil): se mira la pantalla más baja.
   await page.setViewportSize({ width: 640, height: 360 });
-  await page.goto('/');
+  await page.goto('/?mapa=antes');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = await canvasBox(page);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);

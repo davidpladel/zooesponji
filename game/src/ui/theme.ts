@@ -41,7 +41,43 @@ export const PILL: Record<PillColor, { top: string; bottom: string; lip: string;
   sand: { top: '#ffe9b8', bottom: '#ffd98a', lip: '#e9b860', stroke: '#7a4a1c' },
 };
 
+/** Los menús nuevos: madera, papel y los colores del parque en 3D. */
+export const WOOD = {
+  edge: '#5b3a22',
+  dark: '#94602f',
+  mid: '#a26d3d',
+  light: '#b07a48',
+  paper: '#fff4d9',
+  paperTop: '#fff8e6',
+  paperLow: '#f6e3b8',
+  line: '#d9b777',
+  ink: '#5d3a1f',
+  yellow: '#f7c52b',
+  shadow: 'rgba(40,20,0,0.28)',
+} as const;
+
+export type WoodColor = 'papel' | 'verde' | 'azul' | 'coral' | 'gris' | 'amarillo';
+
+/** Centro de cada rodaja y cuerpo de cada tablilla de color (arriba → abajo). */
+export const WOOD_FILL: Record<WoodColor, { top: string; bottom: string }> = {
+  papel: { top: '#fffaf0', bottom: WOOD.paper },
+  verde: { top: '#8fd84e', bottom: '#5fb535' },
+  azul: { top: '#7dd3f5', bottom: '#3fa9dc' },
+  coral: { top: '#ff9484', bottom: '#e8695a' },
+  gris: { top: '#ddd3c0', bottom: '#b9ad98' },
+  amarillo: { top: '#ffdf6b', bottom: '#f2ad1c' },
+};
+
+/** Texto en tinta sobre papel, sin contorno. */
+export function inkStyle(size: number): Phaser.Types.GameObjects.Text.TextStyle {
+  return { ...textStyle(size, WOOD.ink, WOOD.ink), strokeThickness: 0 };
+}
+
 /** Letra de la interfaz: gordita, con contorno. */
+/** Los nombres que flotan en el parque (jaulas, tienda, clínica, tablón): todos con la misma letra. Sin `rtl`: con `setResolution`, Phaser pintaría el
+ * nombre fuera de su dibujo. Son de una línea y el navegador ya ordena solo las letras árabes. */
+export const placeLabel = (): Phaser.Types.GameObjects.Text.TextStyle => ({ ...textStyle(7, '#ffffff', '#4e342e'), strokeThickness: 2, rtl: false });
+
 export function textStyle(size: number, color = '#ffffff', stroke: string = UI.outline): Phaser.Types.GameObjects.Text.TextStyle {
   return {
     fontFamily: FONT_STACK,

@@ -1,6 +1,10 @@
 import { dolphinLookKey } from './tankArt';
 import * as Phaser from 'phaser';
-import { ART_KEYS, animalKey, animalSheet, companionKey, getArt, idleFrame, lookOr, petKey, visitorKey, walkAnimKey } from '../art/art';
+import { ART_KEYS, animalKey, animalSheet, companionKey, getArt, idleFrame, lookOr, visitorKey, walkAnimKey } from '../art/art';
+import { dressPenAnimal, sickWatch } from './Animal3d';
+import { dressPenLion } from './Leon3d';
+import { ratioOf, standUp } from './standing';
+import { hideOld } from './standIn';
 import { TEXTURES } from '../config';
 import { depthForY } from '../core/depth';
 import { facingFromDelta, type Facing } from '../core/facing';
@@ -26,7 +30,7 @@ export class SpriteWalker implements Walker {
     private readonly textureKey: string,
     private readonly depthOf: (y: number) => number = depthForY,
   ) {
-    object.setFrame(idleFrame(this.facing)).setDepth(depthOf(object.y));
+    standUp(object).setFrame(idleFrame(this.facing)).setDepth(depthOf(object.y));
   }
 
   get x(): number {
@@ -41,7 +45,7 @@ export class SpriteWalker implements Walker {
     const dx = x - this.object.x;
     const dy = y - this.object.y;
     if (dx === 0 && dy === 0) return;
-    const facing = facingFromDelta(dx, dy, this.facing);
+    const facing = facingFromDelta(dx, dy * ratioOf(this.object.scene), this.facing);
     if (!this.walking || facing !== this.facing) {
       this.facing = facing;
       this.walking = true;
@@ -70,7 +74,7 @@ export class PlainWalker implements Walker {
     readonly object: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text,
     private readonly depthOf: (y: number) => number = depthForY,
   ) {
-    object.setDepth(depthOf(object.y));
+    standUp(object).setDepth(depthOf(object.y));
   }
 
   get x(): number {
@@ -117,11 +121,13 @@ export function createVisitor(scene: Phaser.Scene, index: number, x: number, y: 
   );
 }
 
-/** `look`: hoja de sprites de ese animal en concreto (por defecto, la de su especie). */
-export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, y: number, look: string = species): Walker {
+/** `look`: hoja de sprites de ese animal en concreto (por defecto, la de su especie). `skin`: el nombre de sus hojas en 3D, si es otro; null, siempre con el dibujo de siempre. */
+export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, y: number, look: string = species, skin: string | null = look): Walker {
   if (getArt()?.animals[lookOr(look, species)]) {
     const key = animalKey(lookOr(look, species));
-    const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75).setDepth(5);
+    const sprite = hideOld(scene.add.sprite(x, y, key).setOrigin(0.5, 0.75).setDepth(5));
+    if (skin !== null && species === 'leon') dressPenLion(scene, sprite, 'leon', sickWatch(scene, sprite, 'leon', 'leon'));
+    else if (skin !== null) dressPenAnimal(scene, sprite, species, skin);
     return new SpriteWalker(sprite, key);
   }
   return new PlainWalker(
@@ -129,7 +135,7 @@ export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, 
   );
 }
 
-/** Retrato grande del animal, o de su acompañante con `companion` (pose quieta de perfil, la más reconocible) con escala entera para que el pixel art se vea nítido. */
+/** Retrato grande del animal (con la vista nueva no se pinta: lo que se ve es lo que le pongan encima `dressMealAnimal` y compañía), o de su acompañante con `companion` (pose quieta de perfil, la más reconocible) con escala entera para que el pixel art se vea nítido. */
 export function animalPortrait(
   scene: Phaser.Scene,
   species: AnimalId,
@@ -143,7 +149,7 @@ export function animalPortrait(
   const sheet = companion ? art?.companions[species] : undefined;
   if (sheet) {
     const scale = Math.max(1, Math.floor(targetHeight / sheet.frameHeight));
-    return scene.add.sprite(x, y, companionKey(species), idleFrame('right')).setScale(scale);
+    return hideOld(scene.add.sprite(x, y, companionKey(species), idleFrame('right')).setScale(scale));
   }
   // Los delfines no tienen hoja de andar: su retrato sale de su hoja de la pecera (o el emoji).
   const tank = isTankSpecies(species) ? dolphinLookKey(scene, look) : null;
@@ -154,7 +160,7 @@ export function animalPortrait(
   const use = lookOr(look, species);
   if (art?.animals[use]) {
     const scale = Math.max(1, Math.floor(targetHeight / animalSheet(art, use).frameHeight));
-    return scene.add.sprite(x, y, animalKey(use), idleFrame('right')).setScale(scale);
+    return hideOld(scene.add.sprite(x, y, animalKey(use), idleFrame('right')).setScale(scale));
   }
   return scene.add.text(x, y, ANIMALS[species].emoji, { fontSize: `${Math.round(targetHeight)}px` }).setOrigin(0.5);
 }
@@ -163,29 +169,7 @@ export function animalPortrait(
 export function createCompanion(scene: Phaser.Scene, id: AnimalId, x: number, y: number): Walker | null {
   if (!getArt()?.companions[id]) return null;
   const key = companionKey(id);
-  const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75);
+  const sprite = hideOld(scene.add.sprite(x, y, key).setOrigin(0.5, 0.75));
+  if (id === 'leon') dressPenLion(scene, sprite, 'leona', sickWatch(scene, sprite, 'leon', 'leona'));
   return new SpriteWalker(sprite, key);
-}
-
-/** Emoji de una mascota cuando no hay arte (modo provisional). */
-const PET_EMOJI = '🐕';
-
-/** Mascota de la cuidadora (Luna): anda como los animales; sin arte, un emoji. */
-export function createPet(scene: Phaser.Scene, id: string, x: number, y: number, depthOf: (y: number) => number = depthForY): Walker {
-  if (getArt()?.pets[id]) {
-    const key = petKey(id);
-    const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.75);
-    return new SpriteWalker(sprite, key, depthOf);
-  }
-  return new PlainWalker(scene.add.text(x, y, PET_EMOJI, { fontSize: '12px' }).setOrigin(0.5, 0.75).setResolution(4), depthOf);
-}
-
-/** Retrato de la mascota para la tienda: pose quieta de perfil, a escala entera. */
-export function petPortrait(scene: Phaser.Scene, id: string, x: number, y: number, targetHeight: number): Phaser.GameObjects.Sprite | Phaser.GameObjects.Text {
-  const sheet = getArt()?.pets[id];
-  if (sheet) {
-    const scale = Math.max(1, Math.floor(targetHeight / sheet.frameHeight));
-    return scene.add.sprite(x, y, petKey(id), idleFrame('right')).setScale(scale);
-  }
-  return scene.add.text(x, y, PET_EMOJI, { fontSize: `${Math.round(targetHeight * 0.7)}px` }).setOrigin(0.5);
 }

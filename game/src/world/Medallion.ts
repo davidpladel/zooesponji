@@ -1,7 +1,9 @@
 import type * as Phaser from 'phaser';
 import { animalKey, idleFrame, lookOr } from '../art/art';
 import { MEDALLION, MEDALLION_COLORS, medallionAnimal, type Pixels } from '../core/medallion';
-import type { AnimalId } from '../data/animals';
+import { MEDALLION_HEIGHT } from '../core/penSigns';
+import { isTankSpecies, type AnimalId } from '../data/animals';
+import { dolphinSignTexture } from './AquariumBuilding';
 
 /** Píxeles de un fotograma cargado (para dibujarlo reducido en el medallón). Null si no se puede leer. */
 function framePixels(scene: Phaser.Scene, key: string, frame: number): Pixels | null {
@@ -18,9 +20,6 @@ function framePixels(scene: Phaser.Scene, key: string, frame: number): Pixels | 
   const data = ctx.getImageData(0, 0, f.cutWidth, f.cutHeight);
   return { width: data.width, height: data.height, data: data.data };
 }
-
-/** Alto total del cartel (medallón y poste), en px. */
-export const MEDALLION_HEIGHT = MEDALLION.size + MEDALLION.post - 2;
 
 /**
  * Textura del cartel de un recinto: medallón (borde gris, aro de madera, fondo crema) con el animal de frente, sobre
@@ -54,7 +53,8 @@ export function medallionTexture(scene: Phaser.Scene, species: AnimalId): string
       px(x, y, d > c - 1 ? MEDALLION_COLORS.outline : d > innerR ? MEDALLION_COLORS.wood : MEDALLION_COLORS.cream);
     }
   // El animal, centrado y sin salirse del círculo de dentro.
-  const src = framePixels(scene, animalKey(lookOr(species, species)), idleFrame('down'));
+  // El delfín no tiene hoja de andar: el del letrero de su edificio.
+  const src = isTankSpecies(species) ? framePixels(scene, dolphinSignTexture(scene), 0) : framePixels(scene, animalKey(lookOr(species, species)), idleFrame('down'));
   if (src) {
     const animal = medallionAnimal(src, MEDALLION.inner);
     const x0 = Math.floor(c - animal.width / 2);

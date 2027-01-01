@@ -44,6 +44,8 @@ export interface Seated {
   walker: Walker;
   /** Su dibujo (0–7): con él se elige su hoja montada. */
   look: number;
+  /** Quién es, si va en 3D: su hoja de jinete es `monta-<quien>`. */
+  who?: string;
   release(at: Vec): void;
 }
 
@@ -138,7 +140,7 @@ export class VisitorCrowd {
   }
 
   /** Para pruebas: un visitante aparece en `from` y va a la granja `penId`. False si no hay a quién o no hay paso. */
-  sendInside(from: Vec, penId: PenId): boolean {
+  sendInside(from: Vec, penId: PenId, _who?: string): boolean {
     const visitor = this.visitors.find((v) => !v.seated);
     const pet = this.pettings.find((p) => p.penId === penId);
     if (!visitor || !pet) return false;

@@ -1,13 +1,16 @@
+import { zooMapFile } from '../core/vista';
 import * as Phaser from 'phaser';
-import { queueArt, registerArtAnims, setArt } from '../art/art';
-import { parseManifest } from '../art/manifest';
+import { heavyArt, queueArt, registerArtAnims, setArt } from '../art/art';
+import { parseManifest, type ArtManifest } from '../art/manifest';
+import type { TiledMap } from '../core/tiledmap';
 import { withVersion } from '../core/cacheBust';
 import { MAPS } from '../config';
-import { phaserBackend, queueAudio, sfx } from '../systems/audio';
-import { createStore } from '../systems/createStore';
+import { loadMusic, phaserBackend, queueAudio, sfx } from '../systems/audio';
+import { createCopyStore, createStore } from '../systems/createStore';
 import { installAds } from '../systems/adsInstall';
 import { installCommunity } from '../systems/communityInstall';
 import { installReview } from '../systems/reviewInstall';
+import { installSpaceGuard } from '../systems/spaceGuardInstall';
 import { installUpdateNotice } from '../systems/updateNoticeInstall';
 import { installAnalytics } from '../systems/analyticsInstall';
 import { bus } from '../systems/events';
@@ -18,6 +21,8 @@ import { queueHand } from '../ui/hand';
 import { queueIcons, smoothIcons } from '../ui/icons';
 import { addTitleBackdrop } from '../ui/titleBackdrop';
 import { pillImage } from '../ui/widgets';
+import { openImage } from '../world/openImage';
+import { loadStands } from '../world/standIn';
 
 /** Sin arte importado, el archivo no existe (o el servidor devuelve otra cosa): se usa el arte provisional. */
 async function fetchManifest(): Promise<unknown> {
@@ -28,6 +33,21 @@ async function fetchManifest(): Promise<unknown> {
   } catch {
     return null;
   }
+}
+
+/** Lo pesado, abierto fuera del hilo del juego. Lo que falle se queda sin cargar, como en el cargador de Phaser. */
+async function loadHeavy(textures: Phaser.Textures.TextureManager, manifest: ArtManifest): Promise<void> {
+  await Promise.all(
+    heavyArt(manifest).map(async ({ key, url, sheet }) => {
+      try {
+        const image = (await openImage(url)) as HTMLImageElement;
+        if (sheet) textures.addSpriteSheet(key, image, { frameWidth: sheet.frameWidth, frameHeight: sheet.frameHeight });
+        else textures.addImage(key, image);
+      } catch (error) {
+        console.warn(`No se ha cargado ${key}`, error);
+      }
+    }),
+  );
 }
 
 export class PreloadScene extends Phaser.Scene {
@@ -47,8 +67,8 @@ export class PreloadScene extends Phaser.Scene {
     this.bar = pillImage(this, layout.buttonW - trackH * 0.3, trackH * 0.62, 'yellow').setPosition(width / 2, layout.buttonY - trackH * 0.03);
     this.phase = 0;
     this.showProgress(0);
-    this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => this.showProgress(this.phase === 0 ? value * 0.4 : 0.4 + value * 0.6));
-    this.load.tilemapTiledJSON(MAPS.zoo, withVersion('assets/maps/zoo.tmj'));
+    this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => this.showProgress(this.phase === 0 ? value * 0.4 : 0.4 + value * 0.55));
+    this.load.tilemapTiledJSON(MAPS.zoo, withVersion(`assets/maps/${zooMapFile(window.location.search, import.meta.env.DEV)}.tmj`));
     this.load.tilemapTiledJSON(MAPS.shop, withVersion('assets/maps/tienda.tmj'));
     this.load.tilemapTiledJSON(MAPS.clinic, withVersion('assets/maps/clinica.tmj'));
     this.load.tilemapTiledJSON(MAPS.aquarium, withVersion('assets/maps/acuario.tmj'));
@@ -83,24 +103,29 @@ export class PreloadScene extends Phaser.Scene {
       void this.startSession();
       return;
     }
-    queueArt(this, manifest);
+    // Antes de cargar: las figuritas lo miran, y se preparan a la vez que lo demás.
+    setArt(manifest);
+    queueArt(this, manifest, (this.cache.tilemap.get(MAPS.zoo) as { data?: TiledMap } | undefined)?.data ?? null);
+    const rest = Promise.all([loadHeavy(this.textures, manifest), loadStands(this.textures)]);
     this.load.once(Phaser.Loader.Events.COMPLETE, () => {
-      this.showProgress(1);
-      registerArtAnims(this, manifest);
-      setArt(manifest);
-      void this.startSession();
+      void rest.then(() => {
+        this.showProgress(1);
+        registerArtAnims(this, manifest);
+        void this.startSession();
+      });
     });
     this.load.start();
   }
 
   private async startSession(): Promise<void> {
-    const session = await Session.load(createStore());
+    const session = await Session.load(createStore(), bus, createCopyStore());
     setSession(session);
     await giveTestGift(session);
     // El idioma elegido en Ajustes; si no hay ninguno, el del móvil.
     setLanguage(resolveLanguage(session.settings.language, deviceLanguages()));
     // Antes del título, para que su pantalla ya se cuente.
     await installAnalytics(this.game);
+    session.reportSaveTroubles();
     // Después de las estadísticas: los avisos de la publicidad ya tienen quien los escuche.
     await installAds(this.game);
     // Después de las estadísticas: los avisos del tablón ya tienen quien los escuche. No espera a la red.
@@ -109,7 +134,10 @@ export class PreloadScene extends Phaser.Scene {
     installUpdateNotice(this.game);
     // La valoración en Play: solo Android. No envía nada ni espera a la red.
     installReview(this.game);
+    // Sin sitio para guardar no se juega: la portada lo mira. Solo Android.
+    installSpaceGuard(this.game);
     this.scene.start('Title');
+    void loadMusic(this.game);
   }
 }
 

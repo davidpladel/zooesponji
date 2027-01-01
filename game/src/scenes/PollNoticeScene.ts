@@ -3,7 +3,8 @@ import type { Vec } from '../core/movement';
 import { sfx } from '../systems/audio';
 import { getCommunity } from '../systems/community';
 import { bus } from '../systems/events';
-import { addEmoji, addUiText } from '../ui/text';
+import { cosa } from '../ui/cosas';
+import { addUiText } from '../ui/text';
 import { markBox } from '../ui/textBox';
 import { wrapStyle } from '../ui/wrap';
 import { localized } from '../core/community';
@@ -59,7 +60,7 @@ export class PollNoticeScene extends Phaser.Scene {
     const button = Phaser.Math.Clamp(panelH * 0.24, 60, 110);
     if (win) {
       // Ganadora: copa, nombre de la idea y botón que lleva al tablón a verla.
-      addEmoji(this, cx, cy - panelH * 0.22, '🏆', panelH * 0.26);
+      cosa(this, 'copa', cx, cy - panelH * 0.22, panelH * 0.3);
       // Si el nombre es largo va en dos líneas: la letra no baja de 16 px.
       const room = panelW * 0.86;
       const name = addUiText(this, cx, cy + panelH * 0.04, `${t('board.winner')} ${localized(win.titulo, getLanguage())}`, {
@@ -77,7 +78,7 @@ export class PollNoticeScene extends Phaser.Scene {
         bus.emit('poll-winner-notice', { poll: poll.id });
       }
     } else {
-      addEmoji(this, cx, cy - panelH * 0.14, '🙋', panelH * 0.32);
+      cosa(this, 'urna', cx, cy - panelH * 0.14, panelH * 0.36);
       // Botón con texto («¡A votar!»): el ▶ solo no decía qué hacía.
       this.yes = addPillButton(this, cx, cy + panelH * 0.3, Math.min(panelW * 0.8, button * 3), button, { color: 'green', icon: 'play', label: t('board.goVote'), onTap: () => this.finish(true) });
       community.markNoticed();

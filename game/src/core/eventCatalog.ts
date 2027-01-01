@@ -25,14 +25,16 @@ export const CATALOG = {
   ],
   acuario: ['acuario-entra', 'cristal-abre', 'delfin-come', 'delfin-juega', 'agua-toca', 'cristal-fin'],
   caballos: ['silla-pista', 'monta', 'desmonta'],
-  parque: ['ardilla-toca', 'pavo-toca'],
-  plano: ['plano-abre', 'plano-va', 'plano-cierra'],
+  parque: ['ardilla-toca', 'pavo-toca', 'luna-toca'],
+  plano: ['plano-abre', 'plano-va', 'plano-cierra', 'plano-compra', 'plano-compra-va'],
+  cartel: ['cartel-abre', 'cartel-pagina', 'cartel-recuento', 'cartel-cierra'],
   libro: ['abre', 'lee', 'hojea', 'bloqueada', 'indice', 'libro-fin'],
   ajustes: ['musica', 'sonidos', 'joystick', 'idioma', 'privacidad', 'salir-pregunta', 'salir-si', 'salir-no'],
   anuncio: ['anuncio-ofrece', 'anuncio-acepta', 'anuncio-no', 'anuncio-visto', 'anuncio-cortado', 'anuncio-fallo', 'anuncio-vacio', 'anuncio-segundos'],
   tablon: ['tablon-abre', 'tablon-aviso', 'tablon-vota', 'tablon-qr', 'tablon-sin-red', 'tablon-aviso-ganadora', 'tablon-pestana', 'tablon-pagina'],
   tutorial: ['tutorial-ofrece', 'tutorial-aprende', 'tutorial-salta', 'tutorial-menu', 'tutorial-paso', 'tutorial-fin', 'tutorial-deja', 'tutorial-prepara'],
   actualizacion: ['actualizacion-ofrece', 'actualizacion-acepta', 'actualizacion-luego', 'actualizacion-obliga', 'actualizacion-fallo'],
+  espacio: ['espacio-lleno', 'espacio-otra-vez', 'espacio-libre'],
   valoracion: ['valoracion-solicitada', 'valoracion-fallo'],
   tiene: ['tiene-recinto', 'tiene-animal', 'tiene-extra', 'tiene-saldo', 'tiene-paginas', 'tiene-ajuste'],
   alcance: [
@@ -44,7 +46,7 @@ export const CATALOG = {
     'vida-especial',
   ],
   embudo: STEPS,
-  calidad: ['perdidos', 'pendientes'],
+  calidad: ['perdidos', 'pendientes', 'guardado-fallo'],
   error: ['no-controlado'],
 } as const;
 

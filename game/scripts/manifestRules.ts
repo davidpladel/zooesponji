@@ -40,13 +40,18 @@ const UNIT = /^ca-app-pub-\d{16}\/\d{10}$/;
 const TEST_PUBLISHER = 'ca-app-pub-3940256099942544';
 const UNIT_KEYS = ['VITE_ADMOB_REWARDED', 'VITE_ADMOB_REWARDED_INTERSTITIAL'];
 
-/** Lo que impide publicar en `.env.production.local` (`null`: no existe): anuncios de prueba encendidos o bloques reales que faltan. */
-export function envProblems(text: string | null): string[] {
+function readEnv(text: string | null): Map<string, string> {
   const env = new Map<string, string>();
   for (const line of (text ?? '').split(/\r?\n/)) {
     const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
     if (match) env.set(match[1]!, match[2]!);
   }
+  return env;
+}
+
+/** Lo que impide publicar en `.env.production.local` (`null`: no existe): anuncios de prueba encendidos o bloques reales que faltan. */
+export function envProblems(text: string | null): string[] {
+  const env = readEnv(text);
   const problems: string[] = [];
   if (env.get('VITE_ADMOB_TESTING') === '1') problems.push('VITE_ADMOB_TESTING=1: el paquete pediría anuncios de prueba. Quita esa línea antes de publicar.');
   const missing = UNIT_KEYS.filter((key) => {
@@ -54,5 +59,26 @@ export function envProblems(text: string | null): string[] {
     return !UNIT.test(unit) || unit.startsWith(TEST_PUBLISHER);
   });
   if (missing.length > 0) problems.push(`Falta el bloque real de AdMob en .env.production.local: ${missing.join(', ')}.`);
+  return problems;
+}
+
+const publisherOf = (id: string | null | undefined): string | null => /^ca-app-pub-(\d{16})[~/]\d{10}$/.exec(id ?? '')?.[1] ?? null;
+
+/** Mezcla de cuentas de AdMob: la app, sus bloques y `app-ads.txt` tienen que ser del mismo editor. No enseña identificadores. */
+export function publisherProblems(xml: string, envText: string | null, appAdsTxt: string): string[] {
+  const publisher = publisherOf(metaValue(xml, APP_ID_NAME));
+  // Lo que falta o está mal escrito ya lo avisan `manifestProblems` y `envProblems`.
+  if (publisher === null) return [];
+  const env = readEnv(envText);
+  const problems: string[] = [];
+  for (const key of UNIT_KEYS) {
+    const unit = publisherOf(env.get(key));
+    if (unit !== null && unit !== publisher) problems.push(`El bloque ${key} es de otra cuenta de AdMob que la app.`);
+  }
+  const listed = appAdsTxt.split(/\r?\n/).some((line) => {
+    const [domain, account, relation] = line.replace(/#.*/, '').split(',').map((field) => field.trim());
+    return domain?.toLowerCase() === 'google.com' && account === `pub-${publisher}` && relation?.toUpperCase() === 'DIRECT';
+  });
+  if (!listed) problems.push('La cuenta de AdMob de la app no está en web/public/app-ads.txt.');
   return problems;
 }

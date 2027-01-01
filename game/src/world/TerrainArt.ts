@@ -3,6 +3,7 @@ import { ART_KEYS } from '../art/art';
 import { DIRT_BLOCK, FENCE_BLOCK, GRASS_TILE, type Block } from '../art/terrainCatalog';
 import { a2Quarters, quartersKey, type Quarters } from '../core/autotile';
 import { GROUND_LAYER, type TiledMap, type TiledTileLayer } from '../core/tiledmap';
+import { layFlat } from './standing';
 
 const TILE = 16;
 const QUARTER = 8;
@@ -92,8 +93,9 @@ export const TerrainArt = {
     const soil = map.createBlankLayer('art-suelo', tileset);
     const fences = map.createBlankLayer('art-vallas', tileset);
     if (!soil || !fences) throw new Error('No se pudieron crear las capas de terreno');
-    soil.setDepth(0);
-    fences.setDepth(2);
+    layFlat(soil).setDepth(0);
+    // Las vallas de siempre son casillas del suelo: se aplastan con él. Las nuevas irán de pie.
+    layFlat(fences).setDepth(2);
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         soil.putTileAt(soilTiles[y * width + x]!, x, y);

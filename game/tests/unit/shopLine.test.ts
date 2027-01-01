@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shopkeeperLine } from '../../src/core/shopLine';
+import { greetingLine, shopkeeperLine } from '../../src/core/shopLine';
 import type { ShopEntry } from '../../src/core/shopEntries';
 import { LANGUAGES } from '../../src/systems/language';
 import { STRINGS } from '../../src/data/strings';
@@ -28,5 +28,16 @@ describe('lo que dice la tendera al mirar un animal', () => {
       const text = STRINGS[lang]['shop.needCoinsHow'];
       expect(text, lang).toContain('{n}');
     }
+  });
+});
+
+describe('lo que dice al entrar', () => {
+  it('con algo que vender, pregunta qué animal quiere', () => {
+    expect(greetingLine([null, panda, null])).toBe('shop.hello');
+  });
+
+  it('con todo comprado no pregunta: ya no caben más, en todos los idiomas', () => {
+    expect(greetingLine([null, null])).toBe('shop.full');
+    for (const lang of LANGUAGES) expect(STRINGS[lang]['shop.full'], lang).toBeTruthy();
   });
 });

@@ -19,6 +19,7 @@ export const GUIDE_PALETTE: Readonly<Record<string, string>> = {
   o: '#3c3c3c', // puerta
   p: '#fff6dc', // huella
   q: '#5fa8e0', // agua del mapa
+  v: '#2e9650', // cruz de la clínica
 };
 
 /** La tiendita: toldo amarillo, rayas, mostrador con fruta y puerta (14x11). */
@@ -36,17 +37,17 @@ export const SHOP_ICON: readonly string[] = [
   '.ffffffffffff.',
 ];
 
-/** La cruz roja del botón de la clínica, con borde claro y contorno (11x11, del alto de la tiendita). */
+/** La cruz del botón de la clínica: verde con una huella, con borde claro y contorno (11x11, del alto de la tiendita). La roja está protegida. */
 export const CLINIC_ICON: readonly string[] = [
   '..fffffff..',
   '..fhhhhhf..',
-  'fffhlllhfff',
-  'fhhhlllhhhf',
-  'fhlllllllhf',
-  'fhlllllllhf',
-  'fhlllllllhf',
-  'fhhhlllhhhf',
-  'fffhlllhfff',
+  'fffhvvvhfff',
+  'fhhhpvphhhf',
+  'fhvpvpvpvhf',
+  'fhvvpppvvhf',
+  'fhvvpppvvhf',
+  'fhhhvvvhhhf',
+  'fffhvvvhfff',
   '..fhhhhhf..',
   '..fffffff..',
 ];
@@ -150,6 +151,19 @@ export function edgeHint(
   const dy = target.y - y;
   const side: BubbleSide = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
   return { side, x, y };
+}
+
+/** Esquina de las monedas, los botones de la tienda y la clínica y la ✕ del tutorial, que los bocadillos del borde no tapan. */
+export const HUD_CORNER = { x: 190, y: 290 };
+
+/** Lo que ocupa el engranaje desde la esquina de abajo a la izquierda, con sitio para el bocadillo al lado. */
+const GEAR_CLEAR = 110;
+
+/** El bocadillo del borde, a la derecha de esa esquina si cae en ella: debajo, en pantalla baja, no hay sitio. Con `height` (el alto de la pantalla), tampoco roza el engranaje de abajo. */
+export function dodgeHudCorner<T extends { side: BubbleSide; x: number; y: number }>(hint: T, height = Infinity): T {
+  if (hint.x < GEAR_CLEAR && hint.y > height - GEAR_CLEAR) return { ...hint, x: hint.y < HUD_CORNER.y ? HUD_CORNER.x : GEAR_CLEAR };
+  if (hint.x >= HUD_CORNER.x || hint.y >= HUD_CORNER.y) return hint;
+  return { ...hint, x: HUD_CORNER.x };
 }
 
 /** Lado del círculo de los botones de arriba (tienda, clínica, mapa y silla): al doble, 56 px, como el engranaje. */

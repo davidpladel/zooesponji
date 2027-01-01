@@ -6,6 +6,7 @@ import {
   animalsBucket, bookBucket, coinsBucket, feedsBucket, pagesBucket, part, reachAction, residentName,
   type ActionOf, type Category, type ReachKind, type Step,
 } from '../core/eventCatalog';
+import { OPEN_KEY, parseOpen, type OpenWindows } from '../core/openWindows';
 import { REACH_KEY, addPlay, emptyReach, markEver, markReach, markStep, parseReach, seedSteps, type ReachState } from '../core/reach';
 import { lessonStepName } from '../core/tutorial';
 import { planPlaceName } from '../core/zooPlan';
@@ -82,6 +83,15 @@ export class GameTracker implements AnalyticsHooks {
   private curing: { residentId: string; at: number } | null = null;
   private reading: { at: number; read: Set<string>; page: { id: string; kind: BookPageKind; at: number } | null } | null = null;
 
+  /** Cuándo se abrió el mapa del zoo (ms), o null. */
+  private planAt: number | null = null;
+  /** El cartel del zoo abierto: cuál, desde cuándo y qué hojas suyas ya se han contado. */
+  private sign: { name: string; at: number; seen: Set<string> } | null = null;
+  /** Lo que quedó abierto cuando se cerró la app la vez anterior: sale al empezar la primera sesión. */
+  private pending: OpenWindows | null = null;
+  /** Hay algo guardado en `OPEN_KEY` que habrá que borrar. */
+  private openSaved = false;
+
   constructor(private readonly deps: TrackerDeps) {}
 
   async start(): Promise<void> {
@@ -100,6 +110,8 @@ export class GameTracker implements AnalyticsHooks {
             this.reading = null;
             this.cleaning = null;
             this.curing = null;
+            this.planAt = null;
+            this.sign = null;
             return;
           }
           handler(payload);
@@ -141,10 +153,42 @@ export class GameTracker implements AnalyticsHooks {
     on('ride-started', ({ residentId, via }) => this.send('caballos', 'monta', `${residentName(residentId)}/${via}`));
     on('ride-ended', ({ reason, minutes }) => this.send('caballos', 'desmonta', reason, minutes));
     on('squirrel-tapped', () => this.send('parque', 'ardilla-toca'));
+    on('luna-tapped', () => this.send('parque', 'luna-toca'));
     on('peacock-tapped', ({ kind, coins }) => this.send('parque', 'pavo-toca', kind, coins));
-    on('plan-opened', () => this.send('plano', 'plano-abre'));
-    on('plan-go', ({ place, locked }) => this.send('plano', 'plano-va', planPlaceName(place, locked)));
-    on('plan-closed', ({ seconds }) => this.send('plano', 'plano-cierra', undefined, seconds));
+    on('plan-opened', ({ from }) => {
+      this.planAt = this.time();
+      this.send('plano', 'plano-abre', from);
+    });
+    on('plan-go', ({ place, locked }) => {
+      this.planAt = null;
+      this.send('plano', 'plano-va', planPlaceName(place, locked));
+    });
+    on('plan-closed', ({ seconds }) => {
+      // Con su propia cuenta, que no suma el rato en segundo plano; si no se vio abrir, la que trae el aviso.
+      this.sendClosed({ plan: { seconds: this.planAt === null ? seconds : this.secondsSince(this.planAt) } });
+      this.planAt = null;
+    });
+    on('plan-bought', ({ pens }) => {
+      this.planAt = this.time();
+      this.send('plano', 'plano-compra', undefined, pens);
+    });
+    on('plan-bought-go', ({ penId }) => this.send('plano', 'plano-compra-va', penId));
+    // Carteles (2.14.0): siempre con cuál es. Nada de esto cuenta en el libro.
+    on('sign-opened', ({ sign }) => {
+      this.sign = { name: sign, at: this.time(), seen: new Set() };
+      this.send('cartel', 'cartel-abre', sign);
+    });
+    on('sign-page', ({ sign, residentId }) => {
+      if (this.firstSeen(residentId)) this.send('cartel', 'cartel-pagina', part(sign, residentId));
+    });
+    on('sign-count', ({ sign, species, owned }) => {
+      if (this.firstSeen(`count-${species}`)) this.send('cartel', 'cartel-recuento', part(sign, species), owned);
+    });
+    on('sign-closed', () => {
+      const { sign } = this;
+      this.sign = null;
+      if (sign) this.sendClosed({ sign: { seconds: this.secondsSince(sign.at), name: sign.name } });
+    });
     on('drag-hint', ({ residentId, foodId }) => this.send('comer', 'pista-arrastrar', part(residentName(residentId), foodId)));
     on('control-used', ({ mode }) => {
       if (this.controls.has(mode)) return;
@@ -244,9 +288,7 @@ export class GameTracker implements AnalyticsHooks {
     on('shop-closed', () => {
       const shop = this.shop;
       this.shop = null;
-      if (!shop) return;
-      this.send('tienda', 'tienda-fin', undefined, this.secondsSince(shop.at));
-      if (shop.bought === 0) this.send('tienda', 'tienda-sin-compra');
+      if (shop) this.sendClosed({ shop: { seconds: this.secondsSince(shop.at), bought: shop.bought } });
     });
 
     on('book-opened', ({ pageId }) => {
@@ -260,7 +302,7 @@ export class GameTracker implements AnalyticsHooks {
       this.leavePage();
       const reading = this.reading;
       this.reading = null;
-      if (reading) this.send('libro', 'libro-fin', pagesBucket(reading.read.size), this.secondsSince(reading.at));
+      if (reading) this.sendClosed({ book: { seconds: this.secondsSince(reading.at), pages: reading.read.size } });
     });
 
     on('legal-opened', () => this.send('ajustes', 'privacidad'));
@@ -287,7 +329,13 @@ export class GameTracker implements AnalyticsHooks {
     on('board-zone', ({ zone }) => this.send('tablon', 'tablon-pestana', zone));
     on('board-page', ({ page }) => this.send('tablon', 'tablon-pagina', undefined, page));
 
+    // Guardado de la partida: solo el motivo.
+    on('save-trouble', ({ kind }) => this.send('calidad', 'guardado-fallo', kind));
+
     // Aviso de actualizar: el tipo (pequena, grande o rota) en el nombre; en «luego», las veces aplazadas ya.
+    on('space-full', () => this.send('espacio', 'espacio-lleno'));
+    on('space-retry', () => this.send('espacio', 'espacio-otra-vez'));
+    on('space-freed', () => this.send('espacio', 'espacio-libre'));
     on('update-offered', ({ kind }) => this.send('actualizacion', 'actualizacion-ofrece', kind));
     on('update-accepted', ({ kind }) => this.send('actualizacion', 'actualizacion-acepta', kind));
     on('update-later', ({ kind, deferred }) => this.send('actualizacion', 'actualizacion-luego', kind, deferred));
@@ -302,6 +350,18 @@ export class GameTracker implements AnalyticsHooks {
     } catch {
       this.reach = null;
     }
+    try {
+      const raw = await store.get(OPEN_KEY);
+      this.openSaved = Boolean(raw);
+      this.pending = parseOpen(raw);
+    } catch {
+      this.pending = null;
+    }
+    // Con las estadísticas apagadas no empieza ninguna sesión: se tira aquí, para que no salga si las encienden luego.
+    if (!this.deps.sink.active) {
+      this.pending = null;
+      this.forgetOpen();
+    }
   }
 
   // --- Avisos de Analytics ---
@@ -310,6 +370,10 @@ export class GameTracker implements AnalyticsHooks {
     this.safely(() => {
       // Una ausencia larga vuelve por aquí y no por `resumed`.
       this.skipAway();
+      const pending = this.pending;
+      this.pending = null;
+      this.forgetOpen();
+      if (pending && this.deps.sink.active) this.sendClosed(pending);
       this.stretchAt = this.time();
       this.controls.clear();
       this.feeds = 0;
@@ -322,6 +386,7 @@ export class GameTracker implements AnalyticsHooks {
     this.safely(() => {
       this.awayAt = this.time();
       if (!this.deps.sink.active) return;
+      this.saveOpen();
       this.send('sesion', 'rato-comidas', feedsBucket(this.feeds), this.feeds);
       this.send('sesion', 'rato-animales', animalsBucket(this.fedAnimals.size), this.fedAnimals.size);
       this.feeds = 0;
@@ -337,6 +402,8 @@ export class GameTracker implements AnalyticsHooks {
   resumed(): void {
     this.safely(() => {
       this.skipAway();
+      // La app no se cerró: lo que estaba abierto sigue abierto y contará al cerrarse.
+      this.forgetOpen();
       this.stretchAt = this.time();
     });
   }
@@ -363,10 +430,61 @@ export class GameTracker implements AnalyticsHooks {
     if (this.shop) this.shop.at += away;
     if (this.cleaning) this.cleaning.at += away;
     if (this.curing) this.curing.at += away;
+    if (this.planAt !== null) this.planAt += away;
+    if (this.sign) this.sign.at += away;
     if (this.reading) {
       this.reading.at += away;
       if (this.reading.page) this.reading.page.at += away;
     }
+  }
+
+  /** ¿Es la primera vez que se ve esa hoja desde que se abrió el cartel? */
+  private firstSeen(id: string): boolean {
+    if (!this.sign || this.sign.seen.has(id)) return false;
+    this.sign.seen.add(id);
+    return true;
+  }
+
+  /** Cierre de la tienda, el libro, el mapa o un cartel: el normal y el que quedó pendiente al cerrarse la app salen por aquí. */
+  private sendClosed({ shop, book, plan, sign }: OpenWindows): void {
+    if (shop) {
+      this.send('tienda', 'tienda-fin', undefined, shop.seconds);
+      if (shop.bought === 0) this.send('tienda', 'tienda-sin-compra');
+    }
+    if (book) this.send('libro', 'libro-fin', pagesBucket(book.pages), book.seconds);
+    if (plan) this.send('plano', 'plano-cierra', undefined, plan.seconds);
+    if (sign) this.send('cartel', 'cartel-cierra', sign.name, sign.seconds);
+  }
+
+  /** Lo que está abierto ahora mismo, con sus segundos; null si no hay nada. */
+  private openNow(): OpenWindows | null {
+    const { shop, reading, planAt, sign } = this;
+    if (!shop && !reading && planAt === null && !sign) return null;
+    const open: OpenWindows = {};
+    if (shop) open.shop = { seconds: this.secondsSince(shop.at), bought: shop.bought };
+    if (reading) {
+      const pages = new Set(reading.read);
+      // La página que se estaba mirando cuenta si dio tiempo a leerla. No se manda su «lee»: aún puede seguir leyéndola.
+      const page = reading.page;
+      if (page?.kind === 'contenido' && this.time() - page.at >= READ_MS) pages.add(page.id);
+      open.book = { seconds: this.secondsSince(reading.at), pages: pages.size };
+    }
+    if (planAt !== null) open.plan = { seconds: this.secondsSince(planAt) };
+    if (sign) open.sign = { seconds: this.secondsSince(sign.at), name: sign.name };
+    return open;
+  }
+
+  private saveOpen(): void {
+    const open = this.openNow();
+    if (!open) return;
+    this.openSaved = true;
+    this.store(OPEN_KEY, JSON.stringify(open));
+  }
+
+  private forgetOpen(): void {
+    if (!this.openSaved) return;
+    this.openSaved = false;
+    this.store(OPEN_KEY, '');
   }
 
   private onFed({ residentId, foodId, reaction, coins }: GameEvents['animal-fed']): void {
@@ -460,9 +578,12 @@ export class GameTracker implements AnalyticsHooks {
   }
 
   private save(): void {
-    if (!this.reach) return;
+    if (this.reach) this.store(REACH_KEY, JSON.stringify(this.reach));
+  }
+
+  private store(key: string, value: string): void {
     try {
-      void this.deps.store.set(REACH_KEY, JSON.stringify(this.reach)).catch(() => {});
+      void this.deps.store.set(key, value).catch(() => {});
     } catch {
       // Medir nunca rompe el juego.
     }

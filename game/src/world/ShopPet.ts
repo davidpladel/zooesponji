@@ -4,24 +4,27 @@ import { stepAlongPath, tileCenter, worldToTile, type Vec } from '../core/moveme
 import { findPathOrNearest, type WalkGrid } from '../core/pathfinding';
 import { PET_SPEED } from '../core/petFollow';
 import { pickShopSpot } from '../core/shopWalk';
-import { createPet, type Walker } from './Actors';
+import { frame3d } from './Leon3d';
+import { Luna, LUNA_STANDS } from './Luna3d';
 import type { ShopInterior } from './ShopInterior';
 
 const T = 16;
+/** Lo que mide Luna dentro de una sala (px de la sala): la mitad que la cuidadora, como en el parque. */
+const LUNA_TALL = 19;
 /** Lo que se queda mirando cada cosa (ms). */
 const LOOK_MIN_MS = 1500;
 const LOOK_EXTRA_MS = 1500;
 
 /**
  * Luna dentro de la tienda: va a su aire, como un perrito en una tienda. Elige algo interesante,
- * va andando, se queda mirándolo un rato (a veces da un saltito) y busca otra cosa. No sigue a la
+ * va andando, se queda mirándolo un rato (a veces menea el rabo, contenta) y busca otra cosa. No sigue a la
  * cuidadora ni sale por la puerta. Su posición va en píxeles del interior, como la de la cuidadora.
  */
 export class ShopPet {
   private feetPos: Vec;
   private route: Vec[] = [];
   private wait: number;
-  private readonly walker: Walker;
+  private readonly walker: Luna;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -33,14 +36,17 @@ export class ShopPet {
     this.feetPos = { ...start };
     const { offsetY, scale } = interior.layout;
     const screen = interior.screen(start);
-    this.walker = createPet(scene, 'luna', screen.x, screen.y, (y) => (y - offsetY) / scale + 0.4);
-    // A la escala de la cuidadora: una perrita pequeña a su lado.
-    this.walker.object.setScale(Math.round(scale * 1.6));
+    this.walker = new Luna(scene, screen.x, screen.y, { depthOf: (y) => (y - offsetY) / scale + 0.4, zoom: (scale * LUNA_TALL) / LUNA_STANDS, runs: false });
     this.wait = 600;
   }
 
   get feet(): Vec {
     return { ...this.feetPos };
+  }
+
+  /** Para pruebas: el dibujo que se ve de ella. */
+  get frame(): string | null {
+    return frame3d(this.walker.object);
   }
 
   setGrid(grid: WalkGrid): void {
@@ -77,15 +83,12 @@ export class ShopPet {
     if (this.route.length === 0) this.wait = LOOK_MIN_MS;
   }
 
-  /** Al llegar: se gira hacia lo más cercano que le interesa y se queda mirando; a veces, saltito. */
+  /** Al llegar: se gira hacia lo más cercano que le interesa y se queda mirando; a veces, contenta. */
   private lookAround(interests: readonly Vec[]): void {
     this.wait = LOOK_MIN_MS + this.rng() * LOOK_EXTRA_MS;
     let near: Vec | null = null;
     for (const p of interests) if (!near || Math.hypot(p.x - this.feetPos.x, p.y - this.feetPos.y) < Math.hypot(near.x - this.feetPos.x, near.y - this.feetPos.y)) near = p;
     if (near) this.walker.face(facingFromDelta(near.x - this.feetPos.x, near.y - this.feetPos.y, 'down'));
-    if (this.rng() < 0.35) {
-      const s = this.interior.layout.scale;
-      this.scene.tweens.add({ targets: this.walker.object, y: this.walker.object.y - 4 * s, duration: 140, yoyo: true, ease: 'Quad.Out' });
-    }
+    if (this.rng() < 0.35) this.walker.cheer();
   }
 }

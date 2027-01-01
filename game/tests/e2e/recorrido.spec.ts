@@ -12,7 +12,7 @@ const PEN_IDS = [
 ];
 
 async function startGame(page: Page): Promise<void> {
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = (await page.locator('canvas').boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
@@ -39,6 +39,8 @@ const tileGap = (page: Page) =>
     return pet && keeper ? Math.max(Math.abs(pet.x - keeper.x), Math.abs(pet.y - keeper.y)) / 16 : null;
   });
 
+const lunaTaps = (page: Page) => page.evaluate(() => window.__ZOO__!.busLog().filter((name) => name === 'luna-tapped').length);
+
 async function walkTour(page: Page, withPens: boolean): Promise<void> {
   const points = await page.evaluate((pens) => window.__ZOO__!.tourWaypoints(6, pens), withPens);
   expect(points.length).toBeGreaterThan(0);
@@ -46,6 +48,7 @@ async function walkTour(page: Page, withPens: boolean): Promise<void> {
   for (const [i, p] of points.entries()) {
     const where = `punto ${i + 1}/${points.length} (${p.x},${p.y})`;
     let onAnimal = 0;
+    const cheers = await lunaTaps(page);
     for (let attempt = 0; ; attempt++) {
       // Al pisar la puerta de la tienda o el tablón se abre su pantalla: se cierra y cuenta como llegado.
       const closed = await backToMap(page);
@@ -60,6 +63,10 @@ async function walkTour(page: Page, withPens: boolean): Promise<void> {
       // grande y tranquilo, o los quietos de cuando no hay dibujos), va andando sin tocar: lo que se mira es que se
       // puede llegar.
       if (closed.some((n) => n === 'Feed' || n === 'Clean') && ++onAnimal === 1) await page.waitForTimeout(4_000);
+      // Un cartel o el tablón se abren al tocarlos, sin que ella ande (David, 2026-12-28): si tapan el punto, también va sin tocar.
+      if (closed.some((n) => n === 'Sign' || n === 'Board')) onAnimal = 2;
+      // Luna, sentada encima del punto: tocarla le hace una fiesta y ella no anda.
+      if ((await lunaTaps(page)) > cheers) onAnimal = 2;
       expect(attempt, `${where}: la cuidadora no llega (está en ${at?.x},${at?.y})`).toBeLessThan(8);
       const s = await page.evaluate(([x, y]) => window.__ZOO__!.tileToScreen(x!, y!), [p.x, p.y]);
       // Null: se acaba de abrir otra pantalla (p. ej. comer, al llegar junto a un animal tocado); se cierra arriba.

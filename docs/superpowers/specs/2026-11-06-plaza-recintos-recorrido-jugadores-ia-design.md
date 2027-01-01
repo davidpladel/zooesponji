@@ -203,3 +203,41 @@ David: «Feedback vital de UX/UI del juego que ayude a coger ideas para mejorarl
 - **Mando de los jugadores con IA:** la versión construida no tiene `window.__ZOO__`, así que el diario no anota
   las escenas cuando se juega contra `npm run preview`.
 
+
+## Jugador ligero, de uno en uno (2026-12-23)
+
+David: modelos baratos para jugar, «algo ligero y nada de varios jugadores a la vez», porque saturaba el PC y los niños
+se quejaban de que el juego iba lento.
+
+- **Medido en la pasada del 2026-11-15:** cada jugador releía unos 80.000–104.000 tokens por turno; una captura son
+  unos 300. El gasto estaba en lo que cargaba el subagente, no en jugar.
+- **Jugador ligero** (`npm run ia:jugar -- <perfil> <objetivo> [modelo]`): un `claude -p` con Haiku 5.5 y solo tres
+  herramientas (tocar, arrastrar, esperar), que devuelven la captura directamente. Sin consola, sin archivos y sin las
+  instrucciones del repo: no puede mirar el código. Sustituye a los subagentes.
+- **Uno cada vez, por programa:** el mando rechaza abrir una partida si hay otra abierta, y atiende las órdenes en
+  una sola cola. El lanzador arranca el juego y el mando, y los cierra al acabar.
+- **80 acciones** por partida (antes 30: no daban ni para cruzar la plaza).
+- **Fluidez en el diario:** cada captura apunta los fotogramas por segundo, para saber si un «va lento» es del juego
+  o del PC.
+- **Objetivos nuevos** de la 2.13.0: acuario, caballo y mapa, con el escenario `todo`.
+- **Los fallos que cuente un jugador no se dan por buenos** hasta repetirlos.
+- **Estadísticas:** no lleva eventos; es una herramienta de pruebas que el niño no ve.
+
+**Estado (2026-12-23):** hecho el lanzador, el bloqueo de dos partidas y el cierre limpio, con pruebas unitarias y una
+partida del mando a mano. **Comparación hecha** en sesiones de la aplicación, una tras otra (resumen en
+`zooesponji-private/docs/jugadores-ia/2026-12-23/`): Haiku se rindió a las 31 acciones sin dar de comer a nadie
+(0,51 $); Sonnet usó las 80 y dio de comer al león (1,80 $). Una sesión de la aplicación empieza con unos 100.000
+tokens, justo donde Haiku pasa a costar 5 veces más: por ahí apenas se ahorra. **Pendiente:** medir el jugador ligero
+(necesita `claude auth login` una vez) y decidir el modelo por defecto.
+
+**Pendiente del juego (encontrado por los dos):** en el paso de la tienda del tutorial, tras tocar el botón, la mano
+sigue señalándolo aunque ya hayan salido las huellas, y otro toque las apaga: el niño cree que no funciona.
+
+**Añadido el 2026-12-23:** `sinLetras` en `/partida` (las letras salen como cuadraditos: el niño de 5 años no puede leer
+aunque quiera; Haiku leyó los carteles), `veces` en `/arrastrar` (repite el gesto hasta 10 veces) y `acciones` (hasta 150).
+Objetivo nuevo `ahorrar`: llegar al acuario desde cero. Los dos problemas del juego están apuntados en el
+[plan de la 2.14.0](../plans/2026-12-23-version-2-14.md).
+
+**El juego espera a la IA (2026-12-23):** entre acción y acción el mando para los fotogramas, y los suelta con la acción
+siguiente. La IA tarda segundos entre mirar y tocar, y los animales ya no estaban donde los había visto: en la partida
+`peque-sin-leer` (anterior al cambio) tocó unas 20 veces al león sin conseguir darle de comer. Con el cambio, a la primera.

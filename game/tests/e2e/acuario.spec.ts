@@ -11,7 +11,7 @@ async function startGame(page: Page): Promise<void> {
     watched.add(page);
     page.on('pageerror', (e) => console.log('ERROR DEL JUEGO:', e.message, e.stack));
   }
-  await page.goto('/?sin-tutorial');
+  await page.goto('/?mapa=antes&sin-tutorial');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = (await page.locator('canvas').first().boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
@@ -236,6 +236,7 @@ test('partida de la 2.12.0 (sin acuario guardado): carga sin él y con el edific
     const data = JSON.parse(localStorage.getItem(key) ?? 'null');
     if (!data?.state?.counts) return false;
     delete data.state.counts.acuario;
+    delete data.stamp; // la 2.12.0 no llevaba sello
     localStorage.setItem(key, JSON.stringify(data));
     return true;
   });

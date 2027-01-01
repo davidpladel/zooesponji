@@ -5,11 +5,15 @@
 import { isPenOpen, type GameState } from './economy';
 import type { Vec } from './movement';
 import { buildWalkGrid, readAquarium, readBoard, readClinic, readEnclosures, readShop, readWater, type TiledMap } from './tiledmap';
+import type { MapBoard } from './penSigns';
 import { PEN_IDS, isBuildingPen, type PenId } from '../data/pens';
 
 /** A dónde se puede ir desde el mapa (el acuario es el recinto `acuario`). */
 /** Los sitios del mapa; `camino` es tocar cualquier casilla de camino (segunda prueba de David, 2026-12-20). */
 export type PlanPlace = PenId | 'tienda' | 'clinica' | 'tablon' | 'camino';
+
+/** Por dónde se abre el mapa: el botón de arriba o un tablero del parque (inventario del parque en 3D, 2026-12-25). */
+export type PlanFrom = 'boton' | `tablero/${MapBoard['id']}`;
 
 export type PlanCell = 'hierba' | 'camino' | 'agua' | 'recinto' | 'edificio';
 
@@ -95,6 +99,25 @@ export function planPlaces(map: TiledMap, state: GameState): PlanPlaceInfo[] {
 export function planDestination(cells: readonly PlanCell[], mapW: number, tile: Vec): { place: 'camino'; tile: Vec } | null {
   if (tile.x < 0 || tile.y < 0 || tile.x >= mapW) return null;
   return cells[tile.y * mapW + tile.x] === 'camino' ? { place: 'camino', tile: { x: tile.x, y: tile.y } } : null;
+}
+
+/**
+ * Lo mismo con margen para el dedo: en el zoo grande un camino mide 9 px en el móvil. En el césped o el agua, a la casilla de camino más cercana
+ * (David, 2026-12-29). `at` va en casillas, con decimales. Null fuera del mapa.
+ */
+export function planNearestPath(cells: readonly PlanCell[], mapW: number, at: Vec): { place: 'camino'; tile: Vec } | null {
+  if (at.x < 0 || at.y < 0 || at.x >= mapW || at.y >= cells.length / mapW) return null;
+  let best: Vec | null = null;
+  let least = Infinity;
+  cells.forEach((cell, i) => {
+    if (cell !== 'camino') return;
+    const tile = { x: i % mapW, y: Math.floor(i / mapW) };
+    const away = Math.hypot(tile.x + 0.5 - at.x, tile.y + 0.5 - at.y);
+    if (away >= least) return;
+    best = tile;
+    least = away;
+  });
+  return best && { place: 'camino', tile: best };
 }
 
 /** La casilla bajo un punto de la pantalla del mapa. */

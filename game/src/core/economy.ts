@@ -11,6 +11,8 @@ export interface GameState {
   readonly luna: boolean;
   /** La clínica de la plaza, comprada en la tienda: desde entonces los animales pueden ponerse malitos. */
   readonly clinic: boolean;
+  /** El recinto en el que se compró el último animal: la tienda ofrece otro de los suyos. Sin él, partida de antes de la 2.14.0. */
+  readonly lastPen?: PenId;
 }
 
 export type PurchaseError =
@@ -63,7 +65,8 @@ export function addCoins(state: GameState, amount: number): GameState {
   if (!Number.isInteger(amount) || amount < 0) {
     throw new Error(`Cantidad de monedas no válida: ${amount}`);
   }
-  const coins = state.coins + amount;
+  // Más allá, JavaScript ya no distingue una moneda más o menos.
+  const coins = Math.min(Number.MAX_SAFE_INTEGER, state.coins + amount);
   return { ...state, coins, shopUnlocked: state.shopUnlocked || coins >= SHOP_UNLOCK_COINS };
 }
 
@@ -80,7 +83,7 @@ export function openPens(state: GameState): PenId[] {
 }
 
 function withCount(state: GameState, id: PenId, count: number, cost: number): GameState {
-  return { ...state, coins: state.coins - cost, counts: { ...state.counts, [id]: count } };
+  return { ...state, coins: state.coins - cost, counts: { ...state.counts, [id]: count }, lastPen: id };
 }
 
 /** El siguiente residente de un recinto ya abierto. Su precio lo marca su especie. */

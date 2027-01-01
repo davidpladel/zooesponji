@@ -1,7 +1,7 @@
 {
   "name": "zooesponji",
   "private": true,
-  "version": "2.13.0",
+  "version": "2.14.0",
   "type": "module",
   "license": "SEE LICENSE IN ../LICENSE",
   "scripts": {
@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build && node scripts/check-dist.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "check:manifest": "node scripts/check-manifest.ts",
+    "apk:prueba": "node scripts/apk-prueba.ts",
     "check:aab": "node scripts/check-aab.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
@@ -19,6 +20,7 @@
     "make:test-map": "node scripts/make-test-map.mjs",
     "art:import": "node scripts/import-art.ts",
     "make:zoo-map": "node scripts/make-zoo-map.mjs",
+    "make:zoo-map-grande": "node scripts/make-zoo-map-grande.mjs",
     "make:shop-map": "node scripts/make-shop-map.mjs",
     "make:clinic-map": "node scripts/make-clinic-map.mjs",
     "make:aquarium-map": "node scripts/make-aquarium-map.mjs",
@@ -33,6 +35,7 @@
     "map:preview": "node scripts/map-preview.ts",
     "map:snapshot": "node scripts/map-snapshot.ts",
     "ia:mando": "node scripts/ia/mando.ts",
+    "ia:jugar": "node scripts/ia/jugar.ts",
     "make:luna": "node scripts/make-luna.ts",
     "make:aquarium-art": "node scripts/make-aquarium-art.ts",
     "make:horse-art": "node scripts/make-horse-art.ts",

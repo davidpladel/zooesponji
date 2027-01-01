@@ -14,11 +14,13 @@ import { QuitScene } from './scenes/QuitScene';
 import { RotateScene } from './scenes/RotateScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { BookScene } from './scenes/BookScene';
+import { SignScene } from './scenes/SignScene';
 import { BoardScene } from './scenes/BoardScene';
 import { PlanScene } from './scenes/PlanScene';
 import { ShopScene } from './scenes/ShopScene';
 import { TitleScene } from './scenes/TitleScene';
 import { UpdateNoticeScene } from './scenes/UpdateNoticeScene';
+import { NoSpaceScene } from './scenes/NoSpaceScene';
 import { TutorialOfferScene } from './scenes/TutorialOfferScene';
 import { TutorialScene } from './scenes/TutorialScene';
 import { WorldScene } from './scenes/WorldScene';
@@ -36,7 +38,7 @@ const game = new Phaser.Game({
   roundPixels: true,
   scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
   // El orden importa: Hud se dibuja encima de Feed/Shop; el panel del anuncio, ajustes, salir y girar, encima de todo.
-  scene: [BootScene, PreloadScene, TitleScene, WorldScene, FeedScene, CleanScene, ShopScene, ClinicScene, CureScene, AquariumScene, TankScene, BookScene, BoardScene, PlanScene, HudScene, AdOfferScene, PollNoticeScene, TutorialOfferScene, TutorialScene, UpdateNoticeScene, SettingsScene, QuitScene, RotateScene],
+  scene: [BootScene, PreloadScene, TitleScene, WorldScene, FeedScene, CleanScene, ShopScene, ClinicScene, CureScene, AquariumScene, TankScene, BookScene, SignScene, BoardScene, PlanScene, HudScene, AdOfferScene, PollNoticeScene, TutorialOfferScene, TutorialScene, UpdateNoticeScene, NoSpaceScene, SettingsScene, QuitScene, RotateScene],
 });
 
 const platform = new Platform(game);

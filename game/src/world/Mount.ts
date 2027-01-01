@@ -3,6 +3,11 @@ import { getArt, horseArtKey } from '../art/art';
 import { MOUNTED_ORIGIN_Y } from '../core/riding';
 import { facingFromDelta, type Facing } from '../core/facing';
 import { createAnimal, type Walker } from './Actors';
+import { setGait3d } from './Cuidadora3d';
+import { frame3d } from './Leon3d';
+import { canMount3d, canStroll3d, MountSkin } from './Monta3d';
+import { ratioOf, standUp } from './standing';
+import { onlyNew } from './standIn';
 
 /** La persona se sienta tan por encima del punto del caballo (px del mundo). */
 const SEAT = 5;
@@ -10,6 +15,11 @@ const SEAT = 5;
 const SEAT_ROWS = 24;
 /** Aparcada (dentro de una tienda o dando de comer): la persona de pie, a este lado del caballo. */
 const PARK_GAP = 12;
+/** En 3D el caballo es más grande: ella, algo más lejos, y el salto, más alto. */
+const PARK_GAP_3D = 20;
+const SEAT_3D = 11;
+/** Lo que se espera, como mucho, a las hojas en 3D (en cuanto están, se sube). Sin ellas no hay paseo: con el dibujo de siempre, nunca. */
+const SHEETS_WAIT_MS = 20_000;
 /** Subirse: un saltito de menos de un segundo. */
 const HOP_MS = 320;
 
@@ -35,6 +45,10 @@ export class Mount implements Walker {
   private readonly stopSync = (): void => void this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.sync);
   /** El saltito en marcha, para pararlo si se baja a mitad. */
   private lift: Phaser.Tweens.Tween | null = null;
+  /** Caballo y jinete en 3D, mientras se cargan y después; null con el dibujo de siempre. */
+  private skin: MountSkin | null = null;
+  /** Ya se ha subido (o se va a subir) en 3D: no cambia hasta que se baja. */
+  private threeD = false;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -46,15 +60,45 @@ export class Mount implements Walker {
     seated = true,
     /** Su dibujo montada en este caballo (`caballos.<pieza>` del arte); sin él, o sin arte, por capas. */
     piece: string | null = null,
+    /** Quién monta, si tiene hoja de jinete en 3D (`monta-<quien>`); se decide en `prepared`. Ya sentado, un visitante: sus hojas tienen que estar cargadas. */
+    who: string | null = null,
   ) {
-    this.horse = createAnimal(scene, 'caballo', x, y, look);
-    if (piece && getArt()?.caballos?.[piece] && this.horse.object instanceof Phaser.GameObjects.Sprite) {
-      this.drawn = scene.add.sprite(x, y, horseArtKey(piece)).setOrigin(0.5, MOUNTED_ORIGIN_Y).setVisible(false);
+    this.horse = createAnimal(scene, 'caballo', x, y, look, null);
+    if (piece && scene.textures.exists(horseArtKey(piece)) && this.horse.object instanceof Phaser.GameObjects.Sprite) {
+      this.drawn = standUp(scene.add.sprite(x, y, horseArtKey(piece))).setOrigin(0.5, MOUNTED_ORIGIN_Y).setVisible(false);
       scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.sync);
       scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.stopSync);
     }
+    if (who && !seated && this.horse.object instanceof Phaser.GameObjects.Sprite && canMount3d(look, who)) this.skin = new MountSkin(scene, this.horse.object, look, who);
+    if (who && seated && this.horse.object instanceof Phaser.GameObjects.Sprite && canStroll3d(look, who)) {
+      this.skin = new MountSkin(scene, this.horse.object, look, who, true);
+      this.threeD = true;
+    }
     this.parked = !seated;
     if (seated) this.seat();
+  }
+
+  /** ¿Va en 3D este paseo? */
+  get in3d(): boolean {
+    return this.threeD;
+  }
+
+  /** Antes de subirse: espera a sus hojas en 3D. `failed`, si no llegan. Si el arte no las trae (GitHub), se sube ya, con el dibujo de siempre. */
+  prepared(done: () => void, failed: () => void): void {
+    const skin = this.skin;
+    // Con la vista nueva, sin sus hojas en el arte no hay paseo: el caballo de píxeles no se pinta.
+    if (!skin) return onlyNew() ? failed() : done();
+    let decided = false;
+    const decide = (): void => {
+      if (decided || !this.horse.object.active) return;
+      decided = true;
+      wait.remove();
+      this.threeD = skin.on;
+      if (this.threeD) done();
+      else failed();
+    };
+    const wait = this.scene.time.delayedCall(SHEETS_WAIT_MS, decide);
+    void skin.settled.then(decide, decide);
   }
 
   /** Mueve solo el caballo (llega hasta la persona antes de que se suba). */
@@ -82,7 +126,7 @@ export class Mount implements Walker {
   moveTo(x: number, y: number): void {
     const dx = x - this.horse.x;
     const dy = y - this.horse.y;
-    if (dx !== 0 || dy !== 0) this.facing = facingFromDelta(dx, dy, this.facing);
+    if (dx !== 0 || dy !== 0) this.facing = facingFromDelta(dx, dy * ratioOf(this.scene), this.facing);
     this.horse.moveTo(x, y);
     this.seat();
   }
@@ -113,14 +157,17 @@ export class Mount implements Walker {
     const person = this.rider.object;
     this.stopHop();
     this.scene.tweens.killTweensOf(person);
-    const from = this.parked ? { x: person.x, y: person.y } : { x: this.horse.x + PARK_GAP, y: this.horse.y };
+    const from = this.parked ? { x: person.x, y: person.y } : { x: this.horse.x + this.gap, y: this.horse.y };
     this.parked = false;
     this.hopping = true;
+    this.dress3d();
     this.syncDrawn();
     this.uncrop();
     person.setPosition(from.x, from.y);
-    const to = { x: this.horse.x, y: this.horse.y - SEAT };
+    if (this.threeD) setGait3d(person, 'salta');
+    const to = { x: this.horse.x, y: this.horse.y - (this.threeD ? SEAT_3D : SEAT) };
     const lift = { t: 0 };
+    standUp(person, this.horse.object);
     this.lift = this.scene.tweens.add({
       targets: lift,
       t: 1,
@@ -134,6 +181,7 @@ export class Mount implements Walker {
       onComplete: () => {
         this.lift = null;
         this.hopping = false;
+        if (this.threeD) setGait3d(person, null);
         this.seat();
         done?.();
       },
@@ -145,12 +193,15 @@ export class Mount implements Walker {
     this.scene.tweens.killTweensOf(this.rider.object);
     this.stopHop();
     this.uncrop();
+    standUp(this.rider.object);
     this.parked = true;
+    this.dress3d();
     this.syncDrawn();
   }
 
   /** Para el saltito a medias: sin esto seguía moviendo a la persona después de bajarse. */
   private stopHop(): void {
+    if (this.lift && this.threeD) setGait3d(this.rider.object, null);
     this.lift?.remove();
     this.lift = null;
     this.hopping = false;
@@ -162,7 +213,7 @@ export class Mount implements Walker {
   }
 
   /** Para pruebas: qué se ve del caballo montado y dónde (el caballo cuenta aunque esté oculto bajo el dibujo). */
-  debugLook(): { piece: string | null; horseVisible: boolean; riderVisible: boolean; x: number; horseBottom: number; drawnX: number | null; drawnBottom: number | null; horseFrame: string; drawnFrame: string | null } {
+  debugLook(): { piece: string | null; horseVisible: boolean; riderVisible: boolean; x: number; horseBottom: number; drawnX: number | null; drawnBottom: number | null; horseFrame: string; drawnFrame: string | null; horse3d: string | null; rider3d: string | null; classic: boolean } {
     const horse = this.horse.object;
     const drawn = this.showingDrawn ? this.drawn : null;
     return {
@@ -176,11 +227,16 @@ export class Mount implements Walker {
       drawnBottom: drawn ? (drawn.getBottomCenter().y ?? 0) : null,
       horseFrame: String((horse as Phaser.GameObjects.Sprite).frame?.name ?? ''),
       drawnFrame: drawn ? String(drawn.frame.name) : null,
+      horse3d: this.skin ? this.skin.horseFrame : frame3d(horse),
+      rider3d: this.skin?.riderFrame ?? null,
+      classic: drawn !== null || (horse.visible && horse.willRender(this.scene.cameras.main)),
     };
   }
 
   destroy(): void {
     this.stopHop();
+    this.skin?.giveUp();
+    this.skin = null;
     if (this.drawn) {
       this.stopSync();
       this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.stopSync);
@@ -193,7 +249,7 @@ export class Mount implements Walker {
   /** Con el dibujo de David: lo enseña mientras va sentada y le copia el sitio y el paso del caballo. */
   private syncDrawn(): void {
     const drawn = this.drawn;
-    if (!drawn || !drawn.active || !this.horse.object.active) return;
+    if (!drawn || this.threeD || !drawn.active || !this.horse.object.active) return;
     const on = this.seated;
     if (on !== this.showingDrawn) this.showDrawn(on);
     if (!on) return;
@@ -210,19 +266,33 @@ export class Mount implements Walker {
     this.rider.object.setVisible(!on);
   }
 
+  private get gap(): number {
+    return this.threeD ? PARK_GAP_3D : PARK_GAP;
+  }
+
+  /** En 3D: sentada, se ve la jinete y no la persona; aparcada o subiéndose, la persona y la silla vacía. */
+  private dress3d(): void {
+    if (!this.threeD || !this.skin) return;
+    this.skin.pose = this.seated ? 'encima' : 'silla';
+    this.rider.object.setVisible(!this.seated);
+  }
+
   /** Coloca a la persona: sentada encima (recortada) o de pie al lado. */
   private seat(): void {
     if (this.hopping) return;
+    this.dress3d();
     const person = this.rider.object;
     if (this.parked) {
+      standUp(person);
       this.uncrop();
-      this.rider.moveTo(this.horse.x + PARK_GAP, this.horse.y);
+      this.rider.moveTo(this.horse.x + this.gap, this.horse.y);
       this.rider.face(this.facing === 'up' ? 'up' : 'down');
       return;
     }
     this.rider.face(this.facing);
-    person.setPosition(this.horse.x, this.horse.y - SEAT);
+    standUp(person, this.horse.object).setPosition(this.horse.x, this.horse.y - SEAT);
     person.setDepth(this.horse.object.depth + 0.5);
+    if (this.threeD) return;
     if (this.drawn) {
       this.syncDrawn();
       return;

@@ -14,11 +14,14 @@ describe('dibujos de la guía a la tienda', () => {
     }
   });
 
-  it('la cruz del botón de la clínica: colores de la paleta, roja por dentro y del alto de la tiendita', () => {
+  it('la cruz del botón de la clínica: colores de la paleta, verde con huella (nunca roja) y del alto de la tiendita', () => {
     expect(() => pixelsOf(CLINIC_ICON)).not.toThrow();
     expect(CLINIC_ICON).toHaveLength(SHOP_ICON.length);
+    const all = CLINIC_ICON.join('');
+    expect(all).not.toContain('l');
+    expect(all).toContain('v');
     const middle = CLINIC_ICON[Math.floor(CLINIC_ICON.length / 2)]!;
-    expect(middle[Math.floor(middle.length / 2)]).toBe('l');
+    expect(middle[Math.floor(middle.length / 2)]).toBe('p');
   });
 
   it('el bocadillo sin colita es un círculo; con colita llega al borde de su lado', () => {

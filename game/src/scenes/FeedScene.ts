@@ -1,27 +1,35 @@
 import * as Phaser from 'phaser';
 import { feedOutcome } from '../core/care';
+import { HEARTS, REACTION_COSA } from '../core/cosas';
+import { FRIEND_HOP_MS, FRIEND_HOPS, FRIEND_HUG_MS, FRIEND_IN_MS, FRIEND_PLAY } from '../core/friend3d';
 import { isDropOnTarget, type Rect } from '../core/interaction';
 import type { Vec } from '../core/movement';
 import type { FeedResult } from '../core/reactions';
-import { trayFoods, type AnimalId } from '../data/animals';
+import { trayFoods, type AnimalId, type Reaction } from '../data/animals';
 import { FOODS, type FoodId } from '../data/foods';
 import { findResident } from '../data/pens';
 import { t, type StringKey } from '../data/strings';
 import { sfx } from '../systems/audio';
 import { eatSound } from '../core/sounds';
 import { bus } from '../systems/events';
+import { getLanguage, isRtl } from '../systems/language';
 import { getSession } from '../systems/session';
 import { foodKey, getArt } from '../art/art';
 import { animalPortrait } from '../world/Actors';
+import { dressMealLion, frame3d } from '../world/Leon3d';
+import { look3d } from '../data/looks3d';
+import { dressMealAnimal, setSick3d, sickWatch, type Meal3d } from '../world/Animal3d';
+import { addFriend3d, holdFriends } from '../world/Friend3d';
 import { addHand } from '../ui/hand';
 import type { TutorialScene } from './TutorialScene';
 import { sceneryTexture } from '../ui/paint';
 import { textStyle } from '../ui/theme';
-import { addRedCrossButton } from '../ui/redCross';
+import { CosaPool, cosa, cosaTexture, type Cosa } from '../ui/cosas';
+import { addClinicCrossButton } from '../ui/clinicCross';
 import { saddleImage } from '../ui/saddle';
 import { canRide, isHorse, saddleHintDue } from '../core/riding';
 import { addUiText, fitText, type UiText } from '../ui/text';
-import { HUD_COIN, addCloseBadge, addPanel, addRibbonTitle, addTile, addVeil, restartOnResize } from '../ui/widgets';
+import { addCloseBadge, addPanel, addRibbonTitle, addTile, addVeil, flyCoins, restartOnResize } from '../ui/widgets';
 
 /** Un arrastre más corto que esto es un toque sin querer, no una comida soltada fuera. */
 const MISS_MIN_DRAG = 24;
@@ -45,7 +53,7 @@ const HINT_DEPTH = 70;
 /** Veces que la mano repite el gesto de arrastrar tras tocar una comida. */
 const HINT_REPEATS = 2;
 
-type Food = Phaser.GameObjects.Text | Phaser.GameObjects.Image;
+type Food = Cosa;
 
 /** Escala normal de una comida de la bandeja (los iconos pequeños se amplían). */
 function baseScaleOf(food: Food): number {
@@ -56,15 +64,21 @@ export class FeedScene extends Phaser.Scene {
   private residentId = 'bills';
   private animalId: AnimalId = 'leon';
   private look = 'leon';
+  /** El nombre de sus hojas en 3D. */
+  private look3d = 'leon';
   private companion = false;
   private animal!: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
   private baseScale = 1;
+  /** El animal en 3D, que mira la comida y pone caras (null si su especie no lo tiene todavía). */
+  private skin: Meal3d | null = null;
   private speech!: UiText;
   private readonly foods = new Map<FoodId, Food>();
   private readonly homes = new Map<FoodId, Vec>();
   private dragging: { id: FoodId; target: Vec } | null = null;
   private busy = false;
-  private pool: Phaser.GameObjects.Text[] = [];
+  private pool!: CosaPool;
+  /** La carita al lado de «¡Ñam!», «¡Puaj!» o «¡Guau!». */
+  private mood: Cosa | null = null;
   /** Mano que enseña a arrastrar la comida que se ha tocado (sin arrastrarla). */
   private hint: Phaser.GameObjects.Image | Phaser.GameObjects.Text | null = null;
   /** Copia transparente de la comida que lleva la mano. */
@@ -72,6 +86,8 @@ export class FeedScene extends Phaser.Scene {
   /** Malito: no come, y tras el «¡puaj!» sale la cruz que lleva a la clínica. */
   private sick = false;
   private cross: Phaser.GameObjects.Container | null = null;
+  /** El amigo que está saludando ahora (el conejo), si se mueve. */
+  private friend: Phaser.GameObjects.Sprite | null = null;
   /** Caballo (2.13.0): la silla junto a las comidas, y la mano que la señala la primera vez. */
   private saddle: Phaser.GameObjects.Image | null = null;
   private saddleHand: Phaser.GameObjects.Image | Phaser.GameObjects.Text | null = null;
@@ -86,16 +102,19 @@ export class FeedScene extends Phaser.Scene {
     this.residentId = data.residentId;
     this.animalId = found.resident.species;
     this.look = found.resident.look;
+    this.look3d = look3d(found);
     this.companion = found.companion === true;
     this.foods.clear();
     this.homes.clear();
     this.dragging = null;
     this.busy = false;
-    this.pool = [];
+    this.pool = new CosaPool(this, REACTION_DEPTH);
+    this.mood = null;
     this.hint = null;
     this.hintFood = null;
     this.sick = feedOutcome(getSession().care, data.residentId) === 'sick-refuse';
     this.cross = null;
+    this.friend = null;
     this.saddle = null;
     this.saddleHand = null;
   }
@@ -114,6 +133,13 @@ export class FeedScene extends Phaser.Scene {
     this.add.image(width / 2, height * 0.37, sceneryTexture(this, panelW * 0.9, height * 0.44));
     this.animal = animalPortrait(this, this.animalId, width / 2, height * 0.37, height * 0.3, this.look, this.companion);
     this.baseScale = this.animal.scaleX;
+    setSick3d(this.animal, this.sick);
+    const lion = this.companion ? 'leona' : 'leon';
+    this.skin = !(this.animal instanceof Phaser.GameObjects.Sprite)
+      ? null
+      : this.animalId === 'leon'
+        ? dressMealLion(this, this.animal, lion, sickWatch(this, this.animal, 'leon', lion))
+        : dressMealAnimal(this, this.animal, this.animalId, this.look3d, this.sick);
     const title = t(`book.page.${this.residentId}.title` as StringKey);
     addRibbonTitle(this, width / 2, top, Math.min(panelW * 0.6, 440), Phaser.Math.Clamp(height * 0.14, 40, 80), title);
     this.speech = addUiText(this, width / 2 + height * 0.22, height * 0.2, '', textStyle(Math.round(height * 0.06), '#ffffff', '#4e342e'))
@@ -123,9 +149,7 @@ export class FeedScene extends Phaser.Scene {
 
     if (this.sick) {
       // Se ve que está malito: carita encima, aunque aún no se le haya dado nada.
-      addUiText(this, this.animal.x + this.animal.displayWidth * 0.45, this.animal.y - this.animal.displayHeight * 0.45, '🤒', textStyle(Math.round(height * 0.07)))
-        .setOrigin(0.5)
-        .setDepth(REACTION_DEPTH - 1);
+      cosa(this, 'malita', this.animal.x + this.animal.displayWidth * 0.45, this.animal.y - this.animal.displayHeight * 0.45, height * 0.08).setDepth(REACTION_DEPTH - 1);
     }
     this.createTray(width, height, panelW);
     const badge = Phaser.Math.Clamp(height * 0.13, 44, 64);
@@ -151,6 +175,9 @@ export class FeedScene extends Phaser.Scene {
     if (!food) return;
     food.x += (this.dragging.target.x - food.x) * FOLLOW;
     food.y += (this.dragging.target.y - food.y) * FOLLOW;
+    const dx = food.x - this.animal.x;
+    const reach = this.animal.displayHeight;
+    this.skin?.look({ side: Math.abs(dx) < reach * 0.35 ? 0 : dx < 0 ? -1 : 1, near: Math.hypot(dx, food.y - this.animal.y) < reach * 0.95 });
   }
 
   close(): void {
@@ -169,6 +196,16 @@ export class FeedScene extends Phaser.Scene {
     const foods: Partial<Record<FoodId, Vec>> = {};
     for (const [id, home] of this.homes) foods[id] = { x: home.x, y: home.y };
     return { animal: { x: this.animal.x, y: this.animal.y }, foods };
+  }
+
+  /** Prueba: el dibujo 3D que se ve, o null si va con el de siempre (para pruebas). */
+  lion3d(): string | null {
+    return frame3d(this.animal);
+  }
+
+  /** El dibujo del amigo que se está moviendo, o null (para pruebas). */
+  friend3d(): string | null {
+    return this.friend?.name ?? null;
   }
 
   isBusy(): boolean {
@@ -192,6 +229,7 @@ export class FeedScene extends Phaser.Scene {
 
   private createTray(width: number, height: number, panelW: number): void {
     const tray = trayFoods(this.animalId);
+    if (!this.sick) holdFriends(this, this.animal, tray);
     const size = Phaser.Math.Clamp(Math.round(height * 0.12), 56, 96);
     const tile = Math.round(size * 1.45);
     const trayY = height * 0.79;
@@ -204,11 +242,7 @@ export class FeedScene extends Phaser.Scene {
       const x = slotX(index);
       // La ficha es solo el hueco: la comida se arrastra, no se pulsa.
       addTile(this, x, trayY, tile, tile);
-      const icon = getArt()?.foods[id];
-      // Icono del pack con escala entera (nítido); si no hay, el emoji.
-      const food: Food = icon
-        ? this.add.image(x, trayY, foodKey(id)).setScale(Math.max(1, Math.floor(size / icon.height)))
-        : this.add.text(x, trayY, FOODS[id].emoji, { fontSize: `${size}px` }).setOrigin(0.5);
+      const food = this.foodImage(id, x, trayY, size);
       food.setInteractive({ draggable: true, useHandCursor: true });
       food.setData('food', id);
       food.setData('baseScale', food.scaleX);
@@ -217,11 +251,19 @@ export class FeedScene extends Phaser.Scene {
     });
   }
 
+  /** La comida en 3D; sin ella, el icono del pack a escala entera (nítido) y, sin arte, el emoji. */
+  private foodImage(id: FoodId, x: number, y: number, size: number): Food {
+    const icon = getArt()?.foods[id];
+    if (icon && !cosaTexture(this, id, size)) return this.add.image(x, y, foodKey(id)).setScale(Math.max(1, Math.floor(size / icon.height)));
+    return cosa(this, id, x, y, size);
+  }
+
   /** La silla: se toca (no se arrastra) y la cuidadora se sube a este caballo. */
   private addSaddle(x: number, y: number, tile: number, size: number): void {
     addTile(this, x, y, tile, tile);
-    const saddle = saddleImage(this, x, y, false);
-    saddle.setScale(Math.max(1, Math.round(size / saddle.height)));
+    const drawn = cosaTexture(this, 'silla', size);
+    const saddle = drawn ? this.add.image(x, y, drawn) : saddleImage(this, x, y, false);
+    if (!drawn) saddle.setScale(Math.max(1, Math.round(size / saddle.height)));
     saddle.setInteractive({ useHandCursor: true });
     // Solo un toque suyo: soltar encima una comida arrastrada (o un dedo que bajó en otro sitio) no la monta.
     let touch: number | null = null;
@@ -282,6 +324,7 @@ export class FeedScene extends Phaser.Scene {
     const id = food.getData('food') as FoodId;
     if (!this.dragging || this.dragging.id !== id) return;
     this.dragging = null;
+    this.skin?.look(null);
     const bounds = this.animal.getBounds();
     const target: Rect = { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
     if (!this.busy && isDropOnTarget({ x: pointer.x, y: pointer.y }, target, DROP_MARGIN)) {
@@ -388,7 +431,7 @@ export class FeedScene extends Phaser.Scene {
     const size = Phaser.Math.Clamp(height * 0.14, 56, 110);
     // Botón redondo, separado del animal: su zona táctil no puede pisar al animal ni la zona donde se suelta la
     // comida (el niño suelta comida junto al animal y no debe pulsarlo sin querer). A la altura de su cabeza.
-    const { button: cross, ring, radius } = addRedCrossButton(this, 0, 0, size);
+    const { button: cross, ring, radius } = addClinicCrossButton(this, 0, 0, size);
     const reach = this.animal.x + this.animal.displayWidth * 0.5 + DROP_MARGIN + CROSS_GAP + radius;
     cross.setPosition(Math.min(width - radius - 8, reach), this.animal.y - this.animal.displayHeight * 0.1);
     cross.setDepth(REACTION_DEPTH).setScale(0);
@@ -438,6 +481,7 @@ export class FeedScene extends Phaser.Scene {
   }
 
   private playReaction(result: FeedResult, foodId: FoodId): void {
+    this.skin?.react(result.reaction, foodId);
     const animal = this.animal;
     const baseX = this.scale.width / 2;
     this.tweens.killTweensOf(animal);
@@ -445,11 +489,11 @@ export class FeedScene extends Phaser.Scene {
 
     if (result.reaction === 'come') {
       sfx.play(eatSound(foodId));
-      this.say(`${t('feed.yum')} 😋`);
+      this.say(t('feed.yum'), 'come');
       this.tweens.add({ targets: animal, scaleY: this.baseScale * 0.85, duration: 120, yoyo: true, repeat: 2 });
     } else if (result.reaction === 'rechaza') {
       sfx.play('rechaza');
-      this.say(`${t('feed.yuck')} 🤢`);
+      this.say(t('feed.yuck'), 'rechaza');
       this.tweens.add({
         targets: animal,
         x: baseX + 14,
@@ -462,37 +506,32 @@ export class FeedScene extends Phaser.Scene {
       // Su favorita: se la come (cruje o se traga) y además hay fiesta.
       sfx.play(eatSound(foodId));
       sfx.play('especial');
-      this.say(`${t('feed.wow')} 🤩`);
+      this.say(t('feed.wow'), 'especial');
       if (FOODS[foodId].friend) this.friendship(foodId);
       else this.delight();
     }
-    this.flyCoins(result.coins);
+    flyCoins(this, this.pool, result.coins, animal);
   }
 
-  private say(text: string): void {
+  /** Lo que dice, con su carita detrás (en árabe, a la izquierda). */
+  private say(text: string, reaction: Reaction): void {
+    const size = this.scale.height * 0.085;
+    const old = this.mood;
+    if (old) this.tweens.killTweensOf(old);
+    old?.destroy();
     this.tweens.killTweensOf(this.speech);
-    this.speech.setText(text).setVisible(true).setScale(0);
-    this.tweens.add({ targets: this.speech, scale: 1, duration: 200, ease: 'Back.easeOut' });
-    this.time.delayedCall(900, () => this.speech.setVisible(false));
-  }
-
-  private flyCoins(count: number): void {
-    for (let i = 0; i < count; i++) {
-      const coin = this.pooled('🪙', 36).setPosition(this.animal.x, this.animal.y);
-      this.tweens.add({
-        targets: coin,
-        x: HUD_COIN.x,
-        y: HUD_COIN.y,
-        scale: 0.6,
-        delay: i * 120,
-        duration: 600,
-        ease: 'Cubic.easeIn',
-        onComplete: () => {
-          coin.setVisible(false);
-          sfx.play('coin');
-        },
-      });
-    }
+    this.speech.setText(text).setVisible(true).setScale(1);
+    const dir = isRtl(getLanguage()) ? -1 : 1;
+    const x = this.scale.width / 2 + this.scale.height * 0.22;
+    this.speech.setX(x - dir * size * 0.55);
+    const mood = cosa(this, REACTION_COSA[reaction], x + dir * (this.speech.width / 2 + size * 0.1), this.speech.y, size).setDepth(REACTION_DEPTH);
+    this.mood = mood;
+    this.tweens.add({ targets: [this.speech, mood], scale: { from: 0, to: 1 }, duration: 200, ease: 'Back.easeOut' });
+    this.time.delayedCall(900, () => {
+      this.speech.setVisible(false);
+      if (this.mood === mood) this.mood = null;
+      mood.destroy();
+    });
   }
 
   /**
@@ -502,12 +541,49 @@ export class FeedScene extends Phaser.Scene {
   private friendship(friendId: FoodId): void {
     const animal = this.animal;
     const size = animal.displayHeight * 0.55;
-    const icon = getArt()?.foods[friendId];
-    const bunny: Food = icon
-      ? this.add.image(0, 0, foodKey(friendId)).setScale(Math.max(1, Math.floor(size / icon.height)))
-      : this.add.text(0, 0, FOODS[friendId].emoji, { fontSize: `${Math.round(size)}px` }).setOrigin(0.5);
+    const floor = animal.y + animal.displayHeight / 2;
+    const alive = addFriend3d(this, friendId, size);
+    if (alive) this.friendAlive(alive, size, floor);
+    else this.friendStill(friendId, size, floor);
+    this.tweens.add({
+      targets: animal,
+      y: animal.y - 24,
+      delay: FRIEND_IN_MS,
+      duration: FRIEND_HOP_MS / 2,
+      yoyo: true,
+      repeat: FRIEND_HOPS - 1,
+      ease: 'Quad.easeOut',
+    });
+    this.hearts(animal.x + animal.displayWidth / 4 + size * 0.15, animal.y - animal.displayHeight * 0.2);
+  }
+
+  /** El amigo en 3D: respira, salta, se acerca y saluda de pie. Los saltos ya van en sus dibujos. */
+  private friendAlive(friend: Phaser.GameObjects.Sprite, size: number, floor: number): void {
+    const x = this.animal.x + this.animal.displayWidth / 2 + size * 0.3;
+    const scale = friend.scaleX;
+    const total = FRIEND_PLAY.reduce((sum, [, ms]) => sum + ms, 0);
+    this.friend = friend.setPosition(x, floor).setDepth(12).setScale(0);
+    this.tweens.add({ targets: friend, scale, duration: FRIEND_IN_MS, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: friend, x: x - size * 0.35, delay: FRIEND_IN_MS + FRIEND_HOPS * FRIEND_HOP_MS, duration: FRIEND_HUG_MS / 2, yoyo: true });
+    this.tweens.add({
+      targets: friend,
+      scale: 0,
+      alpha: 0,
+      delay: total,
+      duration: 200,
+      onComplete: () => {
+        if (this.friend === friend) this.friend = null;
+        friend.destroy();
+      },
+    });
+  }
+
+  /** El de siempre, un solo dibujo que bota: la gallina, la vista de siempre o la hoja del conejo sin llegar. */
+  private friendStill(friendId: FoodId, size: number, floor: number): void {
+    const { animal } = this;
+    const bunny = this.foodImage(friendId, 0, 0, size);
     const bunnyScale = bunny.scaleX;
-    const groundY = animal.y + animal.displayHeight / 2 - bunny.displayHeight / 2;
+    const groundY = floor - bunny.displayHeight / 2;
     const sideX = animal.x + animal.displayWidth / 2 + bunny.displayWidth * 0.3;
     bunny.setPosition(sideX, groundY).setDepth(12).setScale(0);
 
@@ -520,16 +596,6 @@ export class FeedScene extends Phaser.Scene {
         { scale: 0, alpha: 0, delay: 300, duration: 200, onComplete: () => bunny.destroy() },
       ],
     });
-    this.tweens.add({
-      targets: animal,
-      y: animal.y - 24,
-      delay: 220,
-      duration: 160,
-      yoyo: true,
-      repeat: 2,
-      ease: 'Quad.easeOut',
-    });
-    this.hearts((animal.x + sideX) / 2, animal.y - animal.displayHeight * 0.2);
   }
 
   /** Reacción especial con una comida que le encanta: salta de alegría y salen corazones. */
@@ -540,10 +606,9 @@ export class FeedScene extends Phaser.Scene {
   }
 
   private hearts(x: number, y: number): void {
-    const shapes = ['❤️', '💕', '💖'];
     const size = Math.round(this.scale.height * 0.07);
     for (let i = 0; i < 8; i++) {
-      const heart = this.pooled(shapes[i % shapes.length], size + (i % 3) * 10).setPosition(
+      const heart = this.pool.get(HEARTS[i % HEARTS.length]!, size + (i % 3) * 10).setPosition(
         x + Phaser.Math.Between(-size, size),
         y + Phaser.Math.Between(0, size),
       );
@@ -560,15 +625,5 @@ export class FeedScene extends Phaser.Scene {
         onComplete: () => heart.setVisible(false),
       });
     }
-  }
-
-  /** Reutiliza textos ocultos (monedas, chispas) en vez de crear y destruir. */
-  private pooled(text: string, fontSize: number): Phaser.GameObjects.Text {
-    let item = this.pool.find((candidate) => !candidate.visible);
-    if (!item) {
-      item = this.add.text(0, 0, '').setOrigin(0.5).setDepth(REACTION_DEPTH);
-      this.pool.push(item);
-    }
-    return item.setText(text).setFontSize(fontSize).setVisible(true).setAlpha(1).setScale(1).setAngle(0);
   }
 }

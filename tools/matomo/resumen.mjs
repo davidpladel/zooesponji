@@ -140,6 +140,7 @@ out.push('## Tutorial', '', 'Por lección (inicio, limpieza, clínica, montar). 
 // Ayudas para llegar a la tienda y dar de comer sin leer (2026-11-08): si se usan.
 out.push('## Ayudas sin palabras', '', table(['Dato', 'Valor'], [
   ['Botón de la tienda: saca las huellas', n('boton-tienda', 'huellas')],
+  ['Botón de la tienda: vuelve a sacar las huellas (tutorial)', n('boton-tienda', 'otra-vez')],
   ['Botón de la tienda: apaga las huellas', n('boton-tienda', 'apagar')],
   ['Botón de la tienda: la cuidadora va andando', n('boton-tienda', 'andando')],
   ['Comida tocada sin arrastrar (la mano lo enseña), por ventana de comer', share(n('pista-arrastrar'), n('ventana'))],
@@ -204,11 +205,29 @@ out.push('## Ardillas y pavos reales', '', 'Desde la 2.13.0. Salen en todas las 
   ['Monedas de los pavos', coinsOf('grano')],
 ]), '');
 
+// Luna (2.14.0, spec 2026-12-26-luna-3d).
+out.push('## Luna', '', 'Desde la 2.14.0. Solo puede tocarla quien la ha comprado (`tiene`: `luna`).', '', table(['Dato', 'Valor'], [
+  ['Toca a Luna en el parque', n('luna-toca')],
+]), '');
+
 out.push('## Mapa del zoo', '', 'Desde la 2.13.0. El botón del mapa sale desde el principio. «Va a» cuenta los toques en un sitio del mapa (la cuidadora va andando).', '', table(['Dato', 'Valor'], [
   ['Abre el mapa', n('plano-abre')],
+  ...[...(index.get('plano-abre')?.keys() ?? [])].filter(Boolean).sort().map((from) => [`… con ${from === 'boton' ? 'el botón' : `el ${from}`} (desde la 2.14.0)`, n('plano-abre', from)]),
   ['Lo cierra sin elegir sitio', n('plano-cierra')],
   ['Toca un sitio y va', n('plano-va')],
+  ['Se abre solo al comprar', n('plano-compra')],
+  ['Toca un recinto que parpadea', n('plano-compra-va')],
 ]), '', table(['Va a', 'Veces'], [...(index.get('plano-va')?.keys() ?? [])].sort().map((name) => [name, n('plano-va', name)])), '');
+
+// Carteles de los recintos y de las zonas (2.14.0, spec 2026-12-25-carteles-recintos-design).
+const signOpens = [...(index.get('cartel-abre')?.keys() ?? [])].sort();
+const signKind = (kind) => signOpens.filter((name) => name.startsWith(`${kind}/`)).reduce((sum, name) => sum + n('cartel-abre', name), 0);
+out.push('## Carteles', '', 'Desde la 2.14.0. Al tocar el cartel de un recinto o de una zona se abren las hojas de sus animales. Cada hoja cuenta una vez por apertura.', '', table(['Dato', 'Valor'], [
+  ['Abre el cartel de un recinto', signKind('recinto')],
+  ['Abre el cartel de una zona', signKind('zona')],
+  ['Hojas de animal vistas', n('cartel-pagina')],
+  ['Llega al recuento («3 de 5»)', n('cartel-recuento')],
+]), '', table(['Cartel', 'Veces', 'Segundos abierto (media)'], signOpens.map((name) => [name, n('cartel-abre', name), avg(index.get('cartel-cierra')?.get(name))])), '');
 
 const AD_SLOTS = ['tienda', 'pausa'];
 // Los tramos de `coinsBucket` del juego (src/core/eventCatalog.ts).
@@ -243,6 +262,17 @@ out.push('## Avisos para actualizar', '', 'Solo Android, desde la 2.11.0. «Obli
 out.push('## Valoración en Play', '', 'Solo Android, desde la 2.11.0. «Solicitadas» son las veces que el juego llamó a la API de reseñas de Google; la API no dice si salió la tarjeta ni si se valoró (eso se mira en Play Console). Comparar las solicitadas del intento 1 con los jugadores nuevos da el alcance real (estimado: en torno al 30 %).', '', table(
   ['Intento', 'Solicitadas', 'Fallos'],
   ['1', '2'].map((attempt) => [attempt, n('valoracion-solicitada', attempt), n('valoracion-fallo', attempt)]),
+), '');
+// Guardado de la partida (2.14.0, spec 2026-12-29-guardado-seguro). Una vez por motivo y sesión.
+const SAVE_TROUBLES = { copia: 'Se abrió la segunda copia', arreglada: 'Se salvó una partida dañada', perdida: 'No se pudo aprovechar nada', 'sin-leer': 'El móvil no dejó leer', 'sin-guardar': 'Un guardado falló (se reintenta)' };
+out.push('## Partidas guardadas', '', 'Desde la 2.14.0. Sesiones en las que pasó algo con el guardado. Lo normal es que salga casi todo a cero; «No se pudo aprovechar nada» es un niño que ha perdido su partida.', '', table(
+  ['Qué pasó', 'Sesiones'],
+  Object.entries(SAVE_TROUBLES).map(([kind, label]) => [label, n('guardado-fallo', kind)]),
+), '');
+// Móvil sin sitio (2.14.0, misma spec). Solo Android.
+out.push('## Móvil sin sitio para guardar', '', 'Desde la 2.14.0. Sin sitio no se puede jugar. Si «Ya hay sitio» queda muy por debajo de «Sale la pantalla», hay niños que se quedan sin jugar.', '', table(
+  ['Qué pasó', 'Veces'],
+  [['Sale la pantalla', n('espacio-lleno')], ['Pulsa «mirar otra vez»', n('espacio-otra-vez')], ['Ya hay sitio', n('espacio-libre')]],
 ), '');
 writeFileSync(join(DATA, 'resumen.md'), `${out.join('\n')}\n`);
 console.log('Resumen escrito en tools/matomo/data/resumen.md');

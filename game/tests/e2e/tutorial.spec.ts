@@ -11,7 +11,7 @@ async function canvasBox(page: Page) {
 
 /** Partida nueva, sin `?sin-tutorial`: al llegar al mapa sale el aviso. */
 async function startGame(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/?mapa=antes');
   await page.waitForFunction(() => window.__ZOO__?.activeScenes().includes('Title'));
   const box = await canvasBox(page);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.62);
@@ -136,6 +136,17 @@ test('se aprende jugando: moverse, tocar, arrastrar la comida, monedas y tienda'
   const box = await canvasBox(page);
   await page.mouse.click(box.x + button.x, box.y + button.y);
   await expect.poll(() => page.evaluate(() => window.__ZOO__!.shopTrailTiles().length)).toBeGreaterThan(3);
+  // Con las huellas puestas, la mano deja el botón y señala el camino (2.14.0).
+  const away = async () => {
+    const h = await hand(page);
+    return h ? Math.hypot(h.x - button.x, h.y - button.y) : 0;
+  };
+  await expect.poll(away).toBeGreaterThan(60);
+  // Otro toque en el botón no las apaga: mientras se aprende, las vuelve a sacar.
+  await page.mouse.click(box.x + button.x, box.y + button.y);
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => window.__ZOO__!.shopTrailTiles().length)).toBeGreaterThan(3);
+  await expect.poll(away).toBeGreaterThan(60);
   // Andando hasta la puerta, como el jugador: el mapa abre la tienda.
   const door = (await page.evaluate(() => window.__ZOO__!.shopDoorTile()))!;
   expect(await page.evaluate(([x, y]) => window.__ZOO__!.goToTile(x, y), [door.x, door.y] as const)).toBe(true);

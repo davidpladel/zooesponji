@@ -38,7 +38,7 @@ async function buyInShop(page: Page, itemId: string): Promise<void> {
   await page.mouse.click(box.x + bubble!.x, box.y + bubble!.y);
 }
 
-test('comprar la pantera y luego otra: al completarse su peana queda AGOTADA', async ({ page }) => {
+test('comprar la pantera y luego otra: al completarse su peana se queda vacía', async ({ page }) => {
   await startGame(page);
   await page.evaluate(() => window.__ZOO__!.addCoins(100));
   await page.evaluate(() => window.__ZOO__!.openShop());
@@ -50,8 +50,12 @@ test('comprar la pantera y luego otra: al completarse su peana queda AGOTADA', a
   await expect.poll(() => page.evaluate(() => window.__ZOO__!.shopCardStatus('extra-pantera'))).toBe('buy');
 
   await buyInShop(page, 'extra-pantera');
-  await expect.poll(() => page.evaluate(() => window.__ZOO__!.shopCardStatus('extra-pantera'))).toBe('full');
-  expect(await page.evaluate(() => window.__ZOO__!.counts().pantera)).toBe(2);
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.counts().pantera)).toBe(2);
+  // Su peana, sin nada: ni animal, ni precio, ni zona de tocar. Las demás, donde estaban.
+  await expect.poll(() => page.evaluate(() => window.__ZOO__!.shopCardStatus('extra-pantera'))).toBeNull();
+  expect(await page.evaluate(() => window.__ZOO__!.shopCardScreenPos('extra-pantera'))).toBeNull();
+  expect(await page.evaluate(() => window.__ZOO__!.shopPaws('extra-pantera'))).toBeNull();
+  expect((await page.evaluate(() => window.__ZOO__!.shopPedestals())).filter((p) => p.item === null)).toHaveLength(1);
   expect(await page.evaluate(() => window.__ZOO__!.hudCoinsText())).toBe('40');
 });
 

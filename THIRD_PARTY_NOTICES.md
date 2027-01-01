@@ -14,6 +14,6 @@ Componentes de terceros usados por Zoo Esponji, cada uno bajo su propia licencia
 
 Créditos de audio detallados: [`game/public/audio/CREDITS.md`](game/public/audio/CREDITS.md).
 
-El arte de [VectoRaith](https://vectoraith.itch.io/) se usa con licencia comercial y **no** se distribuye en este repositorio.
+La 2.14.0 estrenó dibujos propios en 3D, hechos con Blender y ayuda de la IA. Hasta la 2.13.0, el juego usaba arte de [VectoRaith](https://vectoraith.itch.io/) con licencia comercial. Algunos archivos de ese arte siguen en el paquete de la 2.14.0. La licencia comercial prohíbe redistribuirlos en este repositorio público.
 
 El fondo de la portada (`game/public/assets/ui/title-bg.webp`) es una imagen propia de davidpladel, generada con ChatGPT.

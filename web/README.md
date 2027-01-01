@@ -37,14 +37,14 @@ Letras: solo dos, Baloo 2 (títulos y botones) y Nunito (texto), servidas desde 
 
 - Ningún enlace a GitHub ni a una versión web del juego (lo comprueba `server/tests/WebTest.php`).
 - `/ideas` e `/ideas/en` no se indexan (`noindex` y `robots.txt`), para que lleguen menos robots al formulario.
-- Para compartir: cada página lleva Open Graph y X con `assets/img/compartir-1200.jpg` (o `-en`), 1200×630.
+- Para compartir: cada página lleva Open Graph y X con `assets/img/compartir-3d-1200.jpg` (o `-en`), 1200×630.
 - Dos leones: el **icono de la app** (el león con la moneda, `assets/img/app-32/180/192/512.png`, hechos de
   `game/store/play/icono-512.png`) va en la pestaña, el iPhone, la tarjeta de la portada y los datos estructurados; el
-  **logo** (el león sentado, `icono-192.png`) va en la marca de la cabecera y en la imagen para compartir. Lo comprueba
+  **logo** (el león sentado del juego en 3D, `logo-192.png`, desde el 2026-12-31) va en la marca de la cabecera y en la imagen para compartir. Lo comprueba
   `WebTest.php`.
-- Las capturas de la portada son las miniaturas de la edición del kit de prensa (hoy `20261216`, las mismas capturas que `20261126`), copiadas a
-  `assets/img/` con nombre nuevo (`comer-2.webp`…): como `assets/` se guarda 10 años en el navegador, una imagen que
-  cambia lleva siempre nombre nuevo. Sin cerdos, como el kit de prensa.
+- Las capturas de la portada son las miniaturas de la edición del kit de prensa (hoy `20261231`, con el juego en 3D; la portada en inglés lleva las suyas, `…-en.webp`), copiadas a
+  `assets/img/` con nombre nuevo (`comer-3.webp`…; las monta `prensa/imagenes.py`): como `assets/` se guarda 10 años en el navegador, una imagen que
+  cambia lleva siempre nombre nuevo. Sin cerdos, como el kit de prensa (en la tienda queda un peluche pequeño en la estantería).
 - La privacidad de la web (`privacidad.html`, `privacy.html`) es la misma que la del juego
   (`game/public/privacidad*.html`): se cambian a la vez y con la misma fecha (lo comprueba `WebTest.php`).
 - Para publicar: ver «Publicar» más abajo.

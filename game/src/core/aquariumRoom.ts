@@ -27,6 +27,12 @@ export interface RoomVisitor {
 const pick = <T>(list: readonly T[], rng: () => number): T => list[Math.floor(rng() * list.length)]!;
 const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
 
+/** Un aspecto que no lleve nadie de los que están; si no quedan, cualquiera. */
+function newLook(people: readonly RoomVisitor[], rng: () => number, looks: number): number {
+  const unused = range(looks).filter((l) => !people.some((v) => v.look === l));
+  return pick(unused.length > 0 ? unused : range(looks), rng);
+}
+
 /** Al entrar ella: de 1 a 3 (los que quepan), ya mirando, en sitios distintos. */
 export function initialRoomVisitors(rng: () => number, spots: number, looks: number): RoomVisitor[] {
   if (spots <= 0 || looks <= 0) return [];
@@ -36,7 +42,7 @@ export function initialRoomVisitors(rng: () => number, spots: number, looks: num
   const out: RoomVisitor[] = [];
   for (let i = 0; i < n; i++) {
     const spot = free.splice(Math.floor(rng() * free.length), 1)[0]!;
-    out.push({ id: i + 1, spot, look: Math.floor(rng() * looks), phase: 'mira' });
+    out.push({ id: i + 1, spot, look: newLook(out, rng, looks), phase: 'mira' });
   }
   return out;
 }
@@ -60,7 +66,7 @@ export function roomChange(current: readonly RoomVisitor[], rng: () => number, s
     const gone = pick(watching, rng).id;
     return current.map((v) => (v.id === gone ? { ...v, phase: 'sale' } : v));
   }
-  return [...current, { id: nextId, spot: pick(free, rng), look: Math.floor(rng() * looks), phase: 'entra' }];
+  return [...current, { id: nextId, spot: pick(free, rng), look: newLook(current, rng, looks), phase: 'entra' }];
 }
 
 /** Ha llegado a su sitio: se queda mirando el cristal. */

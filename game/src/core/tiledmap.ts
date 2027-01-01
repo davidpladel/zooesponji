@@ -82,11 +82,11 @@ export function getProperty(properties: TiledProperty[] | undefined, name: strin
   return properties?.find((p) => p.name === name)?.value;
 }
 
-function objectKind(object: TiledObject): string | undefined {
+export function objectKind(object: TiledObject): string | undefined {
   return object.type || object.class;
 }
 
-function objectsOf(map: TiledMap): TiledObject[] {
+export function objectsOf(map: TiledMap): TiledObject[] {
   const layer = map.layers.find(
     (l): l is TiledObjectLayer => l.type === 'objectgroup' && l.name === OBJECTS_LAYER,
   );
@@ -265,6 +265,8 @@ export interface PropInfo {
   block: { x: number; y: number; width: number; height: number } | null;
   /** Zona que anuncia (solo los carteles de zona): `sabana`, `polo`, `granja`. */
   zone: string | null;
+  /** De qué recinto es un cartel que no tiene su cerca al lado (el del acuario, que es un edificio). */
+  pen?: string;
   /** Se pisa o se sube (hierba, flores, rocas, meseta, cueva): se dibuja por debajo de quien la pisa. */
   walk: boolean;
   /** Su zona `block` tampoco la pisan la cuidadora ni los visitantes (la fuente de la plaza). */
@@ -287,6 +289,7 @@ export function readProps(map: TiledMap): PropInfo[] {
     };
     const blocks = getProperty(object.properties, 'blocks') === true;
     const zone = getProperty(object.properties, 'zone');
+    const pen = getProperty(object.properties, 'pen');
     const w = num('blockW');
     const h = num('blockH');
     result.push({
@@ -298,6 +301,7 @@ export function readProps(map: TiledMap): PropInfo[] {
       z: num('z'),
       block: blocks && w > 0 && h > 0 ? { x: object.x - w / 2, y: object.y - h, width: w, height: h } : null,
       zone: typeof zone === 'string' ? zone : null,
+      ...(typeof pen === 'string' && { pen }),
       solid: getProperty(object.properties, 'solid') === true,
       flip: getProperty(object.properties, 'flip') === true,
     });

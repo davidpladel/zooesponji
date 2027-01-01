@@ -1,18 +1,32 @@
 import * as Phaser from 'phaser';
-import { getArt } from '../art/art';
+import { getArt, park3d } from '../art/art';
+import type { Rect } from '../core/bubbleLayout';
+import { FEED_REACH, reachesAnimal } from '../core/feedReach';
+import { NewPens } from '../core/newPens';
+import { WORLD_RES, cosaTexture } from '../ui/cosas';
+import { newLook } from '../ui/look';
+import type { PlanSceneData } from './PlanScene';
+import type { SignSceneData } from './SignScene';
+import { SIGN_MARGIN, readMapBoards, readSigns, signAt, type MapBoard, type SignSpot } from '../core/penSigns';
+import type { SignRef } from '../core/signPages';
 import { KEEPER_SPEED, MAPS, TEXTURES, TILE_SIZE } from '../config';
 import { fallSick, makeMuddy, pickTapScene, soil } from '../core/care';
 import { CareDirector } from '../core/careDirector';
 import { boughtAnimal, isPenOpen, type GameState } from '../core/economy';
 import { facingFromDelta } from '../core/facing';
-import { approachTile } from '../core/interaction';
+import { approachTile, rectContains } from '../core/interaction';
 import { inJoystickZone } from '../core/joystick';
-import { stepAlongPath, tileCenter, tryMove, worldToTile, type Vec } from '../core/movement';
-import { findPathOrNearest, isWalkable, type Point, type WalkGrid } from '../core/pathfinding';
-import { withPenInteriors } from '../core/penGrid';
+import { nextPrint } from '../core/pawTrail';
+import { MAX_STRIDE, stepAlongPath, tileCenter, walkBy, worldToTile, type Vec } from '../core/movement';
+import { lookoutView, readLookouts, type Lookout } from '../core/lookout';
+import { besideStanding, groundRatio, mapToScreen, stepOnMap } from '../core/vista';
+import { layFlat, ratioOf, standUp, undeclared } from '../world/standing';
+import { findPathOrNearest, isWalkable, withDiagonals, type Point, type WalkGrid } from '../core/pathfinding';
+import { nearestStand, withLockedGates, withPenInteriors } from '../core/penGrid';
 import { shopVisited } from '../core/save';
 import { tourWaypoints } from '../core/tour';
 import type { PlanPlace } from '../core/zooPlan';
+import { easeSpeed, isFar, pathLength, petPace, RUN_SPEED, StickRun, TROT_SPEED, WALK_LAST_PX } from '../core/pace';
 import { PET_SPEED, followTrail, recordTrail } from '../core/petFollow';
 import { HORSE_PEN, HORSE_REACH_AT_DOOR, RIDE_SPEED, canRide, hasRideableHorse, horseMayStep, shouldRemount, isRideable, mountedPiece, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
 import { noPen, stepNear, type NearState } from '../core/penNear';
@@ -29,10 +43,17 @@ import { joystickState } from '../systems/joystickState';
 import { getSession } from '../systems/session';
 import { LESSON_SKIP_WAIT_MS, LESSON_START_MS, pendingLessonOffers } from '../core/lessons';
 import type { TutorialOfferSceneData } from './TutorialOfferScene';
+import type { TutorialScene } from './TutorialScene';
 import { computeZoom } from '../systems/viewport';
-import { createKeeper, createPet, type Walker } from '../world/Actors';
+import { createKeeper, type Walker } from '../world/Actors';
+import { Luna } from '../world/Luna3d';
+import { canRun3d, dressKeeper, greet3d, setGait3d } from '../world/Cuidadora3d';
+import { approachRoom, type RoomName } from '../world/roomArt';
+import { keepPortraits } from '../ui/bookArt';
+import { frame3d } from '../world/Leon3d';
 import { Board } from '../world/Board';
 import { Pens } from '../world/Pens';
+import { clearNames, clearSigns, signAlphas } from '../world/placeSigns';
 import { Mount } from '../world/Mount';
 import { saddleStandImage } from '../ui/saddle';
 import { trackOwnTouches } from '../ui/ownTouch';
@@ -41,11 +62,14 @@ import { ShopBuilding } from '../world/ShopBuilding';
 import { ClinicBuilding } from '../world/ClinicBuilding';
 import { AquariumBuilding } from '../world/AquariumBuilding';
 import { Decor, getWalkPieces } from '../world/Decor';
+import { Park3d, parkPiece } from '../world/Park3d';
 import { TerrainArt } from '../world/TerrainArt';
 import { PawTrail } from '../world/PawTrail';
+import { Crowd3d } from '../world/Crowd3d';
+import { StaffCrew } from '../world/StaffCrew';
 import { VisitorCrowd } from '../world/VisitorCrowd';
 import { ParkLife } from '../world/ParkLife';
-import { blockedAreas, parkGrid, parkTrees } from '../core/park';
+import { blockedAreas, feedingTile, parkGrid, parkTrees, parkTrees3d } from '../core/park';
 import type { AdOfferSceneData } from './AdOfferScene';
 import type { CleanSceneData } from './CleanScene';
 import type { FeedSceneData } from './FeedScene';
@@ -55,8 +79,10 @@ import type { HudScene } from './HudScene';
 const TAP_MAX_DISTANCE = 12;
 /** Radio (px) alrededor de un animal en el que un toque cuenta como tocarlo. */
 const TAP_REACH = 14;
-/** Distancia (px) a la que la cuidadora ya puede dar de comer a un animal. */
-const FEED_REACH = 18;
+/** A cuántas casillas de una puerta empiezan a cargarse los dibujos de su sala: unos dos segundos andando. */
+const ROOM_NEAR = 14;
+/** Al pavo se le echa el grano desde un lado: a cuánto se queda de él, como mucho. */
+const PEACOCK_FEED_REACH = 44;
 /** Parque (2.13.0): a qué distancia (px del mundo) se toca una ardilla (corre mucho) o un pavo. */
 const SQUIRREL_REACH = 16;
 const PEACOCK_REACH = 14;
@@ -70,12 +96,16 @@ const REVIEW_CHECK_MS = 5000;
 const PET_REST_MS = 200;
 /** Lo que duran las huellas hasta la tienda si nadie las sigue (ms). */
 const TRAIL_MS = 30_000;
+/** Una huella más cerca que esto del borde de la pantalla (px) no se señala: no se ve bien. */
+const TRAIL_EDGE = 40;
 /** Entre dos sonidos de barro o de malito, como poco (si se manchan varios a la vez, suena uno). */
 const CARE_SOUND_GAP_MS = 800;
 /** De vuelta al establo, el caballo va al galope (2 × andando): que dure poco el rato sin manejarla. */
 const RETURN_SPEED = 2;
 /** Lo que tarda el caballo en llegar hasta la cuidadora antes de que se suba (como mucho). */
 const MOUNT_APPROACH_MS = 500;
+/** Si los dibujos de montar tardan más que esto (ms) y el niño quiere ir a otro sitio, el caballo se vuelve y ella sigue a pie. */
+const SHEETS_PATIENCE_MS = 3000;
 
 type WasdKeys = Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
 
@@ -84,7 +114,9 @@ export class WorldScene extends Phaser.Scene {
   private ownTouch!: (pointer: Phaser.Input.Pointer) => boolean;
   /** Caminos más el interior de los recintos abiertos: por aquí anda la cuidadora. */
   private grid!: WalkGrid;
-  /** Solo caminos: por aquí andan los visitantes. */
+  /** Los caminos del mapa, con todas las puertas. */
+  private paths!: WalkGrid;
+  /** Solo caminos, sin las puertas de los recintos cerrados: por aquí andan los visitantes. */
   private pathGrid!: WalkGrid;
   /** Residente hacia el que va la cuidadora para darle de comer. */
   private feedTarget: string | null = null;
@@ -106,6 +138,9 @@ export class WorldScene extends Phaser.Scene {
   private mapData!: TiledMap;
   /** Quien se mueve por el zoo: la cuidadora a pie o, montada, el caballo (`Mount`) con ella encima. */
   private keeper!: Walker;
+  private readonly news = new NewPens();
+  /** Al volver de la tienda queda por abrir el mapa con lo comprado. */
+  private showNews = false;
   /** La cuidadora a pie (su dibujo; montada, va recortado encima del caballo). */
   private onFoot!: Walker;
   /** Montar a caballo (2.13.0): el caballo montado, la montura (reloj) y por qué acaba. No se guarda. */
@@ -114,6 +149,8 @@ export class WorldScene extends Phaser.Scene {
   private rideEnd: RideEnd = 'tiempo';
   /** El caballo está llegando o ella se está subiendo: no se mueve. */
   private mounting = false;
+  /** Desde cuándo espera a los dibujos de montar, con el caballo ya al lado; null si no espera. */
+  private sheetsSince: number | null = null;
   /** Montada, se ha bajado en la puerta de un recinto o edificio y va a pie: el caballo la espera (como Luna). */
   private horseWaiting = false;
   /** Desde que se bajó ha pisado ya dentro (el recinto o la puerta): al volver junto al caballo, se sube. */
@@ -122,6 +159,13 @@ export class WorldScene extends Phaser.Scene {
   private fenceSaddle: Phaser.GameObjects.Image | null = null;
   private toSaddle = false;
   private marker!: Phaser.GameObjects.Image;
+  /** Lo que se mira desde el camino, y si ahora la cámara está mirándolo. */
+  private lookouts: Lookout[] = [];
+  /** Los carteles redondos y los de zona: tocarlos abre sus hojas. */
+  private signs: SignSpot[] = [];
+  /** Los tableros con el mapa del zoo dibujado; con el parque de siempre no hay. */
+  private mapBoards?: MapBoard[];
+  private looking = false;
   private route: Vec[] = [];
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd?: WasdKeys;
@@ -130,17 +174,33 @@ export class WorldScene extends Phaser.Scene {
   private clinic: ClinicBuilding | null = null;
   private aquarium: AquariumBuilding | null = null;
   private board: Board | null = null;
-  private visitors!: VisitorCrowd;
+  /** Con el parque nuevo, los de Blender y los dos niños cuidadores; con el de siempre, los de siempre. */
+  private visitors!: VisitorCrowd | Crowd3d;
+  private staff: StaffCrew | null = null;
+  /** Dónde estaba la cuidadora en el fotograma anterior. */
+  private keeperWas: Vec = { x: 0, y: 0 };
   /** Ardillas y pavos reales (2.13.0); el pavo al que va la cuidadora a echar grano. */
   private parkLife!: ParkLife;
   private peacockTarget: number | null = null;
+  /** Va a ponerse a su lado, no hasta donde está. */
+  private peacockAside = false;
   /** Luna, si se ha comprado: sigue el rastro de la cuidadora. */
-  private pet: Walker | null = null;
+  private pet: Luna | null = null;
   private petTrail: Vec[] = [];
   /** Rato (ms) que Luna lleva sin avanzar: solo se sienta pasado PET_REST_MS (si no, se cortan los pasos). */
   private petIdle = 0;
+  /** A lo que va Luna ahora (px de pantalla por segundo). */
+  private petSpeed = PET_SPEED;
+  /** Lo deprisa que va ahora a pie (0, parada), y si el sitio adonde la mandan está lejos: entonces corre. */
+  private pace = 0;
+  private runs = false;
+  /** Lo que lleva seguido con el mando, y hacia dónde iba al soltarlo (frena unos pasos). */
+  private readonly stick = new StickRun();
+  private heading: Vec = { x: 0, y: 0 };
   /** Huellas de Luna hasta la tienda (botón de la tienda, antes de la primera visita). */
   private trail!: PawTrail;
+  /** El exterior en 3D; null, el parque de siempre. */
+  private park: Park3d | null = null;
   /** Para qué son las huellas: la tienda (botón) o el animal que señala el tutorial. */
   private trailFor: 'shop' | 'resident' | null = null;
   /** Cuándo sonó por última vez el barro o el malito. */
@@ -154,22 +214,24 @@ export class WorldScene extends Phaser.Scene {
     this.ownTouch = trackOwnTouches(this);
     const mapData = this.cache.tilemap.get(MAPS.zoo).data as TiledMap;
     this.mapData = mapData;
-    this.pathGrid = withSolidProps(buildWalkGrid(mapData), readProps(mapData), TILE_SIZE);
+    this.paths = withSolidProps(buildWalkGrid(mapData), readProps(mapData), TILE_SIZE);
 
     const map = this.make.tilemap({ key: MAPS.zoo });
     const tileset = map.addTilesetImage('placeholder', TEXTURES.tiles);
     if (!tileset) throw new Error('No se pudo crear el tileset "placeholder"');
     const art = getArt();
     if (art) {
-      TerrainArt.build(this, mapData);
+      this.park = Park3d.build(this);
+      if (!this.park) TerrainArt.build(this, mapData);
       Decor.build(this, mapData);
     } else {
-      map.createLayer('suelo', tileset, 0, 0);
+      const ground = map.createLayer('suelo', tileset, 0, 0);
+      if (ground) layFlat(ground);
     }
 
     const state = getSession().state;
     this.pens = new Pens(this, readEnclosures(mapData), readGates(mapData), state, readProps(mapData), computeZoom(this.scale.width, this.scale.height), readWater(mapData));
-    this.grid = withPenInteriors(this.pathGrid, this.pens.openSpaces(state), TILE_SIZE);
+    this.layGrids(state);
     const shopInfo = readShop(mapData);
     this.shop = shopInfo ? new ShopBuilding(this, shopInfo, state) : null;
     const clinicInfo = readClinic(mapData);
@@ -178,20 +240,29 @@ export class WorldScene extends Phaser.Scene {
     this.aquarium = aquariumInfo ? new AquariumBuilding(this, aquariumInfo, state, computeZoom(this.scale.width, this.scale.height)) : null;
     const boardInfo = readBoard(mapData);
     this.board = boardInfo ? new Board(this, boardInfo) : null;
-    this.visitors = new VisitorCrowd(this, this.pathGrid);
-    this.syncVisitors(state);
     const parkBlocked = blockedAreas(mapData);
-    this.parkLife = new ParkLife(this, this.pathGrid, parkGrid(mapData.width, mapData.height, TILE_SIZE, parkBlocked), parkTrees(readProps(mapData), parkBlocked));
+    const spots = this.park && park3d()?.puestos;
+    const trees = spots ? parkTrees3d(spots, parkBlocked) : parkTrees(readProps(mapData), parkBlocked);
+    this.parkLife = new ParkLife(this, this.pathGrid, parkGrid(mapData.width, mapData.height, TILE_SIZE, parkBlocked), trees, newLook());
     this.peacockTarget = null;
     this.trail = new PawTrail(this, TILE_SIZE);
 
     const spawn = tileCenter(readSpawn(mapData), TILE_SIZE);
-    this.marker = this.add.image(0, 0, TEXTURES.marker).setVisible(false).setDepth(3);
+    const goal = cosaTexture(this, 'destino', 16 * WORLD_RES);
+    this.marker = layFlat(goal ? this.add.image(0, 0, goal).setScale(1 / WORLD_RES) : this.add.image(0, 0, TEXTURES.marker)).setVisible(false).setDepth(3);
     this.keeper = createKeeper(this, spawn.x, spawn.y);
+    dressKeeper(this, this.keeper.object);
     this.onFoot = this.keeper;
     this.mounted = null;
+    // Antes de crear a la gente, la cámara: con la vista tumbada, lo que anda cada uno depende de ella.
+    this.applyZoom();
+    const drawn = newLook();
+    this.visitors = drawn ? new Crowd3d(this, mapData, () => this.keeperPosition(), () => this.tutorialRunning(), () => this.pens.beasts()) : new VisitorCrowd(this, this.pathGrid);
+    this.staff = drawn ? new StaffCrew(this, mapData) : null;
+    this.syncVisitors(state);
     this.ride = null;
     this.mounting = false;
+    this.sheetsSince = null;
     // Al cambiar de idioma el mundo se rehace: sin esto, un caballo que esperaba dejaba la montura siguiente al paso.
     this.horseWaiting = false;
     this.wentIn = false;
@@ -199,7 +270,8 @@ export class WorldScene extends Phaser.Scene {
     this.fenceSaddle = this.buildFenceSaddle();
     // El reloj de la montura corre con el juego, también con la tienda o la comida abiertas (el mundo en pausa).
     this.game.events.on(Phaser.Core.Events.STEP, this.onStep, this);
-    this.route = [];
+    this.stopWalking();
+    this.petSpeed = PET_SPEED;
     this.feedTarget = null;
     this.near = noPen();
     this.controlsUsed.clear();
@@ -210,6 +282,10 @@ export class WorldScene extends Phaser.Scene {
     const camera = this.cameras.main;
     camera.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
     camera.startFollow(this.keeper.object, true);
+    this.lookouts = readLookouts(this.mapData);
+    this.signs = readSigns(this.mapData, this.park ? park3d() : null);
+    this.mapBoards = readMapBoards(this.park ? park3d() : null, map.widthInPixels, map.heightInPixels);
+    this.looking = false;
     this.applyZoom();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.applyZoom, this);
 
@@ -247,6 +323,8 @@ export class WorldScene extends Phaser.Scene {
     };
     const offLessonEnded = bus.on('tutorial-ended', ({ done }) => afterLesson(!done));
     const offLessonAnswered = bus.on('tutorial-answered', ({ learn }) => {
+      // Aceptada, el mapa no se abre solo: lo comprado parpadea cuando lo abra. Saltada, sí: al volver, en `onResume`.
+      if (learn) this.showNews = false;
       if (!learn) afterLesson(true);
     });
     this.events.on(Phaser.Scenes.Events.RESUME, this.onResume, this);
@@ -279,14 +357,19 @@ export class WorldScene extends Phaser.Scene {
 
   update(time: number, delta: number): void {
     this.visitors.update(delta);
+    this.updateStaff(delta);
     this.pens.update(time, delta, this.cameras.main.worldView, { keeper: this.keeperPosition(), ...this.visitors.people(), seat: (at, r) => this.visitors.seat(at, r) });
     this.tickCare(delta);
     this.watchRide();
     this.watchSaddle();
     this.parkLife.update(delta, this.cameras.main.worldView);
+    this.park?.update(time, this.cameras.main.worldView, this.keeperPosition(), (pen) => getSession().state.counts[pen] > 0);
     this.moveKeeper(delta);
+    this.lookAround();
     this.watchPeacock();
     this.updatePet(delta);
+    clearSigns(this, [this.keeper.object, ...(this.pet ? [this.pet.object] : []), ...this.pens.bodies()], this.underCounter());
+    if (this.park && this.scene.isActive('Hud')) clearNames(this, this.park.names, this.scene.get<HudScene>('Hud').covers(), delta);
     const pos = this.keeperPosition();
     this.watchPens(pos, delta);
     if (this.reachResident(pos)) return;
@@ -295,6 +378,7 @@ export class WorldScene extends Phaser.Scene {
 
     const tile = worldToTile(this.keeper, TILE_SIZE);
     this.trail.stepOn(tile);
+    this.prepareRooms(tile);
     if (this.pens.lockedDoorstep(tile, state)) bus.emit('toast', { text: t('toast.needShop'), icon: 'shop' });
     const doorEvent = this.shop?.onKeeperTile(tile, state) ?? null;
     if (doorEvent === 'open') this.openShop();
@@ -302,7 +386,6 @@ export class WorldScene extends Phaser.Scene {
       bus.emit('shop-locked', { missing: Math.max(0, SHOP_UNLOCK_COINS - state.coins) });
       bus.emit('toast', { text: t('toast.shopLocked', { n: SHOP_UNLOCK_COINS }) });
     }
-    if (this.board?.onKeeperTile(tile)) this.openBoard();
     this.watchClinicDoor(tile, state);
     this.watchAquariumDoor(tile, state);
   }
@@ -326,6 +409,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** Entra en el acuario: el mundo queda en pausa debajo. */
   openAquarium(): void {
+    this.news.seen(AQUARIUM_PEN);
     this.stopWalking();
     this.parkHorse();
     this.trail.hide();
@@ -384,7 +468,9 @@ export class WorldScene extends Phaser.Scene {
     const step = Math.min(delta, 1000);
     const session = getSession();
     let care = session.care;
-    for (const event of this.care.update(step, session.state, care)) {
+    // En la lección de montar nadie enferma ni sale barro: sin caballo sano no hay silla y la lección se quedaba parada.
+    const ridingLesson = this.scene.isActive('Tutorial') && this.scene.get<TutorialScene>('Tutorial').currentLesson() === 'montar';
+    for (const event of ridingLesson ? [] : this.care.update(step, session.state, care)) {
       if (event.type === 'muddy') {
         care = makeMuddy(care, event.penId);
         bus.emit('puddle-muddy', { penId: event.penId });
@@ -407,6 +493,7 @@ export class WorldScene extends Phaser.Scene {
   private watchPens(pos: Vec, delta: number): void {
     const step = stepNear(this.near, this.pens.rects(), pos, delta);
     this.near = step.state;
+    if (step.entered) this.news.seen(step.entered);
     if (step.entered) bus.emit('pen-near', { penId: step.entered, locked: !isPenOpen(getSession().state, step.entered) });
   }
 
@@ -422,8 +509,10 @@ export class WorldScene extends Phaser.Scene {
    */
   private reachResident(pos: Vec): boolean {
     if (!this.feedTarget) return false;
+    // Estaba nadando: ella espera en la orilla a que salga.
+    if (this.pens.isComing(this.feedTarget)) return false;
     const at = this.pens.positionOf(this.feedTarget);
-    if (at && Math.hypot(at.x - pos.x, at.y - pos.y) <= FEED_REACH) {
+    if (at && reachesAnimal(Math.hypot(at.x - pos.x, at.y - pos.y), this.route.length === 0)) {
       this.openAnimal(this.feedTarget);
       return true;
     }
@@ -446,7 +535,8 @@ export class WorldScene extends Phaser.Scene {
     if (!at) return false;
     this.feedTarget = residentId;
     this.pens.hold(residentId);
-    this.goTo(at);
+    // Si está nadando, sale a la orilla: ella va allí, que en el agua no entra.
+    this.goTo(this.pens.meetingPoint(residentId) ?? at);
     return true;
   }
 
@@ -485,16 +575,24 @@ export class WorldScene extends Phaser.Scene {
 
   /** Manda a la cuidadora hacia un punto del mundo. Devuelve false si no hay a dónde ir. */
   goTo(world: Vec): boolean {
-    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), worldToTile(world, TILE_SIZE));
+    const path = this.pathTo(worldToTile(world, TILE_SIZE));
     if (!path || path.length < 2) {
       this.route = [];
       this.marker.setVisible(false);
       return false;
     }
     this.route = path.slice(1).map((tile) => tileCenter(tile, TILE_SIZE));
+    this.runs = isFar(this.keeper, this.route, this.cameras.main.worldView, ratioOf(this));
+    this.stick.reset();
     const last = this.route[this.route.length - 1]!;
     this.marker.setPosition(last.x, last.y).setVisible(true);
     return true;
+  }
+
+  /** El camino que andaría hasta esa casilla: a pie, o a caballo en 3D, ataja en diagonal; con el caballo de siempre (dibujo de cuatro lados), no. */
+  private pathTo(tile: Point): Point[] | null {
+    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), tile);
+    return path && (this.keeper === this.onFoot || this.mounted?.in3d) ? withDiagonals(this.grid, path) : path;
   }
 
   goToTile(x: number, y: number): boolean {
@@ -541,9 +639,10 @@ export class WorldScene extends Phaser.Scene {
 
   /**
    * Botón de la tienda. Antes de la primera visita salen las huellas de Luna por el camino hasta la puerta (otro
-   * toque las apaga); después, la cuidadora va andando sola. Devuelve lo que ha hecho.
+   * toque las apaga o, mientras se aprende, las vuelve a sacar desde donde esté); después, la cuidadora va andando sola.
+   * Devuelve lo que ha hecho.
    */
-  guideToShop(): 'huellas' | 'apagar' | 'andando' | null {
+  guideToShop(): 'huellas' | 'otra-vez' | 'apagar' | 'andando' | null {
     const door = this.shopDoorTile();
     if (!door || this.busyRiding()) return null;
     if (shopVisited(getSession().shop)) {
@@ -551,15 +650,24 @@ export class WorldScene extends Phaser.Scene {
       this.trail.hide();
       return this.goToTile(door.x, door.y) ? 'andando' : null;
     }
-    if (this.trail.active && this.trailFor === 'shop') {
+    const again = this.trail.active && this.trailFor === 'shop';
+    if (again && !this.tutorialRunning()) {
       this.trail.fadeOut();
       return 'apagar';
     }
-    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), door);
+    const path = this.pathTo(door);
     if (!path || path.length < 2) return null;
     this.trail.show(path, TRAIL_MS);
     this.trailFor = 'shop';
-    return 'huellas';
+    return again ? 'otra-vez' : 'huellas';
+  }
+
+  /** La siguiente huella hasta la tienda que se ve (o la puerta), en pantalla. `free`: si ahí no hay un botón encima. Null si no hay. */
+  shopTrailAhead(free: (at: Vec) => boolean): Vec | null {
+    if (!this.shopTrailActive()) return null;
+    const { width, height } = this.scale;
+    const seen = (at: Vec): boolean => at.x >= TRAIL_EDGE && at.y >= TRAIL_EDGE && at.x <= width - TRAIL_EDGE && at.y <= height - TRAIL_EDGE && free(at);
+    return nextPrint(this.trail.tiles().map((tile) => this.tileToScreen(tile)), this.worldToScreen(this.keeperPosition()), seen);
   }
 
   /**
@@ -578,7 +686,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private guideTo(tile: Point): boolean {
-    const path = findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), tile);
+    const path = this.pathTo(tile);
     if (!path || path.length < 2) return false;
     this.trail.show(path, TRAIL_MS);
     if (!this.trail.active) return false;
@@ -614,7 +722,7 @@ export class WorldScene extends Phaser.Scene {
   /** Para pruebas: la ruta que andaría la cuidadora hasta la puerta de la tienda. */
   shopRoute(): Point[] {
     const door = this.shopDoorTile();
-    return door ? (findPathOrNearest(this.grid, worldToTile(this.keeper, TILE_SIZE), door) ?? []) : [];
+    return door ? (this.pathTo(door) ?? []) : [];
   }
 
   spawnTile(): Point {
@@ -625,17 +733,45 @@ export class WorldScene extends Phaser.Scene {
     return { x: this.keeper.x, y: this.keeper.y };
   }
 
+  /** Prueba: cuánto se ve de cada cartel del mapa. */
+  signAlphas(): number[] {
+    return signAlphas(this);
+  }
+
+  /** Prueba: lo que hay en el parque sin decir si va de pie o tumbado (tiene que salir vacío). */
+  undeclared(): string[] {
+    return undeclared(this);
+  }
+
+  /** El trozo de suelo que tapa el contador de monedas. */
+  private underCounter(): ReturnType<HudScene['coinBox']> | null {
+    if (!this.scene.isActive('Hud')) return null;
+    const box = this.scene.get<HudScene>('Hud').coinBox();
+    const { worldView: v, zoomX, zoomY } = this.cameras.main;
+    return { x: v.x + box.x / zoomX, y: v.y + box.y / zoomY, width: box.width / zoomX, height: box.height / zoomY };
+  }
+
   worldToScreen(world: Vec): Vec {
-    const camera = this.cameras.main;
-    return {
-      x: (world.x - camera.worldView.x) * camera.zoom,
-      y: (world.y - camera.worldView.y) * camera.zoom,
-    };
+    const { worldView, zoomX, zoomY } = this.cameras.main;
+    return mapToScreen(world, { x: worldView.x, y: worldView.y, zoomX, zoomY });
+  }
+
+  /** Lo que tapa la cuidadora en pantalla (centro y tamaño), para que los avisos no se le pongan encima. */
+  keeperOnScreen(): Rect {
+    const feet = this.worldToScreen(this.keeperPosition());
+    const zoom = this.cameras.main.zoomX;
+    const [w, h] = this.ride ? [44 * zoom, 48 * zoom] : [18 * zoom, 34 * zoom];
+    return { x: feet.x, y: feet.y - h / 2 + 2 * zoom, w, h };
   }
 
   /** Centro del tile en coordenadas relativas al canvas (para tests). */
   tileToScreen(tile: Point): Vec {
     return this.worldToScreen(tileCenter(tile, TILE_SIZE));
+  }
+
+  /** Para pruebas: el animal que se ha parado a esperarla. */
+  stoppedAnimal(): string | null {
+    return this.pens.stoppedAnimal();
   }
 
   animalsInPen(penId: PenId): number {
@@ -648,14 +784,35 @@ export class WorldScene extends Phaser.Scene {
     this.visitors.setPetting(this.pens.pettings(state));
   }
 
+  private updateStaff(delta: number): void {
+    const at = this.keeperPosition();
+    const still = at.x === this.keeperWas.x && at.y === this.keeperWas.y;
+    this.keeperWas = { x: at.x, y: at.y };
+    this.staff?.update(delta, { at, free: still && !this.mounted }, this.tutorialRunning(), () => greet3d(this.onFoot.object));
+  }
+
+  /** Para pruebas: los visitantes del parque nuevo y los dos cuidadores (vacío con los de siempre). */
+  visitors3d(): ReturnType<Crowd3d['report']> {
+    return this.visitors instanceof Crowd3d ? this.visitors.report() : [];
+  }
+
+  staff3d(): ReturnType<StaffCrew['report']> {
+    return this.staff?.report() ?? [];
+  }
+
+  /** Para pruebas: ese visitante, y los suyos, a un banco. */
+  sendVisitorToBench(who: string): boolean {
+    return this.visitors instanceof Crowd3d && this.visitors.sendToBench(who);
+  }
+
   visitorsInPen(penId: PenId): number {
     return this.visitors.insideCount(this.pens.rectOf(penId));
   }
 
   /** Para pruebas: un visitante aparece delante de la puerta del recinto y entra a acariciar. */
-  sendVisitorInside(penId: PenId): boolean {
+  sendVisitorInside(penId: PenId, who?: string): boolean {
     const tile = this.gateApproachTile(penId);
-    return tile ? this.visitors.sendInside(tileCenter(tile, TILE_SIZE), penId) : false;
+    return tile ? this.visitors.sendInside(tileCenter(tile, TILE_SIZE), penId, who) : false;
   }
 
   /** Para pruebas: caballos que han montado los visitantes, y paseos en marcha. */
@@ -676,36 +833,93 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private moveKeeper(delta: number): void {
-    if (this.mounting) return;
-    const speed = this.keeperSpeed();
+    if (this.mounting) {
+      if (this.tiredOfWaiting()) {
+        const { x, y } = this.inputDirection();
+        if (x !== 0 || y !== 0) this.sendHorseHome('boton');
+      }
+      return;
+    }
     // De vuelta al establo el caballo la lleva: ni joystick ni teclado.
     const direction = this.ride?.returning ? { x: 0, y: 0 } : this.inputDirection();
-    const length = Math.hypot(direction.x, direction.y);
-    if (length > 0) {
+    const power = Math.min(1, Math.hypot(direction.x, direction.y));
+    if (power > 0) {
       this.route = [];
       this.marker.setVisible(false);
       if (this.feedTarget) this.cancelFeedTarget();
       this.dropPeacockTarget();
-      const distance = ((speed * delta) / 1000) * Math.min(1, length);
-      const next = tryMove(
-        this.grid,
-        TILE_SIZE,
-        this.keeper,
-        (direction.x / length) * distance,
-        (direction.y / length) * distance,
-      );
-      if (next.x === this.keeper.x && next.y === this.keeper.y) this.keeper.stop();
-      else this.stepKeeper(next.x, next.y);
+      this.heading = direction;
+      const before = { x: this.keeper.x, y: this.keeper.y };
+      this.walkTowards(direction, this.speedNow(this.runs, delta) * power, delta);
+      const moved = this.keeper.x !== before.x || this.keeper.y !== before.y;
+      if (!moved) this.keeper.stop();
+      this.runs = this.stick.update(delta, moved, power);
       return;
     }
+    this.stick.update(delta, false, 0);
     if (this.route.length > 0) {
-      const step = stepAlongPath(this.keeper, this.route, speed, delta);
-      this.stepKeeper(step.pos.x, step.pos.y);
-      this.route = step.remaining;
-      if (this.route.length === 0) this.marker.setVisible(false);
+      const last = pathLength(this.keeper, this.route, ratioOf(this)) <= WALK_LAST_PX;
+      const speed = this.speedNow(this.runs && !last, delta);
+      this.inStrides(speed, delta, (ms) => {
+        const step = stepAlongPath(this.keeper, this.route, speed, ms, ratioOf(this));
+        this.stepKeeper(step.pos.x, step.pos.y);
+        this.route = step.remaining;
+        return this.route.length > 0;
+      });
+      if (this.route.length === 0) {
+        this.marker.setVisible(false);
+        this.runs = false;
+      }
       return;
     }
+    // Ha soltado el mando corriendo: frena en unos pasos, no de golpe.
+    if (this.pace > 0 && this.runs && this.keeper === this.onFoot) {
+      this.pace = easeSpeed(this.pace, 0, delta, KEEPER_SPEED);
+      if (this.pace > 0) {
+        setGait3d(this.onFoot.object, 'frena');
+        this.walkTowards(this.heading, this.pace, delta);
+        return;
+      }
+    }
+    this.runs = false;
+    this.standStill();
     this.keeper.stop();
+  }
+
+  /** Lo deprisa que va en este fotograma. A pie pasa de andar a correr (y al revés) poco a poco; dentro de una jaula y en el tutorial, anda siempre. */
+  private speedNow(wantsRun: boolean, delta: number): number {
+    if (this.keeper !== this.onFoot) {
+      this.pace = 0;
+      return this.keeperSpeed();
+    }
+    const body = this.onFoot.object;
+    const run = wantsRun && canRun3d(body) && this.pens.penAt(this.onFoot) === null && !this.scene.isActive('Tutorial');
+    this.pace = easeSpeed(this.pace, run ? RUN_SPEED : KEEPER_SPEED, delta, KEEPER_SPEED);
+    setGait3d(body, run ? 'corre' : this.pace > KEEPER_SPEED ? 'frena' : null);
+    return this.pace;
+  }
+
+  private standStill(): void {
+    this.pace = 0;
+    // Subiéndose, el saltito manda.
+    if (this.keeper === this.onFoot) setGait3d(this.onFoot.object, null);
+  }
+
+  /** Un fotograma largo (un tirón del móvil) va a trozos: si no, de un paso se saltaría una valla o la puerta donde se baja del caballo. */
+  private inStrides(speed: number, delta: number, step: (ms: number) => boolean): void {
+    const who = this.keeper;
+    const parts = Math.max(1, Math.ceil((speed * delta) / 1000 / MAX_STRIDE));
+    for (let i = 0; i < parts; i++) if (!step(delta / parts) || this.keeper !== who || this.mounting) return;
+  }
+
+  private walkTowards(direction: Vec, speed: number, delta: number): void {
+    this.inStrides(speed, delta, (ms) => {
+      const step = stepOnMap(direction, (speed * ms) / 1000, ratioOf(this));
+      const next = walkBy(this.grid, TILE_SIZE, this.keeper, step.x, step.y);
+      if (next.x === this.keeper.x && next.y === this.keeper.y) return false;
+      this.stepKeeper(next.x, next.y);
+      return true;
+    });
   }
 
   /**
@@ -764,25 +978,57 @@ export class WorldScene extends Phaser.Scene {
 
   private onPointerUp(pointer: Phaser.Input.Pointer): void {
     if (pointer.getDistance() > TAP_MAX_DISTANCE || !this.ownTouch(pointer)) return;
+    if (this.tiredOfWaiting()) this.sendHorseHome('boton');
     if (this.busyRiding()) return;
     this.toSaddle = false;
     this.dropPeacockTarget();
     const down = { x: pointer.downX, y: pointer.downY };
-    if (getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height)) return;
     if (this.scene.isActive('Hud') && this.scene.get<HudScene>('Hud').coversPoint(down.x, down.y)) return;
 
     const point = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const world = { x: point.x, y: point.y };
+    if (getSession().settings.joystick && inJoystickZone(down, this.scale.width, this.scale.height)) {
+      // Ahí el dedo es para andar, pero el tablón solo se abre tocándolo: si no la ha movido, vale.
+      if (!joystickState.pushed) this.tapBoard(world);
+      return;
+    }
     const state = getSession().state;
     this.usedControl('toque');
-    if (this.fenceSaddle?.visible && this.fenceSaddle.getBounds().contains(world.x, world.y)) {
+    const ratio = ratioOf(this);
+    const saddle = this.fenceSaddle?.visible ? this.fenceSaddle : null;
+    const onSaddle = saddle && besideStanding(world, saddle.y, ratio);
+    if (saddle && onSaddle && saddle.getBounds().contains(onSaddle.x, onSaddle.y)) {
       this.walkToSaddle();
       return;
     }
-    const hit = this.pens.residentAt(world, state, TAP_REACH);
+    // Un cartel del zoo abre sus hojas, desde donde esté. Mientras se aprende a jugar, no: ella va hacia allí, como siempre.
+    const signs = this.tutorialRunning() ? [] : this.signs;
+    const sign = signAt(signs, world, ratio);
+    if (sign) {
+      this.openSign(sign.ref);
+      return;
+    }
+    // Un tablero con el mapa del zoo lo abre, igual que el botón y con las reglas de los carteles.
+    const boards = this.tutorialRunning() ? [] : (this.mapBoards ?? []);
+    const board = signAt(boards, world, ratio);
+    if (board) {
+      this.openPlanAt(board);
+      return;
+    }
+    // Con el dedo en la fachada de un edificio no se toca a los animales que quedan detrás; a los de delante, sí.
+    const building = this.buildingAt(world, ratio);
+    const animal = this.pens.residentAt(world, state, TAP_REACH);
+    const hit = building && animal && animal.footY < building.foot ? null : animal;
     if (hit) {
       bus.emit('animal-tapped', { residentId: hit.residentId });
       this.feedResident(hit.residentId);
+      return;
+    }
+    // A Luna se le hace una fiesta; la cuidadora sigue a lo suyo.
+    const onLuna = this.pet && besideStanding(world, this.pet.y, ratio);
+    if (this.pet && onLuna && this.pet.touches(onLuna)) {
+      this.pet.cheer();
+      bus.emit('luna-tapped', {});
       return;
     }
     const squirrel = this.parkLife.squirrelAt(world, SQUIRREL_REACH);
@@ -797,19 +1043,48 @@ export class WorldScene extends Phaser.Scene {
       this.tapPeacock(peacock);
       return;
     }
-    if (this.board?.hit(world)) {
-      this.cancelFeedTarget();
-      const at = this.board.info.tile;
-      this.goToTile(at.x, at.y);
+    if (this.tapBoard(world)) return;
+    // Justo al lado de un cartel, si ahí no hay otra cosa: los dedos pequeños no aciertan siempre.
+    const beside = signAt(signs, world, ratio, SIGN_MARGIN);
+    if (beside) {
+      this.openSign(beside.ref);
+      return;
+    }
+    const besideBoard = signAt(boards, world, ratio, SIGN_MARGIN);
+    if (besideBoard) {
+      this.openPlanAt(besideBoard);
       return;
     }
     this.cancelFeedTarget();
+    if (building) {
+      this.goToTile(building.door.x, building.door.y);
+      return;
+    }
     const locked = this.pens.lockedPenAt(world, state);
     if (locked) {
       bus.emit('locked-tap', { penId: locked });
       bus.emit('toast', { text: t('toast.needShop'), icon: 'shop' });
     }
     this.goTo(world);
+  }
+
+  /** Tocar el tablón lo abre, desde donde esté ella. Mientras se aprende a jugar, no: va hacia allí. */
+  private tapBoard(world: Vec): boolean {
+    if (this.tutorialRunning() || !this.board?.hit(world)) return false;
+    this.cancelFeedTarget();
+    this.openBoard();
+    return true;
+  }
+
+  /** La puerta del edificio cuya fachada se ha tocado: el tejado se ve encima de lo que hay detrás, pero es el edificio. */
+  private buildingAt(world: Vec, ratio: number): { door: Point; foot: number } | null {
+    for (const building of [this.shop, this.clinic, this.aquarium]) {
+      if (!building) continue;
+      const { facade, info } = building;
+      const foot = facade.y + facade.height;
+      if (rectContains(facade, besideStanding(world, foot, ratio))) return { door: info.door, foot };
+    }
+    return null;
   }
 
   /** Un pavo tocado: si toca grano, la cuidadora va a echárselo; si no (antes de 2 minutos), solo abre la cola. */
@@ -822,7 +1097,9 @@ export class WorldScene extends Phaser.Scene {
     const at = this.parkLife.holdPeacock(i);
     if (!at) return;
     this.peacockTarget = i;
-    if (!this.goTo(at)) this.stopWalking();
+    const aside = feedingTile(this.grid, worldToTile(at, TILE_SIZE), worldToTile(this.keeper, TILE_SIZE));
+    this.peacockAside = aside !== null;
+    if (!(aside ? this.goToTile(aside.x, aside.y) : this.goTo(at))) this.stopWalking();
   }
 
   /** Va hacia un pavo: al llegar, le echa el grano; si no hay camino o se para lejos, el pavo sigue a lo suyo. */
@@ -831,7 +1108,8 @@ export class WorldScene extends Phaser.Scene {
     if (i === null) return;
     const at = this.parkLife.peacockPos(i);
     const pos = this.keeperPosition();
-    if (at && Math.hypot(at.x - pos.x, at.y + 6 - pos.y) <= FEED_REACH) {
+    const far = at ? Math.hypot(at.x - pos.x, at.y + 6 - pos.y) : Infinity;
+    if (this.peacockAside ? this.route.length === 0 && far <= PEACOCK_FEED_REACH : far <= FEED_REACH) {
       this.peacockTarget = null;
       this.stopWalking();
       this.keeper.stop();
@@ -891,6 +1169,16 @@ export class WorldScene extends Phaser.Scene {
     this.scene.launch('Clean', data);
   }
 
+  /** Prueba: el dibujo 3D de la cuidadora en el parque, o null si va con el de siempre (para pruebas). */
+  keeper3d(): string | null {
+    return frame3d(this.onFoot.object);
+  }
+
+  /** Prueba: el dibujo 3D de este animal en su recinto (para pruebas). */
+  penLion3d(residentId: string): string | null {
+    return this.pens.lion3d(residentId);
+  }
+
   private openFeed(residentId: string): void {
     this.stopWalking();
     this.parkHorse();
@@ -901,6 +1189,16 @@ export class WorldScene extends Phaser.Scene {
     this.scene.pause();
     const data: FeedSceneData = { residentId };
     this.scene.launch('Feed', data);
+  }
+
+  /** Cerca de una puerta, los dibujos de su sala se van cargando. */
+  private prepareRooms(tile: Point): void {
+    // La clínica y el acuario, solo si ya se puede entrar.
+    const doors: [RoomName, Point | null][] = [['tienda', this.shop?.info.door ?? null], ['clinica', getSession().state.clinic ? this.clinicDoorTile() : null], ['acuario', getSession().state.counts[AQUARIUM_PEN] > 0 ? this.aquariumDoorTile() : null]];
+    const far = (door: Point | null): number => (door ? Math.hypot(door.x - tile.x, door.y - tile.y) : Infinity);
+    const [name, door] = doors.sort((a, b) => far(a[1]) - far(b[1]))[0]!;
+    const near = far(door) <= ROOM_NEAR ? name : null;
+    if (approachRoom(this, near)) keepPortraits(this, near === 'tienda');
   }
 
   private openShop(): void {
@@ -915,11 +1213,53 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Abre el mapa del zoo (2.13.0): el mundo queda en pausa debajo (montada, sigue encima del caballo). */
-  openPlan(): void {
+  openPlan(bought = false, from: PlanSceneData['from'] = 'boton'): void {
     if (this.scene.isActive('Plan') || this.busyRiding()) return;
     this.stopWalking();
     this.scene.pause();
-    this.scene.launch('Plan', {});
+    this.scene.launch('Plan', { bought, from } satisfies PlanSceneData);
+  }
+
+  private openPlanAt(board: MapBoard): void {
+    this.cancelFeedTarget();
+    this.openPlan(false, `tablero/${board.id}`);
+  }
+
+  /** Para pruebas: los tableros con el mapa, y dónde queda en pantalla el centro de cada uno. */
+  mapBoardSpots(): { id: MapBoard['id']; x: number; y: number; screen: Vec }[] {
+    return (this.mapBoards ?? []).map((b) => {
+      const foot = this.worldToScreen(b);
+      return { id: b.id, x: b.x, y: b.y, screen: { x: foot.x, y: foot.y - b.height * 0.6 * this.cameras.main.zoomX } };
+    });
+  }
+
+  /** Abre las hojas de un cartel. Ella se queda donde esté (montada, sigue montada) y al cerrar no sale ningún aviso ni anuncio. */
+  openSign(sign: SignRef): void {
+    if (this.scene.isActive('Sign') || this.busyRiding()) return;
+    this.cancelFeedTarget();
+    this.stopWalking();
+    this.scene.pause();
+    this.scene.launch('Sign', { sign } satisfies SignSceneData);
+  }
+
+  /** Para pruebas: el centro de un cartel en pantalla. */
+  signScreenPos(kind: SignRef['kind'], id: string): Vec | null {
+    const sign = this.signs.find((s) => s.ref.kind === kind && s.ref.id === id);
+    if (!sign) return null;
+    const foot = this.worldToScreen(sign);
+    return { x: foot.x, y: foot.y - sign.height * 0.6 * this.cameras.main.zoomX };
+  }
+
+  /** Recintos con algo recién comprado que aún no se ha ido a ver: parpadean en el mapa. */
+  newPens(): PenId[] {
+    return this.news.list();
+  }
+
+  /** Al salir de la tienda con animales nuevos, el mapa se abre solo, si no hay otra ventana. */
+  private showBought(): void {
+    if (!this.showNews) return;
+    this.showNews = false;
+    if (this.scene.isActive() && !this.tutorialRunning() && !this.scene.isActive('AdOffer') && !this.scene.isActive('PollNotice')) this.openPlan(true);
   }
 
   /** Dónde está la cuidadora (px del mundo) y, si va montada, el aspecto del caballo: para el mapa del zoo. */
@@ -994,6 +1334,9 @@ export class WorldScene extends Phaser.Scene {
   private stopWalking(): void {
     this.route = [];
     this.marker.setVisible(false);
+    this.runs = false;
+    this.stick.reset();
+    this.standStill();
   }
 
   /** Pone el mundo al día con el estado: recintos recién abiertos, animales nuevos y por dónde se anda. */
@@ -1001,7 +1344,8 @@ export class WorldScene extends Phaser.Scene {
     const state = getSession().state;
     this.pens.release();
     this.pens.syncUnlocks(state);
-    this.grid = withPenInteriors(this.pathGrid, this.pens.openSpaces(state), TILE_SIZE);
+    this.layGrids(state);
+    this.stepOut();
     this.syncVisitors(state);
     this.shop?.sync(state);
     this.clinic?.sync(state);
@@ -1010,10 +1354,30 @@ export class WorldScene extends Phaser.Scene {
     this.syncPet();
   }
 
-  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean; ride?: string; go?: PlanPlace | null; tile?: Point | null }): void {
+  /** Por dónde se anda con lo que hay comprado: la puerta de un recinto cerrado no se pisa. */
+  private layGrids(state: GameState): void {
+    this.pathGrid = withLockedGates(this.paths, this.pens.lockedRects(state), TILE_SIZE);
+    this.grid = withPenInteriors(this.pathGrid, this.pens.openSpaces(state), TILE_SIZE);
+  }
+
+  /** Si se ha quedado donde ya no se pisa (la puerta o el interior de un recinto cerrado), sale a lo más cercano: desde ahí no encontraría camino. */
+  private stepOut(): void {
+    const at = worldToTile(this.keeper, TILE_SIZE);
+    if (isWalkable(this.grid, at.x, at.y)) return;
+    const pen = this.pens.penAt(this.keeper);
+    const out = (pen && this.gateApproachTile(pen)) ?? nearestStand(this.grid, at);
+    if (!out) return;
+    const to = tileCenter(out, TILE_SIZE);
+    this.stopWalking();
+    this.keeper.moveTo(to.x, to.y);
+    this.keeper.stop();
+  }
+
+  private onResume(_sys: Phaser.Scenes.Systems, data?: { from?: string; clinic?: boolean; ride?: string; go?: PlanPlace | null; tile?: Point | null; bought?: PenId[] }): void {
     if (data?.from === 'shop') this.leaveShop();
     if (data?.from === 'clinic') this.leaveClinic();
     if (data?.from === 'aquarium') this.leaveAquarium();
+    this.staff?.settle();
     this.refresh();
     this.remount();
     // Lo visto en el tablón apaga la estrellita.
@@ -1028,6 +1392,8 @@ export class WorldScene extends Phaser.Scene {
       if (data.go) this.walkToPlace(data.go, data.tile);
       return;
     }
+    // De mirar un cartel se vuelve sin más: no es una pausa.
+    if (data?.from === 'sign') return;
     if (data?.clinic) {
       // Desde la cruz de un animal malito: a la clínica, sin anuncios ni avisos por medio.
       this.walkToClinic();
@@ -1038,9 +1404,22 @@ export class WorldScene extends Phaser.Scene {
     if (data?.from === 'shop') {
       this.lessonOffers = 'shop';
       this.lessonOfferWaiting = false;
+      // Solo con los menús nuevos: en los de siempre no se abre nada.
+      if (newLook() && data.bought?.length) {
+        this.news.add(data.bought);
+        this.showNews = true;
+      }
     }
     if (this.lessonOffersPending()) {
-      this.time.delayedCall(AD_OFFER_MS, () => this.maybeLessonOffer());
+      this.time.delayedCall(AD_OFFER_MS, () => {
+        // Si al final no sale, el mapa con lo comprado sale ahora o ya no: más tarde, a destiempo, no.
+        if (!this.maybeLessonOffer()) this.showBought();
+      });
+      return;
+    }
+    if (this.showNews) {
+      // Sin anuncio en esta salida.
+      this.time.delayedCall(AD_OFFER_MS, () => this.showBought());
       return;
     }
     // Una pausa natural: se vuelve de dar de comer o de la tienda. De Ajustes, del libro o de «¿Salir?», no.
@@ -1225,7 +1604,8 @@ export class WorldScene extends Phaser.Scene {
   /** Luna aparece junto a la cuidadora en cuanto se ha comprado. */
   private syncPet(): void {
     if (this.pet || !getSession().state.luna) return;
-    this.pet = createPet(this, 'luna', this.keeper.x + 12, this.keeper.y);
+    this.pet = new Luna(this, this.keeper.x + 12, this.keeper.y);
+    this.pet.cheer();
     this.petTrail = [];
   }
 
@@ -1234,8 +1614,12 @@ export class WorldScene extends Phaser.Scene {
     if (!this.pet) return;
     const keeper = this.keeperPosition();
     const tile = worldToTile(keeper, TILE_SIZE);
-    this.petTrail = recordTrail(this.petTrail, keeper, isWalkable(this.pathGrid, tile.x, tile.y));
-    const step = followTrail({ x: this.pet.x, y: this.pet.y }, this.petTrail, delta, (PET_SPEED * this.keeperSpeed()) / KEEPER_SPEED);
+    const outside = isWalkable(this.pathGrid, tile.x, tile.y);
+    this.pet.waiting = !outside;
+    this.pet.lead = this.keeperSpeed();
+    this.petTrail = recordTrail(this.petTrail, keeper, outside);
+    const step = followTrail({ x: this.pet.x, y: this.pet.y }, this.petTrail, delta, this.petSpeed, ratioOf(this));
+    this.petSpeed = petPace(this.petSpeed, this.keeperSpeed(), step.moving, PET_SPEED);
     this.petTrail = step.trail;
     if (step.pos.x !== this.pet.x || step.pos.y !== this.pet.y) this.pet.moveTo(step.pos.x, step.pos.y);
     // Pegada a la cuidadora avanza a tirones (un fotograma sí y otro no): pararla en cada uno cortaba la animación de las patas.
@@ -1271,6 +1655,11 @@ export class WorldScene extends Phaser.Scene {
     return above;
   }
 
+  /** Para pruebas: el dibujo que se ve de Luna. */
+  luna3d(): string | null {
+    return this.pet && frame3d(this.pet.object);
+  }
+
   /** Para pruebas: dónde está Luna en el mapa. */
   petPosition(): Vec | null {
     return this.pet ? { x: this.pet.x, y: this.pet.y } : null;
@@ -1302,8 +1691,9 @@ export class WorldScene extends Phaser.Scene {
     if (!spots) return null;
     const at = tileCenter(spots.saddle, TILE_SIZE);
     // El tronco apoya las patas en el borde de abajo de su casilla.
-    const image = saddleStandImage(this, at.x, at.y + TILE_SIZE / 2).setOrigin(0.5, 1);
-    return image.setDepth(depthForY(at.y + TILE_SIZE / 2)).setVisible(this.saddleReady());
+    const foot = at.y + TILE_SIZE / 2;
+    const image = parkPiece(this, 'silla_caballete', at.x, foot) ?? standUp(saddleStandImage(this, at.x, foot)).setOrigin(0.5, 1);
+    return image.setDepth(depthForY(foot)).setVisible(this.saddleReady());
   }
 
   /** Con el establo y algún caballo sano. Malitos todos, no hay silla, como en la pantalla de su comida. */
@@ -1348,18 +1738,26 @@ export class WorldScene extends Phaser.Scene {
   fenceSaddleScreenPos(): Vec | null {
     if (!this.fenceSaddle?.visible) return null;
     const c = this.fenceSaddle.getCenter();
-    return this.worldToScreen({ x: c.x ?? this.fenceSaddle.x, y: c.y ?? this.fenceSaddle.y });
+    // El centro, contado hacia arriba desde sus patas.
+    const foot = this.fenceSaddle.y;
+    return this.worldToScreen({ x: c.x ?? this.fenceSaddle.x, y: foot + ((c.y ?? foot) - foot) / ratioOf(this) });
   }
 
-  /** Velocidad de la cuidadora: andando, montada (1,6 ×) o de vuelta al establo al galope. */
+  /** Velocidad de la cuidadora: a pie (andando o corriendo), al trote en 3D o, con el dibujo de siempre, montada (1,6 ×) o de vuelta al establo al galope. */
   keeperSpeed(): number {
-    if (!this.ride || this.horseWaiting) return KEEPER_SPEED;
+    if (!this.ride || this.horseWaiting) return Math.max(KEEPER_SPEED, this.pace);
+    if (this.mounted?.in3d) return TROT_SPEED;
     return KEEPER_SPEED * (this.ride.returning ? RETURN_SPEED : RIDE_SPEED);
   }
 
   /** El caballo se acerca, ella se sube o vuelve al establo: no atiende a toques ni botones. */
   private busyRiding(): boolean {
     return this.mounting || (this.ride?.returning ?? false);
+  }
+
+  /** Los dibujos de montar tardan demasiado: ya puede irse a otro sitio. */
+  private tiredOfWaiting(): boolean {
+    return this.mounting && this.sheetsSince !== null && this.time.now - this.sheetsSince >= SHEETS_PATIENCE_MS;
   }
 
   private onStep(_time: number, delta: number): void {
@@ -1394,7 +1792,7 @@ export class WorldScene extends Phaser.Scene {
     this.cancelFeedTarget();
     this.ride = startRide(residentId, via);
     bus.emit('ride-started', { residentId, via });
-    const mount = new Mount(this, this.onFoot, look, from.x, from.y, false, mountedPiece(look));
+    const mount = new Mount(this, this.onFoot, look, from.x, from.y, false, mountedPiece(look), 'cuidadora');
     this.mounted = mount;
     this.mounting = true;
     // El caballo llega justo donde está ella (por donde se anda) y se sube de un salto.
@@ -1410,9 +1808,20 @@ export class WorldScene extends Phaser.Scene {
         mount.stop();
         this.keeper = mount;
         this.cameras.main.startFollow(mount.object, true);
-        mount.hop(() => {
-          this.mounting = false;
-        });
+        this.sheetsSince = this.time.now;
+        mount.prepared(
+          () => {
+            if (this.mounted !== mount) return;
+            this.sheetsSince = null;
+            mount.hop(() => {
+              this.mounting = false;
+            });
+          },
+          // Sin sus dibujos no hay paseo: el caballo se vuelve al establo y ella sigue a pie.
+          () => {
+            if (this.mounted === mount) this.sendHorseHome('boton');
+          },
+        );
       },
     });
     return true;
@@ -1455,6 +1864,7 @@ export class WorldScene extends Phaser.Scene {
     this.ride = null;
     this.mounted = null;
     this.mounting = false;
+    this.sheetsSince = null;
     this.horseWaiting = false;
     this.wentIn = false;
     if (!mount || !ride) return;
@@ -1560,9 +1970,29 @@ export class WorldScene extends Phaser.Scene {
     return this.pens.horsesIn(HORSE_PEN).map((h) => h.id);
   }
 
+  /** Delante de algo grande que ver (la cascada), la cámara se aleja y sube para que quepa entero; al irse, vuelve. */
+  private lookAround(): void {
+    if (this.lookouts.length === 0) return;
+    const { width, height } = this.scale;
+    const ratio = groundRatio(window.location.search, import.meta.env.DEV);
+    const at = this.keeperPosition();
+    const camera = this.cameras.main;
+    for (const spot of this.lookouts) {
+      const view = lookoutView(at, spot, { width, height }, computeZoom(width, height), ratio);
+      if (!view) continue;
+      this.looking = true;
+      camera.setZoom(view.zoom, view.zoom * ratio).setFollowOffset(at.x - view.x, at.y - view.y);
+      return;
+    }
+    if (!this.looking) return;
+    this.looking = false;
+    camera.setFollowOffset(0, 0);
+    this.applyZoom();
+  }
+
   private applyZoom(): void {
     const zoom = computeZoom(this.scale.width, this.scale.height);
-    this.cameras.main.setZoom(zoom);
+    this.cameras.main.setZoom(zoom, zoom * groundRatio(window.location.search, import.meta.env.DEV));
     this.pens?.setZoom(zoom);
   }
 }

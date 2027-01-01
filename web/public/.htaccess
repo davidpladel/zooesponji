@@ -7,7 +7,12 @@ ErrorDocument 404 /pagina.php?p=404
   RewriteCond %{HTTP_HOST} ^zooesponji\.com$ [NC]
   RewriteRule ^(.*)$ https://www.zooesponji.com/$1 [R=301,L]
   # Ediciones viejas del kit de prensa: sus enlaces llevan a la edición actual (mismos nombres de fichero)
-  RewriteRule ^assets/prensa/(20261102b|20261116|20261126)/(.*)$ /assets/prensa/20261216/$2 [R=301,L]
+  # Las capturas que ya no están (tienda y panteras) llevan a las que ocupan su sitio.
+  RewriteRule ^assets/prensa/(20261102b?|20261116|20261126|20261216)/capturas/captura-4-tienda\.png$ /assets/prensa/20261231/capturas/captura-4-acuario.png [R=301,L]
+  RewriteRule ^assets/prensa/(20261102b?|20261116|20261126|20261216)/capturas/captura-6-panteras\.png$ /assets/prensa/20261231/capturas/captura-6-caballo.png [R=301,L]
+  RewriteRule ^assets/prensa/(20261102b?|20261116|20261126|20261216)/miniaturas/tienda\.webp$ /assets/prensa/20261231/miniaturas/acuario.webp [R=301,L]
+  RewriteRule ^assets/prensa/(20261102b?|20261116|20261126|20261216)/miniaturas/panteras\.webp$ /assets/prensa/20261231/miniaturas/caballo.webp [R=301,L]
+  RewriteRule ^assets/prensa/(20261102b?|20261116|20261126|20261216)/(.*)$ /assets/prensa/20261231/$2 [R=301,L]
   RewriteRule ^$ pagina.php?p=inicio [QSA,L]
   RewriteRule ^en/?$ pagina.php?p=home [QSA,L]
   RewriteRule ^ideas/?$ pagina.php?p=ideas [QSA,L]

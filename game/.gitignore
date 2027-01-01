@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-prueba/
 test-results/
 informe-pruebas/
 playwright-report/

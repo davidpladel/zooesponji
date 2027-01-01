@@ -7,14 +7,14 @@ from urllib.parse import urlencode
 ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
 DATA = json.loads((HERE / 'dossiers.json').read_text(encoding='utf-8'))
-STAMP = '20261216'
+STAMP = '20261231'
 REL = '/assets/prensa/' + STAMP
 OUT = ROOT / 'public' / REL.lstrip('/')
 SITE = 'https://www.zooesponji.com'
 PLAY = 'https://play.google.com/store/apps/details?id=com.davidpladel.zooesponji'
 # Public contact name for press; the family credit lives in dossiers.json ('facts').
 CONTACT = 'David Plaza'
-TRAILERS = ['https://www.youtube.com/watch?v=JdYJmbETObk', 'https://www.youtube.com/watch?v=OtgodN0wrYg']
+TRAILERS = ['https://www.youtube.com/watch?v=TxFz4Cs5vOc', 'https://www.youtube.com/watch?v=GsmIjAyp5tA']
 
 def urls(lang):
     def track(url, content):
@@ -113,16 +113,16 @@ def pages():
         download='Descargar' if es else 'Download'
         cards=''
         # Same file names as earlier editions, so the redirect of old folders lands on a picture of the same thing.
-        for name,filename,label in [('comer','captura-2-comer.png','Dar de comer' if es else 'Feeding time'),('banar','captura-3-banar.png','El baño' if es else 'Bath time'),('leones','captura-1-leones.png','Leones' if es else 'Lions'),('panteras','captura-6-panteras.png','Panteras' if es else 'Panthers'),('tienda','captura-4-tienda.png','La tienda' if es else 'The shop'),('libro','captura-5-libro.png','El libro' if es else 'The book')]:
+        for name,filename,label in [('comer','captura-2-comer.png','Dar de comer' if es else 'Feeding time'),('banar','captura-3-banar.png','El baño' if es else 'Bath time'),('leones','captura-1-leones.png','Leones' if es else 'Lions'),('caballo','captura-6-caballo.png','A caballo' if es else 'Riding a horse'),('acuario','captura-4-acuario.png','El acuario' if es else 'The aquarium'),('libro','captura-5-libro.png','El libro' if es else 'The book')]:
             cards+=f'<figure class="funcion"><a href="{REL}/capturas/{filename}" download><img src="{REL}/miniaturas/{name}.webp" alt="{label}" width="960" height="540" loading="lazy"></a><figcaption><h3>{label}</h3><a href="{REL}/capturas/{filename}" download>{download} PNG · 1920 × 1080</a></figcaption></figure>'
         languageLinks=''.join(f'<li><a href="{REL}/zoo-esponji-press-{code}.pdf" download hreflang="{code}"><span lang="{code}" dir="auto">{item["name"]}</span> <small>PDF · 2 '+('páginas' if es else 'pages')+f' · {round((OUT/f"zoo-esponji-press-{code}.pdf").stat().st_size/1024)} KB</small></a></li>' for code,item in DATA.items())
         story='<h2>'+d['storyTitle']+'</h2>'+paras(d['story'])+'<h3>'+d['aiTitle']+'</h3>'+paras(d['ai'])
         anchors=[('historia' if es else 'story','La historia' if es else 'The story'),('ficha' if es else 'facts','Ficha' if es else 'Facts'),('materiales' if es else 'assets','Materiales' if es else 'Assets'),('contacto' if es else 'contact','Contacto' if es else 'Contact')]
         body=f'''<body>
 <a class="saltar" href="#contenido">{'Saltar al contenido' if es else 'Skip to content'}</a>
-<header class="cabecera-texto"><div class="envoltura"><a class="marca" href="{'/' if es else '/en'}"><img src="/assets/img/icono-192.png" alt="" width="40" height="40">Zoo Esponji</a><nav class="idiomas" aria-label="{'Idioma' if es else 'Language'}"><a href="/prensa" lang="es" {'aria-current="page"' if es else ''}>ES</a><a href="/press" lang="en" {'' if es else 'aria-current="page"'}>EN</a></nav></div></header>
+<header class="cabecera-texto"><div class="envoltura"><a class="marca" href="{'/' if es else '/en'}"><img src="/assets/img/logo-192.png" alt="" width="40" height="40">Zoo Esponji</a><nav class="idiomas" aria-label="{'Idioma' if es else 'Language'}"><a href="/prensa" lang="es" {'aria-current="page"' if es else ''}>ES</a><a href="/press" lang="en" {'' if es else 'aria-current="page"'}>EN</a></nav></div></header>
 <main id="contenido">
-<section class="prensa-hero"><div class="envoltura prensa-intro"><div><p class="prensa-etiqueta">{'Para medios y creadores' if es else 'For media and creators'}</p><h1>{d['kit']}</h1><p class="prensa-lema">{d['tagline']}</p><p>{d['intro']}</p><div class="prensa-acciones"><a class="boton" href="{pdf}" download>{download} PDF</a><a class="prensa-secundario" href="#materiales" >{'Ver imágenes y vídeos' if es else 'Browse images and videos'}</a></div></div><figure class="prensa-destacada"><img src="{REL}/miniaturas/comer.webp" alt="{'Tembo, el elefante, encantado con su comida' if es else 'Tembo the elephant loving his food'}" width="960" height="540"><figcaption>Android · PEGI 3 · 21 {'idiomas y variantes' if es else 'languages and variants'}</figcaption></figure></div></section>
+<section class="prensa-hero"><div class="envoltura prensa-intro"><div><p class="prensa-etiqueta">{'Para medios y creadores' if es else 'For media and creators'}</p><h1>{d['kit']}</h1><p class="prensa-lema">{d['tagline']}</p><p>{d['intro']}</p><div class="prensa-acciones"><a class="boton" href="{pdf}" download>{download} PDF</a><a class="prensa-secundario" href="#materiales" >{'Ver imágenes y vídeos' if es else 'Browse images and videos'}</a></div></div><figure class="prensa-destacada"><img src="{REL}/miniaturas/comer.webp" alt="{'Lola, la jirafa, encantada con su plátano' if es else 'Lola the giraffe loving her banana'}" width="960" height="540"><figcaption>Android · PEGI 3 · 21 {'idiomas y variantes' if es else 'languages and variants'}</figcaption></figure></div></section>
 <nav class="prensa-nav envoltura" aria-label="{'En esta página' if es else 'On this page'}">{''.join('<a href="#'+i+'">'+label+'</a>' for i,label in anchors)}</nav>
 <div class="envoltura prensa-columnas"><section id="{anchors[0][0]}">{story}</section><aside id="{anchors[1][0]}" class="prensa-ficha"><h2>{d['factsTitle']}</h2><ul>{''.join('<li>'+e(x)+'</li>' for x in d['facts'])}</ul><a class="boton" href="{e(PLAY)}">Google Play</a></aside></div>
 <section class="envoltura prensa-bloque"><h2>{d['playTitle']}</h2>{paras(d['play'])}<h3>{d['privacyTitle']}</h3>{paras(d['privacy'])}<a href="{'/privacidad' if es else '/privacy'}">{d['links'][2]}</a></section>

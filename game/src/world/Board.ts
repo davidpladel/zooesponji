@@ -2,26 +2,27 @@ import * as Phaser from 'phaser';
 import { TILE_SIZE } from '../config';
 import { depthForY } from '../core/depth';
 import type { Vec } from '../core/movement';
-import type { Point } from '../core/pathfinding';
-import { isBoardTile, type BoardInfo } from '../core/tiledmap';
+import { boardTouched } from '../core/boardZone';
+import type { BoardInfo } from '../core/tiledmap';
 import { t } from '../data/strings';
 import { getCommunity } from '../systems/community';
-
-const LABEL_STYLE = { fontFamily: 'sans-serif', fontSize: '9px', color: '#ffffff', stroke: '#000000', strokeThickness: 2 };
-/** Alrededor del tablón, un toque cuenta como tocarlo (px de mundo). */
-const HIT = 14;
+import { besideStanding } from '../core/vista';
+import { parkPiece } from './Park3d';
+import { ratioOf, standUp } from './standing';
+import { WORLD_RES, cosa, type Cosa } from '../ui/cosas';
+import { placeLabel } from '../ui/theme';
 
 /**
- * El tablón de anuncios de la plaza: se abre al pisar la casilla de delante, como la puerta de la tienda.
+ * El tablón de anuncios de la plaza: se abre solo al tocarlo (David, 2026-12-28), no al pasar ni al pararse delante.
  * Brilla una estrellita cuando hay algo sin ver. Los nombres de quién tuvo cada idea solo se ven en el tablón.
  * Sin tablón configurado no se ve nada.
  */
 export class Board {
   private readonly group: Phaser.GameObjects.Container;
-  private readonly star: Phaser.GameObjects.Text;
+  private readonly star: Cosa;
   private readonly starTween: Phaser.Tweens.Tween;
-  private atBoard = false;
-  private readonly center: Vec;
+  /** Donde pisa. */
+  private readonly foot: Vec;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -29,7 +30,18 @@ export class Board {
   ) {
     const x = info.standTile.x * TILE_SIZE + TILE_SIZE / 2;
     const base = (info.standTile.y + 1) * TILE_SIZE;
-    this.center = { x, y: base - 10 };
+    this.foot = { x, y: base };
+    const art = this.paint(scene);
+    const label = scene.add.text(0, -30, t('board.label'), placeLabel()).setOrigin(0.5).setResolution(4);
+    this.star = cosa(scene, 'estrella', 14, -30, 11, { res: WORLD_RES });
+    this.group = standUp(scene.add.container(x, base, [art, label, this.star])).setDepth(depthForY(base));
+    this.starTween = scene.tweens.add({ targets: this.star, scale: this.star.scale * 1.4, alpha: 0.5, duration: 600, yoyo: true, repeat: -1 });
+    this.sync();
+  }
+
+  private paint(scene: Phaser.Scene): Phaser.GameObjects.Graphics | Phaser.GameObjects.Image {
+    const front = parkPiece(scene, 'tablon', 0, 0);
+    if (front) return front;
     const art = scene.add.graphics();
     // Dos postes y un tablero de madera con dos papeles clavados.
     art.fillStyle(0x6b4423).fillRect(-9, -6, 3, 6).fillRect(6, -6, 3, 6);
@@ -38,11 +50,7 @@ export class Board {
     art.fillStyle(0xfff6d8).fillRect(-9, -19, 8, 10);
     art.fillStyle(0xd8f0ff).fillRect(1, -18, 8, 9);
     art.fillStyle(0xe03c31).fillCircle(-5, -19, 1).fillCircle(5, -18, 1);
-    const label = scene.add.text(0, -30, t('board.label'), LABEL_STYLE).setOrigin(0.5).setResolution(4);
-    this.star = scene.add.text(14, -30, '⭐', { fontSize: '10px' }).setOrigin(0.5).setResolution(4);
-    this.group = scene.add.container(x, base, [art, label, this.star]).setDepth(depthForY(base));
-    this.starTween = scene.tweens.add({ targets: this.star, scale: 1.4, alpha: 0.5, duration: 600, yoyo: true, repeat: -1 });
-    this.sync();
+    return art;
   }
 
   get visible(): boolean {
@@ -60,20 +68,9 @@ export class Board {
     else this.starTween.pause();
   }
 
-  /** `true` solo al llegar a la casilla de delante; no se repite hasta salir de ella. */
-  onKeeperTile(tile: Point): boolean {
-    if (!this.visible || !isBoardTile(this.info, tile)) {
-      this.atBoard = false;
-      return false;
-    }
-    if (this.atBoard) return false;
-    this.atBoard = true;
-    return true;
-  }
-
   /** ¿El toque ha caído sobre el tablón? */
   hit(world: Vec): boolean {
-    return this.visible && Math.abs(world.x - this.center.x) <= HIT && Math.abs(world.y - this.center.y) <= HIT;
+    return this.visible && boardTouched(besideStanding(world, this.foot.y, ratioOf(this.scene)), this.foot, this.scene.cameras.main.zoomX);
   }
 
   sparkling(): boolean {

@@ -5,9 +5,13 @@ import type { Facing } from '../core/facing';
 import { findPathOrNearest, isWalkable, type WalkGrid } from '../core/pathfinding';
 import { sfx } from '../systems/audio';
 import { createKeeper, type Walker } from './Actors';
+import { newLook } from '../ui/look';
+import { KEEPER_STANDS, canDressKeeper, dressKeeper } from './Cuidadora3d';
 import type { ShopInterior } from './ShopInterior';
 
 const T = 16;
+/** Lo que mide la cuidadora en 3D dentro de una sala (px de la sala). */
+const KEEPER_TALL = 38;
 /** Cada cuánto suena un paso mientras anda (ms). */
 const STEP_MS = 270;
 
@@ -35,8 +39,11 @@ export class ShopKeeperWalker {
     const screen = interior.screen(start);
     // Un pelín por delante de lo que tiene la misma Y (la peana, el mostrador).
     this.walker = createKeeper(scene, screen.x, screen.y, (y) => (y - offsetY) / scale + 0.5);
-    // Igual de grande que el tendero.
-    this.walker.object.setScale(Math.round(scale * 1.6));
+    if (newLook() && canDressKeeper(scene)) {
+      // En 3D: algo más baja que el tendero.
+      this.walker.object.setScale((scale * KEEPER_TALL) / KEEPER_STANDS);
+      dressKeeper(scene, this.walker.object);
+    } else this.walker.object.setScale(Math.round(scale * 1.6)); // Igual de grande que el tendero.
   }
 
   get feet(): Vec {

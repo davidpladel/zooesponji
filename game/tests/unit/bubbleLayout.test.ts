@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { overlaps, placeClear, placeClearAll, type Rect } from '../../src/core/bubbleLayout';
+import { firstFree, overlaps, placeClear, placeClearAll, type Rect } from '../../src/core/bubbleLayout';
 
 const inside = (r: Rect, b: { width: number; height: number; minY: number }) =>
   r.x - r.w / 2 >= 0 && r.x + r.w / 2 <= b.width && r.y - r.h / 2 >= b.minY && r.y + r.h / 2 <= b.height;
@@ -53,5 +53,28 @@ describe('placeClearAll: el aviso de página nueva esquiva el botón de comprar 
     expect(overlaps(placed, buy)).toBe(false);
     expect(overlaps(placed, keeper)).toBe(false);
     expect(inside(placed, low)).toBe(true);
+  });
+});
+
+describe('firstFree: el globo del tendero no tapa a los animales de detrás', () => {
+  // La tienda a 568×320 con los elefantes en las dos primeras peanas de detrás, y la ✕ arriba a la derecha.
+  const bounds = { width: 568, height: 320, minY: 4 };
+  const elephants = [{ x: 251, y: 122, w: 73, h: 80 }, { x: 342, y: 122, w: 73, h: 80 }];
+  const close = { x: 520, y: 48, w: 64, h: 64 };
+  const beside = { x: 190, y: 90, w: 156, h: 49 };
+  const raised = [{ x: 204, y: 41, w: 156, h: 70 }, { x: 235, y: 31, w: 218, h: 50 }];
+
+  it('se queda en su sitio de siempre si no tapa a nadie', () => {
+    expect(firstFree([beside, ...raised], [close], bounds)).toEqual(beside);
+  });
+
+  it('si taparía a un animal, el primero de los de arriba que queda libre', () => {
+    expect(firstFree([beside, ...raised], [...elephants, close], bounds)).toEqual(raised[0]);
+    expect(firstFree([beside, { ...raised[0]!, h: 90, y: 51 }, raised[1]!], [...elephants, close], bounds)).toEqual(raised[1]);
+  });
+
+  it('null si no queda ninguno: tapados o fuera de la pantalla', () => {
+    expect(firstFree([beside], elephants, bounds)).toBeNull();
+    expect(firstFree([{ x: 500, y: 31, w: 218, h: 50 }], [], bounds)).toBeNull();
   });
 });

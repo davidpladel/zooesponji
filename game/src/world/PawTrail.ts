@@ -2,7 +2,10 @@ import type * as Phaser from 'phaser';
 import { PAW } from '../core/guideArt';
 import type { Point } from '../core/pathfinding';
 import { pawRows, pawSteps, type PawFacing } from '../core/pawTrail';
+import { WORLD_RES, cosaTexture } from '../ui/cosas';
+import { newLook } from '../ui/look';
 import { pixelTexture } from '../ui/pixelArt';
+import { layFlat } from './standing';
 
 /** Encima del suelo y las vallas, por debajo de personas y animales. */
 const DEPTH = 3;
@@ -10,9 +13,19 @@ const DEPTH = 3;
 const STEP_MS = 110;
 /** Px que se aparta cada huella del centro de la casilla. */
 const SIDE_PX = 3;
+/** Las de siempre, algo transparentes; las nuevas, no: tienen que destacar en la tierra, la hierba y la arena. */
 const ALPHA = 0.85;
 
-const textureOf = (scene: Phaser.Scene, facing: PawFacing): string => pixelTexture(scene, `guide-paw-${facing}`, pawRows(PAW, facing));
+/** Lo que mide una huella (px de mapa) y hacia dónde se gira la nueva, que está dibujada mirando arriba. */
+const PAW_SIZE = 13;
+const PAW_ANGLE: Readonly<Record<PawFacing, number>> = { up: 0, right: 90, down: 180, left: -90 };
+
+function pawPrint(scene: Phaser.Scene, x: number, y: number, facing: PawFacing): Phaser.GameObjects.Image {
+  // La coral con borde marrón, la misma del bocadillo: la crema casi no se veía en el camino (David, 2026-12-29).
+  const drawn = cosaTexture(scene, 'huella_color', PAW_SIZE * WORLD_RES);
+  if (drawn) return scene.add.image(x, y, drawn).setScale(1 / WORLD_RES).setAngle(PAW_ANGLE[facing]);
+  return scene.add.image(x, y, pixelTexture(scene, `guide-paw-${facing}`, pawRows(PAW, facing)));
+}
 
 /**
  * Huellas de Luna por el camino de verdad (el mismo que andaría la cuidadora) hasta la puerta de la tienda.
@@ -48,24 +61,26 @@ export class PawTrail {
       const horizontal = step.facing === 'left' || step.facing === 'right';
       const x = step.tile.x * t + t / 2 + (horizontal ? 0 : step.side * SIDE_PX);
       const y = step.tile.y * t + t / 2 + (horizontal ? step.side * SIDE_PX : 0);
-      const print = this.scene.add.image(Math.round(x), Math.round(y), textureOf(this.scene, step.facing)).setDepth(DEPTH).setAlpha(0);
+      const print = layFlat(pawPrint(this.scene, Math.round(x), Math.round(y), step.facing)).setDepth(DEPTH).setAlpha(0);
+      const alpha = newLook() ? 1 : ALPHA;
       print.setData('tile', step.tile);
-      this.scene.tweens.add({ targets: print, alpha: ALPHA, duration: 200, delay: i * STEP_MS });
+      this.scene.tweens.add({ targets: print, alpha, duration: 200, delay: i * STEP_MS });
       this.prints.push(print);
     });
     this.timer = this.scene.time.delayedCall(lifeMs, () => this.fadeOut());
   }
 
-  /** La cuidadora pisa la casilla: la huella de ahí ya ha servido y se apaga. */
+  /** La cuidadora pisa la casilla: la huella de ahí ya ha servido y se apaga, con las que se haya saltado. */
   stepOn(tile: Point): void {
     const i = this.prints.findIndex((p) => {
       const at = p.getData('tile') as Point;
       return at.x === tile.x && at.y === tile.y;
     });
     if (i < 0) return;
-    const [print] = this.prints.splice(i, 1);
-    this.scene.tweens.killTweensOf(print!);
-    this.scene.tweens.add({ targets: print, alpha: 0, duration: 300, onComplete: () => print!.destroy() });
+    for (const print of this.prints.splice(0, i + 1)) {
+      this.scene.tweens.killTweensOf(print);
+      this.scene.tweens.add({ targets: print, alpha: 0, duration: 300, onComplete: () => print.destroy() });
+    }
     if (this.prints.length === 0) {
       this.timer?.remove();
       this.timer = null;

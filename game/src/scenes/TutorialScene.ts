@@ -23,10 +23,11 @@ import {
 import { findResident } from '../data/pens';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
-import { edgeHint } from '../core/guideArt';
-import { addHand } from '../ui/hand';
+import { dodgeHudCorner, edgeHint } from '../core/guideArt';
+import { addHand, pressHand } from '../ui/hand';
 import { addIcon } from '../ui/icons';
-import { addShopBubble, pawTexture, setBubbleTail } from '../ui/pixelArt';
+import { cosa } from '../ui/cosas';
+import { addShopBubble, setBubbleTail } from '../ui/pixelArt';
 import { addEmoji } from '../ui/text';
 import { HUD_CLINIC, HUD_COIN, HUD_SHOP, addCloseBadge } from '../ui/widgets';
 import type { CleanScene } from './CleanScene';
@@ -56,6 +57,12 @@ const TRAIL_AGAIN_MS = 3000;
  * aún no se vea), para no taparlo (David, 2026-11-10). Arriba a la derecha no: ahí está la ✕ de la tienda y la clínica.
  */
 export const CLOSE_AT: Vec = { x: HUD_CLINIC.x, y: HUD_CLINIC.y + (HUD_CLINIC.y - HUD_SHOP.y) - 10 };
+
+/** En pantalla baja sube un poco: cabe justa entre el botón de la clínica y el engranaje. */
+export const closeY = (height: number): number => Phaser.Math.Clamp(height - 96, CLOSE_AT.y - 10, CLOSE_AT.y);
+
+/** Una huella más cerca que esto de la ✕ no se señala: el niño la tocaría y cerraría el tutorial. */
+const CLOSE_CLEAR = 44;
 
 /**
  * Desde dónde se abre (el aviso o el botón Aprender del menú, para Matomo) y qué lecciones hace, seguidas y sin
@@ -126,17 +133,16 @@ export class TutorialScene extends Phaser.Scene {
 
   create(): void {
     this.ring = this.add.circle(0, 0, 20, 0xffffff, 0).setStrokeStyle(4, 0xffffff, 0.9).setVisible(false);
-    this.bubble = addShopBubble(this, BUBBLE_SCALE, 'up', pawTexture(this)).setVisible(false);
-    (this.bubble.list[1] as Phaser.GameObjects.Image).setTint(0x8d5a3b);
+    this.bubble = addShopBubble(this, BUBBLE_SCALE, 'up', 'huella').setVisible(false);
     this.hand = addHand(this).setVisible(false);
     this.handScale = this.hand.scaleX;
     // Junto al engranaje: el joystick existe, y se enciende ahí (paso de moverse).
     const stick = addIcon(this, 0, 0, 'joystick', 40);
-    const toGear = addEmoji(this, -46, 0, '⬅️', 30);
+    const toGear = cosa(this, 'flecha', -46, 0, 32).setAngle(-90);
     this.joystick = this.add.container(0, 0, [toGear, stick]).setVisible(false);
     this.tweens.add({ targets: toGear, x: -54, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     // Debajo de las monedas: arriba en el centro tapaba el título de la ventana de comer.
-    this.closeBadge = addCloseBadge(this, CLOSE_AT.x, CLOSE_AT.y, () => this.finish(), 44);
+    this.closeBadge = addCloseBadge(this, CLOSE_AT.x, closeY(this.scale.height), () => this.finish(), 44);
 
     const offs = [
       bus.on('feed-opened', () => this.on({ type: 'feed-opened' })),
@@ -344,9 +350,11 @@ export class TutorialScene extends Phaser.Scene {
         return { kind: 'tap', at: HUD_COIN, ui: true };
       case 'shop': {
         // Se señala el botón de la tienda: al tocarlo salen las huellas hasta la puerta (y el bocadillo del borde,
-        // si la puerta no se ve, lo pone el HUD).
+        // si la puerta no se ve, lo pone el HUD). Con las huellas puestas, la mano va delante, de huella en huella.
         const hud = this.scene.get<HudScene>('Hud');
-        return world && this.scene.isActive('Hud') && hud.shopButtonVisible() ? { kind: 'tap', at: hud.shopButtonPos(), ui: true } : null;
+        if (!world || !this.scene.isActive('Hud') || !hud.shopButtonVisible()) return null;
+        const free = (at: Vec): boolean => !hud.coversPoint(at.x, at.y) && Math.hypot(at.x - CLOSE_AT.x, at.y - (this.closeBadge?.y ?? CLOSE_AT.y)) > CLOSE_CLEAR;
+        return { kind: 'tap', at: world.shopTrailAhead(free) ?? hud.shopButtonPos(), ui: true };
       }
     }
   }
@@ -442,13 +450,14 @@ export class TutorialScene extends Phaser.Scene {
     this.ring.setVisible(false);
     this.bubble.setVisible(false);
     // Con la comida, la limpieza o la cura abiertas, su ✕ basta: dos ✕ rojas a la vez parecían decir «sal del tutorial».
-    this.closeBadge?.setVisible(!['Feed', 'Clean', 'Cure'].some((key) => this.scene.isActive(key)));
+    this.closeBadge?.setVisible(!['Feed', 'Clean', 'Cure'].some((key) => this.scene.isActive(key))).setY(closeY(this.scale.height));
     if (!g) return;
     if (g.kind === 'tap') {
       let at = g.at;
       if (!g.ui) {
-        const hint = edgeHint(g.at, this.scale.width, this.scale.height, EDGE);
-        if (hint) {
+        const edge = edgeHint(g.at, this.scale.width, this.scale.height, EDGE);
+        if (edge) {
+          const hint = dodgeHudCorner(edge, this.scale.height);
           // Fuera de la pantalla: el bocadillo en el borde, con la colita hacia el sitio, y la mano en él.
           setBubbleTail(this.bubble, hint.side);
           this.bubble.setVisible(true).setPosition(hint.x, hint.y);
@@ -458,6 +467,7 @@ export class TutorialScene extends Phaser.Scene {
       const u = (this.clock % TAP_MS) / TAP_MS;
       // Baja, aprieta (baja un poco más y sale un anillo) y vuelve a subir.
       const lift = u < 0.35 ? (1 - u / 0.35) * 26 : u < 0.6 ? -2 : ((u - 0.6) / 0.4) * 26;
+      pressHand(this.hand, u >= 0.35 && u < 0.6);
       this.hand.setPosition(at.x, at.y + lift).setScale(this.handScale).setAlpha(1);
       if (u >= 0.35) {
         const r = Math.min(1, (u - 0.35) / 0.5);
@@ -473,6 +483,7 @@ export class TutorialScene extends Phaser.Scene {
       const pressed = u >= 0.08 && u <= 0.9;
       const x = g.from.x + (g.to.x - g.from.x) * k + wiggle;
       const y = g.from.y + (g.to.y - g.from.y) * k;
+      pressHand(this.hand, pressed);
       this.hand.setPosition(x, y + (pressed ? 0 : 14)).setScale(this.handScale).setAlpha(u > 0.92 ? 1 - (u - 0.92) / 0.08 : 1);
       return;
     }
@@ -482,6 +493,7 @@ export class TutorialScene extends Phaser.Scene {
     const x = g.from.x + (g.to.x - g.from.x) * k;
     const y = g.from.y + (g.to.y - g.from.y) * k;
     const pressed = u >= 0.15 && u <= 0.85;
+    pressHand(this.hand, pressed);
     this.hand.setPosition(x, y + (pressed ? 0 : 14)).setScale(this.handScale).setAlpha(u > 0.9 ? 1 - (u - 0.9) / 0.1 : 1);
   }
 

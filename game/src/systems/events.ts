@@ -1,12 +1,13 @@
 import type { RideEnd, RideVia } from '../core/riding';
 import type { AdSlot } from '../core/adPacing';
 import type { Settings } from '../core/save';
+import type { SaveTrouble } from '../core/saveKeeper';
 import type { LessonId } from '../core/tutorial';
 import type { UpdateKind } from '../core/updatePolicy';
-import type { Reaction } from '../data/animals';
+import type { AnimalId, Reaction } from '../data/animals';
 import type { FoodId } from '../data/foods';
 import type { PenId } from '../data/pens';
-import type { PlanPlace } from '../core/zooPlan';
+import type { PlanFrom, PlanPlace } from '../core/zooPlan';
 
 type Handler<T> = (payload: T) => void;
 
@@ -86,7 +87,7 @@ export interface GameEvents {
   'pen-near': { penId: PenId; locked: boolean };
   'locked-tap': { penId: PenId };
   /** Botón de la tienda del HUD: qué hizo (sacar las huellas, apagarlas o mandar a la cuidadora andando). */
-  'shop-guide': { mode: 'huellas' | 'apagar' | 'andando' };
+  'shop-guide': { mode: 'huellas' | 'otra-vez' | 'apagar' | 'andando' };
   /** El botón de la clínica (debajo del de la tienda): la cuidadora va andando a ella. */
   'clinic-guide': { mode: 'andando' };
   /** Se pisa la puerta de la clínica sin haberla comprado (sale «La clínica se compra en la tienda»). */
@@ -107,11 +108,22 @@ export interface GameEvents {
   'ride-ended': { reason: RideEnd; minutes: number };
   /** Parque (2.13.0): se toca una ardilla; se toca un pavo real (grano y moneda, o solo la cola). */
   'squirrel-tapped': Record<string, never>;
+  /** Se toca a Luna en el parque (2.14.0): se pone contenta. */
+  'luna-tapped': Record<string, never>;
   'peacock-tapped': { kind: 'grano' | 'cola'; coins: number };
   /** Mapa del zoo (2.13.0): se abre, se toca un sitio (la cuidadora va) o se cierra sin elegir (segundos abierto). */
-  'plan-opened': Record<string, never>;
+  /** `from`: por dónde se abre: el botón o cuál de los tableros del parque. */
+  'plan-opened': { from?: PlanFrom };
   'plan-go': { place: PlanPlace; locked: boolean };
   'plan-closed': { seconds: number };
+  /** El mapa se abre solo al salir de la tienda, con tantos recintos parpadeando, y se toca uno de ellos. */
+  'plan-bought': { pens: number };
+  'plan-bought-go': { penId: PenId };
+  /** Carteles del zoo (2.14.0): se abre uno (`recinto/cabra`, `zona/granja`), se ve la hoja de un animal, el recuento de un tipo, y se cierra. */
+  'sign-opened': { sign: string };
+  'sign-page': { sign: string; residentId: string };
+  'sign-count': { sign: string; species: AnimalId; owned: number };
+  'sign-closed': Record<string, never>;
   /** Una comida tocada sin arrastrar: la mano enseña a arrastrarla. */
   'drag-hint': { residentId: string; foodId: FoodId };
   /** Se ha pisado la puerta de la tienda sin monedas suficientes para abrirla. */
@@ -144,6 +156,8 @@ export interface GameEvents {
   /** El libro se ha abierto por otra página. */
   'book-page': { pageId: string };
   'settings-changed': { settings: Settings };
+  /** El guardado de la partida ha fallado o se ha tenido que recuperar (2.14.0). Una vez por motivo y sesión. */
+  'save-trouble': { kind: SaveTrouble };
   /** Publicidad con premio (solo Android). `balance`: las monedas que tenía el niño al saltar el panel. */
   'ad-offered': { slot: AdSlot; coins: number; balance: number };
   /** Tocó el botón verde, o la cuenta atrás llegó a cero. */
@@ -192,6 +206,12 @@ export interface GameEvents {
   'update-forced': { kind: 'grande' | 'rota' };
   /** Play cancela o falla la actualización. */
   'update-failed': { kind: UpdateKind };
+  /** No queda sitio en el móvil para guardar: sale la pantalla que no deja jugar. */
+  'space-full': Record<string, never>;
+  /** Pulsa «mirar otra vez». */
+  'space-retry': Record<string, never>;
+  /** Ya hay sitio: la pantalla se quita. */
+  'space-freed': Record<string, never>;
   /** El juego llama a la API de reseñas de Play (no se sabe si salió la tarjeta ni si valoró). `attempt`: 1 o 2. */
   'review-requested': { attempt: number };
   /** La API de reseñas falla. El niño no ve nada. */

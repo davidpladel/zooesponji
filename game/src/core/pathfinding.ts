@@ -96,6 +96,37 @@ function reconstruct(cameFrom: Map<number, number>, end: number, width: number):
   return path;
 }
 
+/** De `a` a `b` casilla a casilla: primero en diagonal y luego recto. Null si algo estorba o habría que cortar una esquina. */
+function straightRun(grid: WalkGrid, a: Point, b: Point): Point[] | null {
+  const run: Point[] = [];
+  let { x, y } = a;
+  while (x !== b.x || y !== b.y) {
+    const nx = x + Math.sign(b.x - x);
+    const ny = y + Math.sign(b.y - y);
+    if (!isWalkable(grid, nx, ny) || !isWalkable(grid, nx, y) || !isWalkable(grid, x, ny)) return null;
+    x = nx;
+    y = ny;
+    run.push({ x, y });
+  }
+  return run;
+}
+
+/**
+ * El mismo camino, atajando en diagonal por donde hay sitio, sin rozar esquinas. Es el de la cuidadora al tocar el suelo;
+ * visitantes y animales sueltos siguen con el de casilla en casilla.
+ */
+export function withDiagonals(grid: WalkGrid, path: readonly Point[]): Point[] {
+  const result = path.slice(0, 1);
+  for (let i = 0; i < path.length - 1; ) {
+    let j = path.length - 1;
+    let run = straightRun(grid, path[i]!, path[j]!);
+    while (!run && j > i + 1) run = straightRun(grid, path[i]!, path[--j]!);
+    result.push(...(run ?? [path[j]!]));
+    i = j;
+  }
+  return result;
+}
+
 export function findPathOrNearest(grid: WalkGrid, start: Point, goal: Point): Point[] | null {
   const direct = findPath(grid, start, goal);
   if (direct) return direct;

@@ -33,6 +33,11 @@ function fits(box: Rect, bounds: Bounds): boolean {
   return box.x - box.w / 2 >= 0 && box.x + box.w / 2 <= bounds.width && box.y - box.h / 2 >= bounds.minY && box.y + box.h / 2 <= bounds.height;
 }
 
+/** La primera de `boxes` que cabe en pantalla sin pisar nada de `clear`; null si no hay ninguna. */
+export function firstFree(boxes: readonly Rect[], clear: readonly Rect[], bounds: Bounds): Rect | null {
+  return boxes.find((box) => fits(box, bounds) && clear.every((c) => !overlaps(box, c))) ?? null;
+}
+
 /**
  * Dónde poner el globo `box` para que no pise `avoid` (el botón de comprar). Si no chocan, se queda donde está. Si
  * chocan, prueba encima, a la derecha, a la izquierda y debajo del botón, y se queda con el primer sitio que cabe en

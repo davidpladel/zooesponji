@@ -241,3 +241,13 @@ describe('boughtAnimal', () => {
     expect(boughtAnimal({ ...state, counts: { ...state.counts, pantera: 1 } })).toBe(true);
   });
 });
+
+describe('monedas descomunales', () => {
+  it('se paran en el máximo exacto: comprar siempre baja el saldo y se puede guardar', () => {
+    const max = Number.MAX_SAFE_INTEGER;
+    const rich = addCoins({ ...initialState(), coins: max - 1 }, 500);
+    expect(rich.coins).toBe(max);
+    const bought = purchase(rich, 'pantera');
+    expect(bought.ok && max - bought.state.coins).toBe(50);
+  });
+});

@@ -3,30 +3,37 @@ import { getArt, idleFrame, propKey as propTexture, visitorKey, walkAnimKey } fr
 import { MAPS } from '../config';
 import { VISITOR_ROTATE_MS, glassDolphins, initialRoomVisitors, roomArrived, roomChange, roomLeft, type RoomVisitor } from '../core/aquariumRoom';
 import { facingFromDelta, type Facing } from '../core/facing';
+import type { CosaName } from '../core/cosas';
 import { inJoystickZone } from '../core/joystick';
 import { tileCenter, type Vec } from '../core/movement';
 import { findPath, type Point, type WalkGrid } from '../core/pathfinding';
-import { ENTRY_TARGET, onDoorMat, openInteriorGrid, pickShopSpot, shopWalkGrid } from '../core/shopWalk';
-import { buildWalkGrid, getProperty, readAquariumInterior, type AquariumInterior, type InteriorSpots, type TiledMap } from '../core/tiledmap';
+import { aquariumInterior, aquariumSpots } from '../core/roomSpots';
+import { onDoorMat, pickShopSpot } from '../core/shopWalk';
+import { getProperty, readAquariumInterior, type AquariumInterior, type InteriorSpots, type TiledMap } from '../core/tiledmap';
 import { AQUARIUM_PEN, PENS } from '../data/pens';
 import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { joystickState } from '../systems/joystickState';
 import { getSession } from '../systems/session';
+import { cosa } from '../ui/cosas';
 import { addCloseBadge, restartOnResize } from '../ui/widgets';
 import { trackOwnTouches } from '../ui/ownTouch';
+import { RoomFigure, roomCards } from '../world/RoomFigure';
+import { awaitRoom, roomPlan } from '../world/roomArt';
 import { ShopInterior } from '../world/ShopInterior';
 import { ShopKeeperWalker } from '../world/ShopKeeperWalker';
 import { ShopPet } from '../world/ShopPet';
 import { DOLPHIN_ROWS, dolphinLookKey, addTankBackground } from '../world/tankArt';
+import { Dolphin3d, holdGlass, tank3d, tankImage } from '../world/tank3d';
+import { JUMP_MS, type Dolphin } from '../core/tank';
 import type { TankSceneData } from './TankScene';
 
 /** Si el dedo se desplaza más que esto entre pulsar y soltar, no es un toque. */
 const TAP_MAX_DISTANCE = 12;
 /** A esta distancia (px del interior) del sitio del cristal, se abre la pecera. */
 const GLASS_REACH = 18;
-/** El cristal grande, en px del interior (pared de fondo, casillas 6 a 13). */
-const GLASS = { x: 96, y: 6, w: 128, h: 54 };
+/** El cristal grande de la sala de siempre, en px del interior (pared de fondo, casillas 6 a 13). El de la sala en 3D lo dice su plano. */
+const GLASS: { x: number; y: number; w: number; h: number } = { x: 96, y: 6, w: 128, h: 54 };
 /** Delfines del cristal: la mitad de su dibujo de la pecera (24×16 px de interior) y su velocidad (px de interior/s). */
 const GLASS_DOLPHIN_SCALE = 0.5;
 const GLASS_DOLPHIN_SPEED = 16;
@@ -35,12 +42,22 @@ const GLASS_JUMP_MS = { min: 5000, max: 10000 } as const;
 const GLASS_JUMP_DURATION = 1100;
 /** Lo que les sale a los visitantes cuando salta un delfín. */
 const REACTIONS = ['😮', '🤩', '😄', '👏'] as const;
+const FACES: readonly CosaName[] = ['sorprendida', 'ojos_estrella', 'contenta', 'encantada'];
+/** La sala lisa, si no llegan sus dibujos. */
+const PLAIN = { wall: 0x17507a, skirting: 0x1b4a6b, floor: 0x1d3f5a };
+const PLAIN_WATER = 0x2c9ccb;
+/** En 3D: lo que mide un delfín del cristal (su cuadro, px de la sala), y cuánto más grandes que en el parque salen los visitantes. Van con sus colores. */
+const GLASS_DOLPHIN_W = 30;
+const PEOPLE_ZOOM = 38 / 35;
+const OWN_COLORS = 0xffffff;
 /** Los visitantes de la sala andan a esta velocidad (px de la sala por segundo), como los del zoo. */
 const PERSON_SPEED = 30;
 
 /** Un delfín del cristal, de lado, que va y viene; a veces salta hasta la superficie. */
 interface GlassDolphin {
-  obj: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
+  obj: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
+  /** El mismo, en 3D. */
+  solid?: Dolphin3d;
   /** Hoja de su dibujo, o null (emoji). */
   key: string | null;
   x: number;
@@ -107,6 +124,8 @@ export class AquariumScene extends Phaser.Scene {
   private glassCenter: Vec = { x: 0, y: 0 };
   /** El cristal en pantalla (para los delfines). */
   private glassBox = { x: 0, y: 0, w: 0, h: 0 };
+  /** El cristal en px de la sala. */
+  private glass: typeof GLASS = GLASS;
   private dolphins: GlassDolphin[] = [];
   private jumpClock = 0;
   /** Visitantes delante del cristal (revisión de David): de 1 a 3, rotando. */
@@ -121,6 +140,8 @@ export class AquariumScene extends Phaser.Scene {
   private peopleClock = 0;
   /** Cuánto sobresale la cabeza de cada visitante por encima de sus pies (px de pantalla), para su carita. */
   private headHeight = new Map<Phaser.GameObjects.GameObject, number>();
+  /** Los visitantes en 3D, por el punto que los mueve. */
+  private figures = new Map<Phaser.GameObjects.GameObject, RoomFigure>();
   private reactions = 0;
 
   constructor() {
@@ -142,7 +163,19 @@ export class AquariumScene extends Phaser.Scene {
     this.nextPersonId = 100;
     this.glassLife = [];
     this.headHeight = new Map();
+    this.figures = new Map();
     this.reactions = 0;
+  }
+
+  /** Hasta que no estén sus dibujos no se abre la puerta: se sigue viendo el parque. */
+  preload(): void {
+    awaitRoom(this, 'acuario', [holdGlass(this, this.looks())]);
+  }
+
+  /** El aspecto de cada delfín del cristal. */
+  private looks(): string[] {
+    const { residents } = PENS[AQUARIUM_PEN];
+    return Array.from({ length: glassDolphins(getSession().state.counts[AQUARIUM_PEN]) }, (_, i) => residents[i % residents.length]!.look);
   }
 
   create(): void {
@@ -151,12 +184,15 @@ export class AquariumScene extends Phaser.Scene {
     this.backdrop = this.add.rectangle(0, 0, width, height, 0x070d18).setOrigin(0).setDepth(-2000).setInteractive();
     const cached = this.cache.tilemap.get(MAPS.aquarium) as { data?: TiledMap } | undefined;
     const map = cached?.data ?? null;
-    this.inside = (map ? readAquariumInterior(map) : null) ?? FALLBACK;
-    this.interior = new ShopInterior(this, map, { room: 'aquarium', spots: toInteriorSpots(map, this.inside) });
-    const base = map ? buildWalkGrid(map) : openInteriorGrid();
-    this.grid = shopWalkGrid(base, []);
+    const plan = roomPlan('acuario');
+    const spots = plan && aquariumSpots(plan);
+    this.inside = plan && spots ? aquariumInterior(plan, spots) : ((map ? readAquariumInterior(map) : null) ?? FALLBACK);
+    this.glass = spots?.glass ?? GLASS;
+    this.interior = new ShopInterior(this, map, { room: 'aquarium', spots: toInteriorSpots(map, this.inside), sala: { name: 'acuario', plain: PLAIN } });
+    this.grid = this.interior.grid;
     this.drawGlass();
-    for (const b of this.inside.benches) this.drawBench(b);
+    // En 3D los bancos vienen con la sala.
+    if (!this.interior.room) for (const b of this.inside.benches) this.drawBench(b);
     this.roomPeople = initialRoomVisitors(Math.random, this.inside.visitors.length, this.visitorLooks());
     this.syncPeople();
     this.peopleClock = this.nextPeopleChange();
@@ -234,7 +270,7 @@ export class AquariumScene extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 0, 0, 0);
     sfx.play('campanita');
     const door = tileCenter(this.interior.spots.doorTile, 16);
-    this.keeper.walkIn({ x: door.x, y: door.y + 22 }, [door, { x: ENTRY_TARGET.x - 32, y: ENTRY_TARGET.y - 10 }]);
+    this.keeper.walkIn({ x: door.x, y: door.y + 22 }, [door, this.interior.room ? this.interior.entry : { x: this.interior.entry.x - 32, y: this.interior.entry.y - 10 }]);
     this.entering = true;
     bus.emit('aquarium-opened', { dolphins: getSession().state.counts[AQUARIUM_PEN] });
   }
@@ -272,10 +308,70 @@ export class AquariumScene extends Phaser.Scene {
    */
   private drawGlass(): void {
     const s = this.interior.layout.scale;
-    const tl = this.interior.screen({ x: GLASS.x, y: GLASS.y });
-    const w = GLASS.w * s;
-    const h = GLASS.h * s;
+    const tl = this.interior.screen(this.glass);
+    const w = this.glass.w * s;
+    const h = this.glass.h * s;
     this.glassBox = { x: tl.x, y: tl.y, w, h };
+    if (this.interior.room) this.drawGlass3d(tl, w, h);
+    else this.drawGlassFlat(tl, w, h);
+    this.glassCenter = { x: tl.x + w / 2, y: tl.y + h / 2 };
+    // Rayos de luz moviéndose.
+    for (let i = 0; i < 3; i++) {
+      const ray = this.add.rectangle(tl.x + (0.16 + i * 0.31) * w, tl.y, 8 * s, h, 0xffffff, 0.1).setOrigin(0.5, 0).setAngle(12).setDepth(-920);
+      this.tweens.add({ targets: ray, x: ray.x + 14 * s, alpha: 0.03, duration: 2600 + i * 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      this.glassLife.push(ray);
+    }
+    // Segunda prueba de David: también, más suave, burbujas que suben por el cristal.
+    for (let i = 0; i < 5; i++) {
+      const b = this.add.circle(tl.x + w * (0.12 + i * 0.19), tl.y + h - 2 * s, Math.max(1, s), 0xe3f6ff, 0.45).setDepth(-919);
+      this.tweens.add({ targets: b, y: tl.y + 3 * s, alpha: 0.1, duration: 4200 + (i % 3) * 800, delay: i * 700, repeat: -1 });
+      this.glassLife.push(b);
+    }
+    // Los delfines que se tienen (como mucho 4), cada uno con su dibujo y a su altura.
+    const residents = PENS[AQUARIUM_PEN].residents;
+    const count = glassDolphins(getSession().state.counts[AQUARIUM_PEN]);
+    for (let i = 0; i < count; i++) {
+      const key = dolphinLookKey(this, residents[i % residents.length]!.look);
+      const lane = tl.y + h * (0.32 + 0.14 * i);
+      const x = tl.x + w * (0.2 + 0.2 * i);
+      const dir: 1 | -1 = i % 2 === 0 ? 1 : -1;
+      const solid = Dolphin3d.add(this, this.looks()[i]!, GLASS_DOLPHIN_W * s, true, { vx: dir }, i);
+      if (solid) {
+        solid.image.setDepth(-930 + i * 0.1);
+        this.dolphins.push({ obj: solid.image, solid, key: solid.image.texture.key, x, lane, dir, phase: i * 1.7, jumpAt: null });
+        continue;
+      }
+      const obj = key
+        ? this.add.sprite(x, lane, key, DOLPHIN_ROWS.nada * 4).setScale(s * GLASS_DOLPHIN_SCALE)
+        : this.add.text(x, lane, '🐬', { fontSize: `${Math.round(10 * s)}px` }).setOrigin(0.5);
+      obj.setDepth(-930 + i * 0.1);
+      this.dolphins.push({ obj, key, x, lane, dir, phase: i * 1.7, jumpAt: null });
+    }
+    // Burbujas.
+    for (let i = 0; i < 6; i++) {
+      const b = this.add.circle(tl.x + (0.08 + i * 0.156) * w, tl.y + h - 2 * s, 1.2 * s, 0xe3f6ff, 0.8).setDepth(-925);
+      this.tweens.add({ targets: b, y: tl.y + 3 * s, duration: 3000 + i * 400, delay: i * 500, repeat: -1 });
+    }
+    // Tocar el cristal: la cuidadora va hasta él (y al llegar se abre la pecera).
+    const zone = this.add.zone(tl.x + w / 2, tl.y + h / 2, w, h + 30 * s).setDepth(3000).setInteractive({ useHandCursor: true });
+    zone.on('pointerup', (pointer: Phaser.Input.Pointer) => this.onGlassTap(pointer));
+    // La luz del agua sobre el suelo, delante del cristal. En 3D viene con la sala.
+    if (this.interior.room) return;
+    const pool = this.add.ellipse(tl.x + w / 2, tl.y + h + 30 * s, w * 1.1, 34 * s, 0x5ab4ff, 0.12).setDepth(-900).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: pool, alpha: 0.05, scaleX: 0.95, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+  }
+
+  /** El cristal en 3D: su agua ya montada; el marco viene con la sala. Sin ella, azul liso. */
+  private drawGlass3d(tl: Point, w: number, h: number): void {
+    const art = tank3d();
+    const key = art && tankImage(this, art.cristal.file, w);
+    if (key) this.add.image(tl.x, tl.y, key).setOrigin(0).setDisplaySize(w, h).setDepth(-949);
+    else this.add.rectangle(tl.x, tl.y, w, h, PLAIN_WATER).setOrigin(0).setDepth(-949);
+  }
+
+  /** El de siempre: la pecera de David (o agua en franjas sin ella) y su marco. */
+  private drawGlassFlat(tl: Point, w: number, h: number): void {
+    const s = this.interior.layout.scale;
     const g = this.add.graphics().setDepth(-950);
     g.fillStyle(0x2b3a52).fillRect(tl.x - 3 * s, tl.y - 3 * s, w + 6 * s, h + 6 * s);
     const bg = addTankBackground(this);
@@ -295,44 +391,6 @@ export class AquariumScene extends Phaser.Scene {
     // Marco: cristal con brillo.
     const frame = this.add.graphics().setDepth(-900);
     frame.lineStyle(Math.max(2, s), 0x8fb7d8).strokeRect(tl.x, tl.y, w, h);
-    this.glassCenter = { x: tl.x + w / 2, y: tl.y + h / 2 };
-    // Rayos de luz moviéndose.
-    for (let i = 0; i < 3; i++) {
-      const ray = this.add.rectangle(tl.x + (20 + i * 40) * s, tl.y, 8 * s, h, 0xffffff, 0.1).setOrigin(0.5, 0).setAngle(12).setDepth(-920);
-      this.tweens.add({ targets: ray, x: ray.x + 14 * s, alpha: 0.03, duration: 2600 + i * 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-      this.glassLife.push(ray);
-    }
-    // Segunda prueba de David: también, más suave, burbujas que suben por el cristal.
-    for (let i = 0; i < 5; i++) {
-      const b = this.add.circle(tl.x + w * (0.12 + i * 0.19), tl.y + h - 2 * s, Math.max(1, s), 0xe3f6ff, 0.45).setDepth(-919);
-      this.tweens.add({ targets: b, y: tl.y + 3 * s, alpha: 0.1, duration: 4200 + (i % 3) * 800, delay: i * 700, repeat: -1 });
-      this.glassLife.push(b);
-    }
-    // Los delfines que se tienen (como mucho 4), cada uno con su dibujo y a su altura.
-    const residents = PENS[AQUARIUM_PEN].residents;
-    const count = glassDolphins(getSession().state.counts[AQUARIUM_PEN]);
-    for (let i = 0; i < count; i++) {
-      const key = dolphinLookKey(this, residents[i % residents.length]!.look);
-      const lane = tl.y + h * (0.32 + 0.14 * i);
-      const x = tl.x + w * (0.2 + 0.2 * i);
-      const dir: 1 | -1 = i % 2 === 0 ? 1 : -1;
-      const obj = key
-        ? this.add.sprite(x, lane, key, DOLPHIN_ROWS.nada * 4).setScale(s * GLASS_DOLPHIN_SCALE)
-        : this.add.text(x, lane, '🐬', { fontSize: `${Math.round(10 * s)}px` }).setOrigin(0.5);
-      obj.setDepth(-930 + i * 0.1);
-      this.dolphins.push({ obj, key, x, lane, dir, phase: i * 1.7, jumpAt: null });
-    }
-    // Burbujas.
-    for (let i = 0; i < 6; i++) {
-      const b = this.add.circle(tl.x + (10 + i * 20) * s, tl.y + h - 2 * s, 1.2 * s, 0xe3f6ff, 0.8).setDepth(-925);
-      this.tweens.add({ targets: b, y: tl.y + 3 * s, duration: 3000 + i * 400, delay: i * 500, repeat: -1 });
-    }
-    // Tocar el cristal: la cuidadora va hasta él (y al llegar se abre la pecera).
-    const zone = this.add.zone(tl.x + w / 2, tl.y + h / 2, w, h + 30 * s).setDepth(3000).setInteractive({ useHandCursor: true });
-    zone.on('pointerup', (pointer: Phaser.Input.Pointer) => this.onGlassTap(pointer));
-    // La luz del agua sobre el suelo, delante del cristal.
-    const pool = this.add.ellipse(tl.x + w / 2, tl.y + h + 30 * s, w * 1.1, 34 * s, 0x5ab4ff, 0.12).setDepth(-900).setBlendMode(Phaser.BlendModes.ADD);
-    this.tweens.add({ targets: pool, alpha: 0.05, scaleX: 0.95, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
   }
 
   /** Los delfines del cristal nadan de lado a lado (sin salirse) y, de vez en cuando, uno salta a la superficie. */
@@ -363,6 +421,11 @@ export class AquariumScene extends Phaser.Scene {
           row = DOLPHIN_ROWS.salta;
           col = Math.min(3, Math.floor(k * 4));
         }
+      }
+      if (d.solid) {
+        const left = d.jumpAt === null ? undefined : JUMP_MS * (1 - (now - d.jumpAt) / GLASS_JUMP_DURATION);
+        d.solid.update({ id: '', x: d.x, y, vx: d.dir * 60, vy: 0, state: left === undefined ? 'nada' : 'salta', timer: left, target: null } satisfies Dolphin, delta);
+        continue;
       }
       d.obj.setPosition(d.x, y);
       if (d.obj instanceof Phaser.GameObjects.Sprite) {
@@ -407,7 +470,7 @@ export class AquariumScene extends Phaser.Scene {
 
   /** Aspectos posibles: los visitantes del juego (o 2 siluetas sin arte: mayor y niño). */
   private visitorLooks(): number {
-    return getArt()?.visitors.length || 2;
+    return (this.interior.room && roomCards().length) || getArt()?.visitors.length || 2;
   }
 
   private nextPeopleChange(): number {
@@ -456,6 +519,7 @@ export class AquariumScene extends Phaser.Scene {
               this.peopleObjects.delete(id);
               this.peopleLeaving.delete(id);
               this.headHeight.delete(leaving);
+              this.figures.delete(leaving);
               leaving.destroy();
               this.roomPeople = roomLeft(this.roomPeople, id);
             },
@@ -477,13 +541,17 @@ export class AquariumScene extends Phaser.Scene {
     const step = (i: number): void => {
       if (!obj.active) return;
       if (i >= points.length) {
-        if (obj instanceof Phaser.GameObjects.Sprite && key) obj.stop().setFrame(idleFrame('up'));
+        const figure = this.figures.get(obj);
+        if (figure) figure.watch();
+        else if (obj instanceof Phaser.GameObjects.Sprite && key) obj.stop().setFrame(idleFrame('up'));
         done();
         return;
       }
       const next = points[i]!;
       facing = facingFromDelta(next.x - at.x, next.y - at.y, facing);
-      if (obj instanceof Phaser.GameObjects.Sprite && key && this.anims.exists(walkAnimKey(key, facing))) obj.play(walkAnimKey(key, facing), true);
+      const figure = this.figures.get(obj);
+      if (figure) figure.walk(facing);
+      else if (obj instanceof Phaser.GameObjects.Sprite && key && this.anims.exists(walkAnimKey(key, facing))) obj.play(walkAnimKey(key, facing), true);
       const screen = this.interior.screen(next);
       const ms = (Math.hypot(next.x - at.x, next.y - at.y) / PERSON_SPEED) * 1000;
       at = next;
@@ -503,6 +571,14 @@ export class AquariumScene extends Phaser.Scene {
   private drawPerson(v: RoomVisitor, feet: Vec): Phaser.GameObjects.Sprite | Phaser.GameObjects.Container | null {
     const s = this.interior.layout.scale;
     const c = this.interior.screen(feet);
+    const cards = this.interior.room ? roomCards() : [];
+    if (cards.length > 0) {
+      const figure = new RoomFigure(this, cards[v.look % cards.length]!, c.x, c.y, s * PEOPLE_ZOOM, OWN_COLORS);
+      figure.base.setDepth(feet.y);
+      this.figures.set(figure.base, figure);
+      this.headHeight.set(figure.base, figure.height);
+      return figure.base;
+    }
     const art = getArt();
     if (art && art.visitors.length > 0) {
       const sprite = this.add
@@ -533,10 +609,13 @@ export class AquariumScene extends Phaser.Scene {
       const baseY = obj.y;
       this.tweens.add({ targets: obj, y: baseY - 5 * s, duration: 140, yoyo: true, repeat: 1, ease: 'Sine.Out', onComplete: () => void obj.setY(baseY) });
       // Encima de la cabeza, con sitio para el saltito.
-      const face = this.add
-        .text(obj.x, baseY - (this.headHeight.get(obj) ?? 20 * s) - 7 * s, Phaser.Utils.Array.GetRandom([...REACTIONS]), { fontSize: `${Math.round(9 * s)}px` })
-        .setOrigin(0.5, 1)
-        .setDepth(3500);
+      const at = baseY - (this.headHeight.get(obj) ?? 20 * s) - 7 * s;
+      const face = this.interior.room
+        ? cosa(this, Phaser.Utils.Array.GetRandom([...FACES]), obj.x, at - 6 * s, 13 * s).setDepth(3500)
+        : this.add
+            .text(obj.x, at, Phaser.Utils.Array.GetRandom([...REACTIONS]), { fontSize: `${Math.round(9 * s)}px` })
+            .setOrigin(0.5, 1)
+            .setDepth(3500);
       this.tweens.add({ targets: face, y: face.y - 10 * s, alpha: 0, delay: 500, duration: 900, onComplete: () => face.destroy() });
     }
     if (watching.length > 0) this.reactions++;
@@ -548,7 +627,7 @@ export class AquariumScene extends Phaser.Scene {
     const door = tileCenter(this.interior.spots.doorTile, 16);
     const at = start === 'door' ? { x: door.x, y: door.y + 22 } : (pickShopSpot(this.grid, [], Math.random) ?? door);
     this.pet = new ShopPet(this, this.interior, this.grid, at);
-    if (start === 'door') this.pet.walkIn(at, [door, { x: ENTRY_TARGET.x - 56, y: ENTRY_TARGET.y }]);
+    if (start === 'door') this.pet.walkIn(at, [door, { x: this.interior.entry.x - (this.interior.room ? 24 : 56), y: this.interior.entry.y }]);
   }
 
   private petInterests(): Vec[] {
@@ -556,6 +635,12 @@ export class AquariumScene extends Phaser.Scene {
   }
 
   // --- Pruebas ---
+
+  /** Lo puesto en la sala en 3D y si algo se mueve; null, sala de siempre. */
+  room3d(): { pieces: string[]; moving: boolean } | null {
+    const { room } = this.interior;
+    return room && { pieces: room.pieces(), moving: room.moving };
+  }
 
   /** Animaciones del agua en marcha en el cristal. */
   glassAnimations(): number {
