@@ -1,4 +1,6 @@
-# El parque en 3D (spec, borrador)
+# El parque en 3D
+
+**Estado: publicado en la 2.14.0.** La vista tumbada y el zoo grande son los que carga el juego. Las notas fechadas recogen la preparación.
 
 > Borrador del 2026-12-25, escrito sin Blender y sin tocar el juego. **Decidido por David ese mismo día:** la **vista B**, la más tumbada; el estilo de las láminas; y lo de «Lo que ha decidido David».
 > Lo demás son propuestas; las que solo puede decidir él están en «Dudas para David». Láminas y boceto, en `art-work/parque-3d/` (repo privado).
@@ -42,7 +44,7 @@ La 1 es la que cumple «por donde se andaba, se anda» (no confundir estas forma
 ## La vista B, en el juego
 
 **Decidido por David el 2026-12-25:** la vista más tumbada. El suelo se ve al **68 % de alto**; animales, personas, árboles y edificios se ven igual de altos que hoy. Leído en el código el mismo día.
-**Estado (2026-12-25):** funciona en el juego y está **apagada** (pasos 1 a 6). Sus 10 pruebas de juego, en verde; capturas en `zooesponji-private/art-work/parque-3d/`. No se enciende (paso 7) hasta tener suelo y vallas nuevos y que David la vea.
+**Antes de publicar (2026-12-25):** la vista funcionaba en el juego y seguía apagada (pasos 1 a 6). Sus 10 pruebas de juego, en verde; capturas en `zooesponji-private/art-work/parque-3d/`. No se enciende (paso 7) hasta tener suelo y vallas nuevos y que David la vea.
 
 - **Medido en el PC, móvil simulado y zoo completo:** pico recorriéndolo, 234 MB con la vista de hoy y 250 con la B; abriendo cuatro comidas seguidas, 244 y 300. Fluidez igual en las dos (51–57 por segundo).
 - **Sin prueba propia:** la mano del tutorial y los corazones. Falta también verla en un móvil de verdad.

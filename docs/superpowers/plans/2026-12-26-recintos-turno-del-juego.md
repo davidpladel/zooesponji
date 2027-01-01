@@ -1,5 +1,7 @@
 # Recintos: lo que haré en mi turno del juego
 
+**Estado: publicada el 31-12-2026.** Las comprobaciones que siguen pendientes pasan al [plan de la 2.15.0](2027-01-01-version-2-15.md). Las notas fechadas de abajo recogen el trabajo previo a la publicación.
+
 Fecha: 2026-12-26 · Estado: **en marcha.** Las casillas marcadas están programadas, con tipos y unitarias en verde; sus pruebas de juego, escritas y sin lanzar. Cumple el «Paquete C» de [2.14.0 con todo nuevo](../specs/2026-12-26-todo-nuevo-design.md) y lo que quedó de
 [trepar y jugar](../specs/2026-12-25-trepar-y-jugar-design.md). Los guiones de dibujo y sus bocetos, en el repo privado (`art-work/pavo-3d/` y `art-work/ardilla-3d/`).
 

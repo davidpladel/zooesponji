@@ -1,4 +1,6 @@
-# Montar a caballo en 3D (spec; la cuidadora, hecha; faltan los visitantes)
+# Montar a caballo en 3D
+
+**Estado: publicado en la 2.14.0.** La cuidadora y los visitantes montan con los dibujos en 3D. Las notas fechadas recogen la preparación.
 
 > Escrita el 2026-12-25 leyendo el código y los modelos, sin Blender y sin tocar el juego. La monta en 3D la pide David; **el cómo es propuesta** y lo
 > aprueba viendo una lámina quieta (paso 1). Sigue a `2026-12-24-animales-3d-design.md` (bloque 8, caballos). Los números de postura y de

@@ -1,5 +1,7 @@
 # Plan: correr a pie, trotar y montar en 3D
 
+**Estado: publicada el 31-12-2026.** Las comprobaciones que siguen pendientes pasan al [plan de la 2.15.0](2027-01-01-version-2-15.md). Las notas fechadas de abajo recogen el trabajo previo a la publicación.
+
 > Specs: `../specs/2026-12-25-correr-y-trotar-design.md` y `../specs/2026-12-25-monta-3d-design.md`. Lo hace la sesión «Caballos en 3D», sin subagentes. Commits locales, nada subido;
 > el arte, solo en el repo privado. Blender, **solo con «Te toca»**. `game/src`, cuando el exterior y recintos hayan guardado lo suyo.
 

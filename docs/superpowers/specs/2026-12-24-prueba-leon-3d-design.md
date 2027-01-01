@@ -1,5 +1,7 @@
 # Prueba: león y leona en 3D (spec y plan)
 
+**Estado: publicado en la 2.14.0.** Esta fue la primera prueba del diseño que se publicó en la versión. Las notas fechadas recogen la preparación.
+
 Rama `prueba/leon-3d`, sacada de `feat/release-2.14.0`. Es **solo una prueba**: según quede, David decide si se cambia
 el resto del zoo. No se fusiona sin que lo pida.
 

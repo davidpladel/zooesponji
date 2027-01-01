@@ -1,5 +1,7 @@
 # Siete mejoras para quien no lee
 
+**Estado: publicado en la 2.14.0.** El alcance publicado se recoge en «Cómo quedó». Las notas fechadas recogen la preparación.
+
 Fecha: 2026-12-25 · Versión: 2.14.0 (la 2, después de juntar el 3D) · Estado: **aprobada por David el 2026-12-28, para la 2.14.0, con el reparto de la tienda (§3)** · Plan:
 [2026-12-25-sin-leer.md](../plans/2026-12-25-sin-leer.md)
 

@@ -1,5 +1,7 @@
 # Menús, mapa y libro: plan por partes
 
+**Estado: publicada el 31-12-2026.** Las comprobaciones que siguen pendientes pasan al [plan de la 2.15.0](2027-01-01-version-2-15.md). Las notas fechadas de abajo recogen el trabajo previo a la publicación.
+
 > **Para quien lo ejecute:** superpowers:executing-plans, en la propia sesión y sin subagentes (`CLAUDE.md`). Casillas para marcar.
 
 **Spec:** [2026-12-26-menus-y-libro-design.md](../specs/2026-12-26-menus-y-libro-design.md) · **Maqueta:** `art-work/menus-3d/` (repo privado)

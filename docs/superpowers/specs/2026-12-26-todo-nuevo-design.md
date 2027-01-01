@@ -1,6 +1,8 @@
-# 2.14.0 con todo nuevo: lo que falta hasta el 100 %
+# 2.14.0 con todo nuevo
 
-Fecha: 2026-12-26 · Estado: **en marcha.** Manda sobre los demás documentos si se contradicen.
+**Estado: publicado en la 2.14.0.** Quedan comprobaciones tras la publicación. Ver el [plan de la 2.15.0](../plans/2027-01-01-version-2-15.md). Las notas fechadas recogen la preparación.
+
+Fecha del diseño: 2026-12-26.
 
 David, 2026-12-26: «vamos a hacer ya la 2.14 con la de nuevos gráficos, así que los test tienen que cambiarse en coherencia con TODO lo nuevo,
 no puede haber ya NADA de diseño, ni figuras, ni del juego que sean de la antigua versión que se vea en el juego, todo tiene que ser nuevo».

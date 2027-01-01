@@ -1,5 +1,7 @@
 # Plan: guardado seguro
 
+**Estado: publicada el 31-12-2026.** Las comprobaciones que siguen pendientes pasan al [plan de la 2.15.0](2027-01-01-version-2-15.md). Las notas fechadas de abajo recogen el trabajo previo a la publicación.
+
 Spec: [2026-12-29-guardado-seguro-design](../specs/2026-12-29-guardado-seguro-design.md). Primero la prueba que falla, después el arreglo. Solo tipos y unitarias relacionadas; las de juego se escriben y no se lanzan.
 
 - [x] Los tres fallos, reproducidos con unitarias.

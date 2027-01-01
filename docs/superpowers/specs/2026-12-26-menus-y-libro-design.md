@@ -1,6 +1,8 @@
 # Menús, mapa y libro con el aspecto del parque nuevo
 
-Fecha: 2026-12-26 · Estado: **hecha y apagada (`?vista=b`), menos la parte 6 (comidas, jabón y medicinas, que piden Blender); falta que David la vea** · Plan: [2026-12-26-menus-y-libro.md](../plans/2026-12-26-menus-y-libro.md)
+**Estado: publicado en la 2.14.0.** Se publicaron también los dibujos de comidas, baño y medicinas. Las notas fechadas recogen la preparación.
+
+Fecha: 2026-12-26 · Plan: [2026-12-26-menus-y-libro.md](../plans/2026-12-26-menus-y-libro.md)
 
 David: «mejorar ya que estamos los menús, el libro?, y puede que más cosas». El parque y los animales ya son de madera, papel y
 muñecos redondos; los botones siguen en píxeles y las ventanas, con el marco naranja de antes.

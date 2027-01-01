@@ -1,4 +1,6 @@
-# Cabras que trepan y pandas que juegan (spec corta, propuesta)
+# Cabras que trepan y pandas que juegan
+
+**Estado: publicado en la 2.14.0.** Los animales suben por su cuenta. La reacción al toque queda para otra versión. Las notas fechadas recogen la preparación.
 
 > Escrita el 2026-12-25 leyendo el código, sin tocar el juego. Va después de poner el zoo grande (`2026-12-25-parque-3d-design.md`, «El zoo grande»).
 > **Pedido por David:** relieve de montaña para que las cabras suban; y para los pandas, bambú y cosas para que jueguen y suban. **Los números son propuesta.**
@@ -72,7 +74,7 @@ Ningún evento nuevo: el niño no toca nada distinto y no se compra nada. Dar de
 
 ## Estado (2026-12-26)
 
-**Hecho, en el zoo grande (apagado):** montaña, cueva y tronco de las cabras; tarimas y tronco de los pandas; y la roca de los leones, que se añadió
+**Hecho en el zoo grande, que aquel día aún estaba apagado:** montaña, cueva y tronco de las cabras; tarimas y tronco de los pandas; y la roca de los leones, que se añadió
 porque David la pidió («cueva o roca alta a la que subirse a tumbarse»). Láminas en el repo privado: `laminas/propuestas/trepar-{cabras,leon,panda}.png`.
 
 **Columpio y pelota de los pandas, hechos:** reglas en `core/toys.ts` y dibujo en `world/PandaToys.ts`. El asiento se mece con el panda encima y se para solo.

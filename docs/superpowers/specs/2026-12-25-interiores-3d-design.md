@@ -1,6 +1,8 @@
 # Interiores en 3D: tienda, clínica y acuario por dentro
 
-**Estado (2026-12-25): propuesta, a la espera de que David la apruebe.** No hay nada construido. Va después del parque y cada sitio
+**Estado: publicado en la 2.14.0.** La tienda, la clínica y el acuario se estrenaron juntos, con los cuatro delfines grises. Las notas fechadas recogen la preparación.
+
+**Propuesta inicial (2026-12-25).** Va después del parque y cada sitio
 se hace en su propia sesión. Sigue la guía de estilo del [inventario del parque](2026-12-25-parque-3d-inventario.md).
 
 Lo que ha pedido David: cambiar la decoración de todas las tiendas, hecha con Blender; mirar cómo son las de verdad, con sus recuerdos

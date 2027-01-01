@@ -1,7 +1,8 @@
 # Animales en 3D, por especies (spec)
 
-Sigue a `2026-12-24-prueba-leon-3d-design.md`. Es todavía una prueba: el código no se sube ni se fusiona hasta que
-David lo diga, y los dibujos van solo a `zooesponji-private`. Aprobada por David en la conversación del 2026-12-24.
+**Estado: publicado en la 2.14.0.** Se estrenó con el zoo grande y los dibujos de todo el parque. Las notas fechadas recogen la preparación.
+
+El diseño sigue a la [prueba del león y la leona](2026-12-24-prueba-leon-3d-design.md). David lo aprobó el 2026-12-24. Los dibujos se guardan en el repositorio privado.
 
 ## Qué se quiere y por qué
 

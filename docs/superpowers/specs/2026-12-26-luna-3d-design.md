@@ -1,5 +1,7 @@
 # Luna en 3D
 
+**Estado: publicado en la 2.14.0.** Luna lleva sus dibujos en 3D en el parque y la tienda. Las notas fechadas recogen la preparación.
+
 **Estado (2026-12-26): aprobada por David («Luna perfecta»).** Su forma, color, brillo y tamaño (18 px) ya no se cambian. Sus movimientos, vistos,
 y **puesta en el juego** (parque, salas, peana y libro). Falta que David la vea en el móvil y pasar su prueba de juego. Viene del [paquete D](2026-12-26-todo-nuevo-design.md). Cómo es ella no se describe aquí.
 

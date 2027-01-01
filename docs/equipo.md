@@ -173,4 +173,4 @@ Ninguno está lanzado: esperan a que David los pida.
 - [ ] **QA y desarrollador:** las 14 pruebas de juego que esperan lo antiguo (`ESTADO.md`). Explicar cada una a David antes de cambiarla.
 - [ ] **Desarrollador:** quitar del paquete los dibujos antiguos sin uso y medir cuánto baja el peso.
 - [ ] **Play y crecimiento:** apuntar cuántos niños vuelven hoy a 1, 7 y 30 días, y proponer qué falta por medir.
-- [ ] **Responsable técnico:** repasar `CLAUDE.md` y quitar lo que solo valía durante la 2.14.0 (nombre de la rama, pruebas aplazadas), con el sí de David.
+- [ ] **Responsable técnico:** repasar `CLAUDE.md` y quitar lo que solo valía durante la 2.14.0 (pruebas aplazadas), con el sí de David.

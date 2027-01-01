@@ -1,5 +1,7 @@
 # Unir la 2.14.0 con la rama del 3D
 
+**Estado: publicada el 31-12-2026.** Las comprobaciones que siguen pendientes pasan al [plan de la 2.15.0](2027-01-01-version-2-15.md). Las notas fechadas de abajo recogen el trabajo previo a la publicación.
+
 Mirado el 2026-12-26 sin unir nada (`git merge-tree`), entre `feat/release-2.14.0` (`f6402d9`) y
 `claude/3d-animals-game-fd2eec` (`b6a950b`), que sigue cambiando: **repetirlo antes de unir**. Solo cuenta lo guardado en esa rama, no lo
 que esté a medias en su carpeta. Se une cuando lo pida David.

@@ -1,9 +1,8 @@
-# Qué va en cada versión (propuesta)
+# Qué va en cada versión: propuesta de diciembre
 
-Fecha: 2026-12-25 · Estado: **propuesta; decide David.** El 2026-12-25 dice que aún no sabe si el 3D irá en
-la 2.14.0: queda abierto. Los arreglos, aprobados; no dependen de esto.
+Fecha: 2026-12-25 · Estado: **2.14.0 publicada el 31-12-2026**.
 
-**Recomendación:** sacar la 2.14.0 **sin el 3D**, pequeña y pronto, y dejar el 3D como la gran novedad de la siguiente.
+David eligió sacar juntos el 3D, los arreglos, los carteles y las mejoras para quien no lee. La tabla de abajo conserva la propuesta de diciembre. Las ideas pendientes pasan al [plan de la 2.15.0](2027-01-01-version-2-15.md).
 
 ## El orden propuesto
 

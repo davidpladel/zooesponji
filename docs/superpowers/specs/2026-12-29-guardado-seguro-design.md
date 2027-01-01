@@ -1,5 +1,7 @@
 # Que ningún niño pierda su partida
 
+**Estado: publicado en la 2.14.0.** Incluye la pantalla que avisa cuando no hay sitio para guardar. Las notas fechadas recogen la preparación.
+
 Pedido por David el 2026-12-29, para la 2.14.0: «lo vital es no perder la partida anterior guardada o perder monedas o avances hecho en el juego». Parte de la
 [revisión de Astra](../plans/2026-12-25-animales-3d-pendientes.md) (apartado «Guardado de partidas»). Plan: [2026-12-29-guardado-seguro](../plans/2026-12-29-guardado-seguro.md).
 

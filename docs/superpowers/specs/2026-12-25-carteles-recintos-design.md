@@ -1,6 +1,8 @@
 # Carteles que abren las páginas de sus animales
 
-Fecha: 2026-12-25 · Versión: 2.14.0 · Estado: **aprobada por David el 2026-12-28, para la 2.14.0; programada el 2026-12-29, a falta de que David la vea** · Plan:
+**Estado: publicado en la 2.14.0.** Los carteles de recinto y de zona abren sus páginas del libro. Las notas fechadas recogen la preparación.
+
+Fecha: 2026-12-25 · Versión: 2.14.0 · Aprobada por David el 2026-12-28 y programada el 2026-12-29 · Plan:
 [2026-12-25-carteles-recintos.md](../plans/2026-12-25-carteles-recintos.md)
 
 ## Qué es

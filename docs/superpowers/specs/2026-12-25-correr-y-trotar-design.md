@@ -1,4 +1,6 @@
-# Correr a pie y trotar a caballo (spec, hecha; falta que David lo vea)
+# Correr a pie y trotar a caballo
+
+**Estado: publicado en la 2.14.0.** La cuidadora corre y el caballo trota. Las notas fechadas recogen la preparación.
 
 > Escrita el 2026-12-25 leyendo el código, sin Blender y sin tocar el juego. Hermana de `2026-12-25-monta-3d-design.md` (silla, jinete, subir y bajar).
 > **Decidido por David:** que corra cuando va lejos, qué es «lejos», y que a caballo vaya mucho más rápido y trotando. **Los números y todo lo marcado con (P) son

@@ -1,6 +1,8 @@
 # Visitantes y cuidadores del parque en 3D (spec)
 
-**Estado (2026-12-26): el código está hecho y se ve con la vista nueva, que sigue apagada (`?vista=b`). Los dibujos funcionan, pero David ha pedido corregir cejas, pestañas y nacimiento del pelo: se rehacen. Lo hecho y lo que cambia respecto a lo escrito aquí, en «Cómo quedó».** David ha pedido empezar los visitantes ya. El reparto, los gestos y los números son **propuestas**
+**Estado: publicado en la 2.14.0.** Salieron 33 visitantes y dos cuidadores. Las notas fechadas recogen la preparación.
+
+**Antes de publicar (2026-12-26):** el código ya funcionaba con la vista nueva. David pidió corregir cejas, pestañas y nacimiento del pelo. El resultado está en «Cómo quedó». David ha pedido empezar los visitantes ya. El reparto, los gestos y los números son **propuestas**
 hasta que los vea; lo decidido por él va marcado. Sigue las normas de `../plans/2026-12-25-animales-3d-noche.md` y el estilo aprobado del parque.
 
 ## Qué se quiere y por qué
