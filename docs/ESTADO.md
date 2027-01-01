@@ -13,7 +13,7 @@ Actualizado el 1-1-2027.
 
 La rama abierta es `feat/release-2.15.0`, creada desde `main` en la misma carpeta de trabajo que el 3D (`.claude/worktrees/3d-animals-game-fd2eec`). La 2.15.0 y el versionCode 19 son provisionales. El juego y Android siguen en la 2.14.0 (18).
 
-El [plan de la 2.15.0](superpowers/plans/2027-01-01-version-2-15.md) recoge lo que queda: actualizar las 14 pruebas y repetir la tanda, quitar del paquete los dibujos antiguos sin uso, publicar la privacidad corregida, vigilar cierres y bloqueos en Play y cambiar «Luna» por «Moon» en la portada inglesa. David decide qué entra en la siguiente versión. La meta a 90 días es que más niños vuelvan a jugar. Los encargos propuestos están en [Equipo](equipo.md).
+El [plan de la 2.15.0](superpowers/plans/2027-01-01-version-2-15.md) recoge lo que queda: actualizar las 14 pruebas y repetir la tanda, quitar del paquete los dibujos antiguos (en marcha) y vigilar cierres y bloqueos en Play. La privacidad corregida y «Moon» en la portada inglesa se publicaron el 2-1-2027. David decide qué entra en la siguiente versión. La meta a 90 días es que más niños vuelvan a jugar. Los encargos propuestos están en [Equipo](equipo.md).
 
 La copia local `refs/respaldo/antes-de-limpiar` **no se sube nunca**.
 

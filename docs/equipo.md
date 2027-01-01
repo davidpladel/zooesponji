@@ -72,7 +72,7 @@ David quiere ver a los agentes en la barra lateral. Cada tarea se abre con `t3_t
 - Con `workspaceStrategy` `existing_worktree` y la carpeta de la rama abierta (está en `ESTADO.md`). Nunca un worktree nuevo: nace sin dibujos.
 - Con `notifyOnCompletion`, y con el modelo indicado (`CLAUDE.md` › «Qué modelo usar»).
 - En este grupo, con `t3_thread_group`: `id` `ba92ca3b-c747-423e-b061-20ca45227f5c`, `name` «Equipo ZooEsponji», `icon` lucide `paw-print`, color `orange`.
-- Título: oficio y tarea, como «QA: recorrido del parque». Al cerrar la tarea, se archiva el hilo.
+- Título: oficio y tarea, como «QA: recorrido del parque». Se **fija** con `t3_thread_organize` (`pin`): si no, David no lo ve. Se archiva al cerrar la versión.
 
 # Oficios
 
