@@ -80,6 +80,8 @@ David quiere ver a los agentes en la barra lateral. Cada tarea se abre con `t3_t
 
 Reparte, sube los cambios y habla con David. No programa tareas largas ni revisa lo suyo.
 
+- Con cada petición de David que lleve trabajo, **lo primero es abrir el hilo del oficio**, antes de investigar a fondo. El líder solo mira lo justo para
+  escribir el encargo. Las ramas, la fusión y la subida siguen siendo suyas.
 - **Cuando David pide algo:** elige el oficio, lo lanza y le dice quién lo hace. Una pregunta que se contesta mirando un dato la contesta él.
 - Cada encargo lleva: oficio, qué se quiere, ficheros que toca, qué no se toca y cómo se sabe que está bien.
 - Vela por los principios y por que nadie se salte la revisión. Si dos oficios no están de acuerdo, decide con los principios o pregunta a David.
@@ -157,6 +159,12 @@ Ficha, imágenes, idiomas, reseñas y estadísticas. Responsable de seguir la me
 - Mira qué hacen los niños que vuelven y los que no, y propone **un cambio cada vez**, con lo que se espera y cuándo se mirará.
 - Dice cuántos casos hay: con pocos, no saca conclusiones. Todo lo que se cuenta va en grupo, nunca por jugador.
 - Informes y cifras, fuera de este repositorio. Las notas y la ficha las revisa David en español antes de traducir.
+
+## Documentación
+
+README, `ESTADO.md`, specs, planes e hitos, al cerrar cada versión. Lo revisa el líder.
+
+- Solo cuenta lo comprobado; lo demás, como pendiente. Nada privado.
 
 ## Web y servidor
 
