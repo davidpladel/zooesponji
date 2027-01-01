@@ -15,6 +15,9 @@ la lista única de tareas es [la de pendientes](superpowers/plans/2026-12-25-ani
 - **Falta:** probar la 2.14.0 de Google Play en el móvil; vigilar «Fallos y errores ANR»; poner al día las pruebas de juego que esperan lo antiguo
   (`parque` 5, `retoques-213` 2, `mapa` 2, `vista` 2, `zoo-grande` 1, `recorrido` 2) y repetir la tanda; fusionar con `main` cuando David lo pida.
 
+**Equipo (2027-01-01):** el trabajo se reparte por oficios ([equipo](equipo.md)). Meta de David a 90 días: que más niños vuelvan a jugar. Los encargos propuestos
+están al final de ese documento, sin lanzar.
+
 ## Dónde está cada cosa
 
 | Qué | Dónde | Estado |
@@ -294,7 +297,7 @@ Se apuntan aquí y los hace cada bloque; en el hilo de validación no se toca na
 ## Cómo se trabaja
 
 - **Un solo Blender y una sola sesión en `game/src`** a la vez. Nada pesado en paralelo. Pruebas de juego con `--workers=1`, al final.
-- Cada parte va en su propia sesión; la principal coordina, revisa y sube. Desde el 28 se hace en T3 Code (normas en `CLAUDE.md`); los identificadores `local_…` del plan de la noche ya no sirven.
+- Cada parte va en su propia sesión; la principal coordina, encarga la revisión y sube ([equipo](equipo.md)). Desde el 28 se hace en T3 Code (normas en `CLAUDE.md`); los identificadores `local_…` del plan de la noche ya no sirven.
 - Blender no gasta límite mientras dibuja. Las tandas largas se retoman solas: `visitantes-3d/tanda.py` y `bocas/bocas.py`, con su registro. De cada pieza se guardan el guion y el `.blend`.
 - **GitHub:** código y documentos aquí; dibujos, láminas y Blender, solo en el privado. Antes de subir se mira todo lo pendiente, también los guardados intermedios. `main` y Play piden permiso cada vez.
 - Un arreglo, dos intentos como mucho. Cada fallo, con su prueba. Lo visual lo valida David.

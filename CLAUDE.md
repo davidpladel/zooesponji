@@ -59,8 +59,8 @@ dominio y correo.
 
 1. **Rama:** las novedades van en la rama abierta del momento (hoy `feat/release-2.14.0`, en GitHub). No
    se fusiona con `main` ni se crea otra rama sin que David lo pida.
-2. **Spec y plan** en `docs/superpowers/specs/` y `plans/` antes de escribir código. El trabajo se hace en la propia
-   sesión, sin subagentes.
+2. **Spec y plan** en `docs/superpowers/specs/` y `plans/` antes de escribir código. El trabajo se reparte por
+   oficios, cada tarea en su hilo ([`docs/equipo.md`](docs/equipo.md)); quien lo hace no lo revisa.
 3. **Estadísticas de Matomo, siempre.** Todo lo que el niño pueda tocar o le pueda pasar lleva sus eventos. Se
    siguen los 7 pasos de `game/README.md` › «Estadísticas: qué hacer con cada cosa nueva»: aviso en el bus, traducción
    en `analyticsEvents.ts` con su prueba, acción única en `eventCatalog.ts`, tabla «Estadísticas (Matomo)» en la spec
@@ -130,10 +130,13 @@ Queda poco Claude esta semana. Hasta esa hora, esto manda sobre cualquier «Opus
 ## T3 Code (desde el 2026-12-28)
 
 - David trabaja en T3 Code. Cada bloque va en su propio hilo, en la carpeta donde ya está la rama abierta («New thread in this worktree»),
-  **de uno en uno**. El hilo principal lo lanza, recibe el aviso al acabar, revisa y abre el siguiente. Siguen sin usarse subagentes.
+  **de uno en uno**. El hilo principal lo lanza, recibe el aviso al acabar, encarga la revisión y abre el
+  siguiente. El reparto por oficios, los principios y los objetivos están en [`docs/equipo.md`](docs/equipo.md) (David, 2027-01-01). Hilos visibles en
+  el lateral; nada de ayudantes ocultos, y los agentes no lanzan otros.
 - **El límite es de todo el PC** (David, 2026-12-29): tres agentes trabajando a la vez como mucho, sumando los de otros proyectos, y uno solo
   con navegador, Blender o midiendo. Antes de abrir un hilo o lanzar pruebas de juego se miran los hilos en marcha de todos los proyectos y la
-  memoria libre: si ya hay tres o quedan menos de 3 GB, se espera. Aquí sigue siendo un bloque cada vez.
+  memoria libre: si ya hay tres o quedan menos de 3 GB, se espera. Aquí, un solo agente
+  escribiendo cada vez y dos en total como mucho.
 - No se usa «New worktree»: la copia nace sin los dibujos importados ni `prohibido.local`. La limpieza automática de worktrees, apagada: puede
   borrar esos ficheros, que git ignora.
 - Los botones del proyecto (jugar, pruebas rápidas, tanda entera) están en los ajustes de T3 Code, no en el repo.

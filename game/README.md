@@ -342,11 +342,11 @@ distintos del móvil, la principal en Preferences (`zooesponji_v3_save`, la de s
 
 ## Jugadores con IA
 
-Niños simulados (5 años sin leer y 10 años que lee) juegan a la versión construida solo con capturas, tocando,
+Jugadores simulados (un niño de 5 años que no lee, uno de 10 que lee y un adulto) juegan a la versión construida solo con capturas, tocando,
 arrastrando y esperando, y dejan un informe de UX/UI y fallos. Perfiles y objetivos: `scripts/ia/perfiles.md`;
 encargo de cada jugador: `scripts/ia/instrucciones.md`.
 
-1. `npm run build` si el juego ha cambiado, y `npm run ia:jugar -- <peque|mayor> <objetivo> [haiku|sonnet]` (por
+1. `npm run build` si el juego ha cambiado, y `npm run ia:jugar -- <peque|mayor|adulto> <objetivo> [haiku|sonnet]` (por
    defecto, Haiku 5.5). Abre el juego y el mando sin ventana, lanza al jugador y lo cierra todo al acabar. La primera
    vez hay que iniciar sesión en el terminal: `claude auth login`.
 2. El jugador es ligero: solo recibe capturas y solo puede tocar, arrastrar y esperar (`mando.ts`, `reglas.ts`). No

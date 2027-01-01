@@ -22,7 +22,7 @@ export function motivoParaNoAbrir(abiertas: Iterable<string>, id: string): strin
 }
 
 /** Escenario con el que empieza cada objetivo (sin él, partida nueva). */
-export const ESCENARIO_DE: Record<string, string> = { cuidar: 'cuidados', acuario: 'todo', caballo: 'todo', mapa: 'todo' };
+export const ESCENARIO_DE: Record<string, string> = { cuidar: 'cuidados', acuario: 'todo', caballo: 'todo', mapa: 'todo', parque: 'todo' };
 
 /** Saca de `perfiles.md` la descripción de un perfil o de un objetivo. */
 export function leerPerfil(md: string, perfil: string): string | null {

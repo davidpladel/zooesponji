@@ -26,12 +26,12 @@ describe('límites que se pueden pedir', () => {
 });
 
 describe('perfiles y objetivos', () => {
-  it.each(['peque', 'mayor'])('lee el perfil %s sin mezclarlo con el resto', (p) => {
+  it.each(['peque', 'mayor', 'adulto'])('lee el perfil %s sin mezclarlo con el resto', (p) => {
     const texto = leerPerfil(md, p)!;
     expect(texto).toContain('años');
     expect(texto).not.toContain('## ');
   });
-  it.each(['comer', 'tienda', 'luna', 'cuidar', 'acuario', 'caballo', 'mapa', 'ahorrar'])('lee el objetivo %s, solo ese', (o) => {
+  it.each(['comer', 'tienda', 'luna', 'cuidar', 'acuario', 'caballo', 'mapa', 'ahorrar', 'parque'])('lee el objetivo %s, solo ese', (o) => {
     const texto = leerObjetivo(md, o)!;
     expect(texto.length).toBeGreaterThan(20);
     expect(texto).not.toMatch(/\d\. `|## /);

@@ -1,6 +1,6 @@
 // Lanza UN jugador con IA, ligero, y lo cierra todo al acabar:
 //   npm run build            (una vez, si el juego ha cambiado)
-//   npm run ia:jugar -- <peque|mayor> <objetivo> [haiku|sonnet]
+//   npm run ia:jugar -- <peque|mayor|adulto> <objetivo> [haiku|sonnet]
 // El jugador es un `claude -p` sin consola, sin archivos y sin las instrucciones del repo: solo ve capturas y solo
 // puede tocar, arrastrar y esperar (`mando.ts`). Si ya hay otro jugando, no arranca.
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
@@ -22,7 +22,7 @@ const md = readFileSync(join(aqui, 'perfiles.md'), 'utf8');
 const textoPerfil = leerPerfil(md, perfil);
 const textoObjetivo = leerObjetivo(md, objetivo);
 if (!textoPerfil || !textoObjetivo || !MODELOS[modelo]) {
-  console.error('Uso: npm run ia:jugar -- <peque|mayor> <comer|tienda|luna|cuidar|acuario|caballo|mapa> [haiku|sonnet]');
+  console.error('Uso: npm run ia:jugar -- <peque|mayor|adulto> <comer|tienda|luna|cuidar|acuario|caballo|mapa|ahorrar|parque> [haiku|sonnet]');
   process.exit(1);
 }
 if (!existsSync(join(game, 'dist/index.html'))) {
