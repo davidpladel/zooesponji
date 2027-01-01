@@ -177,7 +177,7 @@ final class WebTest extends TestCase
     {
         $portadas = [
             'inicio.html' => ['Bañar y curar', 'clínica', 'Luna'],
-            'home.html' => ['Bath and care', 'clinic', 'Luna'],
+            'home.html' => ['Bath and care', 'clinic', 'Moon'],
         ];
         foreach ($portadas as $pagina => $textos) {
             $html = (string) file_get_contents(self::WEB . '/paginas/' . $pagina);
