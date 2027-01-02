@@ -14,7 +14,7 @@ const url = new URL('../../public/assets/maps/zoo.tmj', import.meta.url);
 const map = JSON.parse(readFileSync(fileURLToPath(url), 'utf8')) as TiledMap;
 const grid = buildWalkGrid(map);
 const spawn = readSpawn(map);
-const config = JSON.parse(readFileSync(fileURLToPath(new URL('../../art/art.config.json', import.meta.url)), 'utf8')) as {
+const config = JSON.parse(readFileSync(fileURLToPath(new URL('../../art/art-pixeles.config.json', import.meta.url)), 'utf8')) as {
   props: Record<string, unknown>;
 };
 /** Recintos que tiene que haber en el mapa. */
@@ -223,7 +223,7 @@ describe('mapa del zoo', () => {
     expect(zones.sort()).toEqual(['granja', 'polo', 'sabana']);
   });
 
-  it('toda pieza del mapa y todo suelo de bioma están en art.config.json', () => {
+  it('toda pieza del mapa y todo suelo de bioma están en art-pixeles.config.json', () => {
     for (const p of readProps(map)) expect(config.props[p.prop], p.prop).toBeDefined();
     for (const e of readEnclosures(map)) expect(config.props[`ground-${e.biome}`], `suelo de ${e.penId}`).toBeDefined();
   });

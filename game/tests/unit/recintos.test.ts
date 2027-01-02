@@ -12,7 +12,7 @@ const FENCED = PEN_IDS.filter((id) => !isBuildingPen(id));
 import { readEnclosures, readGates, readProps, readWater, type PropInfo, type TiledMap } from '../../src/core/tiledmap';
 
 const map = JSON.parse(readFileSync(fileURLToPath(new URL('../../public/assets/maps/zoo.tmj', import.meta.url)), 'utf8')) as TiledMap;
-const art = JSON.parse(readFileSync(fileURLToPath(new URL('../../art/art.config.json', import.meta.url)), 'utf8')) as {
+const art = JSON.parse(readFileSync(fileURLToPath(new URL('../../art/art-pixeles.config.json', import.meta.url)), 'utf8')) as {
   props: Record<string, { w: number; h: number }>;
 };
 const T = 16;

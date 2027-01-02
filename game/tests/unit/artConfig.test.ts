@@ -8,7 +8,7 @@ interface Look {
   file: string;
   edits?: { swap?: Record<string, string>; dots?: [number, number, string][]; rows?: number[]; area?: number[] }[];
 }
-const config = JSON.parse(readFileSync(new URL('../../art/art.config.json', import.meta.url), 'utf8')) as {
+const config = JSON.parse(readFileSync(new URL('../../art/art-pixeles.config.json', import.meta.url), 'utf8')) as {
   zips: Record<string, string>;
   animals: Record<string, Look>;
   foods: Record<string, unknown>;
@@ -17,7 +17,7 @@ const config = JSON.parse(readFileSync(new URL('../../art/art.config.json', impo
 const HEX = /^[0-9a-f]{6}$/;
 
 describe('configuración de arte: aspectos', () => {
-  it.each(allLooks())('el aspecto %s está en art.config.json y su zip existe', (look) => {
+  it.each(allLooks())('el aspecto %s está en art-pixeles.config.json y su zip existe', (look) => {
     const entry = config.animals[look];
     expect(entry).toBeDefined();
     expect(config.zips[entry!.zip]).toBeTruthy();
@@ -39,7 +39,7 @@ describe('configuración de arte: aspectos', () => {
 });
 
 describe('configuración de arte: comidas', () => {
-  it.each(FOOD_IDS)('la comida %s tiene icono en art.config.json', (id) => {
+  it.each(FOOD_IDS)('la comida %s tiene icono en art-pixeles.config.json', (id) => {
     expect(config.foods[id]).toBeDefined();
   });
 });
@@ -68,7 +68,7 @@ describe('configuración de arte: acuario (2.13.0)', () => {
     const buf = readFileSync(new URL(`../../art/acuario/${file}`, import.meta.url));
     return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
   };
-  const acuario = (JSON.parse(readFileSync(new URL('../../art/art.config.json', import.meta.url), 'utf8')) as {
+  const acuario = (JSON.parse(readFileSync(new URL('../../art/art-pixeles.config.json', import.meta.url), 'utf8')) as {
     acuario?: Record<string, { file?: string; w: number; h: number; override: string }>;
   }).acuario;
 
@@ -102,7 +102,7 @@ describe('configuración de arte: acuario (2.13.0)', () => {
 });
 
 describe('configuración de arte: caballos (2.13.0)', () => {
-  const caballos = (JSON.parse(readFileSync(new URL('../../art/art.config.json', import.meta.url), 'utf8')) as {
+  const caballos = (JSON.parse(readFileSync(new URL('../../art/art-pixeles.config.json', import.meta.url), 'utf8')) as {
     caballos?: Record<string, { file?: string; w: number; h: number; override: string }>;
   }).caballos;
 
@@ -140,7 +140,7 @@ describe('configuración de arte: caballos (2.13.0)', () => {
 });
 
 describe('configuración de arte: parque (2.13.0)', () => {
-  const parque = (JSON.parse(readFileSync(new URL('../../art/art.config.json', import.meta.url), 'utf8')) as {
+  const parque = (JSON.parse(readFileSync(new URL('../../art/art-pixeles.config.json', import.meta.url), 'utf8')) as {
     parque?: Record<string, { file?: string; zip?: string; w?: number; h?: number; override?: string }>;
   }).parque;
 
