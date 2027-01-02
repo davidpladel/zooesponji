@@ -107,6 +107,8 @@ los dibujos se salta con `test.skip(!artMode())` y su motivo, y se pasa en el PC
 
 ### Animales en 3D
 
+En la rama de la 2.15.0, `npm run art:import` importa solo los dibujos 3D del juego. `art/art.config.json` apunta al repositorio de origen. Las herramientas de consulta del arte antiguo usan `art/art-pixeles.config.json`. El juego mantiene las medidas y el movimiento de los personajes con una base invisible y datos de tamaño. Los mapas de desarrollo y pruebas quedan fuera de la compilación. `?vista=a&mapa=antes` sigue disponible con la geometría del mapa pequeño y los dibujos provisionales por código. El [diseño de la 2.15.0](../docs/superpowers/specs/2027-01-02-quitar-dibujos-antiguos-design.md) recoge qué cambió respecto a la 2.14.0, descrita a continuación.
+
 Desde la 2.14.0, la vista tumbada y el zoo grande están activos para todos. Blender saca los dibujos y el juego los enseña **encima del sprite de siempre**, que deja de pintarse
 pero sigue mandando (posición, toques, efectos). Los leones y la cuidadora llevan su código (`core/leon3d.ts`,
 `core/cuidadora3d.ts`), salvo para estar malitos; los demás, una pieza común:
