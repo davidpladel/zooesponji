@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { getArt, park3d } from '../art/art';
+import { park3d } from '../art/art';
 import type { Rect } from '../core/bubbleLayout';
 import { FEED_REACH, reachesAnimal } from '../core/feedReach';
 import { NewPens } from '../core/newPens';
@@ -28,7 +28,7 @@ import { tourWaypoints } from '../core/tour';
 import type { PlanPlace } from '../core/zooPlan';
 import { easeSpeed, isFar, pathLength, petPace, RUN_SPEED, StickRun, TROT_SPEED, WALK_LAST_PX } from '../core/pace';
 import { PET_SPEED, followTrail, recordTrail } from '../core/petFollow';
-import { HORSE_PEN, HORSE_REACH_AT_DOOR, RIDE_SPEED, canRide, hasRideableHorse, horseMayStep, shouldRemount, isRideable, mountedPiece, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
+import { HORSE_PEN, HORSE_REACH_AT_DOOR, RIDE_SPEED, canRide, hasRideableHorse, horseMayStep, shouldRemount, isRideable, nearestHorse, rideExpired, rideMinutes, startRide, tickRide, type Ride, type RideEnd, type RideVia } from '../core/riding';
 import { noPen, stepNear, type NearState } from '../core/penNear';
 import { buildWalkGrid, isShopDoor, readAquarium, readBoard, readClinic, readEnclosures, readGates, readProps, readWater, readShop, readSpawn, withSolidProps, type TiledMap } from '../core/tiledmap';
 import { AQUARIUM_PEN, PEN_IDS, findResident, residentsIn, type PenId } from '../data/pens';
@@ -61,9 +61,8 @@ import { depthForY } from '../core/depth';
 import { ShopBuilding } from '../world/ShopBuilding';
 import { ClinicBuilding } from '../world/ClinicBuilding';
 import { AquariumBuilding } from '../world/AquariumBuilding';
-import { Decor, getWalkPieces } from '../world/Decor';
+import { drawFallbackSigns } from '../world/Decor';
 import { Park3d, parkPiece } from '../world/Park3d';
-import { TerrainArt } from '../world/TerrainArt';
 import { PawTrail } from '../world/PawTrail';
 import { Crowd3d } from '../world/Crowd3d';
 import { StaffCrew } from '../world/StaffCrew';
@@ -219,15 +218,12 @@ export class WorldScene extends Phaser.Scene {
     const map = this.make.tilemap({ key: MAPS.zoo });
     const tileset = map.addTilesetImage('placeholder', TEXTURES.tiles);
     if (!tileset) throw new Error('No se pudo crear el tileset "placeholder"');
-    const art = getArt();
-    if (art) {
-      this.park = Park3d.build(this);
-      if (!this.park) TerrainArt.build(this, mapData);
-      Decor.build(this, mapData);
-    } else {
+    this.park = Park3d.build(this);
+    if (!this.park) {
       const ground = map.createLayer('suelo', tileset, 0, 0);
       if (ground) layFlat(ground);
     }
+    if (!this.park) drawFallbackSigns(this, mapData);
 
     const state = getSession().state;
     this.pens = new Pens(this, readEnclosures(mapData), readGates(mapData), state, readProps(mapData), computeZoom(this.scale.width, this.scale.height), readWater(mapData));
@@ -1646,7 +1642,7 @@ export class WorldScene extends Phaser.Scene {
   walkPropsAbove(): string[] {
     const actors = [this.keeper.object, this.pet?.object].filter((o): o is NonNullable<typeof o> => Boolean(o));
     const above: string[] = [];
-    for (const { name, piece } of getWalkPieces()) {
+    for (const { name, piece } of this.park?.flatPieces() ?? []) {
       const bounds = piece.getBounds();
       for (const actor of actors) {
         if (piece.depth >= actor.depth && Phaser.Geom.Intersects.RectangleToRectangle(bounds, actor.getBounds())) above.push(name);
@@ -1792,7 +1788,7 @@ export class WorldScene extends Phaser.Scene {
     this.cancelFeedTarget();
     this.ride = startRide(residentId, via);
     bus.emit('ride-started', { residentId, via });
-    const mount = new Mount(this, this.onFoot, look, from.x, from.y, false, mountedPiece(look), 'cuidadora');
+    const mount = new Mount(this, this.onFoot, look, from.x, from.y, false, 'cuidadora');
     this.mounted = mount;
     this.mounting = true;
     // El caballo llega justo donde está ella (por donde se anda) y se sube de un salto.

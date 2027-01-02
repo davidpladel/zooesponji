@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { idleFrame } from '../art/art';
+import { setActorMotion } from '../world/actorMotion';
 import { bathGrow, bathPool } from '../core/bath3d';
 import { CLEAN_EFFORT, CLEAN_STEPS, FACES, faceFacing, isDone, isStepEnabled, startCleaning, stroke, type CleanStep, type CleaningState } from '../core/cleaning';
 import { TOOL_COSA, TRAIL_COSA } from '../core/cosas';
@@ -115,7 +115,7 @@ export class CleanScene extends Phaser.Scene {
     this.home = { x: width / 2, y: height * 0.42 };
     // La piscina de agua tibia, debajo del animal: se ve en el paso del agua.
     this.pool = this.add.graphics().setVisible(false);
-    this.animal = animalPortrait(this, found.resident.species, this.home.x, this.home.y, height * 0.26, found.resident.look);
+    this.animal = animalPortrait(this, found.resident.species, this.home.x, this.home.y, height * 0.26);
     this.baseScale = this.animal.scaleX;
     this.spots = this.add.graphics().setPosition(this.home.x, this.home.y);
     this.drawSpots(1);
@@ -350,7 +350,7 @@ export class CleanScene extends Phaser.Scene {
   private showFace(face: (typeof FACES)[number]): void {
     const facing = faceFacing(face);
     if (this.animal instanceof Phaser.GameObjects.Sprite) {
-      this.animal.setFrame(idleFrame(facing));
+      setActorMotion(this.animal, facing, false);
       return;
     }
     this.animal.setFlipX(facing === 'right').setAngle(facing === 'up' ? 180 : 0).setAlpha(facing === 'up' ? 0.85 : 1);

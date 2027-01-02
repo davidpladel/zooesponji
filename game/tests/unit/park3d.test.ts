@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { parseManifest } from '../../src/art/manifest';
 import { boardHop, cellsNear, gateOpen, parsePark3d } from '../../src/core/park3d';
 import { alongLine, swimAt, windAt, WIND_MAX } from '../../src/core/parkWind';
-import { ANIMAL_IDS } from '../../src/data/animals';
 
-const image = (file: string) => ({ file, width: 940, height: 547 });
+const image = (file: string) => ({ file: `parque3d-grande-${file}`, width: 940, height: 547 });
 const park = () => ({
   suelo: { columnas: 4, filas: 3, ancho: 468, alto: 400, solape: 2, trozos: Array.from({ length: 12 }, (_, i) => image(`suelo-${i}.webp`)), lejos: image('lejos.webp') },
   laminas: [image('piezas-0.webp')],
@@ -27,24 +26,12 @@ describe('parque en 3D: o entero, o el de siempre', () => {
   ])('%s: sale el de siempre', (_name, value) => expect(parsePark3d(value)).toBeNull());
 
   it('si viene mal, el resto del arte se sigue usando', () => {
-    const sheet = { file: 'x.png', frameWidth: 16, frameHeight: 16 };
-    const small = { file: 'd.png', width: 16, height: 16 };
-    const manifest = {
-      version: 1,
-      terrain: { file: 'terrain.png', columns: 85 },
-      keeper: sheet,
-      shopkeeper: sheet,
-      visitors: [sheet],
-      animals: Object.fromEntries(ANIMAL_IDS.map((id) => [id, sheet])),
-      decor: { shop: small, fountain: small, tree: small, bush: small },
-    };
-    expect(parseManifest(manifest)?.parque3d).toBeNull();
-    expect(parseManifest({ ...manifest, parque3d: { suelo: 1 } })?.parque3d).toBeNull();
-    expect(parseManifest({ ...manifest, parque3d: park() })?.parque3d?.quita).toEqual(['tree']);
-    // El del zoo grande va aparte: que falte uno no quita el otro.
-    expect(parseManifest({ ...manifest, parque3d: park() })?.parque3dGrande).toBeNull();
+    const manifest = { version: 2 };
+    expect(parseManifest(manifest)?.parque3dGrande).toBeNull();
+    expect(parseManifest({ ...manifest, parque3dGrande: { suelo: 1 } })?.parque3dGrande).toBeNull();
     const big = parseManifest({ ...manifest, parque3dGrande: { ...park(), quita: ['lamp'] } });
-    expect([big?.parque3d, big?.parque3dGrande?.quita]).toEqual([null, ['lamp']]);
+    expect(big?.parque3dGrande?.quita).toEqual(['lamp']);
+    expect(parseManifest({ ...manifest, parque3d: park() })).toBeNull();
   });
 });
 
@@ -80,7 +67,7 @@ describe('lo que se mueve', () => {
   });
 
   it('el dibujo del mapa es aparte: sin él, el parque sale igual', () => {
-    expect(parsePark3d({ ...park(), plano: image('plano.webp') })?.plano?.file).toBe('plano.webp');
+    expect(parsePark3d({ ...park(), plano: image('plano.webp') })?.plano?.file).toBe('parque3d-grande-plano.webp');
     const without = parsePark3d({ ...park(), plano: { file: 3 } });
     expect(without?.puestos).toHaveLength(1);
     expect(without).not.toHaveProperty('plano');

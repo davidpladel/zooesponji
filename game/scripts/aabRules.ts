@@ -1,4 +1,5 @@
 // Reglas sobre el paquete de Google Play (AAB) compilado con R8. Sin dependencias.
+import { retiredPublicFile } from '../src/art/publicFiles.ts';
 
 export const R8_METADATA = 'BUNDLE-METADATA/com.android.tools/r8.json';
 export const D8_METADATA = 'BUNDLE-METADATA/com.android.tools/d8.json';
@@ -19,6 +20,12 @@ export interface AabEntry {
  */
 export function aabProblems(names: string[], configuration: string | null): string[] {
   const problems: string[] = [];
+  const publicDir = 'base/assets/public/';
+  for (const name of names) {
+    if (name.startsWith(publicDir) && !name.endsWith('/') && retiredPublicFile(name.slice(publicDir.length))) {
+      problems.push(`Archivo retirado: ${name}.`);
+    }
+  }
   if (!names.includes(R8_METADATA)) problems.push(`Falta ${R8_METADATA}: R8 no se ejecutó.`);
   if (names.includes(D8_METADATA)) problems.push(`Está ${D8_METADATA}: el código se compiló sin optimizar.`);
   if (!names.includes(MAPPING)) problems.push(`Falta el archivo de desofuscación (${MAPPING}).`);

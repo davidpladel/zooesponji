@@ -1,5 +1,4 @@
 import * as Phaser from 'phaser';
-import { getArt, interiorKey, propKey } from '../art/art';
 import { FALLBACK_SPOTS, interiorLayout, toScreen, type InteriorLayout } from '../core/interiorLayout';
 import type { Point, WalkGrid } from '../core/pathfinding';
 import { entryOf, roomGrid, shopSpots, tileOf, clinicSpots, type Stand } from '../core/roomSpots';
@@ -42,22 +41,12 @@ const PIECES: Record<string, { w: number; h: number; color: number; emoji?: stri
 };
 
 /** Acuario: el suelo, la pared y los muebles del pack, a la luz azul y oscura de la sala. */
-const AQUARIUM_TINT = { floor: 0x3b5384, wall: 0x2a3654, deco: 0x8ea6d6 } as const;
 
 /** Quien no está en esta sala. */
 const AWAY: Point = { x: -100, y: -100 };
 
 /** Colores de los banderines: alegres y suaves. */
 const BUNTING = [0xf48fb1, 0xfff176, 0x80cbc4, 0x81d4fa, 0xce93d8, 0xffab91];
-
-/** Textura de una pieza: primero las del interior; si no, una del zoo (flores). Null = sin arte. */
-function textureFor(piece: string): string | null {
-  const art = getArt();
-  if (!art) return null;
-  if (art.interior[piece]) return interiorKey(piece);
-  const prop = art.props[piece];
-  return prop && !prop.frames ? propKey(piece) : null;
-}
 
 /** Lo que cambia de un interior a otro: la tienda o la clínica. */
 export interface InteriorOptions {
@@ -87,7 +76,6 @@ export class ShopInterior {
   readonly stands: readonly Stand[] = [];
   /** La sala en 3D; null: los muebles de siempre. */
   readonly room: Room3d | null = null;
-  private readonly withArt: boolean;
   private readonly drop: number = 0;
 
   constructor(
@@ -103,7 +91,6 @@ export class ShopInterior {
       this.drop = shop?.drop ?? 0;
       this.spots = { shopkeeper: shop?.shopkeeper ?? clinic?.vets[0]!.at ?? AWAY, pedestals: [...this.stands], door: plan.puerta, doorTile: tileOf(plan.puerta), decos: [] };
       this.layout = interiorLayout(scene.scale.width, scene.scale.height, ...plan.tam);
-      this.withArt = true;
       this.bookShelf = shop?.book ?? null;
       this.grid = roomGrid(plan, this.stands, plan.medidas[shop ? 'peana' : 'camilla']?.[0] ?? 0);
       this.entry = entryOf(plan.puerta);
@@ -116,7 +103,6 @@ export class ShopInterior {
     if (!spots) console.warn('tienda.tmj no disponible o incompleto: tienda con peanas en fila');
     this.spots = spots ?? FALLBACK_SPOTS;
     this.layout = interiorLayout(scene.scale.width, scene.scale.height, MAP_W, MAP_H);
-    this.withArt = Boolean(getArt() && Object.keys(getArt()!.interior).length > 0);
     const shelf = this.spots.decos.find((d) => d.piece === 'shelf-b');
     this.bookShelf = shelf ? { x: shelf.x, y: shelf.y - shelf.z } : null;
     this.drawRoom(map ? wallRows(map) : 4);
@@ -135,11 +121,7 @@ export class ShopInterior {
   private drawRoom(rows: number): void {
     const { offsetX: x, offsetY: y } = this.layout;
     const wallH = rows * 16;
-    if (this.options.room === 'aquarium' && this.withArt) {
-      // Sala oscura (revisión de la 2.13.0): el suelo y la pared del pack, teñidos de azul noche.
-      this.scene.add.tileSprite(x, y, MAP_W, MAP_H, interiorKey('floor')).setOrigin(0).setScale(this.s).setDepth(-1000).setTint(AQUARIUM_TINT.floor);
-      this.scene.add.tileSprite(x, y, MAP_W, wallH, interiorKey('wall')).setOrigin(0).setScale(this.s).setDepth(-999).setTint(AQUARIUM_TINT.wall);
-    } else if (this.options.room === 'aquarium') {
+    if (this.options.room === 'aquarium') {
       // Sin arte: suelo azul noche con baldosas y pared casi negra (el cristal lo pinta la escena).
       const g = this.scene.add.graphics().setDepth(-1000);
       g.fillStyle(0x223459).fillRect(x, y, MAP_W * this.s, MAP_H * this.s);
@@ -148,9 +130,6 @@ export class ShopInterior {
       for (let py = wallH + 16; py < MAP_H; py += 16) g.lineBetween(x, y + py * this.s, x + MAP_W * this.s, y + py * this.s);
       g.fillStyle(0x121d33).fillRect(x, y, MAP_W * this.s, wallH * this.s);
       g.fillStyle(0x1c2b47).fillRect(x, y + (wallH - 4) * this.s, MAP_W * this.s, 4 * this.s);
-    } else if (this.withArt) {
-      this.scene.add.tileSprite(x, y, MAP_W, MAP_H, interiorKey('floor')).setOrigin(0).setScale(this.s).setDepth(-1000);
-      this.scene.add.tileSprite(x, y, MAP_W, wallH, interiorKey('wall')).setOrigin(0).setScale(this.s).setDepth(-999);
     } else {
       const g = this.scene.add.graphics().setDepth(-1000);
       g.fillStyle(0xd7a86e).fillRect(x, y, MAP_W * this.s, MAP_H * this.s);
@@ -172,13 +151,8 @@ export class ShopInterior {
     const pos = this.screen({ x: deco.x, y: deco.y - deco.z });
     const originY = deco.flat ? 0.5 : 1;
     const depth = deco.flat ? -500 : deco.y;
-    let obj: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle;
-    const texture = this.withArt ? textureFor(deco.piece) : null;
-    if (texture) {
-      obj = this.scene.add.image(pos.x, pos.y, texture).setOrigin(0.5, originY).setScale(this.s);
-      // En el acuario, todo a la luz azul del agua.
-      if (this.options.room === 'aquarium') obj.setTint(AQUARIUM_TINT.deco);
-    } else if (info) {
+    let obj: Phaser.GameObjects.Rectangle;
+    if (info) {
       obj = this.scene.add
         .rectangle(pos.x, pos.y, info.w * this.s, info.h * this.s, info.color)
         .setOrigin(0.5, originY)

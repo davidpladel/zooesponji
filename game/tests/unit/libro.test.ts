@@ -115,10 +115,10 @@ describe('con la vista nueva, en el libro no sale nunca un animal de píxeles', 
 });
 
 describe('lo que no cambia', () => {
-  it.each([['la vista de siempre', '?vista=a', {}], ['la vista nueva sin dibujos importados (GitHub)', '?vista=b', { dibujos3d: {} }]])('%s: el dibujo de siempre', (_name, search, extra) => {
+  it.each([['la vista de siempre', '?vista=a', {}], ['la vista nueva sin dibujos importados (GitHub)', '?vista=b', { dibujos3d: {} }]])('%s: el animal se reconoce por su emoji', (_name, search, extra) => {
     vi.stubGlobal('window', { location: { search } });
     setArt(manifest(extra));
-    expect(pixels(open('bills', { stands: true }))).toEqual(['art-animal-leon']);
+    expect(pixels(open('bills', { stands: true }))).toEqual(['emoji-🦁']);
   });
 });
 

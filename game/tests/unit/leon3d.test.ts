@@ -87,9 +87,8 @@ describe('león en 3D: las hojas', () => {
   });
 
   it('opcionales en el manifiesto (sin ellas, el león de siempre) y, si están, bien formadas', () => {
-    const sheet = { file: 'x.png', frameWidth: 16, frameHeight: 16 };
-    const image = { file: 'd.png', width: 16, height: 16 };
-    const base = { version: 1, terrain: { file: 't.png', columns: 85 }, keeper: sheet, shopkeeper: sheet, visitors: [sheet], animals: Object.fromEntries(ANIMAL_IDS.map((id) => [id, sheet])), decor: { shop: image, fountain: image, tree: image, bush: image } };
+    const sheet = { file: '3d-prueba.webp', frameWidth: 16, frameHeight: 16 };
+    const base = { version: 2 };
     expect(parseManifest(base)?.dibujos3d).toEqual({});
     expect(parseManifest({ ...base, dibujos3d: { 'leon-paseo': { ...sheet, frames: ['quieto0'] } } })?.dibujos3d['leon-paseo']?.frames).toEqual(['quieto0']);
     expect(parseManifest({ ...base, dibujos3d: { 'leon-paseo': sheet } })).toBeNull();

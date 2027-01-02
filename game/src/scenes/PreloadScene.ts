@@ -1,8 +1,7 @@
 import { zooMapFile } from '../core/vista';
 import * as Phaser from 'phaser';
-import { heavyArt, queueArt, registerArtAnims, setArt } from '../art/art';
+import { heavyArt, queueArt, setArt } from '../art/art';
 import { parseManifest, type ArtManifest } from '../art/manifest';
-import type { TiledMap } from '../core/tiledmap';
 import { withVersion } from '../core/cacheBust';
 import { MAPS } from '../config';
 import { loadMusic, phaserBackend, queueAudio, sfx } from '../systems/audio';
@@ -105,12 +104,11 @@ export class PreloadScene extends Phaser.Scene {
     }
     // Antes de cargar: las figuritas lo miran, y se preparan a la vez que lo demás.
     setArt(manifest);
-    queueArt(this, manifest, (this.cache.tilemap.get(MAPS.zoo) as { data?: TiledMap } | undefined)?.data ?? null);
+    queueArt(this, manifest);
     const rest = Promise.all([loadHeavy(this.textures, manifest), loadStands(this.textures)]);
     this.load.once(Phaser.Loader.Events.COMPLETE, () => {
       void rest.then(() => {
         this.showProgress(1);
-        registerArtAnims(this, manifest);
         void this.startSession();
       });
     });

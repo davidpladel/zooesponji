@@ -279,14 +279,9 @@ export class PlanScene extends Phaser.Scene {
       this.add.image(x, y, badge.head);
       return;
     }
-    const art = keeperIcon(this, horseLook);
-    const figure = size * 0.95;
-    if (art.horse) {
-      const horse = this.add.image(x, y + figure * 0.1, art.horse, art.horseFrame);
-      horse.setScale(figure / Math.max(horse.width, horse.height));
-    }
-    const keeper = this.add.image(x, y - (art.horse ? figure * 0.2 : 0), art.keeper, art.keeperFrame);
-    keeper.setScale((art.horse ? figure * 0.8 : figure) / Math.max(keeper.width, keeper.height));
+    const art = keeperIcon(this);
+    const keeper = this.add.image(x, y, art.keeper, art.keeperFrame);
+    keeper.setScale(size * 0.95 / Math.max(keeper.width, keeper.height));
     this.tweens.add({ targets: keeper, y: keeper.y - 3, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 

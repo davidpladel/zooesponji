@@ -3,7 +3,6 @@ import { t } from '../data/strings';
 import { UI, textStyle } from './theme';
 import { addUiText } from './text';
 
-export const TITLE_BG = 'title-bg';
 /** La entrada del zoo en 3D (unos 5 MB): se suelta al entrar en el parque. */
 export const TITLE_BG_3D = 'title-bg-3d';
 /** Con esta portada el arco ya dice el nombre del juego: no se escribe encima. */
@@ -38,9 +37,8 @@ export function addTitleBackdrop(scene: Phaser.Scene): TitleLayout {
   const cover = newCover(scene);
   const layout = titleLayout(width, height, cover);
   scene.cameras.main.setBackgroundColor(UI.sky);
-  const picture = cover ? TITLE_BG_3D : TITLE_BG;
-  if (scene.textures.exists(picture)) {
-    const bg = scene.add.image(width / 2, 0, picture).setOrigin(0.5, 0);
+  if (cover) {
+    const bg = scene.add.image(width / 2, 0, TITLE_BG_3D).setOrigin(0.5, 0);
     bg.setScale(Math.max(width / bg.width, height / bg.height));
     bg.setY(-(bg.displayHeight - height) * FOCUS_Y);
   }

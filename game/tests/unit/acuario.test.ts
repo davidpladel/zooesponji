@@ -115,40 +115,8 @@ describe('acuario: arte de los animales que andan', () => {
     expect(isTankSpecies('delfin')).toBe(true);
     expect(WALKING_ANIMAL_IDS).not.toContain('delfin');
     expect(allLooks().filter((l) => l.startsWith('delfin'))).toEqual([]);
-    const sheet = { file: 'x.png', frameWidth: 16, frameHeight: 16 };
-    const image = { file: 'd.png', width: 16, height: 16 };
-    const m = parseManifest({
-      version: 1,
-      terrain: { file: 't.png', columns: 85 },
-      keeper: sheet,
-      shopkeeper: sheet,
-      visitors: [sheet],
-      animals: Object.fromEntries(WALKING_ANIMAL_IDS.map((id) => [id, sheet])),
-      decor: { shop: image, fountain: image, tree: image, bush: image },
-    });
+    const m = parseManifest({ version: 2 });
     expect(m).not.toBeNull();
-  });
-});
-
-describe('acuario: arte en el manifiesto', () => {
-  it('lee las piezas del acuario si las hay, y sin ellas sigue valiendo (vacío)', async () => {
-    const { parseManifest } = await import('../../src/art/manifest');
-    const { WALKING_ANIMAL_IDS } = await import('../../src/data/animals');
-    const sheet = { file: 'x.png', frameWidth: 16, frameHeight: 16 };
-    const image = { file: 'd.png', width: 16, height: 16 };
-    const base = {
-      version: 1,
-      terrain: { file: 't.png', columns: 85 },
-      keeper: sheet,
-      shopkeeper: sheet,
-      visitors: [sheet],
-      animals: Object.fromEntries(WALKING_ANIMAL_IDS.map((id) => [id, sheet])),
-      decor: { shop: image, fountain: image, tree: image, bush: image },
-    };
-    expect(parseManifest(base)?.acuario).toEqual({});
-    const m = parseManifest({ ...base, acuario: { delfin: { file: 'acuario-delfin.png', width: 192, height: 128 } } });
-    expect(m?.acuario.delfin).toEqual({ file: 'acuario-delfin.png', width: 192, height: 128 });
-    expect(parseManifest({ ...base, acuario: { delfin: { file: 3 } } })).toBeNull();
   });
 });
 
@@ -163,20 +131,5 @@ describe('el cuarto delfín se llama Sam (David, 2026-12-21)', () => {
       expect(lines, f).toHaveLength(2);
       for (const l of lines) expect(l, f).toContain('Sam');
     }
-  });
-});
-
-describe('tamaño de los delfines en la pecera (2026-12-21)', () => {
-  it('siempre a un número entero de puntos: 64 en los móviles, igual con la hoja de 32 que con la de 64', async () => {
-    const { tankDolphinHeight } = await import('../../src/world/tankArt');
-    for (const h of [320, 360, 412, 500]) expect(tankDolphinHeight(h, true), `${h}`).toBe(64);
-    expect(tankDolphinHeight(800, true)).toBe(128);
-    for (let h = 280; h <= 1200; h += 20) expect(tankDolphinHeight(h, true) % 64, `${h}`).toBe(0);
-  });
-
-  it('sin las hojas grandes, como hasta ahora: múltiplos de 32', async () => {
-    const { tankDolphinHeight } = await import('../../src/world/tankArt');
-    expect(tankDolphinHeight(360, false)).toBe(64);
-    expect(tankDolphinHeight(800, false)).toBe(96);
   });
 });

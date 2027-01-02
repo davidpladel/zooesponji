@@ -1,7 +1,7 @@
 import type * as Phaser from 'phaser';
-import { ART_KEYS, animalKey, aquariumKey, idleFrame, key3d, lookOr, park3d } from '../art/art';
+import { key3d } from '../art/art';
 import { TEXTURES } from '../config';
-import { MEDALLION, medallionAnimal, type Pixels } from '../core/medallion';
+import { type Pixels } from '../core/medallion';
 import type { PlanPlace } from '../core/zooPlan';
 import { ANIMALS } from '../data/animals';
 import { PENS, isBuildingPen } from '../data/pens';
@@ -127,15 +127,10 @@ export function placeIcon(scene: Phaser.Scene, place: PlanPlace, locked: boolean
   }
   if (place === 'tablon' || place === 'camino') return { texture: boardIconTexture(scene) };
   if (isBuildingPen(place)) {
-    // El delfín del letrero: el del dibujo si está cargado (fotograma 5, saltando), o el de píxeles.
-    const art = framePixels(scene, aquariumKey('delfin'), 5);
-    const src = art ? trim(art) : framePixels(scene, dolphinSignTexture(scene));
+    const src = framePixels(scene, dolphinSignTexture(scene));
     return src ? { texture: outlined(scene, `plano-${place}-${suffix}`, src, locked) } : { emoji: '🐬' };
   }
-  const species = PENS[place].residents[0]!.species;
-  const frame = framePixels(scene, animalKey(lookOr(species, species)), idleFrame('down'));
-  if (!frame) return { emoji: ANIMALS[species].emoji };
-  return { texture: outlined(scene, `plano-${place}-${suffix}`, medallionAnimal(frame, MEDALLION.inner), locked) };
+  return { emoji: ANIMALS[PENS[place].residents[0]!.species].emoji };
 }
 
 /** La cabeza de la cuidadora nueva en un círculo de papel con aro amarillo, de `size` px. Null sin su dibujo. Es lo de arriba de su primer dibujo de pie. */
@@ -187,13 +182,8 @@ export function keeperBadge(scene: Phaser.Scene, size: number, riding: boolean):
   return { head, horse: cut && fitted(scene, cut, size * 0.8) };
 }
 
-/** La cuidadora de frente (y debajo el caballo de lado, que de frente casi no se ve, si va montada). */
-export function keeperIcon(scene: Phaser.Scene, horseLook: string | null): { keeper: string; keeperFrame?: number; horse?: string; horseFrame?: number } {
-  const art = scene.textures.exists(ART_KEYS.keeper);
-  const keeper = art ? { keeper: ART_KEYS.keeper, keeperFrame: idleFrame('down') } : { keeper: TEXTURES.keeper };
+/** Icono provisional de la cuidadora si todavía no está su retrato. */
+export function keeperIcon(scene: Phaser.Scene): { keeper: string; keeperFrame?: number } {
   const dressed = key3d('cuidadora-parque');
-  // A caballo sigue la de siempre, como en el zoo.
-  if (!horseLook) return park3d() && scene.textures.exists(dressed) ? { keeper: dressed, keeperFrame: 0 } : keeper;
-  const horse = animalKey(lookOr(horseLook, 'caballo'));
-  return scene.textures.exists(horse) ? { ...keeper, horse, horseFrame: idleFrame('right') } : keeper;
+  return scene.textures.exists(dressed) ? { keeper: dressed, keeperFrame: 0 } : { keeper: TEXTURES.keeper };
 }

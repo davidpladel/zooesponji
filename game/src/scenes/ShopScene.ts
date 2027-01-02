@@ -1,5 +1,4 @@
 import * as Phaser from 'phaser';
-import { getArt, idleFrame } from '../art/art';
 import { shopSights } from '../core/shopSights';
 import { pedestalFor } from '../core/interiorLayout';
 import { inJoystickZone } from '../core/joystick';
@@ -748,7 +747,7 @@ export class ShopScene extends Phaser.Scene {
     if (resident && onlyNew()) {
       return standImage(this, look3d({ resident }), pos.x, pos.y, box) ?? this.add.image(pos.x, pos.y, '__DEFAULT').setVisible(false);
     }
-    const picture = animalPortrait(this, entry.species, pos.x, pos.y, 28 * s, entry.look);
+    const picture = animalPortrait(this, entry.species, pos.x, pos.y, 28 * s);
     return picture.setOrigin(0.5, 1);
   }
 
@@ -775,9 +774,7 @@ export class ShopScene extends Phaser.Scene {
   private greet(product: Product): void {
     const s = this.interior.layout.scale;
     const animal = product.animal;
-    if (animal instanceof Phaser.GameObjects.Sprite && getArt()) {
-      animal.setFrame(idleFrame(this.keeper.screen.x < animal.x ? 'left' : 'right'));
-    } else if (animal instanceof Phaser.GameObjects.Image) {
+    if (animal instanceof Phaser.GameObjects.Image) {
       // Los retratos miran un poco a la izquierda.
       animal.setFlipX(this.keeper.screen.x > animal.x);
     }

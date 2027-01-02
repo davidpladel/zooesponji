@@ -1,5 +1,4 @@
 import * as Phaser from 'phaser';
-import { getArt, vetKey } from '../art/art';
 import { MAPS } from '../config';
 import { clinicSlots } from '../core/care';
 import { inJoystickZone } from '../core/joystick';
@@ -132,12 +131,11 @@ export class ClinicScene extends Phaser.Scene {
     this.baseGrid = this.interior.grid;
     const { room } = this.interior;
     this.places = room && clinicSpots(room.plan);
-    const vets = getArt()?.vets ?? [];
     const second = this.places?.vets[1]!.at ?? mapPoint(map, 'veterinaria') ?? { x: this.interior.spots.shopkeeper.x + 28, y: this.interior.spots.shopkeeper.y };
     this.secondVet = second;
     this.vets = [
-      new Shopkeeper(this, this.interior, { texture: vets[0] ? vetKey(0) : undefined, emoji: '🧑‍⚕️', skin: this.vetSkin(0) }),
-      new Shopkeeper(this, this.interior, { at: second, texture: vets[1] ? vetKey(1) : undefined, emoji: '👩‍⚕️', skin: this.vetSkin(1) }),
+      new Shopkeeper(this, this.interior, { emoji: '🧑‍⚕️', skin: this.vetSkin(0) }),
+      new Shopkeeper(this, this.interior, { at: second, emoji: '👩‍⚕️', skin: this.vetSkin(1) }),
     ];
     this.renderBeds();
     this.hangNeedle();
@@ -347,7 +345,7 @@ export class ClinicScene extends Phaser.Scene {
     if (residentId) {
       const found = findResident(residentId);
       if (found) {
-        const portrait = animalPortrait(this, found.resident.species, lie.x, lie.y, 26 * zoom * s, found.resident.look, found.companion).setOrigin(0.5, 0.85).setDepth(depth + 0.5);
+        const portrait = animalPortrait(this, found.resident.species, lie.x, lie.y, 26 * zoom * s).setOrigin(0.5, 0.85).setDepth(depth + 0.5);
         animal = portrait;
         if (portrait instanceof Phaser.GameObjects.Sprite) dressCareAnimal(this, portrait, found.resident.species, look3d(found));
         this.tweens.add({ targets: portrait, scaleY: portrait.scaleY * 0.96, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });

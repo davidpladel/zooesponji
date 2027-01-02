@@ -1,7 +1,5 @@
 import * as Phaser from 'phaser';
-import { ART_KEYS, getArt, idleFrame } from '../art/art';
 import { ATTENDANT_FRAMES, AttendantLife } from '../core/attendant';
-import type { Facing } from '../core/facing';
 import type { Point } from '../core/pathfinding';
 import type { ShopInterior } from './ShopInterior';
 import { cosa } from '../ui/cosas';
@@ -35,14 +33,13 @@ const SKIN_GROUND = 184 / 192;
 
 /** El tendero tras el mostrador: respira, mira a la cuidadora, saluda y habla con bocadillos. */
 export class Shopkeeper {
-  private readonly sprite: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | Phaser.GameObjects.Text;
+  private readonly sprite: Phaser.GameObjects.Image | Phaser.GameObjects.Text;
   /** Con dibujos en 3D: qué hace. */
   private readonly life: AttendantLife | null = null;
   /** Alto en pantalla, sin el aire de su cuadro. */
   private readonly height: number;
   private lastX: number | null = null;
   private readonly feet: Point;
-  private facing: Facing = 'down';
   private bubble: Phaser.GameObjects.Container | null = null;
   private current: string | null = null;
   /** Caja que el globo no debe pisar (el bocadillo de comprar). */
@@ -54,7 +51,7 @@ export class Shopkeeper {
     private readonly scene: Phaser.Scene,
     private readonly interior: ShopInterior,
     /** Otro sitio u otro dibujo (los veterinarios de la clínica): pies en px de interior, hoja de sprites y emoji sin arte. */
-    look: { at?: Point; texture?: string; emoji?: string; skin?: AttendantSkin } = {},
+    look: { at?: Point; emoji?: string; skin?: AttendantSkin } = {},
     /** Lo que el globo no tapa si puede (los animales y la ✕), y dónde acaba el contador de monedas. */
     private readonly around: (() => { clear: readonly Rect[]; coinRight: number }) | null = null,
   ) {
@@ -77,9 +74,7 @@ export class Shopkeeper {
       return;
     }
     // Algo más grande que el mobiliario: es el personaje que atiende y tiene que verse bien tras el mostrador.
-    this.sprite = getArt()
-      ? scene.add.sprite(this.feet.x, this.feet.y, look.texture ?? ART_KEYS.shopkeeper, idleFrame('down')).setOrigin(0.5, 1).setScale(Math.round(s * 1.6))
-      : scene.add.text(this.feet.x, this.feet.y, look.emoji ?? '🧑‍🌾', { fontSize: `${Math.round(34 * s)}px` }).setOrigin(0.5, 1);
+    this.sprite = scene.add.text(this.feet.x, this.feet.y, look.emoji ?? '🧑‍🌾', { fontSize: `${Math.round(34 * s)}px` }).setOrigin(0.5, 1);
     this.sprite.setDepth(at.y);
     this.height = this.sprite.displayHeight;
     // Respira: sube y baja un pelín.
@@ -113,11 +108,7 @@ export class Shopkeeper {
       this.lastX = x;
       return;
     }
-    if (!(this.sprite instanceof Phaser.GameObjects.Sprite)) return;
-    const facing: Facing = dx > margin * 4 ? 'right' : dx < -margin ? 'left' : 'down';
-    if (facing === this.facing) return;
-    this.facing = facing;
-    this.sprite.setFrame(idleFrame(facing));
+
   }
 
   hop(): void {

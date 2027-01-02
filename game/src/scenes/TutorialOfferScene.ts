@@ -11,7 +11,7 @@ import { addHand } from '../ui/hand';
 import { newLook } from '../ui/look';
 import { fitted, parkCut } from '../ui/parkCut';
 import { addClinicCross } from '../ui/clinicCross';
-import { rideOfferTexture, saddleImage } from '../ui/saddle';
+import { saddleImage } from '../ui/saddle';
 import { addEmoji, addUiText } from '../ui/text';
 import { textStyle } from '../ui/theme';
 import { wrapStyle } from '../ui/wrap';
@@ -130,15 +130,9 @@ export class TutorialOfferScene extends Phaser.Scene {
     const ay = cy - panelH * 0.14 - lift;
     if (this.lesson === 'montar') {
       // Un caballo con la silla en el lomo: la mano lo toca (sin palabras). Sin arte, el emoji con la silla.
-      this.picture = rideOfferTexture(this);
-      if (this.picture) {
-        const image = this.add.image(ax, ay, this.picture);
-        image.setScale(Math.max(1, Math.round((panelH * 0.3) / image.height)));
-      } else {
-        addEmoji(this, ax, ay, '🐴', panelH * 0.26);
-        const saddle = saddleImage(this, ax + panelH * 0.02, ay - panelH * 0.06, false);
-        saddle.setScale(Math.max(1, Math.round((panelH * 0.14) / saddle.height)));
-      }
+      addEmoji(this, ax, ay, '🐴', panelH * 0.26);
+      const saddle = saddleImage(this, ax + panelH * 0.02, ay - panelH * 0.06, false);
+      saddle.setScale(Math.max(1, Math.round((panelH * 0.14) / saddle.height)));
     } else if (this.lesson === 'clinica') {
       addClinicCross(this, ax, ay, panelH * 0.2 * size);
     } else {

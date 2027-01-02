@@ -1,5 +1,4 @@
 import type * as Phaser from 'phaser';
-import { parkKey } from '../art/art';
 import { cosa, cosaTexture } from './cosas';
 import { newLook } from './look';
 import { fitted, parkCut } from './parkCut';
@@ -26,7 +25,7 @@ export const shopIconTexture = (scene: Phaser.Scene): string => pixelTexture(sce
 export const clinicIconTexture = (scene: Phaser.Scene): string => pixelTexture(scene, 'guide-clinic-icon', CLINIC_ICON);
 /** El botón del mapa: el dibujo de David (prompt 10, `parque.icono-mapa`) o, sin él, el de píxeles de siempre. */
 export const mapIconTexture = (scene: Phaser.Scene): string =>
-  scene.textures.exists(parkKey('icono-mapa')) ? parkKey('icono-mapa') : pixelTexture(scene, 'guide-map-icon', MAP_ICON);
+  pixelTexture(scene, 'guide-map-icon', MAP_ICON);
 export const pawTexture = (scene: Phaser.Scene): string => pixelTexture(scene, 'guide-paw', PAW);
 export const bubbleTexture = (scene: Phaser.Scene, tail: BubbleSide | null): string =>
   pixelTexture(scene, `guide-bubble-${tail ?? 'none'}`, bubbleRows(tail));

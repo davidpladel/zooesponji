@@ -1,5 +1,4 @@
-import { ANIMAL_IDS, WALKING_ANIMAL_IDS, type AnimalId } from '../data/animals';
-import { FOOD_IDS, type FoodId } from '../data/foods';
+import { currentArtManifest } from './publicFiles';
 import { parsePark3d, type Park3dArt } from '../core/park3d';
 import { parsePlan, type RoomPlan } from '../core/roomPlan';
 import { roomComplete } from '../core/roomSpots';
@@ -25,47 +24,11 @@ export interface Sheet3d extends SheetInfo {
   suelo?: number;
 }
 
-/** Pieza de decoración; si es animada, `file` es una hoja horizontal de `frames` fotogramas de `width`. */
-export interface PropImage extends ImageInfo {
-  frames?: number;
-  fps?: number;
-}
-
-export const DECOR_KINDS = ['shop', 'fountain', 'tree', 'bush'] as const;
-export type DecorKind = (typeof DECOR_KINDS)[number];
-
 export interface ArtManifest {
-  version: 1;
-  terrain: { file: string; columns: number };
-  keeper: SheetInfo;
-  shopkeeper: SheetInfo;
-  visitors: SheetInfo[];
-  /** Hojas de animal por aspecto (`cabra`, `cabra-gordi`…). Las de especie están siempre. */
-  animals: Record<string, SheetInfo>;
-  decor: Record<DecorKind, ImageInfo>;
-  /** Piezas de decoración por nombre (opcional en manifiestos antiguos). */
-  props: Record<string, PropImage>;
-  /** Iconos de comida; la que falte se dibuja con emoji. */
-  foods: Partial<Record<FoodId, ImageInfo>>;
-  /** Animales decorativos que pasean con el principal (p. ej. la leona). */
-  companions: Partial<Record<AnimalId, SheetInfo>>;
-  /** Mascotas de la cuidadora (`luna`); vacío en manifiestos de antes. */
-  pets: Record<string, SheetInfo>;
-  /** Veterinario y veterinaria de la clínica; vacío en manifiestos de antes. */
-  vets: SheetInfo[];
-  /** Piezas del interior de la tienda (suelo, pared, muebles); vacío = tienda con colores. */
-  interior: Record<string, ImageInfo>;
-  /** Acuario (2.13.0): fachada, pecera, hojas de los delfines (por aspecto) y juguetes; vacío = por código y emojis. */
-  acuario: Record<string, ImageInfo>;
-  /** Montar a caballo (2.13.0): la silla (2 fotogramas de 16×16); vacío = se pinta por código. */
-  caballos: Record<string, ImageInfo>;
-  /** Parque (2.13.0): el pavo real (3×5 de 32×32) y las ardillas del pack (3×4 de 16×16); vacío = emojis. */
-  parque: Record<string, ImageInfo>;
+  version: 2;
   /** Animales y cuidadora en 3D (`leon-paseo`, `cabra-gordi-comida`, `cuidadora-parque`…); vacío = los del pack. */
   dibujos3d: Record<string, Sheet3d>;
   /** El exterior del parque dibujado en Blender; `null` = el de siempre. */
-  parque3d: Park3dArt | null;
-  /** El del zoo grande (`zoo-grande.tmj`). */
   parque3dGrande: Park3dArt | null;
   /** Un dibujo quieto de cada animal en 3D, todos en una lámina: el libro y los avisos. */
   retratos: Portraits | null;
@@ -94,125 +57,7 @@ function asImage(v: unknown): ImageInfo | null {
 }
 
 export function parseManifest(value: unknown): ArtManifest | null {
-  if (!isObject(value) || value.version !== 1) return null;
-  const terrain = value.terrain;
-  if (!isObject(terrain) || typeof terrain.file !== 'string' || !isPositive(terrain.columns)) return null;
-  const keeper = asSheet(value.keeper);
-  const shopkeeper = asSheet(value.shopkeeper);
-  if (!keeper || !shopkeeper) return null;
-  if (!Array.isArray(value.visitors) || value.visitors.length === 0) return null;
-  const visitors = value.visitors.map(asSheet);
-  if (visitors.some((v) => v === null)) return null;
-
-  if (!isObject(value.animals)) return null;
-  const animals: Record<string, SheetInfo> = {};
-  for (const [look, raw] of Object.entries(value.animals)) {
-    const s = asSheet(raw);
-    if (!s) return null;
-    animals[look] = s;
-  }
-  // La hoja de cada especie es obligatoria; las de aspectos concretos, no (ver `resolveLook`).
-  if (WALKING_ANIMAL_IDS.some((id) => !animals[id])) return null;
-
-  if (!isObject(value.decor)) return null;
-  const decor = {} as Record<DecorKind, ImageInfo>;
-  for (const kind of DECOR_KINDS) {
-    const img = asImage(value.decor[kind]);
-    if (!img) return null;
-    decor[kind] = img;
-  }
-
-  const props: Record<string, PropImage> = {};
-  if (value.props !== undefined) {
-    if (!isObject(value.props)) return null;
-    for (const [name, raw] of Object.entries(value.props)) {
-      const img = asImage(raw);
-      if (!img || !isObject(raw)) return null;
-      if (raw.frames === undefined) {
-        props[name] = img;
-        continue;
-      }
-      if (!isPositive(raw.frames) || !isPositive(raw.fps)) return null;
-      props[name] = { ...img, frames: raw.frames, fps: raw.fps };
-    }
-  }
-  const foods: Partial<Record<FoodId, ImageInfo>> = {};
-  if (isObject(value.foods)) {
-    for (const id of FOOD_IDS) {
-      if (value.foods[id] === undefined) continue;
-      const img = asImage(value.foods[id]);
-      if (!img) return null;
-      foods[id] = img;
-    }
-  }
-  const companions: Partial<Record<AnimalId, SheetInfo>> = {};
-  if (isObject(value.companions)) {
-    for (const id of ANIMAL_IDS) {
-      if (value.companions[id] === undefined) continue;
-      const s = asSheet(value.companions[id]);
-      if (!s) return null;
-      companions[id] = s;
-    }
-  }
-
-  const vets: SheetInfo[] = [];
-  if (value.vets !== undefined) {
-    if (!Array.isArray(value.vets)) return null;
-    for (const raw of value.vets) {
-      const s = asSheet(raw);
-      if (!s) return null;
-      vets.push(s);
-    }
-  }
-  const pets: Record<string, SheetInfo> = {};
-  if (value.pets !== undefined) {
-    if (!isObject(value.pets)) return null;
-    for (const [id, raw] of Object.entries(value.pets)) {
-      const s = asSheet(raw);
-      if (!s) return null;
-      pets[id] = s;
-    }
-  }
-
-  const interior: Record<string, ImageInfo> = {};
-  if (value.interior !== undefined) {
-    if (!isObject(value.interior)) return null;
-    for (const [name, raw] of Object.entries(value.interior)) {
-      const img = asImage(raw);
-      if (!img) return null;
-      interior[name] = img;
-    }
-  }
-
-  const acuario: Record<string, ImageInfo> = {};
-  if (value.acuario !== undefined) {
-    if (!isObject(value.acuario)) return null;
-    for (const [name, raw] of Object.entries(value.acuario)) {
-      const img = asImage(raw);
-      if (!img) return null;
-      acuario[name] = img;
-    }
-  }
-
-  const caballos: Record<string, ImageInfo> = {};
-  if (value.caballos !== undefined) {
-    if (!isObject(value.caballos)) return null;
-    for (const [name, raw] of Object.entries(value.caballos)) {
-      const img = asImage(raw);
-      if (!img) return null;
-      caballos[name] = img;
-    }
-  }
-
-  const parque: Record<string, ImageInfo> = {};
-  if (value.parque !== undefined) {
-    if (!isObject(value.parque)) return null;
-    for (const [name, raw] of Object.entries(value.parque)) {
-      const img = asImage(raw);
-      if (!img) return null;
-      parque[name] = img;
-    }
-  }
+  if (!isObject(value) || !currentArtManifest(value)) return null;
 
   const dibujos3d: Record<string, Sheet3d> = {};
   if (value.dibujos3d !== undefined) {
@@ -234,28 +79,12 @@ export function parseManifest(value: unknown): ArtManifest | null {
 
   return {
     dibujos3d,
-    parque3d: parsePark3d(value.parque3d),
     parque3dGrande: parsePark3d(value.parque3dGrande),
     retratos: parsePortraits(value.retratos),
     cosas: parseCosas(value.cosas),
     salas: parseRooms(value.salas),
     pecera: parseTank(value.pecera),
-    props,
-    interior,
-    acuario,
-    caballos,
-    parque,
-    foods,
-    companions,
-    pets,
-    vets,
-    version: 1,
-    terrain: { file: terrain.file, columns: terrain.columns },
-    keeper,
-    shopkeeper,
-    visitors: visitors as SheetInfo[],
-    animals,
-    decor,
+    version: 2,
   };
 }
 
@@ -320,9 +149,4 @@ function parseRooms(value: unknown): Record<string, RoomArt> {
     if (plano && roomComplete(name, plano)) out[name] = { ...image, recortes: recortes as RoomArt['recortes'], fondo, plano };
   }
   return out;
-}
-
-/** El aspecto si su hoja está en el manifiesto; si no, el de su especie (arte importado antes de añadirlo). */
-export function resolveLook(m: ArtManifest | null, look: string, species: AnimalId): string {
-  return m?.animals[look] ? look : species;
 }

@@ -6,7 +6,7 @@ import { findPath, type Point, type WalkGrid } from '../core/pathfinding';
 import { roomInside } from '../core/petting';
 import { pickRandom, planWander, walkableTiles, type Rng } from '../core/wander';
 import type { PenId } from '../data/pens';
-import { createVisitor, visitorLook, type Walker } from './Actors';
+import { createVisitor, type Walker } from './Actors';
 
 const VISITOR_EMOJIS = ['🧒', '👧', '👦', '👩', '👨', '🧓', '👵', '👴'];
 /** El mapa grande es cuatro veces el de antes: con 8 visitantes se veía vacío. */
@@ -71,7 +71,7 @@ export class VisitorCrowd {
       if (!start) return;
       const pos = tileCenter(start, TILE_SIZE);
       const emoji = VISITOR_EMOJIS[index % VISITOR_EMOJIS.length]!;
-      this.visitors.push({ walker: createVisitor(scene, index, pos.x, pos.y, emoji), look: visitorLook(index), route: [], goal: null, wait: rng() * 1500, seated: false, rested: 0 });
+      this.visitors.push({ walker: createVisitor(scene, pos.x, pos.y, emoji), look: index % VISITOR_EMOJIS.length, route: [], goal: null, wait: rng() * 1500, seated: false, rested: 0 });
     }
   }
 

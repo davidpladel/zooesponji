@@ -1,6 +1,4 @@
-import { bigDolphinKey, dolphinLookKey } from '../world/tankArt';
 import * as Phaser from 'phaser';
-import { ART_KEYS, animalKey, companionKey, foodKey, getArt, idleFrame, lookOr, propKey } from '../art/art';
 import { bookStartPage, chapterProgress, isBookComplete, isContentPage, isPageUnlocked, pageCoins, pageDots, type PageCoins } from '../core/book';
 import type { Vec } from '../core/movement';
 import { ANIMALS, isTankSpecies } from '../data/animals';
@@ -420,12 +418,9 @@ export class BookScene extends Phaser.Scene {
     this.row(x, y1, size, [coinImage(this, size), label(String(coins.come))]);
     if (!coins.special) return;
     const { foodId, extra } = coins.special;
-    const art = getArt()?.foods[foodId];
     const food: Cosa = !unlocked
       ? cosa(this, 'estrella', 0, 0, size * 1.1)
-      : art && !cosaTexture(this, foodId, size * 1.4)
-        ? this.add.image(0, 0, foodKey(foodId)).setScale(Math.max(2, Math.round((size * 1.2) / art.height)))
-        : cosa(this, foodId, 0, 0, size * 1.4);
+      : cosa(this, foodId, 0, 0, size * 1.4);
     // «+1» siempre de izquierda a derecha: en árabe, sin aislarlo, sale «1+». Aislado con LRI…PDI (U+2066, U+2069).
     const LTR_START = String.fromCodePoint(0x2066);
     const LTR_END = String.fromCodePoint(0x2069);
@@ -505,31 +500,14 @@ export class BookScene extends Phaser.Scene {
 
   /** Dibujo grande de la página. Bloqueada: silueta oscura, como en las colecciones de otros juegos. */
   protected picture(page: BookPage, x: number, y: number, maxH: number, unlocked: boolean, maxW: number): Phaser.GameObjects.GameObject[] {
-    const art = getArt();
     const pic = page.picture;
-    let obj: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | Phaser.GameObjects.Text;
-    // Cada página enseña a su animal, no a uno cualquiera de la especie (los delfines, sin hoja de andar: su emoji).
-    const look = pic.kind === 'animal' ? lookOr(findResident(page.id)?.resident.look ?? pic.animalId, pic.animalId) : '';
-    const tankKey = pic.kind === 'animal' && isTankSpecies(pic.animalId) ? dolphinLookKey(this, findResident(page.id)?.resident.look ?? pic.animalId) : null;
+    let obj: Phaser.GameObjects.Image | Phaser.GameObjects.Text;
     const luna = pic.kind === 'pet' ? portraitImage(this, portraitOf(page), x, y, Math.min(maxH, maxW)) : null;
-    if (tankKey) {
-      // El dibujo con más detalle si cabe entero; si no, el normal.
-      const big = bigDolphinKey(this, findResident(page.id)?.resident.look ?? 'delfin');
-      const frame = big ? this.textures.getFrame(big, 0) : null;
-      obj = this.add.sprite(x, y, big && frame && frame.width <= maxW && frame.height <= maxH ? big : tankKey, 0);
-    } else if (art && pic.kind === 'animal' && art.animals[look]) {
-      obj = this.add.sprite(x, y, animalKey(look), idleFrame('right'));
-    } else if (art && pic.kind === 'companion' && art.companions[pic.animalId]) {
-      obj = this.add.sprite(x, y, companionKey(pic.animalId), idleFrame('left'));
-    } else if (luna) {
+    if (luna) {
       obj = luna.setOrigin(0.5).setData('entera', true);
       if (!unlocked) luna.setTint(0x4e342e).setTintMode(Phaser.TintModes.FILL);
-    } else if (art && pic.kind === 'keeper') {
-      obj = this.add.sprite(x, y, ART_KEYS.keeper, idleFrame('down'));
     } else if (pic.kind === 'logo' && this.textures.exists('logo')) {
       obj = this.add.image(x, y, 'logo');
-    } else if (art && pic.kind === 'gate' && this.textures.exists(propKey('park-gate'))) {
-      obj = this.add.image(x, y, propKey('park-gate'));
     } else {
       const side = Math.min(maxH, maxW) * 0.8;
       // Sin dibujo de esa página: la incógnita si falta y, si es un sitio, un cuadro.

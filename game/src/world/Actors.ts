@@ -1,14 +1,15 @@
-import { dolphinLookKey } from './tankArt';
 import * as Phaser from 'phaser';
-import { ART_KEYS, animalKey, animalSheet, companionKey, getArt, idleFrame, lookOr, visitorKey, walkAnimKey } from '../art/art';
+import { actorMotion, setActorMotion } from './actorMotion';
 import { dressPenAnimal, sickWatch } from './Animal3d';
 import { dressPenLion } from './Leon3d';
 import { ratioOf, standUp } from './standing';
-import { hideOld } from './standIn';
+import { onlyNew } from './standIn';
+import { canDressKeeper } from './Cuidadora3d';
 import { TEXTURES } from '../config';
 import { depthForY } from '../core/depth';
 import { facingFromDelta, type Facing } from '../core/facing';
 import { ANIMALS, isTankSpecies, type AnimalId } from '../data/animals';
+import { animalSide, PERSON_SIZE } from '../data/actorSizes';
 
 export interface Walker {
   readonly object: Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;
@@ -20,17 +21,23 @@ export interface Walker {
   face(facing: Facing): void;
 }
 
-/** Sprite con animación de andar en 4 direcciones (hojas 3×4 de VectoRaith). */
-export class SpriteWalker implements Walker {
-  private facing: Facing = 'down';
-  private walking = false;
+/** Base con las mismas medidas para los toques y para colocar la figura 3D. */
+function actorBase(scene: Phaser.Scene, x: number, y: number, width: number, height: number, originY: number): Phaser.GameObjects.Sprite {
+  const key = 'actor-base';
+  const canvas = scene.textures.exists(key) ? scene.textures.get(key) : scene.textures.createCanvas(key, 48, 48)!;
+  const frame = `${width}x${height}`;
+  if (!canvas.has(frame)) canvas.add(frame, 0, 0, 0, width, height);
+  const base = scene.add.sprite(x, y, key, frame).setOrigin(0.5, originY);
+  base.willRender = () => false;
+  return base;
+}
 
+class ActorWalker implements Walker {
   constructor(
     readonly object: Phaser.GameObjects.Sprite,
-    private readonly textureKey: string,
     private readonly depthOf: (y: number) => number = depthForY,
   ) {
-    standUp(object).setFrame(idleFrame(this.facing)).setDepth(depthOf(object.y));
+    standUp(object).setDepth(depthOf(object.y));
   }
 
   get x(): number {
@@ -42,29 +49,20 @@ export class SpriteWalker implements Walker {
   }
 
   moveTo(x: number, y: number): void {
-    const dx = x - this.object.x;
-    const dy = y - this.object.y;
+    const dx = x - this.x;
+    const dy = y - this.y;
     if (dx === 0 && dy === 0) return;
-    const facing = facingFromDelta(dx, dy * ratioOf(this.object.scene), this.facing);
-    if (!this.walking || facing !== this.facing) {
-      this.facing = facing;
-      this.walking = true;
-      this.object.play(walkAnimKey(this.textureKey, facing), true);
-    }
+    const facing = facingFromDelta(dx, dy * ratioOf(this.object.scene), actorMotion(this.object).facing);
+    setActorMotion(this.object, facing, true);
     this.object.setPosition(x, y).setDepth(this.depthOf(y));
   }
 
   stop(): void {
-    if (!this.walking) return;
-    this.walking = false;
-    this.object.stop();
-    this.object.setFrame(idleFrame(this.facing));
+    this.face(actorMotion(this.object).facing);
   }
 
   face(facing: Facing): void {
-    this.stop();
-    this.facing = facing;
-    this.object.setFrame(idleFrame(facing));
+    setActorMotion(this.object, facing, false);
   }
 }
 
@@ -96,80 +94,52 @@ export class PlainWalker implements Walker {
 
 /** `depthOf` permite otra forma de ordenar (en la tienda se ordena por la Y del interior). */
 export function createKeeper(scene: Phaser.Scene, x: number, y: number, depthOf: (y: number) => number = depthForY): Walker {
-  if (getArt()) {
-    const sprite = scene.add.sprite(x, y, ART_KEYS.keeper).setOrigin(0.5, 0.85);
-    return new SpriteWalker(sprite, ART_KEYS.keeper, depthOf);
+  if (onlyNew() && canDressKeeper(scene)) {
+    return new ActorWalker(actorBase(scene, x, y, ...PERSON_SIZE, 0.85), depthOf);
   }
   return new PlainWalker(scene.add.sprite(x, y, TEXTURES.keeper), depthOf);
 }
 
-/** El dibujo de andar de un visitante (su orden en `visitors` del arte): se repiten si hay más visitantes que dibujos. */
-export function visitorLook(index: number): number {
-  const count = getArt()?.visitors.length ?? 0;
-  return count > 0 ? index % count : index;
-}
-
-export function createVisitor(scene: Phaser.Scene, index: number, x: number, y: number, emoji: string): Walker {
-  const art = getArt();
-  if (art && art.visitors.length > 0) {
-    const key = visitorKey(visitorLook(index));
-    const sprite = scene.add.sprite(x, y, key).setOrigin(0.5, 0.85).setDepth(4);
-    return new SpriteWalker(sprite, key);
-  }
+export function createVisitor(scene: Phaser.Scene, x: number, y: number, emoji: string): Walker {
   return new PlainWalker(
     scene.add.text(x, y, emoji, { fontSize: '12px' }).setOrigin(0.5, 0.8).setResolution(4).setDepth(4),
   );
 }
 
-/** `look`: hoja de sprites de ese animal en concreto (por defecto, la de su especie). `skin`: el nombre de sus hojas en 3D, si es otro; null, siempre con el dibujo de siempre. */
+/** `skin` indica el aspecto en 3D. Null si otra figura dibuja el caballo y su jinete. */
 export function createAnimal(scene: Phaser.Scene, species: AnimalId, x: number, y: number, look: string = species, skin: string | null = look): Walker {
-  if (getArt()?.animals[lookOr(look, species)]) {
-    const key = animalKey(lookOr(look, species));
-    const sprite = hideOld(scene.add.sprite(x, y, key).setOrigin(0.5, 0.75).setDepth(5));
-    if (skin !== null && species === 'leon') dressPenLion(scene, sprite, 'leon', sickWatch(scene, sprite, 'leon', 'leon'));
-    else if (skin !== null) dressPenAnimal(scene, sprite, species, skin);
-    return new SpriteWalker(sprite, key);
+  if (onlyNew() && !isTankSpecies(species)) {
+    const size = animalSide(species);
+    const base = actorBase(scene, x, y, size, size, 0.75);
+    if (skin !== null && species === 'leon') dressPenLion(scene, base, 'leon', sickWatch(scene, base, 'leon', 'leon'));
+    else if (skin !== null) dressPenAnimal(scene, base, species, skin);
+    return new ActorWalker(base);
   }
   return new PlainWalker(
     scene.add.text(x, y, ANIMALS[species].emoji, { fontSize: '22px' }).setOrigin(0.5).setResolution(4).setDepth(5),
   );
 }
 
-/** Retrato grande del animal (con la vista nueva no se pinta: lo que se ve es lo que le pongan encima `dressMealAnimal` y compañía), o de su acompañante con `companion` (pose quieta de perfil, la más reconocible) con escala entera para que el pixel art se vea nítido. */
+/** Caja del retrato para colocar el dibujo de comer o cuidar encima. */
 export function animalPortrait(
   scene: Phaser.Scene,
   species: AnimalId,
   x: number,
   y: number,
   targetHeight: number,
-  look: string = species,
-  companion = false,
 ): Phaser.GameObjects.Sprite | Phaser.GameObjects.Text {
-  const art = getArt();
-  const sheet = companion ? art?.companions[species] : undefined;
-  if (sheet) {
-    const scale = Math.max(1, Math.floor(targetHeight / sheet.frameHeight));
-    return hideOld(scene.add.sprite(x, y, companionKey(species), idleFrame('right')).setScale(scale));
-  }
-  // Los delfines no tienen hoja de andar: su retrato sale de su hoja de la pecera (o el emoji).
-  const tank = isTankSpecies(species) ? dolphinLookKey(scene, look) : null;
-  if (tank) {
-    const frameH = scene.textures.get(tank).get(0).height;
-    return scene.add.sprite(x, y, tank, 0).setScale(Math.max(1, Math.floor(targetHeight / frameH)));
-  }
-  const use = lookOr(look, species);
-  if (art?.animals[use]) {
-    const scale = Math.max(1, Math.floor(targetHeight / animalSheet(art, use).frameHeight));
-    return hideOld(scene.add.sprite(x, y, animalKey(use), idleFrame('right')).setScale(scale));
+  if (onlyNew() && !isTankSpecies(species)) {
+    const size = animalSide(species);
+    return actorBase(scene, x, y, size, size, 0.5).setScale(Math.max(1, Math.floor(targetHeight / size)));
   }
   return scene.add.text(x, y, ANIMALS[species].emoji, { fontSize: `${Math.round(targetHeight)}px` }).setOrigin(0.5);
 }
 
-/** Animal decorativo que acompaña al principal (p. ej. la leona). Solo existe con arte. */
+/** La leona acompa?a al le?n. */
 export function createCompanion(scene: Phaser.Scene, id: AnimalId, x: number, y: number): Walker | null {
-  if (!getArt()?.companions[id]) return null;
-  const key = companionKey(id);
-  const sprite = hideOld(scene.add.sprite(x, y, key).setOrigin(0.5, 0.75));
-  if (id === 'leon') dressPenLion(scene, sprite, 'leona', sickWatch(scene, sprite, 'leon', 'leona'));
-  return new SpriteWalker(sprite, key);
+  if (!onlyNew() || id !== 'leon') return null;
+  const size = animalSide(id);
+  const base = actorBase(scene, x, y, size, size, 0.75);
+  dressPenLion(scene, base, 'leona', sickWatch(scene, base, 'leon', 'leona'));
+  return new ActorWalker(base);
 }

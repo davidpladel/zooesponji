@@ -14,7 +14,6 @@ import { eatSound } from '../core/sounds';
 import { bus } from '../systems/events';
 import { getLanguage, isRtl } from '../systems/language';
 import { getSession } from '../systems/session';
-import { foodKey, getArt } from '../art/art';
 import { animalPortrait } from '../world/Actors';
 import { dressMealLion, frame3d } from '../world/Leon3d';
 import { look3d } from '../data/looks3d';
@@ -131,7 +130,7 @@ export class FeedScene extends Phaser.Scene {
     addPanel(this, width / 2, panelY, panelW, panelH);
     // Ventana con cielo y prado donde se asoma el animal.
     this.add.image(width / 2, height * 0.37, sceneryTexture(this, panelW * 0.9, height * 0.44));
-    this.animal = animalPortrait(this, this.animalId, width / 2, height * 0.37, height * 0.3, this.look, this.companion);
+    this.animal = animalPortrait(this, this.animalId, width / 2, height * 0.37, height * 0.3);
     this.baseScale = this.animal.scaleX;
     setSick3d(this.animal, this.sick);
     const lion = this.companion ? 'leona' : 'leon';
@@ -253,8 +252,6 @@ export class FeedScene extends Phaser.Scene {
 
   /** La comida en 3D; sin ella, el icono del pack a escala entera (nítido) y, sin arte, el emoji. */
   private foodImage(id: FoodId, x: number, y: number, size: number): Food {
-    const icon = getArt()?.foods[id];
-    if (icon && !cosaTexture(this, id, size)) return this.add.image(x, y, foodKey(id)).setScale(Math.max(1, Math.floor(size / icon.height)));
     return cosa(this, id, x, y, size);
   }
 

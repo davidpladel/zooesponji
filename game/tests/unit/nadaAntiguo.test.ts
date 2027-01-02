@@ -39,7 +39,15 @@ class Thing extends Emitter {
   constructor(public scene: any, public x: number, public y: number, key: string, frame: any = 0) { super(); this.setTexture(key, frame); }
   get displayHeight(): number { return this.height * this.scaleY; }
   get displayWidth(): number { return this.width * this.scaleX; }
-  setTexture(key: string, frame: any = 0): this { this.texture = this.scene.textures.get(key); this.frame = { name: frame }; return this; }
+  setTexture(key: string, frame: any = 0): this { this.texture = this.scene.textures.get(key); this.frame = { name: frame };
+    const size = this.texture?.frames?.get(frame);
+    if (size) [this.width, this.height] = size;
+    return this;
+  }
+  getBottomCenter(): { x: number; y: number } {
+    return { x: this.x, y: this.y + (1 - this.originY) * this.displayHeight };
+  }
+  setResolution(): this { return this; }
   setFrame(f: any): this { this.frame = { name: f }; return this; }
   setOrigin(x: number, y = x): this { this.originX = x; this.originY = y; return this; }
   setScale(x: number, y = x): this { this.scaleX = x; this.scaleY = y; return this; }
@@ -70,6 +78,12 @@ function newScene(): any {
     textures: {
       exists: (key: string) => textures.has(key),
       get: (key: string) => textures.get(key),
+      createCanvas: (key: string) => {
+        const frames = new Map<string, [number, number]>();
+        const value = { ...texture(key), frames, has: (name: string) => frames.has(name), add: (name: string, _source: number, _x: number, _y: number, w: number, h: number) => frames.set(name, [w, h]) };
+        textures.set(key, value);
+        return value;
+      },
       addSpriteSheet: (key: string) => textures.set(key, texture(key)),
       remove: (key: string) => textures.delete(key),
     },
@@ -80,7 +94,7 @@ function newScene(): any {
     },
   };
   const put = (x: number, y: number, key: string, frame?: any): Thing => { const t = new Thing(scene, x, y, key, frame); scene.things.add(t); return t; };
-  scene.add = { sprite: put, image: put };
+  scene.add = { sprite: put, image: put, text: (x: number, y: number) => put(x, y, '__DEFAULT') };
   return scene;
 }
 const tick = (scene: any, ms = 16): void => { scene.time.now += ms; scene.events.emit('POST_UPDATE', scene.time.now, ms); };
@@ -108,6 +122,19 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); setArt(null); });
 
 describe('en la jaula', () => {
   const near = (scene: any, base: any, distance = 0): void => stock3d(scene, [{ base, distance }]);
+
+  it('conserva caja, origen, escala y orden del animal sin usar la hoja anterior', () => {
+    const scene = newScene();
+    const walker = createAnimal(scene, 'jirafa', 10, 20);
+    const base = walker.object;
+    expect([base.width, base.height, base.originX, base.originY]).toEqual([48, 48, 0.5, 0.75]);
+    expect([base.getBottomCenter().x, base.getBottomCenter().y]).toEqual([10, 32]);
+    const depth = base.depth;
+    walker.moveTo(12, 24);
+    expect(base.depth).toBeGreaterThan(depth);
+    const portrait = animalPortrait(scene, 'jirafa', 100, 100, 200);
+    expect([portrait.displayWidth, portrait.displayHeight]).toEqual([192, 192]);
+  });
 
   it('al llegar de golpe, mientras carga: la figurita, nunca el de píxeles; al llegar la hoja, el bueno', async () => {
     const scene = newScene();
@@ -269,13 +296,14 @@ describe('lo que no cambia', () => {
   it.each([
     ['con la vista de siempre', '?vista=a', (): any => art()],
     ['con la vista nueva y sin dibujos importados (GitHub)', '?vista=b', (): any => ({ ...art(), dibujos3d: {} })],
-  ])('%s se ve el dibujo de siempre', (_name, search, manifest) => {
+  ])('%s se usa el personaje provisional', (_name, search, manifest) => {
     vi.stubGlobal('window', { location: { search } });
     setArt(manifest());
     const scene = newScene();
     const base = createAnimal(scene, 'jirafa', 10, 10).object;
     tick(scene);
-    expect(seen(scene)).toEqual({ old: 1, stand: 0, sheet: 0 });
+    expect(seen(scene)).toEqual({ old: 0, stand: 0, sheet: 0 });
+    expect((base as any).texture.key).toBe('__DEFAULT');
     expect(frame3d(base)).toBeNull();
   });
 });

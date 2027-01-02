@@ -1,5 +1,6 @@
+import { actorMotion } from './actorMotion';
 import * as Phaser from 'phaser';
-import { FACING_ROWS, getArt, key3d } from '../art/art';
+import { getArt, key3d } from '../art/art';
 import type { Sheet3d } from '../art/manifest';
 import { MealLife, PenLife, portraitPlace } from '../core/animal3d';
 import { Heading, type Facing, type Facing8 } from '../core/facing';
@@ -18,7 +19,6 @@ import { holdUntil } from './Animal3d';
 const DATA = 'dibujo3d';
 /** Su hoja de sano, que tiene que estar entera, y la de malito, que puede llegar más tarde o faltar. */
 const sheetsOf = (kind: LionKind, sheet: LionSheet): [string[], readonly string[]] => [[`${kind}-${sheet}`, `${kind}-cuidado`], LION_FRAMES[sheet]];
-const FACINGS = Object.keys(FACING_ROWS) as Facing[];
 /** Lado (px del mundo) del dibujo en el recinto: el león de siempre mide 24, pero llena casi todo su cuadro. */
 const PEN_SIZE: Record<LionKind, number> = { leon: 36, leona: 34 };
 /** Altura del suelo dentro del dibujo del recinto (0 arriba, 1 abajo), y cuánto baja respecto al punto del animal. */
@@ -116,14 +116,14 @@ export function dress(
 }
 
 /** Hacia dónde mira un sprite de andar (hojas 3×4), según el dibujo que lleva. */
-export const facingOf = (base: Phaser.GameObjects.Sprite): Facing => FACINGS[Math.floor(Number(base.frame.name) / 3)] ?? 'down';
+export const facingOf = (base: Phaser.GameObjects.Sprite): Facing => actorMotion(base).facing;
 
 /** Lo mismo, con diagonales: mira cuánto se ha movido desde la última vez. Se pide una vez por fotograma. */
 export function headingOf(base: Phaser.GameObjects.Sprite): () => Facing8 {
   const heading = new Heading();
   let { x, y } = base;
   return () => {
-    const walking = base.anims.isPlaying;
+    const walking = actorMotion(base).walking;
     const at = heading.update(walking ? base.x - x : 0, walking ? (base.y - y) * ratioOf(base.scene) : 0, facingOf(base));
     ({ x, y } = base);
     return at;
@@ -155,7 +155,7 @@ export function dressPenLion(scene: Phaser.Scene, base: Phaser.GameObjects.Sprit
     // Recién curado empieza de cero: no sigue con el gesto que dejó a medias al enfermar.
     if (wasSick && !now) life = new LionLife();
     wasSick = now;
-    return now ? ill.update(delta, base.anims.isPlaying, heading(), true) : life.update(delta, base.anims.isPlaying, heading());
+    return now ? ill.update(delta, actorMotion(base).walking, heading(), true) : life.update(delta, actorMotion(base).walking, heading());
   };
   standIn(scene, base, kind, () => ({ feet: base.y + (PEN_FEET + PEN_SEATED_DROP) * base.scaleY - perchedUp3d(base), height: PEN_SEATED[kind] * base.scaleY, flat: PEN_SEATED[kind] * base.scaleX }), () => facingOf(base) === 'right');
   dressWhenReady(scene, base, kind, 'paseo', next, (skin, info) => {

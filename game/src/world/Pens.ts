@@ -1,8 +1,8 @@
 import * as Phaser from 'phaser';
-import { getArt, propAnimKey, propKey } from '../art/art';
+import { getArt } from '../art/art';
 import { TILE_SIZE } from '../config';
 import { showsMud } from '../core/animal3d';
-import { emptyCare, insidePuddle, isDirty, isMudPen, isSick, puddleArt, puddleSpot, type CareState, type MudPenId } from '../core/care';
+import { emptyCare, insidePuddle, isDirty, isMudPen, isSick, puddleSpot, type CareState, type MudPenId } from '../core/care';
 import { penCount, isPenOpen, type GameState } from '../core/economy';
 import { behindTarget, BODY_RADIUS, fleeTarget, followTarget, herdTarget, isBehind, keepsNear, penSpace, ROAM_SPEED, spreadPositions, stepRoamer, waterEdge, type PenSpace, type Roamer, type WaterEdge } from '../core/flock';
 import { isAfloat, isAshore, landing, padInFront, poolOf, slidesTo, stepSwimmer, type Pool } from '../core/swim';
@@ -41,7 +41,7 @@ import { Mount } from './Mount';
 import { placeSign } from './placeSigns';
 import { layFlat, ratioOf, standUp } from './standing';
 import { onlyNew } from './standIn';
-import { isRideable, visitorMountedPiece } from '../core/riding';
+import { isRideable } from '../core/riding';
 
 /** Algo que pasea dentro de un recinto: un animal o su acompañante (la leona). */
 interface Wanderer {
@@ -160,7 +160,6 @@ interface Puddle {
   /** Sin arte cargado: el charco dibujado a mano. */
   gfx: Phaser.GameObjects.Graphics | null;
   /** Con arte: la charca animada del pack (agua o barro). */
-  sprite: Phaser.GameObjects.Sprite | null;
   /** En el zoo grande: el charco, y el barro que lo cambia (en el barrizal no hace falta: ya es barro). */
   pool?: { water: Phaser.GameObjects.Image; mud: Phaser.GameObjects.Image | null };
 }
@@ -171,7 +170,6 @@ const SOIL_CHANCE = 0.3;
 /** Justo encima del suelo y por debajo de animales y adornos. */
 const PUDDLE_DEPTH = 1.5;
 /** Medio ancho del agua de la charca del pack, en proporción al dibujo (la orilla no se pisa). */
-const PUDDLE_WATER = 0.38;
 /** Las piezas del zoo grande en las que va el charco, y a qué tamaño se pone el barro dentro (null: la pieza ya es barro). */
 const HOLES: Readonly<Record<string, number | null>> = { bano_tierra: 0.44, barrizal: null };
 const HOLE_WATER = 0.8;
@@ -336,7 +334,7 @@ export class Pens {
       const count = here.length;
       // El acompañante es el de la especie del primer residente (un recinto ya no es una especie).
       const lead = def.residents[0]!.species;
-      const hasCompanion = Boolean(getArt()?.companions[lead]);
+      const hasCompanion = lead === 'leon' && onlyNew();
       // Los grandes empiezan más separados y más lejos de la valla.
       const biggest = Math.max(...def.residents.map((r) => radiusOf(r.species)));
       const spots = spreadPositions(space, count + (hasCompanion ? 1 : 0), Math.random, Math.max(8, biggest), Math.max(MIN_GAP * 1.5, biggest * 3));
@@ -508,7 +506,7 @@ export class Pens {
       }
       this.lend(horse.residentId!);
       // Con el dibujo de David de ese visitante en ese caballo si lo hay; si no, por capas.
-      const mount = new Mount(this.scene, seated.walker, look, horse.walker.x, horse.walker.y, true, visitorMountedPiece(seated.look, look));
+      const mount = new Mount(this.scene, seated.walker, look, horse.walker.x, horse.walker.y, true);
       this.setOff(pen, horse, mount, seated);
       return;
     }
@@ -531,7 +529,7 @@ export class Pens {
       if (!(object.scene as Phaser.Scene | undefined)) return;
       // Mientras tanto se lo ha podido llevar la cuidadora, lo está atendiendo o se ha puesto malito.
       const free = !horse.lent && horse.residentId !== this.held && isRideable(this.care, horse.residentId!);
-      if (ok && free && horse.walker.object.visible && this.lend(horse.residentId!)) this.setOff(pen, horse, new Mount(this.scene, seated.walker, look, horse.walker.x, horse.walker.y, true, null, who), seated);
+      if (ok && free && horse.walker.object.visible && this.lend(horse.residentId!)) this.setOff(pen, horse, new Mount(this.scene, seated.walker, look, horse.walker.x, horse.walker.y, true, who), seated);
       else seated.release(at);
       // Desde aquí las hojas son del caballo montado.
       drop3d(this.scene, object, sheets);
@@ -550,34 +548,23 @@ export class Pens {
 
   /** Charco del recinto, en el hueco libre más céntrico. */
   private addPuddle(penId: MudPenId, space: PenSpace, props: readonly PropInfo[]): void {
-    const water = getArt()?.props[puddleArt(penId, false)];
     const hole = props.find((p) => p.prop in HOLES && rectContains(space.inner, p));
     const pool = hole && parkPiece(this.scene, 'charco', hole.x, hole.y, true);
     if (hole && pool) {
       const flat = (image: Phaser.GameObjects.Image, size: number): Phaser.GameObjects.Image => image.setScale(image.scaleX * size).setDepth(FLAT_DEPTH + 0.5);
       const size = HOLES[hole.prop]!;
       const mud = size === null ? null : parkPiece(this.scene, 'barrizal', hole.x, hole.y, true);
-      const puddle: Puddle = { penId, x: hole.x, y: hole.y, rx: 18, ry: 13, gfx: null, sprite: null, pool: { water: flat(pool, HOLE_WATER), mud: mud && flat(mud, size!) } };
+      const puddle: Puddle = { penId, x: hole.x, y: hole.y, rx: 18, ry: 13, gfx: null, pool: { water: flat(pool, HOLE_WATER), mud: mud && flat(mud, size!) } };
       this.puddles.push(puddle);
       this.drawPuddle(puddle);
       return;
-    }
-    if (water && this.scene.textures.exists(propKey(puddleArt(penId, false)))) {
-      // La charca del pack ocupa su dibujo entero (orilla incluida); se pisa el agua de dentro.
-      const at = puddleSpot(space, water.width / 2, water.height / 2);
-      if (at) {
-        const sprite = layFlat(this.scene.add.sprite(at.x, at.y, propKey(puddleArt(penId, false)))).setDepth(PUDDLE_DEPTH);
-        this.puddles.push({ penId, ...at, rx: water.width * PUDDLE_WATER, ry: water.height * PUDDLE_WATER, gfx: null, sprite });
-        this.drawPuddle(this.puddles[this.puddles.length - 1]!);
-        return;
-      }
     }
     const rx = Math.max(14, Math.min(32, space.inner.width * 0.16));
     const ry = rx * 0.45;
     const at = puddleSpot(space, rx, ry);
     if (!at) return;
     const gfx = layFlat(this.scene.add.graphics()).setDepth(PUDDLE_DEPTH);
-    this.puddles.push({ penId, ...at, rx, ry, gfx, sprite: null });
+    this.puddles.push({ penId, ...at, rx, ry, gfx });
     this.drawPuddle(this.puddles[this.puddles.length - 1]!);
   }
 
@@ -586,15 +573,6 @@ export class Pens {
     if (puddle.pool) {
       puddle.pool.water.setVisible(!muddy);
       puddle.pool.mud?.setVisible(muddy);
-      return;
-    }
-    if (puddle.sprite) {
-      const name = puddleArt(puddle.penId, muddy);
-      if (puddle.sprite.texture.key === propKey(name) && puddle.sprite.anims.isPlaying) return;
-      // Agua o barro: la misma charca, y sigue moviéndose desde el mismo fotograma.
-      const frame = puddle.sprite.anims.currentFrame?.index ?? 1;
-      puddle.sprite.setTexture(propKey(name));
-      if (this.scene.anims.exists(propAnimKey(name))) puddle.sprite.play({ key: propAnimKey(name), startFrame: frame - 1 });
       return;
     }
     const colors = muddy ? MUD : WATER;

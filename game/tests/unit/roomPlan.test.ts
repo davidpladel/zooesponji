@@ -43,7 +43,7 @@ describe('el plano de una sala', () => {
 describe('las salas del manifiesto', () => {
   const base = { file: 'a.png', frameWidth: 24, frameHeight: 24 };
   it('la que está mal no entra; las demás, sí', () => {
-    const image = { file: 'x.webp', width: 10, height: 10 };
+    const image = { file: 'sala-prueba.webp', width: 10, height: 10 };
     const good = { ...image, fondo: image, recortes: Object.fromEntries([...drawings].map((d) => [d, [0, 0, 1, 1]])), plano: { ...plan, cristal: [84, 6, 176, 43], mira: [180, 120], visitantes: [[116, 100]] } };
     const file = 'public/art/manifest.json';
     if (!existsSync(file)) return; // Hace falta un manifiesto entero: GitHub no tiene los dibujos.

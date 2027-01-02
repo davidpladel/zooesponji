@@ -1,5 +1,4 @@
 import * as Phaser from 'phaser';
-import { getArt, parkKey } from '../art/art';
 import { TILE_SIZE } from '../config';
 import { depthForY } from '../core/depth';
 
@@ -43,18 +42,16 @@ import { pickRandom, planWander, walkableTiles, type Rng } from '../core/wander'
 import { sfx } from '../systems/audio';
 import { bus } from '../systems/events';
 import { getSession } from '../systems/session';
-import { PlainWalker, SpriteWalker, type Walker } from './Actors';
+import { PlainWalker, type Walker } from './Actors';
 import { besideStanding } from '../core/vista';
 import { fromView } from './Crowd3d';
 import { wantsStill } from './ParkAlive';
 import { ParkBeast } from './ParkBeast';
 import { layFlat, ratioOf, standUp } from './standing';
 import { hasSheet, Wardrobe } from './Visitor3d';
-import { WORLD_RES, cosa, cosaTexture, spinCoin } from '../ui/cosas';
-import { toyTexture } from './tankArt';
+import { WORLD_RES, cosa, spinCoin } from '../ui/cosas';
 
 /** Fila de la cola abierta en la hoja del pavo (las 4 de antes son las de andar). */
-const FAN_FRAMES = [12, 13, 14] as const;
 /** Los pavos abren la cola solos cada 20–40 s si están parados. [decisión mía] */
 const SHOW_OFF_MIN_MS = 20_000;
 const SHOW_OFF_MAX_MS = 40_000;
@@ -79,7 +76,6 @@ const VIEW_MARGIN = 32;
 
 interface Peacock {
   walker: Walker;
-  sprite: Phaser.GameObjects.Sprite | null;
   /** En 3D; null con el dibujo de siempre. */
   beast: ParkBeast | null;
   /** A qué lado le cae el grano. */
@@ -139,8 +135,9 @@ export class ParkLife {
       const start = pickRandom(this.pathTiles, rng);
       if (!start) break;
       const pos = tileCenter(start, TILE_SIZE);
-      const { walker, sprite, beast } = drawn ? this.makePeacock3d(i, pos) : { ...this.makePeacock(pos), beast: null };
-      this.peacocks.push({ walker, sprite, beast, grain: 'left', state: 'quieto', route: [], wait: rng() * 3000, showOff: this.showOffDelay(), until: 0, lastFed: null });
+      const beast = drawn ? this.makePeacock3d(i, pos) : null;
+      const walker = beast ?? this.makePeacock(pos);
+      this.peacocks.push({ walker, beast, grain: 'left', state: 'quieto', route: [], wait: rng() * 3000, showOff: this.showOffDelay(), until: 0, lastFed: null });
     }
   }
 
@@ -181,7 +178,7 @@ export class ParkLife {
       this.addSquirrel3d(run.from, run.to, route, red);
       return true;
     }
-    const walker = this.makeSquirrel(run.from, this.rng() < RED_SQUIRREL_CHANCE);
+    const walker = this.makeSquirrel(run.from);
     this.squirrels.push({ walker, beast: null, state: 'corre', route, tree: run.to, since: 0 });
     return true;
   }
@@ -453,27 +450,16 @@ export class ParkLife {
     p.until = this.clock + FAN_MS;
     if (sound) sfx.play('pavo');
     if (p.beast) return;
-    const sprite = p.sprite;
-    if (!sprite) {
-      this.scene.tweens.add({ targets: p.walker.object, scale: 1.4, duration: 200, yoyo: true, hold: FAN_MS - 500 });
-      return;
-    }
-    sprite.setFrame(FAN_FRAMES[0]);
-    this.scene.time.delayedCall(120, () => p.state === 'cola' && sprite.setFrame(FAN_FRAMES[1]));
-    this.scene.time.delayedCall(240, () => p.state === 'cola' && sprite.setFrame(FAN_FRAMES[2]));
+    this.scene.tweens.add({ targets: p.walker.object, scale: 1.4, duration: 200, yoyo: true, hold: FAN_MS - 500 });
   }
 
   private closeFan(p: Peacock): void {
-    p.sprite?.setFrame(FAN_FRAMES[1]);
     p.walker.face('down');
     this.rest(p);
   }
 
   private dropGrain(at: Vec): void {
-    if (!this.grain) {
-      const tex = cosaTexture(this.scene, 'granos', 1) ? null : toyTexture(this.scene, 'grano');
-      this.grain = tex ? this.scene.add.image(0, 0, tex.key, tex.frame).setScale(0.75) : cosa(this.scene, 'granos', 0, 0, 10, { res: WORLD_RES });
-    }
+    this.grain ??= cosa(this.scene, 'granos', 0, 0, 10, { res: WORLD_RES });
     standUp(this.grain).setPosition(at.x, at.y).setDepth(depthForY(at.y) - 2).setAlpha(1).setVisible(true);
     this.scene.tweens.add({ targets: this.grain, alpha: 0.3, delay: PECK_MS - 400, duration: 400 });
   }
@@ -503,7 +489,7 @@ export class ParkLife {
     }
   }
 
-  private makePeacock3d(i: number, pos: Vec): { walker: Walker; sprite: null; beast: ParkBeast } {
+  private makePeacock3d(i: number, pos: Vec): ParkBeast {
     const life = new PeacockLife();
     const beast = new ParkBeast(this.scene, pos.x, pos.y, {
       sheet: PEACOCK_SHEET,
@@ -517,25 +503,15 @@ export class ParkLife {
         return life.update(delta, p.state, { moved, facing, since: lasts - (p.until - this.clock) }, p.grain, wantsStill());
       },
     });
-    return { walker: beast, sprite: null, beast };
+    return beast;
   }
 
-  private makePeacock(pos: Vec): { walker: Walker; sprite: Phaser.GameObjects.Sprite | null } {
-    const key = parkKey('pavo');
-    if (getArt()?.parque?.pavo && this.scene.textures.exists(key)) {
-      const sprite = this.scene.add.sprite(pos.x, pos.y, key).setOrigin(0.5, 0.97);
-      return { walker: new SpriteWalker(sprite, key, peacockDepth), sprite };
-    }
+  private makePeacock(pos: Vec): Walker {
     const text = this.scene.add.text(pos.x, pos.y, '🦚', { fontSize: '14px' }).setOrigin(0.5, 0.9).setResolution(4);
-    return { walker: new PlainWalker(text, peacockDepth), sprite: null };
+    return new PlainWalker(text, peacockDepth);
   }
 
-  private makeSquirrel(pos: Vec, red: boolean): Walker {
-    const piece = red && getArt()?.parque?.['ardilla-roja'] ? 'ardilla-roja' : 'ardilla';
-    const key = parkKey(piece);
-    if (getArt()?.parque?.[piece] && this.scene.textures.exists(key)) {
-      return new SpriteWalker(this.scene.add.sprite(pos.x, pos.y, key).setOrigin(0.5, 0.8), key);
-    }
+  private makeSquirrel(pos: Vec): Walker {
     return new PlainWalker(this.scene.add.text(pos.x, pos.y, '🐿️', { fontSize: '10px' }).setOrigin(0.5, 0.8).setResolution(4));
   }
 }

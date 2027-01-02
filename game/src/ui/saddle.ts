@@ -1,5 +1,4 @@
 import type * as Phaser from 'phaser';
-import { animalKey, horseArtKey } from '../art/art';
 import { SADDLE_ALONE, SADDLE_ON_FENCE, SADDLE_PALETTE } from '../art/saddlePixels';
 
 /**
@@ -7,11 +6,6 @@ import { SADDLE_ALONE, SADDLE_ON_FENCE, SADDLE_PALETTE } from '../art/saddlePixe
  * `art:import` (provisional o el dibujo de David); si no, se pinta aquí desde los mismos píxeles.
  */
 export function saddleImage(scene: Phaser.Scene, x: number, y: number, onFence: boolean): Phaser.GameObjects.Image {
-  // La sola, con todos los cuadraditos del dibujo de David (24×24) si está; si no, la de 16×16.
-  const full = horseArtKey('silla-grande');
-  if (!onFence && scene.textures.exists(full)) return scene.add.image(x, y, full);
-  const loaded = horseArtKey('silla');
-  if (scene.textures.exists(loaded)) return scene.add.image(x, y, loaded, onFence ? 1 : 0);
   return scene.add.image(x, y, drawnSaddle(scene, onFence));
 }
 
@@ -68,8 +62,6 @@ const STAND_ROWS = [
  * (`caballos.silla-tronco`, prompt 13), ese; si no, el tronco por código con la silla sola encima.
  */
 export function saddleStandImage(scene: Phaser.Scene, x: number, y: number): Phaser.GameObjects.Image {
-  const drawn = horseArtKey('silla-tronco');
-  if (scene.textures.exists(drawn)) return scene.add.image(x, y, drawn);
   const key = 'saddle-stand';
   if (!scene.textures.exists(key)) {
     const canvas = scene.textures.createCanvas(key, 32, 24)!;
@@ -83,52 +75,12 @@ export function saddleStandImage(scene: Phaser.Scene, x: number, y: number): Pha
       }),
     );
     // La silla sola (16×16) apoyada en el tronco, con el estribo colgando por delante.
-    const saddle = scene.textures.get(smallSaddleTexture(scene)).getSourceImage() as CanvasImageSource;
+    const saddle = scene.textures.get(drawnSaddle(scene, false)).getSourceImage() as CanvasImageSource;
     ctx.drawImage(saddle, 0, 0, 16, 16, 8, 1, 16, 16);
     canvas.refresh();
   }
   return scene.add.image(x, y, key);
 }
 
-/**
- * El dibujo del aviso de aprender a montar (segunda prueba de David, 2026-12-20): el de David (prompt 9,
- * `caballos.aviso-montar`) o, mientras no llega, el caballo del juego de lado con la silla bien puesta en el lomo.
- * Null sin arte (el aviso usa el emoji).
- */
-export function rideOfferTexture(scene: Phaser.Scene): string | null {
-  const drawn = horseArtKey('aviso-montar');
-  if (scene.textures.exists(drawn)) return drawn;
-  const horse = animalKey('caballo');
-  if (!scene.textures.exists(horse)) return null;
-  const key = 'ride-offer-icon';
-  if (scene.textures.exists(key)) return key;
-  const canvas = scene.textures.createCanvas(key, 32, 32)!;
-  const ctx = canvas.getContext();
-  // Fila 3 de la hoja (mirando a la derecha), el fotograma quieto del medio.
-  const frame = scene.textures.getFrame(horse, 7);
-  ctx.drawImage(frame.source.image as CanvasImageSource, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight, 0, 0, 32, 32);
-  // La silla en el centro del lomo, con el estribo colgando por el costado.
-  const saddle = scene.textures.get(smallSaddleTexture(scene)).getSourceImage() as CanvasImageSource;
-  ctx.drawImage(saddle, 0, 0, 16, 16, 5, 13, 16, 16);
-  canvas.refresh();
-  return key;
-}
-
-/** Textura de la silla sola, entera (para el botón de bajarse): la de 24×24 si está; si no, la pequeña. */
-export function saddleIconTexture(scene: Phaser.Scene): string {
-  const full = horseArtKey('silla-grande');
-  return scene.textures.exists(full) ? full : smallSaddleTexture(scene);
-}
-
-/** La silla sola de 16×16, para componer dibujos por código: la del arte cargado o la pintada aquí. */
-function smallSaddleTexture(scene: Phaser.Scene): string {
-  const loaded = horseArtKey('silla');
-  if (!scene.textures.exists(loaded)) return drawnSaddle(scene, false);
-  const key = 'saddle-icon';
-  if (scene.textures.exists(key)) return key;
-  const canvas = scene.textures.createCanvas(key, 16, 16)!;
-  const source = scene.textures.get(loaded).getSourceImage() as CanvasImageSource;
-  canvas.getContext().drawImage(source, 0, 0, 16, 16, 0, 0, 16, 16);
-  canvas.refresh();
-  return key;
-}
+/** Textura provisional del botón de bajarse. */
+export const saddleIconTexture = (scene: Phaser.Scene): string => drawnSaddle(scene, false);

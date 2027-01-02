@@ -1,5 +1,4 @@
 import * as Phaser from 'phaser';
-import { getArt, idleFrame, propKey as propTexture, visitorKey, walkAnimKey } from '../art/art';
 import { MAPS } from '../config';
 import { VISITOR_ROTATE_MS, glassDolphins, initialRoomVisitors, roomArrived, roomChange, roomLeft, type RoomVisitor } from '../core/aquariumRoom';
 import { facingFromDelta, type Facing } from '../core/facing';
@@ -23,7 +22,6 @@ import { awaitRoom, roomPlan } from '../world/roomArt';
 import { ShopInterior } from '../world/ShopInterior';
 import { ShopKeeperWalker } from '../world/ShopKeeperWalker';
 import { ShopPet } from '../world/ShopPet';
-import { DOLPHIN_ROWS, dolphinLookKey, addTankBackground } from '../world/tankArt';
 import { Dolphin3d, holdGlass, tank3d, tankImage } from '../world/tank3d';
 import { JUMP_MS, type Dolphin } from '../core/tank';
 import type { TankSceneData } from './TankScene';
@@ -35,7 +33,6 @@ const GLASS_REACH = 18;
 /** El cristal grande de la sala de siempre, en px del interior (pared de fondo, casillas 6 a 13). El de la sala en 3D lo dice su plano. */
 const GLASS: { x: number; y: number; w: number; h: number } = { x: 96, y: 6, w: 128, h: 54 };
 /** Delfines del cristal: la mitad de su dibujo de la pecera (24×16 px de interior) y su velocidad (px de interior/s). */
-const GLASS_DOLPHIN_SCALE = 0.5;
 const GLASS_DOLPHIN_SPEED = 16;
 /** Cada cuánto salta uno de los del cristal (ms) y cuánto dura el salto. */
 const GLASS_JUMP_MS = { min: 5000, max: 10000 } as const;
@@ -328,10 +325,8 @@ export class AquariumScene extends Phaser.Scene {
       this.glassLife.push(b);
     }
     // Los delfines que se tienen (como mucho 4), cada uno con su dibujo y a su altura.
-    const residents = PENS[AQUARIUM_PEN].residents;
     const count = glassDolphins(getSession().state.counts[AQUARIUM_PEN]);
     for (let i = 0; i < count; i++) {
-      const key = dolphinLookKey(this, residents[i % residents.length]!.look);
       const lane = tl.y + h * (0.32 + 0.14 * i);
       const x = tl.x + w * (0.2 + 0.2 * i);
       const dir: 1 | -1 = i % 2 === 0 ? 1 : -1;
@@ -341,11 +336,9 @@ export class AquariumScene extends Phaser.Scene {
         this.dolphins.push({ obj: solid.image, solid, key: solid.image.texture.key, x, lane, dir, phase: i * 1.7, jumpAt: null });
         continue;
       }
-      const obj = key
-        ? this.add.sprite(x, lane, key, DOLPHIN_ROWS.nada * 4).setScale(s * GLASS_DOLPHIN_SCALE)
-        : this.add.text(x, lane, '🐬', { fontSize: `${Math.round(10 * s)}px` }).setOrigin(0.5);
+      const obj = this.add.text(x, lane, '🐬', { fontSize: `${Math.round(10 * s)}px` }).setOrigin(0.5);
       obj.setDepth(-930 + i * 0.1);
-      this.dolphins.push({ obj, key, x, lane, dir, phase: i * 1.7, jumpAt: null });
+      this.dolphins.push({ obj, key: null, x, lane, dir, phase: i * 1.7, jumpAt: null });
     }
     // Burbujas.
     for (let i = 0; i < 6; i++) {
@@ -374,20 +367,11 @@ export class AquariumScene extends Phaser.Scene {
     const s = this.interior.layout.scale;
     const g = this.add.graphics().setDepth(-950);
     g.fillStyle(0x2b3a52).fillRect(tl.x - 3 * s, tl.y - 3 * s, w + 6 * s, h + 6 * s);
-    const bg = addTankBackground(this);
-    if (bg) {
-      // El dibujo de la pecera, a lo ancho del cristal y con el fondo (arena, rocas y coral) abajo.
-      const src = { width: bg.width, height: bg.height };
-      const k = w / src.width;
-      const cropTop = Math.max(0, src.height - h / k);
-      bg.setPosition(tl.x, tl.y - cropTop * k).setScale(k).setCrop(0, cropTop, src.width, src.height - cropTop).setDepth(-949);
-    } else {
-      const bands = [0x58b7e8, 0x3c97d2, 0x2a78b8, 0x1d5b96];
-      bands.forEach((c, i) => g.fillStyle(c).fillRect(tl.x, tl.y + (h * i) / bands.length, w, h / bands.length + 1));
-      // Rocas y algas abajo.
-      g.fillStyle(0x3d4b5c).fillRect(tl.x, tl.y + h - 6 * s, 18 * s, 6 * s).fillRect(tl.x + w - 24 * s, tl.y + h - 8 * s, 24 * s, 8 * s);
-      g.fillStyle(0x2e8b57).fillRect(tl.x + 22 * s, tl.y + h - 14 * s, 2 * s, 14 * s).fillRect(tl.x + w - 30 * s, tl.y + h - 18 * s, 2 * s, 18 * s);
-    }
+    const bands = [0x58b7e8, 0x3c97d2, 0x2a78b8, 0x1d5b96];
+    bands.forEach((c, i) => g.fillStyle(c).fillRect(tl.x, tl.y + (h * i) / bands.length, w, h / bands.length + 1));
+    // Rocas y algas abajo.
+    g.fillStyle(0x3d4b5c).fillRect(tl.x, tl.y + h - 6 * s, 18 * s, 6 * s).fillRect(tl.x + w - 24 * s, tl.y + h - 8 * s, 24 * s, 8 * s);
+    g.fillStyle(0x2e8b57).fillRect(tl.x + 22 * s, tl.y + h - 14 * s, 2 * s, 14 * s).fillRect(tl.x + w - 30 * s, tl.y + h - 18 * s, 2 * s, 18 * s);
     // Marco: cristal con brillo.
     const frame = this.add.graphics().setDepth(-900);
     frame.lineStyle(Math.max(2, s), 0x8fb7d8).strokeRect(tl.x, tl.y, w, h);
@@ -409,8 +393,6 @@ export class AquariumScene extends Phaser.Scene {
         d.dir = 1;
       }
       let y = d.lane + Math.sin(now / 700 + d.phase) * 2 * s;
-      let row: number = DOLPHIN_ROWS.nada;
-      let col = Math.floor(now / 170 + d.phase) % 4;
       if (d.jumpAt !== null) {
         const k = (now - d.jumpAt) / GLASS_JUMP_DURATION;
         if (k >= 1) d.jumpAt = null;
@@ -418,8 +400,6 @@ export class AquariumScene extends Phaser.Scene {
           // Sube hasta la superficie del cristal y vuelve a su sitio, con los 4 dibujos del salto.
           const top = box.y + 9 * s;
           y = d.lane - Math.sin(k * Math.PI) * (d.lane - top);
-          row = DOLPHIN_ROWS.salta;
-          col = Math.min(3, Math.floor(k * 4));
         }
       }
       if (d.solid) {
@@ -428,12 +408,7 @@ export class AquariumScene extends Phaser.Scene {
         continue;
       }
       d.obj.setPosition(d.x, y);
-      if (d.obj instanceof Phaser.GameObjects.Sprite) {
-        const f = row * 4 + col;
-        if (d.obj.frame.name !== String(f)) d.obj.setFrame(f);
-        // La hoja mira a la derecha.
-        d.obj.setFlipX(d.dir < 0);
-      } else d.obj.setScale(d.dir < 0 ? 1 : -1, 1);
+      d.obj.setScale(d.dir < 0 ? 1 : -1, 1);
     }
     this.jumpClock -= delta;
     if (this.jumpClock <= 0) {
@@ -454,11 +429,6 @@ export class AquariumScene extends Phaser.Scene {
   private drawBench(base: Point): void {
     const s = this.interior.layout.scale;
     const c = this.interior.screen(base);
-    // Con arte, el banco del parque del pack (a la luz azul de la sala); sin él, por código.
-    if (getArt()?.props.bench && this.textures.exists(propTexture('bench'))) {
-      this.add.image(c.x, c.y, propTexture('bench')).setOrigin(0.5, 1).setScale(s).setTint(0x8ea6d6).setDepth(base.y - 1);
-      return;
-    }
     const g = this.add.graphics().setDepth(base.y - 1);
     g.fillStyle(0x000000, 0.25).fillRect(c.x - 23 * s, c.y - 2 * s, 46 * s, 3 * s);
     g.fillStyle(0x2d2d2d).fillRect(c.x - 20 * s, c.y - 7 * s, 3 * s, 7 * s).fillRect(c.x + 17 * s, c.y - 7 * s, 3 * s, 7 * s);
@@ -470,7 +440,7 @@ export class AquariumScene extends Phaser.Scene {
 
   /** Aspectos posibles: los visitantes del juego (o 2 siluetas sin arte: mayor y niño). */
   private visitorLooks(): number {
-    return (this.interior.room && roomCards().length) || getArt()?.visitors.length || 2;
+    return (this.interior.room && roomCards().length) || 2;
   }
 
   private nextPeopleChange(): number {
@@ -501,7 +471,7 @@ export class AquariumScene extends Phaser.Scene {
         this.tweens.add({ targets: obj, alpha: 1, duration: v.phase === 'entra' ? 300 : 600 });
         if (v.phase === 'entra') {
           const id = v.id;
-          this.walkPerson(obj, v.look, door, spot, () => {
+          this.walkPerson(obj, door, spot, () => {
             this.roomPeople = roomArrived(this.roomPeople, id);
           });
         }
@@ -510,7 +480,7 @@ export class AquariumScene extends Phaser.Scene {
         this.peopleLeaving.add(v.id);
         const id = v.id;
         const leaving = obj;
-        this.walkPerson(leaving, v.look, spot, door, () => {
+        this.walkPerson(leaving, spot, door, () => {
           this.tweens.add({
             targets: leaving,
             alpha: 0,
@@ -530,12 +500,10 @@ export class AquariumScene extends Phaser.Scene {
   }
 
   /** Anda por la sala (por donde se puede andar) de un punto a otro, con sus pasos; al llegar mira el cristal. */
-  private walkPerson(obj: Phaser.GameObjects.Sprite | Phaser.GameObjects.Container, look: number, from: Vec, to: Vec, done: () => void): void {
+  private walkPerson(obj: Phaser.GameObjects.Sprite | Phaser.GameObjects.Container, from: Vec, to: Vec, done: () => void): void {
     const tileOf = (p: Vec): Point => ({ x: Math.floor(p.x / 16), y: Math.floor(p.y / 16) });
     const path = findPath(this.grid, tileOf(from), tileOf(to));
     const points: Vec[] = path && path.length > 1 ? [...path.slice(1, -1).map((t) => tileCenter(t, 16)), to] : [to];
-    const art = getArt();
-    const key = art && art.visitors.length > 0 ? visitorKey(look % art.visitors.length) : null;
     let at = { ...from };
     let facing: Facing = 'up';
     const step = (i: number): void => {
@@ -543,7 +511,6 @@ export class AquariumScene extends Phaser.Scene {
       if (i >= points.length) {
         const figure = this.figures.get(obj);
         if (figure) figure.watch();
-        else if (obj instanceof Phaser.GameObjects.Sprite && key) obj.stop().setFrame(idleFrame('up'));
         done();
         return;
       }
@@ -551,7 +518,6 @@ export class AquariumScene extends Phaser.Scene {
       facing = facingFromDelta(next.x - at.x, next.y - at.y, facing);
       const figure = this.figures.get(obj);
       if (figure) figure.walk(facing);
-      else if (obj instanceof Phaser.GameObjects.Sprite && key && this.anims.exists(walkAnimKey(key, facing))) obj.play(walkAnimKey(key, facing), true);
       const screen = this.interior.screen(next);
       const ms = (Math.hypot(next.x - at.x, next.y - at.y) / PERSON_SPEED) * 1000;
       at = next;
@@ -578,18 +544,6 @@ export class AquariumScene extends Phaser.Scene {
       this.figures.set(figure.base, figure);
       this.headHeight.set(figure.base, figure.height);
       return figure.base;
-    }
-    const art = getArt();
-    if (art && art.visitors.length > 0) {
-      const sprite = this.add
-        .sprite(c.x, c.y, visitorKey(v.look % art.visitors.length), idleFrame('up'))
-        .setOrigin(0.5, 0.85)
-        .setScale(Math.round(s * 1.6))
-        .setTint(0xb4c4e6)
-        .setDepth(feet.y);
-      // Los visitantes del pack ocupan la parte de abajo de su fotograma (de 32 px, la cabeza hacia el 40 %).
-      this.headHeight.set(sprite, (0.85 - 0.4) * sprite.displayHeight);
-      return sprite;
     }
     const kid = v.look % 2 === 1;
     const bodyH = (kid ? 12 : 18) * s;

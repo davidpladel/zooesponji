@@ -204,9 +204,8 @@ it('las alturas guardan el orden de los animales de verdad', () => {
 });
 
 describe('las hojas en el manifiesto', () => {
-  const sheet = { file: 'x.png', frameWidth: 16, frameHeight: 16 };
-  const image = { file: 'd.png', width: 16, height: 16 };
-  const base = { version: 1, terrain: { file: 't.png', columns: 85 }, keeper: sheet, shopkeeper: sheet, visitors: [sheet], animals: Object.fromEntries(ANIMAL_IDS.map((id) => [id, sheet])), decor: { shop: image, fountain: image, tree: image, bush: image } };
+  const sheet = { file: '3d-prueba.webp', frameWidth: 16, frameHeight: 16 };
+  const base = { version: 2 };
   const parsed = (extra: object) => parseManifest({ ...base, dibujos3d: { x: { ...sheet, frames: ['quieto0'], ...extra } } });
 
   it('traen la altura y el suelo si los tienen; sin ellos (los leones), como siempre', () => {

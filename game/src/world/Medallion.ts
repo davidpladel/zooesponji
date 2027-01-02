@@ -1,25 +1,7 @@
 import type * as Phaser from 'phaser';
-import { animalKey, idleFrame, lookOr } from '../art/art';
-import { MEDALLION, MEDALLION_COLORS, medallionAnimal, type Pixels } from '../core/medallion';
+import { MEDALLION, MEDALLION_COLORS } from '../core/medallion';
 import { MEDALLION_HEIGHT } from '../core/penSigns';
-import { isTankSpecies, type AnimalId } from '../data/animals';
-import { dolphinSignTexture } from './AquariumBuilding';
-
-/** Píxeles de un fotograma cargado (para dibujarlo reducido en el medallón). Null si no se puede leer. */
-function framePixels(scene: Phaser.Scene, key: string, frame: number): Pixels | null {
-  if (!scene.textures.exists(key)) return null;
-  const f = scene.textures.getFrame(key, frame);
-  const image = f?.source.image as CanvasImageSource | undefined;
-  if (!f || !image) return null;
-  const canvas = document.createElement('canvas');
-  canvas.width = f.cutWidth;
-  canvas.height = f.cutHeight;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  ctx.drawImage(image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, 0, 0, f.cutWidth, f.cutHeight);
-  const data = ctx.getImageData(0, 0, f.cutWidth, f.cutHeight);
-  return { width: data.width, height: data.height, data: data.data };
-}
+import { ANIMALS, type AnimalId } from '../data/animals';
 
 /**
  * Textura del cartel de un recinto: medallón (borde gris, aro de madera, fondo crema) con el animal de frente, sobre
@@ -52,21 +34,10 @@ export function medallionTexture(scene: Phaser.Scene, species: AnimalId): string
       if (d > c) continue;
       px(x, y, d > c - 1 ? MEDALLION_COLORS.outline : d > innerR ? MEDALLION_COLORS.wood : MEDALLION_COLORS.cream);
     }
-  // El animal, centrado y sin salirse del círculo de dentro.
-  // El delfín no tiene hoja de andar: el del letrero de su edificio.
-  const src = isTankSpecies(species) ? framePixels(scene, dolphinSignTexture(scene), 0) : framePixels(scene, animalKey(lookOr(species, species)), idleFrame('down'));
-  if (src) {
-    const animal = medallionAnimal(src, MEDALLION.inner);
-    const x0 = Math.floor(c - animal.width / 2);
-    const y0 = Math.floor(c - animal.height / 2);
-    for (let y = 0; y < animal.height; y++)
-      for (let x = 0; x < animal.width; x++) {
-        const i = (y * animal.width + x) * 4;
-        if (animal.data[i + 3]! === 0) continue;
-        if (Math.hypot(x0 + x + 0.5 - c, y0 + y + 0.5 - c) > innerR) continue;
-        px(x0 + x, y0 + y, `rgb(${animal.data[i]},${animal.data[i + 1]},${animal.data[i + 2]})`);
-      }
-  }
+  ctx.font = `${MEDALLION.inner}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(ANIMALS[species].emoji, c, c, MEDALLION.inner);
   canvas.refresh();
   return key;
 }

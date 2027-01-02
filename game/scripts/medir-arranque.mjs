@@ -44,6 +44,7 @@ const results = folders.map(() => []);
 for (let i = 0; i < VECES; i++) {
   for (const [f, { url }] of sites.entries()) {
     const context = await browser.newContext({ viewport: { width: 851, height: 393 }, locale: 'es-ES', userAgent: 'Mozilla/5.0 (Linux; Android 11; Redmi Note 8T) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' });
+    await context.route('**/*', (route) => route.request().url().startsWith(url) ? route.continue() : route.abort());
     const page = await context.newPage();
     await page.addInitScript(watch);
     await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 2 });

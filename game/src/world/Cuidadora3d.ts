@@ -1,3 +1,4 @@
+import { actorMotion } from './actorMotion';
 import * as Phaser from 'phaser';
 import { getArt, key3d } from '../art/art';
 import { KEEPER_FRAMES, KeeperLife, RUN_FRAMES, type Gait } from '../core/cuidadora3d';
@@ -50,7 +51,7 @@ export function dressKeeper(scene: Phaser.Scene, base: Phaser.GameObjects.GameOb
     (delta) => {
       if (base.getData(GREET)) life.greet();
       base.setData(GREET, false);
-      return life.update(delta, base.anims.isPlaying, heading(), !base.visible || scene.scene.isActive('Tutorial'), gaitNow());
+      return life.update(delta, actorMotion(base).walking, heading(), !base.visible || scene.scene.isActive('Tutorial'), gaitNow());
     },
     (skin) => {
       const scale = SIZE / skin.width;

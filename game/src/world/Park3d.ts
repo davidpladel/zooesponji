@@ -95,6 +95,7 @@ export class Park3d {
   private shownCells = new Set<number>();
   private readonly gates: Gate[] = [];
   private readonly boards: { image: Phaser.GameObjects.Image; spot: ParkSpot }[] = [];
+  private readonly groundPieces: { name: string; piece: Phaser.GameObjects.Image }[] = [];
   /** Por cuadro, lo que mueve el viento y lo que flota. */
   private readonly moving: { image: Phaser.GameObjects.Image; lean: number; floats: boolean; turns: number; waves: ParkWave | null; y: number }[][];
   private readonly alive: ParkAlive | null = null;
@@ -130,6 +131,11 @@ export class Park3d {
 
   /** Los nombres de jaulas y zonas. */
   readonly names: Phaser.GameObjects.Text[] = [];
+
+  /** Piezas que deben quedar por debajo de los personajes. */
+  flatPieces(): readonly { name: string; piece: Phaser.GameObjects.Image }[] {
+    return this.groundPieces.filter(({ piece }) => piece.displayList !== null);
+  }
 
   update(time: number, view: Rect, keeper: { x: number; y: number }, isOpen: (pen: PenId) => boolean): void {
     this.showChunks(new Set(cellsNear(view, this.park.suelo)));
@@ -229,7 +235,10 @@ export class Park3d {
 
   private place(spot: ParkSpot): void {
     const image = this.cut(spot.p, spot.x, spot.y - (spot.z ?? 0), spot.f === 1, spot.e);
-    if (spot.t) layFlat(image).setDepth(FLAT_DEPTH);
+    if (spot.t) {
+      layFlat(image).setDepth(FLAT_DEPTH);
+      this.groundPieces.push({ name: spot.p, piece: image });
+    }
     else standUp(image, spot.y).setDepth(depthForY(spot.d ?? spot.y));
     if (spot.rol === 'puerta' && spot.abierta) this.gates.push({ image, spot, open: false });
     if (spot.p === MAP_BOARD) this.boards.push({ image, spot });

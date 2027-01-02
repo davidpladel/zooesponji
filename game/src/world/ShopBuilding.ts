@@ -1,6 +1,4 @@
 import * as Phaser from 'phaser';
-import { decorKey, getArt } from '../art/art';
-import { depthForY } from '../core/depth';
 import type { GameState } from '../core/economy';
 import type { Rect } from '../core/interaction';
 import type { Point } from '../core/pathfinding';
@@ -36,9 +34,8 @@ export class ShopBuilding {
     const base = info.y + info.height;
     this.facade = facadeOf(info);
     const front3d = parkPiece(scene, 'tienda_fachada', cx, base);
-    if (getArt()) {
-      const front = front3d ?? standUp(scene.add.image(cx, base, decorKey('shop'))).setOrigin(0.5, 1).setDepth(depthForY(base));
-      this.facade = facadeOf(info, front);
+    if (front3d) {
+      this.facade = facadeOf(info, front3d);
     } else {
       standUp(cosa(scene, 'bolsa', cx, cy, 26, { res: WORLD_RES, emoji: '🏪' }), base).setDepth(5);
     }

@@ -1,5 +1,4 @@
 import * as Phaser from 'phaser';
-import { aquariumKey, getArt } from '../art/art';
 import { depthForY } from '../core/depth';
 import type { GameState } from '../core/economy';
 import type { AquariumInfo } from '../core/tiledmap';
@@ -53,14 +52,10 @@ export class AquariumBuilding {
     zoom = 1,
   ) {
     const { x, y, width: w, height: h } = info;
-    const art = getArt();
     this.facade = facadeOf(info);
     const front3d = parkPiece(scene, 'acuario_fachada', x + w / 2, y + h);
     if (front3d) {
       this.facade = facadeOf(info, front3d);
-    } else if (art?.acuario?.fachada) {
-      const front = standUp(scene.add.image(x + w / 2, y + h, aquariumKey('fachada'))).setOrigin(0.5, 1).setDepth(depthForY(y + h));
-      this.facade = facadeOf(info, front);
     } else {
       this.paint(scene, info);
     }
@@ -112,11 +107,6 @@ export class AquariumBuilding {
     const artW = DOLPHIN_ART[0]!.length * px;
     const ax = doorX + doorW / 2 - artW / 2;
     const ay = y + roofH + 4;
-    // Con el dibujo del delfín (provisional o el de David), el letrero es ese delfín saltando.
-    if (scene.textures.exists(aquariumKey('delfin'))) {
-      standUp(scene.add.image(doorX + doorW / 2, ay + 13, aquariumKey('delfin'), 5), y + h).setDepth(depthForY(y + h) + 0.1);
-      return;
-    }
     DOLPHIN_ART.forEach((row, ry) => {
       [...row].forEach((c, rx) => {
         if (c === '.') return;

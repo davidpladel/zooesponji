@@ -1,3 +1,4 @@
+import { actorMotion } from './actorMotion';
 import * as Phaser from 'phaser';
 import { artUrl, getArt, key3d } from '../art/art';
 import type { Sheet3d } from '../art/manifest';
@@ -269,7 +270,7 @@ function dressWalker(scene: Phaser.Scene, base: Phaser.GameObjects.Sprite, speci
       life.perched = isPerched3d(base);
       life.leap = leapOf3d(base);
       // Sin verse (un caballo que alguien monta), nada de gestos: al volver no aparece a medias de uno.
-      const frame = life.update(delta, base.anims.isPlaying, heading(), isSick(), base.getData(CALLED) === true || !base.visible || isTutorial(scene), shore, base.getData(AFLOAT) === true, { dirty: hasMud() && base.getData(DIRTY) === true, wallow: base.getData(WALLOW) as Mud3d['wallow'] });
+      const frame = life.update(delta, actorMotion(base).walking, heading(), isSick(), base.getData(CALLED) === true || !base.visible || isTutorial(scene), shore, base.getData(AFLOAT) === true, { dirty: hasMud() && base.getData(DIRTY) === true, wallow: base.getData(WALLOW) as Mud3d['wallow'] });
       if (life.sated) setShore3d(base, null);
       if (life.rolled) setWallow3d(base, false);
       base.setData(BUSY, life.busy);

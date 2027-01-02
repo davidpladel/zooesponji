@@ -1,5 +1,4 @@
 import * as Phaser from 'phaser';
-import { aquariumKey, foodKey, getArt } from '../art/art';
 import type { Vec } from '../core/movement';
 import { eatSound } from '../core/sounds';
 import { DOLPHIN_W_PER_H, TOYS, callDolphin, createTank, dolphinToCall, dropToy, stepTank, toysBackToTray, type TankEvent, type TankState, type Toy } from '../core/tank';
@@ -15,7 +14,6 @@ import { HUD_COIN, addCloseBadge, addTile, flyCoins, restartOnResize } from '../
 import { wantsStill } from '../world/ParkAlive';
 import { awaitDrawings } from '../world/roomArt';
 import { Dolphin3d, fishImage, holdTank, tank3d, tankImage, toyImage } from '../world/tank3d';
-import { DOLPHIN_ROWS, addTankBackground, bigDolphinKey, dolphinTextureKey, tankDolphinHeight, toyTexture } from '../world/tankArt';
 
 export interface TankSceneData {
   tank: 'delfines';
@@ -176,12 +174,6 @@ export class TankScene extends Phaser.Scene {
       const sprite = this.dolphins.get(d.id);
       if (!sprite) continue;
       sprite.setPosition(d.x, d.y);
-      // Con dibujo: la fila de su estado y el fotograma que toca (la cola sube y baja).
-      if (sprite instanceof Phaser.GameObjects.Image && sprite.texture.key !== '__MISSING') {
-        const row = d.state === 'salta' ? DOLPHIN_ROWS.salta : d.state === 'come' ? DOLPHIN_ROWS.come : d.state === 'empuja' ? DOLPHIN_ROWS.empuja : DOLPHIN_ROWS.nada;
-        const frame = row * 4 + (Math.floor(this.time.now / 160) % 4);
-        if (sprite.frame.name !== String(frame)) sprite.setFrame(frame);
-      }
       const left = d.vx < 0;
       const base = Math.abs(sprite.scaleX);
       sprite.setScale(left ? -base : base, Math.abs(sprite.scaleY));
@@ -310,14 +302,6 @@ export class TankScene extends Phaser.Scene {
   private drawWater(width: number, tankH: number): void {
     const surface = this.state.surfaceY;
     if (this.drawWater3d(width, tankH, surface)) return;
-    // El dibujo final de la pecera (si lo hay) cubre todo el agua; si no, se pinta aquí.
-    const img = addTankBackground(this);
-    if (img) {
-      img.setPosition(width / 2, tankH).setOrigin(0.5, 1).setDepth(-10);
-      img.setScale(Math.max(width / img.width, tankH / img.height));
-      this.drawWaterLife(width, tankH, surface);
-      return;
-    }
     const g = this.add.graphics().setDepth(-10);
     // Cielo del techo del acuario por encima del agua.
     g.fillStyle(0x0f2240).fillRect(0, 0, width, surface);
@@ -350,8 +334,6 @@ export class TankScene extends Phaser.Scene {
       life(glint);
     }
     this.drawBubbles(width, tankH, surface);
-    // En el fondo vivo ya se mecen las algas del dibujo.
-    if (this.textures.exists(aquariumKey('pecera-viva'))) return;
     for (const [x, h] of [[width * 0.05, 60], [width * 0.1, 42], [width * 0.92, 70], [width * 0.96, 48]] as const) {
       const weed = this.add.rectangle(x, tankH, 6, h, 0x2e8b57).setStrokeStyle(1, 0x1d5e3a).setOrigin(0.5, 1).setDepth(-5);
       this.tweens.add({ targets: weed, angle: { from: -6, to: 6 }, duration: 1800 + h * 10, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
@@ -379,8 +361,7 @@ export class TankScene extends Phaser.Scene {
 
   /** Alto (px) con que se dibuja un delfín, el mismo para todos: su hoja ampliada a un número entero, o el emoji. */
   private dolphinSize(): number {
-    if (!getArt() || tank3d()) return Phaser.Math.Clamp(this.scale.height * 0.16, 44, 110);
-    return tankDolphinHeight(this.scale.height, bigDolphinKey(this, 'delfin') !== null);
+    return Phaser.Math.Clamp(this.scale.height * 0.16, 44, 110);
   }
 
   private addDolphin(id: string): Sprite {
@@ -391,12 +372,6 @@ export class TankScene extends Phaser.Scene {
     if (solid) {
       this.solid.set(id, solid);
       return solid.image.setDepth(10);
-    }
-    const key = dolphinTextureKey(this, id);
-    if (key) {
-      const img = this.add.image(0, 0, key, 0).setDepth(10);
-      img.setScale(Math.max(1, Math.round(size / img.height)));
-      return img;
     }
     return this.add.text(0, 0, '🐬', { fontSize: `${Math.round(size)}px` }).setOrigin(0.5).setDepth(10);
   }
@@ -431,16 +406,6 @@ export class TankScene extends Phaser.Scene {
     const size = this.toySize();
     const solid = tank3d() && this.toy3d(toy, x, y, size);
     if (solid) return solid;
-    const tex = toyTexture(this, toy);
-    if (tex) {
-      const img = this.add.image(x, y, tex.key, tex.frame);
-      return img.setScale(Math.max(1, Math.round(size / img.height)));
-    }
-    const art = toy === 'pescado' ? getArt()?.foods.pescado : undefined;
-    if (art) {
-      const img = this.add.image(x, y, foodKey('pescado'));
-      return img.setScale(Math.max(1, Math.round(size / img.height)));
-    }
     return this.add.text(x, y, TOY_EMOJI[toy], { fontSize: `${Math.round(size)}px` }).setOrigin(0.5);
   }
 
