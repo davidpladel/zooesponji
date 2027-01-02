@@ -79,14 +79,18 @@ Tráiler (43 s, español e inglés): guion, pasos y piezas en [`trailer/README.m
 La 2.14.0 estrenó dibujos propios en 3D, hechos con Blender y ayuda de la IA. Hasta la 2.13.0, el juego usaba packs de VectoRaith comprados con licencia comercial. Algunos archivos antiguos siguen dentro del paquete de la 2.14.0. Los dibujos propios y los packs se guardan en el repositorio privado. La licencia de VectoRaith prohíbe redistribuir sus packs en este repositorio público. Para jugar con los dibujos:
 
 1. Tener clonado el repo privado `zooesponji-private` **al lado** de este (`C:\Projects\games\zooesponji-private`).
-2. Desde `game/`: `npm run art:import`. Lee los zips de `packs/` y los dibujos de `art-work/terminados/`, y deja todo en `public/art/` (ignorado por git).
+2. Desde `game/`: `npm run art:import`. Lee los dibujos 3D de `art-work/` y los deja en `public/art/` (ignorado por git). Desde un worktree, indicar la ubicación del repositorio de arte con `ZOO_PRIVATE_REPO`.
 
 Sin `public/art/` el juego funciona con arte provisional (emojis y colores planos); así se ejecuta en GitHub Actions.
 Allí los animales no pasean, los visitantes no montan a caballo y las medidas cambian. Una prueba de juego que necesite
 los dibujos se salta con `test.skip(!artMode())` y su motivo, y se pasa en el PC antes de sacar versión. Lo que se pide de `/art/` y no está responde
 404 (`vite-sin-arte.ts`, solo en `dev` y `preview`): así `manifest.ok()` dice la verdad y la prueba se salta en vez de fallar.
 
-- **Panda y pantera de los niños:** dejar `panda.png` / `pantera.png` (hojas 3×4 exportadas de Piskel) en `zooesponji-private/art-work/terminados/` y volver a ejecutar `npm run art:import`. Las filas deben ir en orden abajo, izquierda, derecha, arriba; si una hoja viene con otro orden, `overrideRows` en `art.config.json` lo corrige (la pantera lleva `[3, 1, 2, 0]`: su hoja tiene la vista de espaldas arriba).
+### Arte de píxeles hasta la 2.14.0
+
+Las notas de esta sección describen el importador anterior. Las recetas antiguas siguen en `art/art-pixeles.config.json` para consultar o reconstruir los originales fuera del juego actual.
+
+- **Panda y pantera de los niños:** las hojas 3×4 de Piskel están en `zooesponji-private/art-work/terminados/`. Las filas debían ir en orden abajo, izquierda, derecha, arriba. La receta de la pantera usa `overrideRows: [3, 1, 2, 0]`.
 - **Qué se extrae de cada pack:** `art/art.config.json`.
 - **Terreno:** formato RPG Maker A2 (`src/core/autotile.ts` compone cada tile con 4 cuartos de 8 px según sus vecinos).
 - **Decoración:** piezas ("props") recortadas de los packs en `art/art.config.json` (`props`, `foods`, `companions`). Para catalogar: `npm run art:grid -- <zip> "<hoja>" <salida.png>` (rejilla ampliada) y `npm run art:props-sheet -- <salida.png>` (tablón de todas las piezas). Las salidas van fuera del repo.

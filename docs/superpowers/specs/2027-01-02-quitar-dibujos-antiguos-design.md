@@ -8,8 +8,8 @@ Fecha: 2027-01-02. Bloque de la 2.15.0.
 |---|---|
 | Hojas de píxeles de animales, acompañantes, Luna, cuidadora, tendero, veterinarios y visitantes | Dibujos de paseo, monta, comida y cuidados en 3D |
 | Suelo, decorado, muebles, comida, pecera, piezas de monta y fauna de la etapa anterior | Exterior 3D del zoo grande, pecera y salas 3D, retratos, láminas de cosas y portada |
-| Láminas 3D del mapa pequeño, fondo antiguo de portada y mapas de desarrollo y pruebas | Mapa lógico del zoo grande y mapas lógicos de las tres salas, que siguen dando paredes, puertas y recorridos cuando falta el arte |
-| Mapas de desarrollo y pruebas dentro de la compilación | Iconos de interfaz, códigos QR y mano guía que aún usa el juego |
+| Láminas 3D del mapa pequeño y fondo antiguo de portada | Mapa lógico del zoo grande y mapas lógicos de las tres salas, que siguen dando paredes, puertas y recorridos cuando falta el arte |
+| Mapas de desarrollo y pruebas dentro de la compilación, y mano guía de píxeles | Iconos de interfaz, códigos QR y las dos poses de la mano de las láminas 3D |
 
 El mapa grande sustituye todo el decorado antiguo que tiene textura. Comparé todos los aspectos del manifiesto publicado y los de cada especie tenían la misma caja. Las medidas se guardan por especie en `actorSizes.ts`. Un sprite transparente conserva la posición, el origen, la escala y el orden. La dirección y el paso se guardan explícitamente. Se pinta la figurita o la hoja 3D sobre esa base. Los charcos conservan el encaje de los hoyos del mapa grande y el cálculo de la charca por código que ya se usaba cuando faltaba una pieza. Los guardados siguen usando el mismo formato.
 
@@ -29,16 +29,16 @@ No hay estadísticas nuevas porque retirar estos archivos no introduce acciones 
 | Medida | Antes | Después |
 |---|---:|---:|
 | AAB publicado, 2.14.0 | 47.113.906 bytes | Pendiente de un AAB nuevo |
-| Compilación web | 44.886.796 bytes y 658 archivos | 41.065.814 bytes y 395 archivos |
+| Compilación web | 44.886.796 bytes y 658 archivos | 41.065.328 bytes y 394 archivos |
 | `public/art` | 39.369.312 bytes y 592 archivos | 36.287.361 bytes y 332 archivos |
-| Tiempo hasta la portada, mediana de 5 | 6.461 ms | 5.097 ms |
-| Archivos leídos hasta la portada, mediana de 5 | 156 | 69 |
+| Tiempo hasta la portada, mediana de 5 | 6.631 ms | 5.080 ms |
+| Archivos leídos hasta la portada, mediana de 5 | 156 | 68 |
 | Bytes leídos hasta la portada, mediana de 5 | 9,1 MB | 8,5 MB |
 | Subidas de texturas a la gráfica al arrancar, mediana de 5 | 192 MB | 188 MB |
 
-La compilación web baja 3.820.982 bytes (8,5 %). La medición del navegador usa `node scripts/medir-arranque.mjs <antes> dist` con el mismo navegador y la misma reducción de CPU. La cifra de memoria suma las texturas enviadas a la gráfica hasta la portada.
+La compilación web baja 3.821.468 bytes (8,5 %). La medición del navegador usa `node scripts/medir-arranque.mjs <antes> dist` con el mismo navegador y la misma reducción de CPU. La cifra de memoria suma las texturas enviadas a la gráfica hasta la portada.
 
-El AAB de Play y la compilación anterior llevaban el mismo manifiesto. Las 263 entradas retiradas ocupaban 2.932.855 bytes comprimidos dentro del AAB de la 2.14.0. Gradle lee la configuración local de firma y anuncios al cargar el proyecto, por lo que la comparación de esta entrega usa la compilación web. El arte 3D conservado coincide byte a byte con la copia anterior. El respaldo local y el repositorio de arte privado permiten recuperar los 260 archivos retirados de `public/art`.
+El AAB de Play y la compilación anterior llevaban el mismo manifiesto. Las 264 entradas retiradas ocupaban 2.933.150 bytes comprimidos dentro del AAB de la 2.14.0. Gradle lee la configuración local de firma y anuncios al cargar el proyecto, por lo que la comparación de esta entrega usa la compilación web. El arte 3D conservado coincide byte a byte con la copia anterior. El respaldo local y el repositorio de arte privado permiten recuperar los 260 archivos retirados de `public/art`.
 
 ## Pruebas que necesitan explicación a David
 
@@ -78,3 +78,14 @@ Otros casos con sitios, dibujos o modos de la etapa anterior:
 | `jirafas3d`, `gacelas3d`, `pinguinos3d`, `patos3d`, `pandas3d`, `cebras3d`, `leon3d` | Los casos que piden el dibujo de píxeles mientras falta una hoja deben pedir figurita y comprobar que el animal sigue en tierra si no puede nadar o beber. Alimentación, gestos, alcance, roces, enfermedad y movimiento conservan las mismas comprobaciones. |
 | `cuidadora3d`, `correr3d`, `luna3d`, `luna` | Validar las direcciones, carrera, seguimiento, toque y entrada a las salas en el zoo grande. Si falta la hoja de la cuidadora, el personaje provisional debe caminar sin errores. |
 | `alcance`, `play`, `shop`, `guia`, `tutorial`, `board`, `acuario` | Mantener los toques junto a obstáculos, compras, avisos, guardados y flujo sin leer. Sustituir posiciones del mapa antiguo por las equivalentes en el mapa grande y referencias a muebles, cristales, peanas y personajes por las de sus salas. |
+
+En la tanda local de 26 pruebas pasaron 24. Los dos fallos conservan expectativas de la etapa anterior:
+
+- `memoria3d:58` cuenta hojas 3D y el sprite antiguo. La captura muestra las figuritas al volver a la sabana. La prueba actualizada debe contar cada figurita y su hoja como alternativas para el mismo animal y mantener la exigencia de que se vea exactamente uno en cada instante. Las otras dos pruebas de `memoria3d` y la vuelta a la jaula de `nada-antiguo` pasaron.
+- `tutorial-montar:83` exige la textura del aviso de píxeles. La captura muestra el caballo, el caballete, la silla y la mano en 3D, con los dos botones y sin palabras. La prueba actualizada debe verificar esos elementos y seguir hasta montar, señalar el botón de bajarse y terminar la lección.
+
+## Comprobación final
+
+`typecheck`, 10.619 pruebas unitarias, compilación web sin leer la configuración local y `check:dist` en verde. Con la mano de píxeles ya retirada, se recorrieron la portada, el parque, la tienda, el libro, el cartel redondo, la clínica y la cura, el baño, la comida, el acuario y la pecera, los ajustes, el aviso de montar y el mapa a caballo. Se vieron el charco, los bancos, el delfín del cristal, la silla y el botón de bajarse, y el icono del caballo en el mapa. No aparecieron texturas ausentes ni peticiones de los dibujos retirados. La consola dio un aviso al forzar el salto del libro a la clínica con el modo de pruebas mientras el parque seguía en pausa. Las pantallas se dibujaron y la prueba de clínica pasó.
+
+Pendientes la revisión técnica y QA, el AAB nuevo y la prueba en un móvil.
