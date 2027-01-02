@@ -46,7 +46,7 @@ describe('arte de la versión publicada', () => {
     const root = 'base/assets/public/';
     const shipped = [R8_METADATA, MAPPING, `${root}art/3d-cuidadora-parque.webp`, `${root}assets/maps/zoo-grande.tmj`];
     expect(aabProblems(shipped, '')).toEqual([]);
-    for (const legacy of ['art/animal-leon.png', 'art/pet-luna.png', 'art/parque3d-suelo.webp', 'assets/maps/zoo.tmj', 'assets/maps/test-map.tmj', 'assets/ui/title-bg.webp']) {
+    for (const legacy of ['art/animal-leon.png', 'art/pet-luna.png', 'art/parque3d-suelo.webp', 'assets/maps/zoo.tmj', 'assets/maps/test-map.tmj', 'assets/ui/title-bg.webp', 'assets/ui/hand.png']) {
       expect(aabProblems([...shipped, root + legacy], '')).toEqual([expect.stringContaining(legacy)]);
     }
   });

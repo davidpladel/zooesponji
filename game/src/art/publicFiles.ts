@@ -6,7 +6,7 @@ export const isDevelopmentMap = (path: string): boolean =>
   path === 'assets/maps/zoo.tmj' || path === 'assets/maps/test-map.tmj';
 
 export function retiredPublicFile(path: string): boolean {
-  if (isDevelopmentMap(path) || path === 'assets/ui/title-bg.webp') return true;
+  if (isDevelopmentMap(path) || path === 'assets/ui/title-bg.webp' || path === 'assets/ui/hand.png') return true;
   return path.startsWith('art/') && path !== 'art/manifest.json' && !isCurrentArtFile(path.slice('art/'.length));
 }
 
